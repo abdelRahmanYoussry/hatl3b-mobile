@@ -55,7 +55,7 @@
             {
               "id": "egypt_history_008",
               "points": 400,
-              "question": { "text": "ما اسم القائد المصري الذي أسس أول بنك وطني مصري (بنك مصر) عام 1920؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما اسم الاقتصادي المصري الذي أسس أول بنك وطني مصري (بنك مصر) عام 1920؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "طلعت حرب", "image": null, "video": null, "audio": null }
             },
             {
@@ -67,7 +67,7 @@
             {
               "id": "egypt_history_010",
               "points": 600,
-              "question": { "text": "ما اسم المعركة التي انتصر فيها الملك رمسيس الثاني على الحيثيين ووقع بعدها أقدم معاهدة سلام؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما اسم المعركة التي خاضها الملك رمسيس الثاني ضد الحيثيين وأدت إلى توقيع أقدم معاهدة سلام معروفة في التاريخ؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "معركة قادش", "image": null, "video": null, "audio": null }
             },
             {
@@ -79,7 +79,7 @@
             {
               "id": "egypt_history_012",
               "points": 600,
-              "question": { "text": "في أي عام انتهى بناء السد العالي في أسوان وتم افتتاحه رسمياً؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "في أي عام تم الافتتاح الرسمي للسد العالي في أسوان؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "عام 1971", "image": null, "video": null, "audio": null }
             }
           ]
@@ -141,7 +141,7 @@
             {
               "id": "egypt_geo_009",
               "points": 600,
-              "question": { "text": "ما هي أدنى نقطة منخفضة عن سطح البحر في مصر وأفريقيا (تقع في الصحراء الغربية)؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما هي أدنى نقطة منخفضة عن سطح البحر في مصر (تقع في الصحراء الغربية)؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "منخفض القطارة", "image": null, "video": null, "audio": null }
             },
             {
@@ -221,8 +221,8 @@
             {
               "id": "egypt_food_009",
               "points": 600,
-              "question": { "text": "ما اسم طبق الشوربة السيناوي والبدوي الشهير المصنوع من دقيق القمح المخبوز والمرق واللحم؟", "image": null, "video": null, "audio": null },
-              "answer": { "text": "الفتة البدوية (اللصيمة/المفروكة)", "image": null, "video": null, "audio": null }
+              "question": { "text": "ما اسم الأكلة المصرية التقليدية في عيد الأضحى التي تتكون من العيش المحمص والأرز واللحم وصلصة الثوم والخل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الفتة المصرية", "image": null, "video": null, "audio": null }
             },
             {
               "id": "egypt_food_010",
@@ -239,7 +239,7 @@
             {
               "id": "egypt_food_012",
               "points": 600,
-              "question": { "text": "ما اسم الحلوى المصرية المقرمشة المصنوعة من الدقيق والسمسم والحلبة وتُشتهر بها دمياط والموالد؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما اسم الحلوى المصرية الدائرية المقلية والمسقية بالشربات وتُشتهر بها محافظة دمياط؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "المشبك", "image": null, "video": null, "audio": null }
             }
           ]
@@ -419,7 +419,7 @@
             {
               "id": "science_001",
               "points": 200,
-              "question": { "text": "ما هو الرمز الكيميائي للماء؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما هي الصيغة الكيميائية للماء؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "H2O", "image": null, "video": null, "audio": null }
             },
             {
@@ -645,8 +645,8 @@
             {
               "id": "inventions_012",
               "points": 600,
-              "question": { "text": "من هي عالمة الذرة المصرية الرائدة التي أطلقت أول مؤتمر للذرة من أجل السلام؟", "image": null, "video": null, "audio": null },
-              "answer": { "text": "سميرة موسى", "image": null, "video": null, "audio": null }
+              "question": { "text": "ما اللقب الذي عُرفت به عالمة الذرة المصرية الرائدة سميرة موسى؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ميس كوري الشرق", "image": null, "video": null, "audio": null }
             }
           ]
         }
@@ -861,7 +861,7 @@
             {
               "id": "cinema_007",
               "points": 400,
-              "question": { "text": "ما اسم الفيلم الكوميدي الذي قدم فيه أحمد حلمي شخصية رضا الوديع؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما اسم الفيلم الكوميدي الذي قدم فيه أحمد حلمي دور ثلاثة توائم (البرنس وبيبو وسمسم)؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "كده رضا", "image": null, "video": null, "audio": null }
             },
             {
@@ -947,7 +947,7 @@
             {
               "id": "music_008",
               "points": 400,
-              "question": { "text": "من هو المؤلف الموسيقي المصري الشهير بموسيقى الأفلام مثل قضية عم أحمد وزائر الفجر؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "من هو المؤلف الموسيقي المصري الشهير بمقطوعة قضية عم أحمد وموسيقى فيلم ليلة القبض على فاطمة؟", "image": null, "video": null, "audio": null },
               "answer": { "text": "عمر خيرت", "image": null, "video": null, "audio": null }
             },
             {
@@ -971,8 +971,8 @@
             {
               "id": "music_012",
               "points": 600,
-              "question": { "text": "كم عدد الأوتار المزدوجة عادةً في آلة العود الشرقي القياسي؟", "image": null, "video": null, "audio": null },
-              "answer": { "text": "5 أو 6 أوتار مزدوجة (11 أو 12 وتراً)", "image": null, "video": null, "audio": null }
+              "question": { "text": "ما اسم الآلة الموسيقية الشرقية الوترية ذات الصندوق الخشبي الكمثري الشكل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "العود", "image": null, "video": null, "audio": null }
             }
           ]
         }
