@@ -4,11 +4,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/modules/content/models/content_bundle.dart';
+import 'package:hatl3ab/modules/content/repo/asset_content_repo.dart';
 
 void main() {
-  test('bundled assets/content/content.json satisfies v1 content structure', () {
+  test('bundled assets/content/content.json satisfies v1 content structure and media assets exist', () {
     const config = GameConfig();
-    final file = File('assets/content/content.json');
+    final file = File(AssetContentRepo.defaultAssetPath);
     expect(file.existsSync(), isTrue);
 
     final decoded = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -18,6 +19,15 @@ void main() {
 
     final seenCategoryIds = <String>{};
     final seenQuestionIds = <String>{};
+    var imageQuestionCount = 0;
+    var videoQuestionCount = 0;
+    var audioQuestionCount = 0;
+
+    void expectAssetExists(String? relativePath) {
+      if (relativePath == null) return;
+      final fullPath = AssetContentRepo.resolveMediaPath(relativePath);
+      expect(File(fullPath).existsSync(), isTrue, reason: 'Missing media asset: $fullPath');
+    }
 
     for (final section in bundle.sections) {
       expect(section.id, isNotEmpty);
@@ -29,6 +39,7 @@ void main() {
         expect(seenCategoryIds.add(category.id), isTrue, reason: 'Duplicate category id ${category.id}');
         expect(category.name, isNotEmpty);
         expect(category.image, isNotEmpty);
+        expectAssetExists(category.image);
         expect(category.description, isNotEmpty);
         expect(category.questions, hasLength(12));
 
@@ -39,6 +50,18 @@ void main() {
           expect(config.pointValues, contains(q.points));
           expect(q.question.text, isNotEmpty);
           expect(q.answer.text, isNotEmpty);
+
+          expectAssetExists(q.question.image);
+          expectAssetExists(q.question.video);
+          expectAssetExists(q.question.audio);
+          expectAssetExists(q.answer.image);
+          expectAssetExists(q.answer.video);
+          expectAssetExists(q.answer.audio);
+
+          if (q.question.image != null) imageQuestionCount++;
+          if (q.question.video != null) videoQuestionCount++;
+          if (q.question.audio != null) audioQuestionCount++;
+
           countsByPoints[q.points] = (countsByPoints[q.points] ?? 0) + 1;
         }
 
@@ -47,5 +70,9 @@ void main() {
         }
       }
     }
+
+    expect(imageQuestionCount, greaterThanOrEqualTo(3));
+    expect(videoQuestionCount, greaterThanOrEqualTo(1));
+    expect(audioQuestionCount, greaterThanOrEqualTo(1));
   });
 }

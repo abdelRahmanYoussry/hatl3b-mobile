@@ -19,7 +19,7 @@
             {
               "id": "egypt_history_002",
               "points": 200,
-              "question": { "text": "في أي محافظة تقع أهرامات الجيزة وأبو الهول؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "في أي محافظة تقع أهرامات الجيزة وأبو الهول؟", "image": "media/q_pyramids.png", "video": null, "audio": null },
               "answer": { "text": "محافظة الجيزة", "image": null, "video": null, "audio": null }
             },
             {
@@ -541,7 +541,7 @@
             {
               "id": "space_008",
               "points": 400,
-              "question": { "text": "ما هو الكوكب الأشهر بحلقاته الواضحة المصنوعة من الجليد والصخور؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما هو الكوكب الأشهر بحلقاته الواضحة المصنوعة من الجليد والصخور؟", "image": "media/q_saturn.png", "video": null, "audio": null },
               "answer": { "text": "زحل", "image": null, "video": null, "audio": null }
             },
             {
@@ -745,7 +745,7 @@
             {
               "id": "olympics_001",
               "points": 200,
-              "question": { "text": "كم عدد الحلقات في شعار الألعاب الأولمبية؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "كم عدد الحلقات في شعار الألعاب الأولمبية؟", "image": "media/q_olympic_rings.png", "video": null, "audio": null },
               "answer": { "text": "5 حلقات", "image": null, "video": null, "audio": null }
             },
             {
@@ -849,7 +849,7 @@
             {
               "id": "cinema_005",
               "points": 400,
-              "question": { "text": "من هو المخرج المصري العالمي الذي أخرج فيلم الأرض وباب الحديد والمصير؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "من هو المخرج المصري العالمي الذي أخرج فيلم الأرض وباب الحديد والمصير؟", "image": null, "video": "media/q_sample_video.mp4", "audio": null },
               "answer": { "text": "يوسف شاهين", "image": null, "video": null, "audio": null }
             },
             {
@@ -965,7 +965,7 @@
             {
               "id": "music_011",
               "points": 600,
-              "question": { "text": "ما اسم الآلة الموسيقية الوترية التراثية المرتبطة بأغاني مدن القناة (بورسعيد والسويس والإسماعيلية)؟", "image": null, "video": null, "audio": null },
+              "question": { "text": "ما اسم الآلة الموسيقية الوترية التراثية المرتبطة بأغاني مدن القناة (بورسعيد والسويس والإسماعيلية)؟", "image": null, "video": null, "audio": "media/q_sample_audio.mp3" },
               "answer": { "text": "السمسمية", "image": null, "video": null, "audio": null }
             },
             {
