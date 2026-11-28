@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
 import '../../modules/game/engine/game_engine.dart';
+import '../../modules/games_store/repo/games_repo.dart';
+import '../../modules/games_store/repo/local_games_repo.dart';
 import '../app/app_bloc.dart';
 import '../cache/cache_helper.dart';
 import '../config/game_config.dart';
@@ -36,6 +38,9 @@ Future<void> initDI() async {
   // ---------- repos ----------
   di.registerLazySingleton<ContentRepo>(
     () => AssetContentRepo(loadAssetString: rootBundle.loadString),
+  );
+  di.registerLazySingleton<GamesRepo>(
+    () => LocalGamesRepo(cacheHelper: di()),
   );
 
   // ---------- blocs ----------
