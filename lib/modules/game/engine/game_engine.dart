@@ -6,6 +6,8 @@ import '../../content/models/content_bundle.dart';
 import '../models/game_models.dart';
 import 'answer_resolution.dart';
 import 'game_engine_exception.dart';
+import 'helpers/helper_registry.dart';
+import 'helpers/helper_strategy.dart';
 import 'question_picker.dart';
 
 /// Result of creating or replaying a game: the new [game] plus the IDs of all
@@ -27,13 +29,16 @@ class GameEngine {
   GameEngine({
     required this.config,
     this.questionPicker = const QuestionPicker(),
+    HelperRegistry? helperRegistry,
     DateTime Function()? clock,
     Random? random,
-  })  : _clock = clock ?? DateTime.now,
+  })  : helperRegistry = helperRegistry ?? HelperRegistry.defaults(),
+        _clock = clock ?? DateTime.now,
         _random = random ?? Random();
 
   final GameConfig config;
   final QuestionPicker questionPicker;
+  final HelperRegistry helperRegistry;
   final DateTime Function() _clock;
   final Random _random;
 
@@ -159,6 +164,60 @@ class GameEngine {
     return game.copyWith(
       updatedAt: _clock().toUtc(),
       currentRound: round.copyWith(activeQuestion: active),
+    );
+  }
+
+  /// Activates a helper for [actingTeam] on the currently open question.
+  ///
+  /// Rules enforced:
+  /// - Only while the game is in progress and a question is active.
+  /// - Only by the team whose turn it is.
+  /// - Helper must be enabled in [config], selected by the team, and unused.
+  Game activateHelper(
+    Game game, {
+    required TeamSide actingTeam,
+    required HelperId helperId,
+    HelperActivationInput input = const HelperActivationInput(),
+  }) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final active = round.activeQuestion;
+    if (active == null) {
+      throw const GameEngineException('Helpers can only be used on the question screen.');
+    }
+    if (actingTeam != round.currentTurn) {
+      throw const GameEngineException('Only the team whose turn it is can use a helper.');
+    }
+    if (!config.availableHelpers.contains(helperId)) {
+      throw GameEngineException('Helper "$helperId" is not enabled in GameConfig.');
+    }
+
+    final team = round.team(actingTeam);
+    if (!team.selectedHelpers.contains(helperId)) {
+      throw GameEngineException('Team ${actingTeam.name} did not select helper "$helperId".');
+    }
+    if (team.usedHelpers.contains(helperId)) {
+      throw GameEngineException('Helper "$helperId" was already used by team ${actingTeam.name}.');
+    }
+
+    final strategy = helperRegistry.strategyFor(helperId);
+    final updatedActive = strategy.apply(
+      activeQuestion: active,
+      round: round,
+      config: config,
+      input: input,
+    );
+
+    final updatedTeam = team.copyWith(usedHelpers: {...team.usedHelpers, helperId});
+    final updatedRound = round.copyWith(
+      teamA: actingTeam == TeamSide.a ? updatedTeam : round.teamA,
+      teamB: actingTeam == TeamSide.b ? updatedTeam : round.teamB,
+      activeQuestion: updatedActive,
+    );
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: updatedRound,
     );
   }
 
