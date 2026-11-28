@@ -12,7 +12,9 @@ import '../cache/cache_helper.dart';
 import '../config/game_config.dart';
 import '../navigation/nav_obs.dart';
 import '../remote/api_helper.dart';
+import '../repos/auth_repo.dart';
 import '../repos/lang_repo.dart';
+import '../repos/mock_auth_repo.dart';
 
 final di = GetIt.instance;
 
@@ -27,7 +29,10 @@ Future<void> initDI() async {
   di.registerSingleton(CacheHelper(prefs));
   di.registerSingleton(NavObs());
   di.registerSingleton(LangRepo(cacheHelper: di())..load());
-  di.registerSingleton(AppBloc(cacheHelper: di())..restoreSession());
+  di.registerLazySingleton<AuthRepo>(() => MockAuthRepo(cacheHelper: di()));
+  final appBloc = AppBloc(authRepo: di());
+  await appBloc.restoreSession();
+  di.registerSingleton(appBloc);
   di.registerLazySingleton<ApiHelper>(
     () => DioApiHelper(
       tokenProvider: () => di<AppBloc>().token,

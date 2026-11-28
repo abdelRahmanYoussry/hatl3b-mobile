@@ -1,8 +1,8 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../cache/cache_helper.dart';
-import '../constants/cache_keys.dart';
-import '../utils/data_utils.dart';
+import '../remote/failure.dart';
+import '../repos/auth_repo.dart';
 import 'app_state.dart';
 import 'user_model.dart';
 
@@ -11,25 +11,39 @@ export 'app_state.dart';
 /// Global session state (who is logged in). Registered as a singleton in DI,
 /// read anywhere with `di<AppBloc>()`.
 class AppBloc extends Cubit<AppState> {
-  AppBloc({required this.cacheHelper}) : super(const AppState());
+  AppBloc({required this.authRepo}) : super(const AppState());
 
-  final CacheHelper cacheHelper;
+  final AuthRepo authRepo;
 
   String? get token => state.user?.token;
 
-  /// Restores the cached user on app start.
-  void restoreSession() {
-    final user = validateJson(cacheHelper.get(CacheKeys.user), UserModel.fromJson);
-    if (user != null) emit(state.copyWith(user: user));
+  /// Restores the persisted user session on app start.
+  Future<void> restoreSession() async {
+    final result = await authRepo.getCurrentUser();
+    result.fold(
+      (_) {},
+      (user) {
+        if (user != null) emit(state.copyWith(user: user));
+      },
+    );
   }
 
-  Future<void> loggedIn(UserModel user) async {
-    await cacheHelper.put(CacheKeys.user, user.toJson());
-    emit(state.copyWith(user: user));
+  /// Signs in via [authRepo] and updates session state on success.
+  Future<Either<Failure, UserModel>> signIn({
+    required AuthProvider provider,
+    String? displayName,
+  }) async {
+    final result = await authRepo.signIn(provider: provider, displayName: displayName);
+    result.fold(
+      (_) {},
+      (user) => emit(state.copyWith(user: user)),
+    );
+    return result;
   }
 
+  /// Signs out and clears the persisted session.
   Future<void> loggedOut() async {
-    await cacheHelper.clear(CacheKeys.user);
+    await authRepo.signOut();
     emit(state.copyWith(clearUser: true));
   }
 }
