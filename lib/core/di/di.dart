@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/app_bloc.dart';
 import '../cache/cache_helper.dart';
+import '../config/game_config.dart';
 import '../navigation/nav_obs.dart';
 import '../remote/api_helper.dart';
 import '../repos/lang_repo.dart';
@@ -14,6 +15,7 @@ final di = GetIt.instance;
 /// - page blocs → factories (a fresh bloc each time a page opens)
 Future<void> initDI() async {
   // ---------- core ----------
+  di.registerSingleton<GameConfig>(const GameConfig());
   final prefs = await SharedPreferences.getInstance();
   di.registerSingleton(CacheHelper(prefs));
   di.registerSingleton(NavObs());
