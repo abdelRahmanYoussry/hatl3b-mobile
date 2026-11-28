@@ -1,0 +1,982 @@
+{
+  "sections": [
+    {
+      "id": "egypt",
+      "name": "مصر والمصريين",
+      "categories": [
+        {
+          "id": "egypt_history",
+          "name": "تاريخ مصر",
+          "image": "media/cat_egypt_history.png",
+          "description": "أسئلة عن التاريخ المصري القديم والحديث وأشهر الشخصيات والمعالم التاريخية.",
+          "questions": [
+            {
+              "id": "egypt_history_001",
+              "points": 200,
+              "question": { "text": "من هو الملك المصري الذي وحّد القطرين (مصر العليا والسفلى)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الملك مينا (نعرمر)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_002",
+              "points": 200,
+              "question": { "text": "في أي محافظة تقع أهرامات الجيزة وأبو الهول؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محافظة الجيزة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_003",
+              "points": 200,
+              "question": { "text": "في أي عام تم افتتاح قناة السويس للملاحة لأول مرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عام 1869", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_004",
+              "points": 200,
+              "question": { "text": "من هو القائد المسلم الذي فتح مصر عام 641 ميلادية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عمرو بن العاص", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_005",
+              "points": 400,
+              "question": { "text": "من هو المهندس المعماري الذي صمم الهرم المدرج بسقارة للملك زوسر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "إيمحوتب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_006",
+              "points": 400,
+              "question": { "text": "من هو العالم الفرنسي الذي فك رموز حجر رشيد عام 1822؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "جان فرانسوا شامبليون", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_007",
+              "points": 400,
+              "question": { "text": "من هو القائد الفاطمي الذي أسس مدينة القاهرة وبنى الجامع الأزهر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "جوهر الصقلي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_008",
+              "points": 400,
+              "question": { "text": "ما اسم القائد المصري الذي أسس أول بنك وطني مصري (بنك مصر) عام 1920؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "طلعت حرب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_009",
+              "points": 600,
+              "question": { "text": "من هو الملك المصري الذي طرد الهكسوس وأسس الأسرة الثامنة عشرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أحمس الأول", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_010",
+              "points": 600,
+              "question": { "text": "ما اسم المعركة التي انتصر فيها الملك رمسيس الثاني على الحيثيين ووقع بعدها أقدم معاهدة سلام؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "معركة قادش", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_011",
+              "points": 600,
+              "question": { "text": "من هو عالم الآثار البريطاني الذي اكتشف مقبرة توت عنخ آمون عام 1922؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "هوارد كارتر", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_history_012",
+              "points": 600,
+              "question": { "text": "في أي عام انتهى بناء السد العالي في أسوان وتم افتتاحه رسمياً؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عام 1971", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "egypt_geo",
+          "name": "جغرافيا مصر",
+          "image": "media/cat_egypt_geo.png",
+          "description": "محافظات مصر ومدنها وأنهارها وبحيراتها وجبالها من الإسكندرية لأسوان.",
+          "questions": [
+            {
+              "id": "egypt_geo_001",
+              "points": 200,
+              "question": { "text": "ما هي أكبر محافظة في مصر من حيث المساحة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محافظة الوادي الجديد", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_002",
+              "points": 200,
+              "question": { "text": "ما اسم البحيرة الصناعية الضخمة التي تكونت جنوب السد العالي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "بحيرة ناصر", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_003",
+              "points": 200,
+              "question": { "text": "ما هي المدينة المصرية التي تلقب بعروس البحر المتوسط؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الإسكندرية", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_004",
+              "points": 200,
+              "question": { "text": "ما هما الفرعان اللذان يتفرع إليهما نهر النيل عند الدلتا في مصر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "دمياط ورشيد", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_005",
+              "points": 400,
+              "question": { "text": "ما هي أعلى قمة جبلية في مصر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "جبل سانت كاترين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_006",
+              "points": 400,
+              "question": { "text": "ما هي عاصمة محافظة الدقهلية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "المنصورة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_007",
+              "points": 400,
+              "question": { "text": "في أي محافظة تقع واحة سيوة الشهيرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محافظة مطروح", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_008",
+              "points": 400,
+              "question": { "text": "كم يبلغ عدد محافظات جمهورية مصر العربية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "27 محافظة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_009",
+              "points": 600,
+              "question": { "text": "ما هي أدنى نقطة منخفضة عن سطح البحر في مصر وأفريقيا (تقع في الصحراء الغربية)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "منخفض القطارة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_010",
+              "points": 600,
+              "question": { "text": "ما هي عاصمة محافظة الغربية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "طنطا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_011",
+              "points": 600,
+              "question": { "text": "في أي محافظة تقع محمية وادي الريان وبحيرة قارون؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محافظة الفيوم", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_geo_012",
+              "points": 600,
+              "question": { "text": "ما هي المدينة المصرية التي تقع عند ملتقى خليج العقبة وخليج السويس في أقصى جنوب سيناء؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "شرم الشيخ", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "egypt_food",
+          "name": "أكل ومطبخ مصري",
+          "image": "media/cat_egypt_food.png",
+          "description": "أكلات شعبية وحلويات ومشروبات مصرية أصيلة من قلب السفرة المصرية.",
+          "questions": [
+            {
+              "id": "egypt_food_001",
+              "points": 200,
+              "question": { "text": "ما هي الأكلة المصرية الشعبية التي تتكون من أرز ومكرونة وعدس وحمص وصلصة وتقلية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الكشري", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_002",
+              "points": 200,
+              "question": { "text": "من أي بقوليات تُصنع الطعمية المصرية التقليدية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الفول المدشوش", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_003",
+              "points": 200,
+              "question": { "text": "ما هو المشروب الرمضاني الأحمر الشهير المصنوع من زهور مجففة ويُشرب بارداً أو ساخناً؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الكركديه", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_004",
+              "points": 200,
+              "question": { "text": "ما هي الحلوى المصرية الشهيرة المصنوعة من الرقاق أو الجلاش مع اللبن والمكسرات وتُخبز في الطاجن؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أم علي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_005",
+              "points": 400,
+              "question": { "text": "ما اسم الأكلة المصرية الشتوية المصنوعة من الفول المدشوش والخضرة وتُقدم باردة مع بصل مقلي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "البصارة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_006",
+              "points": 400,
+              "question": { "text": "بأي نوع من السمك يُصنع الفسيخ المصري التقليدي لشم النسيم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "سمك البوري", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_007",
+              "points": 400,
+              "question": { "text": "ما اسم المشروب الساخن الشعبي المصنوع من الحمص المسلوق والطماطم والليمون والكمون والشطة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "حمص الشام (الحلبسة)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_008",
+              "points": 400,
+              "question": { "text": "ما اسم العيش الصعيدي الدائري السميك الذي يُخمر بالشمس؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "العيش الشمسي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_009",
+              "points": 600,
+              "question": { "text": "ما اسم طبق الشوربة السيناوي والبدوي الشهير المصنوع من دقيق القمح المخبوز والمرق واللحم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الفتة البدوية (اللصيمة/المفروكة)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_010",
+              "points": 600,
+              "question": { "text": "ما هي الجبنة المصرية المعتقة الحارة التي تُحفظ في إناء فخاري (البلاص) مع الشرش والفلفل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الجبنة القديمة (المش)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_011",
+              "points": 600,
+              "question": { "text": "ما اسم الأكلة الصعيدية المصنوعة من البامية الناشفة المطحونة والمطبوخة بالمرق والثوم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الويكا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_food_012",
+              "points": 600,
+              "question": { "text": "ما اسم الحلوى المصرية المقرمشة المصنوعة من الدقيق والسمسم والحلبة وتُشتهر بها دمياط والموالد؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "المشبك", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "egypt_culture",
+          "name": "تراث وثقافة",
+          "image": "media/cat_egypt_culture.png",
+          "description": "أدب مصري وأمثال شعبية وفنون وتراث من حياة المصريين.",
+          "questions": [
+            {
+              "id": "egypt_culture_001",
+              "points": 200,
+              "question": { "text": "من هو الأديب المصري الحائز على جائزة نوبل في الأدب عام 1988؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "نجيب محفوظ", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_002",
+              "points": 200,
+              "question": { "text": "أكمل المثل الشعبي المصري: اللي يتلسع من الشوربة...", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ينفخ في الزبادي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_003",
+              "points": 200,
+              "question": { "text": "من هو الأديب المصري الملقب بعميد الأدب العربي وصاحب كتاب الأيام؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "طه حسين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_004",
+              "points": 200,
+              "question": { "text": "ما اسم العيد المصري الربيعي القديم الذي يُحتفل به بعد عيد القيامة مباشرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "شم النسيم", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_005",
+              "points": 400,
+              "question": { "text": "ما هي الروايات الثلاث التي تتكون منها ثلاثية نجيب محفوظ؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "بين القصرين، قصر الشوق، السكرية", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_006",
+              "points": 400,
+              "question": { "text": "من هو الشاعر المصري الملقب بأمير الشعراء؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أحمد شوقي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_007",
+              "points": 400,
+              "question": { "text": "ما اسم الفن الشعبي الصعيدي الذي يعتمد على المبارزة بالعصي على أنغام المزمار والطبل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "التحطيب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_008",
+              "points": 400,
+              "question": { "text": "أكمل المثل الشعبي المصري: يا واخد القرد على ماله...", "image": null, "video": null, "audio": null },
+              "answer": { "text": "يروح المال ويفضل القرد على حاله", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_009",
+              "points": 600,
+              "question": { "text": "من هو النحات المصري الذي أبدع تمثال نهضة مصر الشهير أمام جامعة القاهرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمود مختار", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_010",
+              "points": 600,
+              "question": { "text": "من هو الشاعر العامي المصري الذي كتب الليلة الكبيرة ورباعيات شهيرة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "صلاح جاهين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_011",
+              "points": 600,
+              "question": { "text": "ما اسم السوق التراثي الشهير في القاهرة الفاطمية الذي تأسس في القرن الرابع عشر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "خان الخليلي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "egypt_culture_012",
+              "points": 600,
+              "question": { "text": "من هو مؤسس صحيفة الأهرام المصرية عام 1875؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "سليم وبشارة تقلا", "image": null, "video": null, "audio": null }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "name": "معلومات عامة",
+      "categories": [
+        {
+          "id": "world_geo",
+          "name": "جغرافيا العالم",
+          "image": "media/cat_world_geo.png",
+          "description": "عواصم الدول والقارات والمحيطات وأطول الأنهار حول العالم.",
+          "questions": [
+            {
+              "id": "world_geo_001",
+              "points": 200,
+              "question": { "text": "ما هي أكبر قارة في العالم من حيث المساحة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "قارة آسيا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_002",
+              "points": 200,
+              "question": { "text": "ما هي عاصمة اليابان؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "طوكيو", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_003",
+              "points": 200,
+              "question": { "text": "ما هو أكبر محيط على كوكب الأرض؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "المحيط الهادئ", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_004",
+              "points": 200,
+              "question": { "text": "في أي قارة تقع دولة البرازيل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أمريكا الجنوبية", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_005",
+              "points": 400,
+              "question": { "text": "ما هي عاصمة أستراليا؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "كانبرا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_006",
+              "points": 400,
+              "question": { "text": "ما اسم المضيق الذي يفصل بين قارتي أفريقيا وأوروبا عند المغرب وإسبانيا؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "مضيق جبل طارق", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_007",
+              "points": 400,
+              "question": { "text": "ما هي أصغر دولة في العالم من حيث المساحة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "دولة الفاتيكان", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_008",
+              "points": 400,
+              "question": { "text": "ما اسم السلسلة الجبلية التي تضم قمة إيفرست؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "جبال الهيمالايا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_009",
+              "points": 600,
+              "question": { "text": "ما هي عاصمة كندا؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أوتاوا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_010",
+              "points": 600,
+              "question": { "text": "ما هي أكبر جزيرة في العالم غير القارات؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "جزيرة جرينلاند", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_011",
+              "points": 600,
+              "question": { "text": "ما هو البحر الداخلي الذي يُعد أكبر مسطح مائي مغلق في العالم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "بحر قزوين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "world_geo_012",
+              "points": 600,
+              "question": { "text": "ما هي الدولة التي تمتلك أطول خط ساحلي في العالم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "كندا", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "علوم وطبيعة",
+          "image": "media/cat_science.png",
+          "description": "معلومات علمية ممتعة في الفيزياء والكيمياء والأحياء والطبيعة.",
+          "questions": [
+            {
+              "id": "science_001",
+              "points": 200,
+              "question": { "text": "ما هو الرمز الكيميائي للماء؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "H2O", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_002",
+              "points": 200,
+              "question": { "text": "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "النيتروجين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_003",
+              "points": 200,
+              "question": { "text": "كم عدد حجرات قلب الإنسان؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "4 حجرات", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_004",
+              "points": 200,
+              "question": { "text": "ما هو المعدن الوحيد السائل في درجة حرارة الغرفة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الزئبق", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_005",
+              "points": 400,
+              "question": { "text": "ما هو أكبر عضو في جسم الإنسان؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الجلد", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_006",
+              "points": 400,
+              "question": { "text": "ما هي وحدة قياس المقاومة الكهربائية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الأوم", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_007",
+              "points": 400,
+              "question": { "text": "ما اسم العملية التي تصنع بها النباتات غذاءها باستخدام ضوء الشمس؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "البناء الضوئي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_008",
+              "points": 400,
+              "question": { "text": "كم عدد عظام جسم الإنسان البالغ؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "206 عظمة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_009",
+              "points": 600,
+              "question": { "text": "ما هو أصلب معدن طبيعي معروف على مقياس موس؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الألماس", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_010",
+              "points": 600,
+              "question": { "text": "ما هو الرمز الكيميائي لعنصر الذهب في الجدول الدوري؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "Au", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_011",
+              "points": 600,
+              "question": { "text": "ما اسم الفيتامين الذي ينتجه جسم الإنسان عند التعرض لأشعة الشمس؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "فيتامين د (D)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "science_012",
+              "points": 600,
+              "question": { "text": "ما هي فصيلة الدم التي تُعرف بالمانح العام لخلايا الدم الحمراء؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "O سالب (O-)", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "space",
+          "name": "الفضاء والفلك",
+          "image": "media/cat_space.png",
+          "description": "رحلة بين الكواكب والنجوم والمجرات واستكشاف الفضاء.",
+          "questions": [
+            {
+              "id": "space_001",
+              "points": 200,
+              "question": { "text": "ما هو أقرب كوكب إلى الشمس في المجموعة الشمسية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عطارد", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_002",
+              "points": 200,
+              "question": { "text": "أي كوكب يُعرف بالكوكب الأحمر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "المريخ", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_003",
+              "points": 200,
+              "question": { "text": "ما هو أكبر كوكب في المجموعة الشمسية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "المشتري", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_004",
+              "points": 200,
+              "question": { "text": "ما اسم المجرة التي تقع فيها المجموعة الشمسية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "درب التبانة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_005",
+              "points": 400,
+              "question": { "text": "من هو أول إنسان سار على سطح القمر عام 1969؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "نيل أرمسترونج", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_006",
+              "points": 400,
+              "question": { "text": "ما هو أسخن كوكب في المجموعة الشمسية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الزهرة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_007",
+              "points": 400,
+              "question": { "text": "كم يستغرق ضوء الشمس تقريباً للوصول إلى الأرض؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "حوالي 8 دقائق", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_008",
+              "points": 400,
+              "question": { "text": "ما هو الكوكب الأشهر بحلقاته الواضحة المصنوعة من الجليد والصخور؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "زحل", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_009",
+              "points": 600,
+              "question": { "text": "من هو أول رائد فضاء في التاريخ يدور حول الأرض عام 1961؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "يوري جاجارين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_010",
+              "points": 600,
+              "question": { "text": "ما اسم أكبر قمر تابع لكوكب زحل؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "تيتان", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_011",
+              "points": 600,
+              "question": { "text": "ما اسم أقرب مجرة حلزونية كبرى إلى درب التبانة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أندروميدا (المرأة المسلسلة)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "space_012",
+              "points": 600,
+              "question": { "text": "ما اسم التلسكوب الفضائي العملاق الذي أطلقته ناسا في ديسمبر 2021؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "تلسكوب جيمس ويب", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "inventions",
+          "name": "اختراعات وعلماء",
+          "image": "media/cat_inventions.png",
+          "description": "مخترعون وعلماء عرب وعالميون واكتشافات غيرت شكل الحياة.",
+          "questions": [
+            {
+              "id": "inventions_001",
+              "points": 200,
+              "question": { "text": "من هو العالم المصري الذي فاز بجائزة نوبل في الكيمياء عام 1999 لاكتشافه الفيمتو ثانية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أحمد زويل", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_002",
+              "points": 200,
+              "question": { "text": "من هو المخترع الشهير المرتبط باختراع الهاتف عام 1876؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ألكسندر جراهام بيل", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_003",
+              "points": 200,
+              "question": { "text": "من هو جراح القلب المصري العالمي الذي أسس مركز أسوان للقلب؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "مجدي يعقوب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_004",
+              "points": 200,
+              "question": { "text": "من هما الأخوان اللذان قاما بأول رحلة طيران ناجحة بطائرة ذات محرك عام 1903؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الأخوان رايت (أورفيل وويلبر)", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_005",
+              "points": 400,
+              "question": { "text": "من هو العالم الذي اكتشف البنسلين عام 1928؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ألكسندر فليمنج", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_006",
+              "points": 400,
+              "question": { "text": "من هو العالم العربي الملقب بمؤسس علم البصريات وصاحب كتاب المناظر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الحسن بن الهيثم", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_007",
+              "points": 400,
+              "question": { "text": "من هو العالم الذي اخترع شبكة الويب العالمية (WWW) عام 1989؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "تيم بيرنرز لي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_008",
+              "points": 400,
+              "question": { "text": "من هو المخترع الألماني الذي طور المطبعة ذات الحروف المتحركة في أوروبا؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "يوهانس جوتنبرج", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_009",
+              "points": 600,
+              "question": { "text": "من هي العالمة الأولى التي فازت بجائزة نوبل مرتين في مجالين علميين مختلفين (الفيزياء والكيمياء)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ماري كوري", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_010",
+              "points": 600,
+              "question": { "text": "من هو عالم الرياضيات المسلم الذي أُشتق اسم الخوارزميات من اسمه؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد بن موسى الخوارزمي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_011",
+              "points": 600,
+              "question": { "text": "من هو العالم الفيزيائي الذي اكتشف الأشعة السينية (X-rays) عام 1895؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "فيلهلم رونتجن", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "inventions_012",
+              "points": 600,
+              "question": { "text": "من هي عالمة الذرة المصرية الرائدة التي أطلقت أول مؤتمر للذرة من أجل السلام؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "سميرة موسى", "image": null, "video": null, "audio": null }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entertainment",
+      "name": "رياضة وفن",
+      "categories": [
+        {
+          "id": "football",
+          "name": "كرة القدم",
+          "image": "media/cat_football.png",
+          "description": "الكرة المصرية والأفريقية والعالمية وبطولات كأس العالم.",
+          "questions": [
+            {
+              "id": "football_001",
+              "points": 200,
+              "question": { "text": "كم مرة فاز منتخب مصر ببطولة كأس الأمم الأفريقية (الرقم القياسي)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "7 مرات", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_002",
+              "points": 200,
+              "question": { "text": "ما هو النادي الإنجليزي الذي سجل معه محمد صلاح أكثر من 200 هدف؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ليفربول", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_003",
+              "points": 200,
+              "question": { "text": "أي منتخب فاز ببطولة كأس العالم 2022 في قطر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "منتخب الأرجنتين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_004",
+              "points": 200,
+              "question": { "text": "كم عدد لاعبي الفريق الواحد داخل الملعب في بداية مباراة كرة القدم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "11 لاعباً", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_005",
+              "points": 400,
+              "question": { "text": "من هو المدرب الذي قاد منتخب مصر للفوز بثلاث بطولات متتالية لكأس الأمم الأفريقية (2006 و2008 و2010)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "حسن شحاتة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_006",
+              "points": 400,
+              "question": { "text": "ما هي أول دولة أفريقية وعربية شاركت في كأس العالم عام 1934؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "مصر", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_007",
+              "points": 400,
+              "question": { "text": "أي دولة استضافت أول بطولة كأس عالم لكرة القدم عام 1930 وفازت بها؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أوروجواي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_008",
+              "points": 400,
+              "question": { "text": "من هو الهداف التاريخي لمنتخب مصر في كرة القدم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "حسام حسن", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_009",
+              "points": 600,
+              "question": { "text": "من هو اللاعب المصري الذي سجل هدف مصر الوحيد في كأس العالم 1990 أمام هولندا؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "مجدي عبد الغني", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_010",
+              "points": 600,
+              "question": { "text": "من هو اللاعب الذي سجل هدف فوز مصر على الكاميرون في نهائي أمم أفريقيا 2008؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد أبو تريكة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_011",
+              "points": 600,
+              "question": { "text": "من هو الهداف التاريخي لبطولة كأس العالم لكرة القدم برصيد 16 هدفاً؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ميروسلاف كلوزه", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "football_012",
+              "points": 600,
+              "question": { "text": "في أي عام تأسس النادي الأهلي المصري؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عام 1907", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "olympics",
+          "name": "رياضات متنوعة",
+          "image": "media/cat_olympics.png",
+          "description": "الأولمبياد والإسكواش والتنس وكرة اليد وألعاب القوى.",
+          "questions": [
+            {
+              "id": "olympics_001",
+              "points": 200,
+              "question": { "text": "كم عدد الحلقات في شعار الألعاب الأولمبية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "5 حلقات", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_002",
+              "points": 200,
+              "question": { "text": "ما هي الرياضة الفردية التي تسيطر مصر على تصنيفها العالمي رجالاً وسيدات منذ سنوات؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "الإسكواش", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_003",
+              "points": 200,
+              "question": { "text": "كم عدد لاعبي الفريق الواحد في ملعب كرة السلة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "5 لاعبين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_004",
+              "points": 200,
+              "question": { "text": "في أي مدينة أُقيمت دورة الألعاب الأولمبية الصيفية عام 2024؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "باريس", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_005",
+              "points": 400,
+              "question": { "text": "من هو بطل المصارعة المصري الذي فاز بذهبية أولمبياد أثينا 2004 وفضية لندن 2012؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "كرم جابر", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_006",
+              "points": 400,
+              "question": { "text": "ما هي مسافة سباق الماراثون الأولمبي بالكيلومترات (بالتقريب)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "42.195 كيلومتر", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_007",
+              "points": 400,
+              "question": { "text": "ما اسم البطلة المصرية التي أحرزت ذهبية الكاراتيه في أولمبياد طوكيو 2020؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "فريال أشرف", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_008",
+              "points": 400,
+              "question": { "text": "ما اسم بطل الخماسي الحديث المصري الذي فاز بذهبية أولمبياد باريس 2024؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أحمد الجندي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_009",
+              "points": 600,
+              "question": { "text": "ما هي البطولة الكبرى الوحيدة في التنس (جراند سلام) التي تُلعب على ملاعب عشبية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "ويمبلدون", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_010",
+              "points": 600,
+              "question": { "text": "كم عدد لاعبي الفريق الواحد داخل الملعب في كرة اليد (شاملاً حارس المرمى)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "7 لاعبين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_011",
+              "points": 600,
+              "question": { "text": "من هو العداء الجامايكي صاحب الرقم القياسي العالمي في سباق 100 متر (9.58 ثانية)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "يوسين بولت", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "olympics_012",
+              "points": 600,
+              "question": { "text": "في أي عام فازت مصر بأول ميدالياتها الذهبية الأولمبية في أمستردام؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عام 1928", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "cinema",
+          "name": "سينما ومسرح",
+          "image": "media/cat_cinema.png",
+          "description": "أشهر أفلام ومسرحيات ونجوم السينما المصرية عبر الأجيال.",
+          "questions": [
+            {
+              "id": "cinema_001",
+              "points": 200,
+              "question": { "text": "من هو الفنان المصري الملقب بالزعيم؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عادل إمام", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_002",
+              "points": 200,
+              "question": { "text": "من هي الفنانة المصرية الملقبة بسيدة الشاشة العربية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "فاتن حمامة", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_003",
+              "points": 200,
+              "question": { "text": "في أي مسرحية شهيرة ظهرت شخصية بهجت الأباصيري ومرسي الزناتي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "مدرسة المشاغبين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_004",
+              "points": 200,
+              "question": { "text": "من هو بطل سلسلة أفلام اللمبي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد سعد", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_005",
+              "points": 400,
+              "question": { "text": "من هو المخرج المصري العالمي الذي أخرج فيلم الأرض وباب الحديد والمصير؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "يوسف شاهين", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_006",
+              "points": 400,
+              "question": { "text": "من هو بطل فيلم الكيت كات الشهير بدور الشيخ حسني؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمود عبد العزيز", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_007",
+              "points": 400,
+              "question": { "text": "ما اسم الفيلم الكوميدي الذي قدم فيه أحمد حلمي شخصية رضا الوديع؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "كده رضا", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_008",
+              "points": 400,
+              "question": { "text": "من هو الممثل المصري العالمي الذي شارك في فيلم لورانس العرب ودكتور زيفاجو؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عمر الشريف", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_009",
+              "points": 600,
+              "question": { "text": "من هو المخرج الذي أخرج فيلم المومياء (يوم أن تحصى السنين) عام 1969؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "شادي عبد السلام", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_010",
+              "points": 600,
+              "question": { "text": "من هو الفنان الذي جسد شخصية رمضان مبروك أبو العلمين حمودة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد هنيدي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_011",
+              "points": 600,
+              "question": { "text": "ما اسم أول فيلم مصري روائي طويل صامت عُرض عام 1927 من إنتاج عزيزة أمير؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "فيلم ليلى", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "cinema_012",
+              "points": 600,
+              "question": { "text": "من هو بطل فيلم ناصر 56 وأيام السادات؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أحمد زكي", "image": null, "video": null, "audio": null }
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "name": "موسيقى وأغاني",
+          "image": "media/cat_music.png",
+          "description": "نجوم الطرب المصري والعربي والملحنون والآلات الموسيقية.",
+          "questions": [
+            {
+              "id": "music_001",
+              "points": 200,
+              "question": { "text": "من هي المطربة المصرية الملقبة بكوكب الشرق؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "أم كلثوم", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_002",
+              "points": 200,
+              "question": { "text": "من هو المطرب المصري الملقب بالعندليب الأسمر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عبد الحليم حافظ", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_003",
+              "points": 200,
+              "question": { "text": "من هو المطرب المصري الملقب بالهضبة؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عمرو دياب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_004",
+              "points": 200,
+              "question": { "text": "ما هو النشيد الوطني لجمهورية مصر العربية؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "بلادي بلادي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_005",
+              "points": 400,
+              "question": { "text": "من هو الموسيقار المصري الذي لحن النشيد الوطني بلادي بلادي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "سيد درويش", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_006",
+              "points": 400,
+              "question": { "text": "من هو المطرب المصري الملقب بالكينج؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد منير", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_007",
+              "points": 400,
+              "question": { "text": "من هو الموسيقار المصري الملقب بموسيقار الأجيال؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "محمد عبد الوهاب", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_008",
+              "points": 400,
+              "question": { "text": "من هو المؤلف الموسيقي المصري الشهير بموسيقى الأفلام مثل قضية عم أحمد وزائر الفجر؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "عمر خيرت", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_009",
+              "points": 600,
+              "question": { "text": "من هو الملحن المصري الذي لحن لأم كلثوم رائعة سيرة الحب وفات الميعاد؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "بليغ حمدي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_010",
+              "points": 600,
+              "question": { "text": "من هو الموسيقار الذي لحن لأم كلثوم قصيدة الأطلال؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "رياض السنباطي", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_011",
+              "points": 600,
+              "question": { "text": "ما اسم الآلة الموسيقية الوترية التراثية المرتبطة بأغاني مدن القناة (بورسعيد والسويس والإسماعيلية)؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "السمسمية", "image": null, "video": null, "audio": null }
+            },
+            {
+              "id": "music_012",
+              "points": 600,
+              "question": { "text": "كم عدد الأوتار المزدوجة عادةً في آلة العود الشرقي القياسي؟", "image": null, "video": null, "audio": null },
+              "answer": { "text": "5 أو 6 أوتار مزدوجة (11 أو 12 وتراً)", "image": null, "video": null, "audio": null }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
