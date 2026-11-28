@@ -13,10 +13,34 @@ class LocEn extends Loc {
   String get app_name => 'Hatl3ab';
 
   @override
+  String get home_tagline => 'Party trivia with your friends';
+
+  @override
   String get language => 'العربية';
 
   @override
   String get start_playing => 'Start playing';
+
+  @override
+  String get new_game => 'New game';
+
+  @override
+  String get my_games => 'My games';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get sign_in => 'Sign in';
+
+  @override
+  String get log_out => 'Log out';
+
+  @override
+  String get guest_label => 'Guest';
+
+  @override
+  String get coming_soon => 'Coming soon';
 
   @override
   String get categories => 'Categories';

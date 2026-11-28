@@ -103,6 +103,12 @@ abstract class Loc {
   /// **'Hatl3ab'**
   String get app_name;
 
+  /// No description provided for @home_tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Party trivia with your friends'**
+  String get home_tagline;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -114,6 +120,48 @@ abstract class Loc {
   /// In en, this message translates to:
   /// **'Start playing'**
   String get start_playing;
+
+  /// No description provided for @new_game.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get new_game;
+
+  /// No description provided for @my_games.
+  ///
+  /// In en, this message translates to:
+  /// **'My games'**
+  String get my_games;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get sign_in;
+
+  /// No description provided for @log_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get log_out;
+
+  /// No description provided for @guest_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get guest_label;
+
+  /// No description provided for @coming_soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get coming_soon;
 
   /// No description provided for @categories.
   ///

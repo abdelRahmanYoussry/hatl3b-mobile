@@ -13,10 +13,34 @@ class LocAr extends Loc {
   String get app_name => 'هتلعب';
 
   @override
+  String get home_tagline => 'تحدّي المعلومات مع صحابك';
+
+  @override
   String get language => 'English';
 
   @override
   String get start_playing => 'يلا نلعب';
+
+  @override
+  String get new_game => 'لعبة جديدة';
+
+  @override
+  String get my_games => 'ألعابي';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get sign_in => 'تسجيل الدخول';
+
+  @override
+  String get log_out => 'تسجيل الخروج';
+
+  @override
+  String get guest_label => 'ضيف';
+
+  @override
+  String get coming_soon => 'قريباً';
 
   @override
   String get categories => 'الفئات';
