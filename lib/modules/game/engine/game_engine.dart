@@ -235,39 +235,67 @@ class GameEngine {
     var deltaB = 0;
     TeamSide? awardedTo;
 
-    switch (game.scoringMode) {
-      case ScoringMode.currentTeamOnly:
-        switch (resolution) {
-          case CorrectAnswer():
-            awardedTo = active.answeringTeam;
-            if (active.answeringTeam == TeamSide.a) {
-              deltaA = active.points;
-            } else {
-              deltaB = active.points;
-            }
-          case WrongAnswer():
-            awardedTo = null;
-          case AwardToTeam() || NoWinner():
+    if (active.isBouncedBack) {
+      // On bounceBack, the opposing team (`active.answeringTeam`) answers in BOTH modes:
+      // correct -> they gain points; wrong / nobody -> they lose points.
+      final judgedTeam = active.answeringTeam;
+      final bool judgedCorrect;
+      switch (resolution) {
+        case CorrectAnswer():
+          judgedCorrect = true;
+        case WrongAnswer() || NoWinner():
+          judgedCorrect = false;
+        case AwardToTeam(:final team):
+          if (team != judgedTeam) {
             throw const GameEngineException(
-              'ScoringMode.currentTeamOnly requires CorrectAnswer or WrongAnswer.',
+              'When bounceBack is active, only the bounced-to team can be awarded points.',
             );
-        }
-      case ScoringMode.anyTeam:
-        switch (resolution) {
-          case AwardToTeam(:final team):
-            awardedTo = team;
-            if (team == TeamSide.a) {
-              deltaA = active.points;
-            } else {
-              deltaB = active.points;
-            }
-          case NoWinner():
-            awardedTo = null;
-          case CorrectAnswer() || WrongAnswer():
-            throw const GameEngineException(
-              'ScoringMode.anyTeam requires AwardToTeam or NoWinner.',
-            );
-        }
+          }
+          judgedCorrect = true;
+      }
+
+      final signedPoints = judgedCorrect ? active.points : -active.points;
+      awardedTo = judgedCorrect ? judgedTeam : null;
+      if (judgedTeam == TeamSide.a) {
+        deltaA = signedPoints;
+      } else {
+        deltaB = signedPoints;
+      }
+    } else {
+      switch (game.scoringMode) {
+        case ScoringMode.currentTeamOnly:
+          switch (resolution) {
+            case CorrectAnswer():
+              awardedTo = active.answeringTeam;
+              if (active.answeringTeam == TeamSide.a) {
+                deltaA = active.points;
+              } else {
+                deltaB = active.points;
+              }
+            case WrongAnswer():
+              awardedTo = null;
+            case AwardToTeam() || NoWinner():
+              throw const GameEngineException(
+                'ScoringMode.currentTeamOnly requires CorrectAnswer or WrongAnswer.',
+              );
+          }
+        case ScoringMode.anyTeam:
+          switch (resolution) {
+            case AwardToTeam(:final team):
+              awardedTo = team;
+              if (team == TeamSide.a) {
+                deltaA = active.points;
+              } else {
+                deltaB = active.points;
+              }
+            case NoWinner():
+              awardedTo = null;
+            case CorrectAnswer() || WrongAnswer():
+              throw const GameEngineException(
+                'ScoringMode.anyTeam requires AwardToTeam or NoWinner.',
+              );
+          }
+      }
     }
 
     final updatedTeamA = _applyScoreDelta(round.teamA, deltaA);

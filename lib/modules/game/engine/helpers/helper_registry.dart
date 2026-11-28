@@ -1,6 +1,7 @@
 import '../../../../core/config/game_config.dart';
 import '../game_engine_exception.dart';
 import 'bench_player_helper.dart';
+import 'bounce_back_helper.dart';
 import 'call_friend_helper.dart';
 import 'helper_strategy.dart';
 import 'two_answers_helper.dart';
@@ -16,6 +17,7 @@ class HelperRegistry {
         CallFriendHelper(),
         TwoAnswersHelper(),
         BenchPlayerHelper(),
+        BounceBackHelper(),
       ]);
 
   final Map<HelperId, HelperStrategy> _strategies;
