@@ -1,16 +1,42 @@
-# hatl3ab
+# Hatl3ab (هتلعب)
 
-A new Flutter project.
+Offline Arabic-first party trivia mobile game (Android & iOS).
 
-## Getting Started
+## Content Pipeline (`tool/excel_to_json`)
 
-This project is a starting point for a Flutter application.
+Game questions live in `assets/content/content.json` with offline media files under `assets/content/media/`.
+You can author questions in Excel (`.xlsx`) and convert them to `content.json` using the Python script in `tool/excel_to_json/`.
 
-A few resources to get you started if this is your first Flutter project:
+### 1. Install dependency
+```bash
+pip install -r tool/excel_to_json/requirements.txt
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### 2. Required Excel columns (row 1)
+| Column | Required | Notes |
+|---|---|---|
+| `section` | Yes | Section display name (e.g. `مصر والمصريين`) |
+| `category` | Yes | Category display name (e.g. `تاريخ مصر`) |
+| `category_image` | Yes (first row of category) | Relative path under `assets/content/` (e.g. `media/cat_egypt_history.png`) |
+| `category_description` | Yes (first row of category) | Short description shown in the `(i)` sheet |
+| `points` | Yes | `200`, `400`, or `600` |
+| `question_text` | Yes | Question prompt text |
+| `question_image` | No | Optional image path under `assets/content/` |
+| `question_video` | No | Optional video path under `assets/content/` |
+| `question_audio` | No | Optional audio path under `assets/content/` |
+| `answer_text` | Yes | Short answer text |
+| `answer_image` | No | Optional answer image path |
+| `answer_video` | No | Optional answer video path |
+| `answer_audio` | No | Optional answer audio path |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+*(Optional columns `section_id`, `category_id`, `question_id` are also supported if you want explicit IDs.)*
+
+### 3. Generate a starter Excel template
+```bash
+python tool/excel_to_json/excel_to_json.py --template questions_template.xlsx
+```
+
+### 4. Convert `.xlsx` to `assets/content/content.json`
+```bash
+python tool/excel_to_json/excel_to_json.py questions.xlsx -o assets/content/content.json --check-media assets/content
+```
