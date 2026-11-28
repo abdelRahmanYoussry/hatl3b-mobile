@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../modules/create_game/bloc/create_game_cubit.dart';
+import '../../modules/create_game/create_game_page.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
@@ -18,6 +21,7 @@ import 'nav_obs.dart';
 enum Nav {
   splash,
   home,
+  createGame,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -85,7 +89,12 @@ extension NavX on Nav {
       case Nav.splash:
         return const SplashPage();
       case Nav.home:
-        return const HomePage();
+        return HomePage(onNewGame: () => Nav.createGame.push(context));
+      case Nav.createGame:
+        return BlocProvider(
+          create: (_) => di<CreateGameCubit>()..load(),
+          child: const CreateGamePage(),
+        );
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
           return AppAlertDialog(title: args.title, message: args.message);

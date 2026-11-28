@@ -216,6 +216,264 @@ abstract class Loc {
   /// In en, this message translates to:
   /// **'Unexpected error, try again'**
   String get error_unknown;
+
+  /// No description provided for @create_game_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game'**
+  String get create_game_title;
+
+  /// No description provided for @pick_categories_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick categories'**
+  String get pick_categories_title;
+
+  /// No description provided for @pick_categories_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{perTeam} for your team, {perTeam} for the other team ({total} total)'**
+  String pick_categories_subtitle(int perTeam, int total);
+
+  /// No description provided for @search_categories_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories...'**
+  String get search_categories_hint;
+
+  /// No description provided for @random_fill.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get random_fill;
+
+  /// No description provided for @selected_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {selected}/{total}'**
+  String selected_count(int selected, int total);
+
+  /// No description provided for @games_left_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String games_left_badge(int count);
+
+  /// No description provided for @no_games_left.
+  ///
+  /// In en, this message translates to:
+  /// **'0 left'**
+  String get no_games_left;
+
+  /// No description provided for @no_matching_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching categories'**
+  String get no_matching_categories;
+
+  /// No description provided for @category_info_title.
+  ///
+  /// In en, this message translates to:
+  /// **'About category'**
+  String get category_info_title;
+
+  /// No description provided for @game_and_teams_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Game & teams'**
+  String get game_and_teams_title;
+
+  /// No description provided for @game_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Game name'**
+  String get game_name_label;
+
+  /// No description provided for @game_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Friday Night'**
+  String get game_name_hint;
+
+  /// No description provided for @team_a_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Team 1'**
+  String get team_a_label;
+
+  /// No description provided for @team_b_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Team 2'**
+  String get team_b_label;
+
+  /// No description provided for @required_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required_field;
+
+  /// No description provided for @helpers_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpers'**
+  String get helpers_section_title;
+
+  /// No description provided for @helpers_pick_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick {count} of {total} per team'**
+  String helpers_pick_hint(int count, int total);
+
+  /// No description provided for @helper_call_friend_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Call a friend'**
+  String get helper_call_friend_name;
+
+  /// No description provided for @helper_call_friend_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s countdown to call a friend'**
+  String helper_call_friend_desc(int seconds);
+
+  /// No description provided for @helper_two_answers_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Two answers'**
+  String get helper_two_answers_name;
+
+  /// No description provided for @helper_two_answers_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Team gets two answer attempts'**
+  String get helper_two_answers_desc;
+
+  /// No description provided for @helper_bench_player_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench a player'**
+  String get helper_bench_player_name;
+
+  /// No description provided for @helper_bench_player_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit out one opposing player this question'**
+  String get helper_bench_player_desc;
+
+  /// No description provided for @helper_bounce_back_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce back'**
+  String get helper_bounce_back_name;
+
+  /// No description provided for @helper_bounce_back_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question to the other team (win or lose points)'**
+  String get helper_bounce_back_desc;
+
+  /// No description provided for @timer_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Question timer'**
+  String get timer_section_title;
+
+  /// No description provided for @timer_seconds_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String timer_seconds_label(int seconds);
+
+  /// No description provided for @timer_no_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get timer_no_limit;
+
+  /// No description provided for @split_teams_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Split the teams for me'**
+  String get split_teams_title;
+
+  /// No description provided for @split_teams_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — randomly assign players to both teams'**
+  String get split_teams_subtitle;
+
+  /// No description provided for @players_count_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Players count'**
+  String get players_count_label;
+
+  /// No description provided for @player_n_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Player {number} name'**
+  String player_n_hint(int number);
+
+  /// No description provided for @split_now_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split_now_button;
+
+  /// No description provided for @split_result_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Team assignments'**
+  String get split_result_title;
+
+  /// No description provided for @split_need_more_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 2 names to split'**
+  String get split_need_more_players;
+
+  /// No description provided for @start_game_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get start_game_button;
+
+  /// No description provided for @login_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start'**
+  String get login_sheet_title;
+
+  /// No description provided for @login_sheet_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick offline sign-in to keep your games saved locally'**
+  String get login_sheet_subtitle;
+
+  /// No description provided for @login_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get login_google;
+
+  /// No description provided for @login_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get login_apple;
+
+  /// No description provided for @login_continue_guest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get login_continue_guest;
+
+  /// No description provided for @board_placeholder_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Game board'**
+  String get board_placeholder_title;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {

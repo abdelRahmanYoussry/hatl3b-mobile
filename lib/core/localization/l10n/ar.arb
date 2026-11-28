@@ -19,5 +19,86 @@
   "error_network": "اتأكد من الإنترنت وحاول تاني",
   "error_server": "حصلت مشكلة عندنا، حاول تاني",
   "error_unauthorized": "انتهت الجلسة، سجل دخول تاني",
-  "error_unknown": "حصل خطأ غير متوقع، حاول تاني"
+  "error_unknown": "حصل خطأ غير متوقع، حاول تاني",
+  "create_game_title": "إنشاء لعبة جديدة",
+  "pick_categories_title": "اختار الفئات",
+  "pick_categories_subtitle": "{perTeam} لفريقك و{perTeam} للفريق التاني ({total} فئات)",
+  "@pick_categories_subtitle": {
+    "placeholders": {
+      "perTeam": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "search_categories_hint": "ابحث باسم الفئة...",
+  "random_fill": "عشوائي",
+  "selected_count": "المختار {selected}/{total}",
+  "@selected_count": {
+    "placeholders": {
+      "selected": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "games_left_badge": "فاضل {count}",
+  "@games_left_badge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "no_games_left": "خلصت",
+  "no_matching_categories": "مفيش فئات مطابقة للبحث",
+  "category_info_title": "عن الفئة",
+  "game_and_teams_title": "اسم اللعبة والفرق",
+  "game_name_label": "اسم اللعبة",
+  "game_name_hint": "مثلاً: سهرة الخميس",
+  "team_a_label": "الفريق الأول",
+  "team_b_label": "الفريق الثاني",
+  "required_field": "مطلوب",
+  "helpers_section_title": "وسائل المساعدة",
+  "helpers_pick_hint": "اختار {count} من {total} لكل فريق",
+  "@helpers_pick_hint": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "helper_call_friend_name": "كلّم صاحبك",
+  "helper_call_friend_desc": "عدّاد {seconds} ثانية للتواصل مع صديق",
+  "@helper_call_friend_desc": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "helper_two_answers_name": "إجابتين",
+  "helper_two_answers_desc": "الفريق يحاول إجابتين على نفس السؤال",
+  "helper_bench_player_name": "اقعد على جنب",
+  "helper_bench_player_desc": "استبعاد لاعب من الفريق التاني في السؤال ده",
+  "helper_bounce_back_name": "ردّها عليهم",
+  "helper_bounce_back_desc": "حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)",
+  "timer_section_title": "وقت السؤال",
+  "timer_seconds_label": "{seconds} ث",
+  "@timer_seconds_label": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "timer_no_limit": "بدون وقت",
+  "split_teams_title": "قسّملي الفرق",
+  "split_teams_subtitle": "اختياري — وزّع اللاعبين عشوائياً على الفريقين",
+  "players_count_label": "عدد اللاعبين",
+  "player_n_hint": "اسم اللاعب {number}",
+  "@player_n_hint": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "split_now_button": "قسّم",
+  "split_result_title": "توزيعة الفرق",
+  "split_need_more_players": "اكتب اسمين على الأقل عشان نقسّم الفرق",
+  "start_game_button": "ابدأ اللعبة",
+  "login_sheet_title": "سجّل دخول عشان تبدأ",
+  "login_sheet_subtitle": "تسجيل سريع أوفلاين لحفظ ألعابك على جهازك",
+  "login_google": "المتابعة باستخدام Google",
+  "login_apple": "المتابعة باستخدام Apple",
+  "login_continue_guest": "متابعة",
+  "board_placeholder_title": "لوحة اللعبة"
 }

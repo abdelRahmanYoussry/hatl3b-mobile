@@ -19,5 +19,86 @@
   "error_network": "Check your internet connection and try again",
   "error_server": "Something went wrong on our side, try again",
   "error_unauthorized": "Your session expired, please sign in again",
-  "error_unknown": "Unexpected error, try again"
+  "error_unknown": "Unexpected error, try again",
+  "create_game_title": "Create game",
+  "pick_categories_title": "Pick categories",
+  "pick_categories_subtitle": "{perTeam} for your team, {perTeam} for the other team ({total} total)",
+  "@pick_categories_subtitle": {
+    "placeholders": {
+      "perTeam": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "search_categories_hint": "Search categories...",
+  "random_fill": "Random",
+  "selected_count": "Selected {selected}/{total}",
+  "@selected_count": {
+    "placeholders": {
+      "selected": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "games_left_badge": "{count} left",
+  "@games_left_badge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "no_games_left": "0 left",
+  "no_matching_categories": "No matching categories",
+  "category_info_title": "About category",
+  "game_and_teams_title": "Game & teams",
+  "game_name_label": "Game name",
+  "game_name_hint": "e.g. Friday Night",
+  "team_a_label": "Team 1",
+  "team_b_label": "Team 2",
+  "required_field": "Required",
+  "helpers_section_title": "Helpers",
+  "helpers_pick_hint": "Pick {count} of {total} per team",
+  "@helpers_pick_hint": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "helper_call_friend_name": "Call a friend",
+  "helper_call_friend_desc": "{seconds}s countdown to call a friend",
+  "@helper_call_friend_desc": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "helper_two_answers_name": "Two answers",
+  "helper_two_answers_desc": "Team gets two answer attempts",
+  "helper_bench_player_name": "Bench a player",
+  "helper_bench_player_desc": "Sit out one opposing player this question",
+  "helper_bounce_back_name": "Bounce back",
+  "helper_bounce_back_desc": "Send question to the other team (win or lose points)",
+  "timer_section_title": "Question timer",
+  "timer_seconds_label": "{seconds}s",
+  "@timer_seconds_label": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "timer_no_limit": "No limit",
+  "split_teams_title": "Split the teams for me",
+  "split_teams_subtitle": "Optional — randomly assign players to both teams",
+  "players_count_label": "Players count",
+  "player_n_hint": "Player {number} name",
+  "@player_n_hint": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "split_now_button": "Split",
+  "split_result_title": "Team assignments",
+  "split_need_more_players": "Enter at least 2 names to split",
+  "start_game_button": "Start game",
+  "login_sheet_title": "Sign in to start",
+  "login_sheet_subtitle": "Quick offline sign-in to keep your games saved locally",
+  "login_google": "Continue with Google",
+  "login_apple": "Continue with Apple",
+  "login_continue_guest": "Continue",
+  "board_placeholder_title": "Game board"
 }
