@@ -18,7 +18,7 @@ final di = GetIt.instance;
 /// - page blocs → factories (a fresh bloc each time a page opens)
 Future<void> initDI() async {
   // ---------- core ----------
-  di.registerSingleton<GameConfig>(const GameConfig());
+  di.registerSingleton<GameConfig>(GameConfig());
   final prefs = await SharedPreferences.getInstance();
   di.registerSingleton(CacheHelper(prefs));
   di.registerSingleton(NavObs());

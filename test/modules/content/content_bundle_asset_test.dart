@@ -8,7 +8,7 @@ import 'package:hatl3ab/modules/content/repo/asset_content_repo.dart';
 
 void main() {
   test('bundled assets/content/content.json satisfies v1 content structure and media assets exist', () {
-    const config = GameConfig();
+    final config = GameConfig();
     final file = File(AssetContentRepo.defaultAssetPath);
     expect(file.existsSync(), isTrue);
 

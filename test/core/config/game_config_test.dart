@@ -3,7 +3,7 @@ import 'package:hatl3ab/core/config/game_config.dart';
 
 void main() {
   group('GameConfig', () {
-    const config = GameConfig();
+    final config = GameConfig();
 
     test('matches v1 rule defaults', () {
       expect(config.categoriesPerGame, 6);
@@ -36,6 +36,33 @@ void main() {
     test('TeamSide.other flips between a and b', () {
       expect(TeamSide.a.other, TeamSide.b);
       expect(TeamSide.b.other, TeamSide.a);
+    });
+
+    test('asserts reject invalid configurations', () {
+      expect(
+        () => GameConfig(defaultTimer: 45),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => GameConfig(helpersPerTeam: 5),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => GameConfig(categoriesPerGame: 5, categoriesPerTeam: 3),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => GameConfig(pointValues: const []),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => GameConfig(pointValues: const [400, 200, 600]),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => GameConfig(splitPlayersMin: 10, splitPlayersMax: 5),
+        throwsA(isA<AssertionError>()),
+      );
     });
   });
 }

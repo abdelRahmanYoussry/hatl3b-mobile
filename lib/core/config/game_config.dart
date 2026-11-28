@@ -33,7 +33,7 @@ enum TeamSide {
 /// Pure Dart (no Flutter imports) so both the game engine and UI layers can
 /// depend on it without hard-coding magic numbers anywhere else.
 class GameConfig extends Equatable {
-  const GameConfig({
+  GameConfig({
     this.categoriesPerGame = 6,
     this.categoriesPerTeam = 3,
     this.pointValues = const [200, 400, 600],
@@ -54,7 +54,33 @@ class GameConfig extends Equatable {
     this.scoringMode = ScoringMode.currentTeamOnly,
     this.splitPlayersMin = 2,
     this.splitPlayersMax = 20,
-  });
+  })  : assert(
+          timerOptions.contains(defaultTimer),
+          'defaultTimer ($defaultTimer) must be present in timerOptions ($timerOptions)',
+        ),
+        assert(
+          helpersPerTeam <= availableHelpers.length,
+          'helpersPerTeam ($helpersPerTeam) cannot exceed availableHelpers (${availableHelpers.length})',
+        ),
+        assert(
+          categoriesPerGame == categoriesPerTeam * 2,
+          'categoriesPerGame ($categoriesPerGame) must equal categoriesPerTeam * 2 (${categoriesPerTeam * 2})',
+        ),
+        assert(
+          pointValues.isNotEmpty && _isStrictlyAscending(pointValues),
+          'pointValues must be non-empty and strictly ascending',
+        ),
+        assert(
+          splitPlayersMin <= splitPlayersMax,
+          'splitPlayersMin ($splitPlayersMin) must be <= splitPlayersMax ($splitPlayersMax)',
+        );
+
+  static bool _isStrictlyAscending(List<int> values) {
+    for (var i = 1; i < values.length; i++) {
+      if (values[i] <= values[i - 1]) return false;
+    }
+    return true;
+  }
 
   /// Total number of categories selected for one game.
   final int categoriesPerGame;
