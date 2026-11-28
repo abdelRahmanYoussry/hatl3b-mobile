@@ -10,11 +10,12 @@ import 'core/navigation/nav.dart';
 import 'core/navigation/nav_obs.dart';
 import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/tokens/app_breakpoints.dart';
 import 'core/utils/events.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await _applyInitialOrientationPolicy();
   await initDI();
 
   eventBus.on<UserLoggedOutEvent>().listen((_) async {
@@ -26,8 +27,38 @@ Future<void> main() async {
   runApp(const Hatl3abApp());
 }
 
-class Hatl3abApp extends StatelessWidget {
+Future<void> _applyInitialOrientationPolicy() async {
+  final views = WidgetsBinding.instance.platformDispatcher.views;
+  if (views.isEmpty) return;
+  final view = views.first;
+  if (view.devicePixelRatio <= 0) return;
+  final logicalSize = view.physicalSize / view.devicePixelRatio;
+  if (logicalSize.shortestSide <= 0) return;
+  await SystemChrome.setPreferredOrientations(
+    AppBreakpoints.preferredOrientationsFor(logicalSize),
+  );
+}
+
+class Hatl3abApp extends StatefulWidget {
   const Hatl3abApp({super.key});
+
+  @override
+  State<Hatl3abApp> createState() => _Hatl3abAppState();
+}
+
+class _Hatl3abAppState extends State<Hatl3abApp> {
+  bool? _lastIsTablet;
+
+  void _syncOrientation(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    if (size.shortestSide <= 0) return;
+    final isTablet = AppBreakpoints.isTabletSize(size);
+    if (_lastIsTablet == isTablet) return;
+    _lastIsTablet = isTablet;
+    SystemChrome.setPreferredOrientations(
+      AppBreakpoints.preferredOrientationsFor(size),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +83,13 @@ class Hatl3abApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-            child: child!,
-          ),
+          builder: (context, child) {
+            _syncOrientation(context);
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+              child: child!,
+            );
+          },
           initialRoute: Nav.splash.name,
           routes: {for (final nav in Nav.values) nav.name: nav.getWidget},
         ),
