@@ -2,30 +2,58 @@ import 'package:flutter/painting.dart';
 
 /// Design tokens: the ONLY place raw color values live.
 ///
-/// ⚠️ PLACEHOLDER VALUES: the final palette comes from the new Figma design.
-/// When it lands, change the hex values here only; widgets must keep using
-/// semantic names (primary, surface, textPrimary...) and never raw hex.
-abstract class AppColors {
-  // Brand
-  static const primary = Color(0xFF5B2A86);
+/// Widgets must use semantic names (`AppColors.primary`, `colorScheme.surface`,
+/// ThemeExtensions) and never raw hex values.
+///
+/// Brand contrast rules:
+/// - Never use yellow (`accent`) text on a light background.
+/// - White text on `action` orange must be bold and large.
+abstract final class AppColors {
+  // Brand (final)
+  /// Hatl3ab Purple.
+  static const primary = Color(0xFF430272);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const secondary = Color(0xFFF2C94C);
-  static const onSecondary = Color(0xFF1B1B1F);
-  static const accent = Color(0xFFF2994A);
+
+  /// Play Yellow. Never use as text on a light background.
+  static const accent = Color(0xFFFCD405);
+  static const onAccent = dark;
+
+  /// Action Orange. White text on this surface must be bold and large.
+  static const action = Color(0xFFF85810);
+  static const onAction = Color(0xFFFFFFFF);
+
+  /// Midnight Purple.
+  static const dark = Color(0xFF28034B);
+  static const onDark = Color(0xFFFFFFFF);
+
+  /// Electric Violet.
+  static const highlight = Color(0xFFAD3EF9);
+  static const onHighlight = Color(0xFFFFFFFF);
 
   // Surfaces
-  static const background = Color(0xFFF7F5FA);
+  /// Soft White.
+  static const background = Color(0xFFFBF8F9);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceVariant = Color(0xFFEDE8F3);
-  static const border = Color(0xFFDAD4E2);
+  static const surfaceVariant = Color(0xFFF2ECF5);
+  static const border = Color(0xFFDFD5E6);
 
   // Text
-  static const textPrimary = Color(0xFF1B1B1F);
-  static const textSecondary = Color(0xFF6B6675);
-  static const textDisabled = Color(0xFFA9A4B0);
+  static const textPrimary = dark;
+  static const textSecondary = Color(0xFF685A75);
+  static const textDisabled = Color(0xFFA9A0B2);
 
-  // States (answer feedback, validation)
+  // Teams
+  static const teamA = primary;
+  static const onTeamA = onPrimary;
+  static const teamB = action;
+  static const onTeamB = onAction;
+
+  // States (answer feedback, validation, timer expiry)
+  // TODO(design): finalize success / error / warning colors.
   static const success = Color(0xFF2E9E5B);
+  // TODO(design): finalize success / error / warning colors.
   static const error = Color(0xFFD64545);
+  // TODO(design): finalize success / error / warning colors.
   static const warning = Color(0xFFE5A100);
+  static const onState = Color(0xFFFFFFFF);
 }
