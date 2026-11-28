@@ -4,6 +4,7 @@ import '../../../core/config/game_config.dart';
 import '../../content/models/category.dart';
 import '../../content/models/content_bundle.dart';
 import '../models/game_models.dart';
+import 'answer_resolution.dart';
 import 'game_engine_exception.dart';
 import 'question_picker.dart';
 
@@ -127,6 +128,139 @@ class GameEngine {
       game: game,
       pickedQuestionIds: cells.map((c) => c.questionId).toList(),
     );
+  }
+
+  /// Opens an available board cell for the current turn team.
+  Game selectCell(Game game, String cellId) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    if (round.activeQuestion != null) {
+      throw const GameEngineException('Cannot select a cell while another question is active.');
+    }
+
+    final cell = round.cellById(cellId);
+    if (cell == null) {
+      throw GameEngineException('Board cell "$cellId" not found.');
+    }
+    if (cell.isClosed) {
+      throw GameEngineException('Board cell "$cellId" is already closed.');
+    }
+
+    final active = ActiveQuestion(
+      cellId: cell.id,
+      categoryId: cell.categoryId,
+      questionId: cell.questionId,
+      points: cell.points,
+      askingTeam: round.currentTurn,
+      answeringTeam: round.currentTurn,
+      remainingSeconds: game.timerSeconds,
+    );
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(activeQuestion: active),
+    );
+  }
+
+  /// Resolves the currently active question, updates scores, closes the cell,
+  /// alternates the turn, and auto-finishes the round if all cells are closed.
+  Game resolveActiveQuestion(Game game, AnswerResolution resolution) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final active = round.activeQuestion;
+    if (active == null) {
+      throw const GameEngineException('No active question to resolve.');
+    }
+
+    var deltaA = 0;
+    var deltaB = 0;
+    TeamSide? awardedTo;
+
+    switch (game.scoringMode) {
+      case ScoringMode.currentTeamOnly:
+        switch (resolution) {
+          case CorrectAnswer():
+            awardedTo = active.answeringTeam;
+            if (active.answeringTeam == TeamSide.a) {
+              deltaA = active.points;
+            } else {
+              deltaB = active.points;
+            }
+          case WrongAnswer():
+            awardedTo = null;
+          case AwardToTeam() || NoWinner():
+            throw const GameEngineException(
+              'ScoringMode.currentTeamOnly requires CorrectAnswer or WrongAnswer.',
+            );
+        }
+      case ScoringMode.anyTeam:
+        switch (resolution) {
+          case AwardToTeam(:final team):
+            awardedTo = team;
+            if (team == TeamSide.a) {
+              deltaA = active.points;
+            } else {
+              deltaB = active.points;
+            }
+          case NoWinner():
+            awardedTo = null;
+          case CorrectAnswer() || WrongAnswer():
+            throw const GameEngineException(
+              'ScoringMode.anyTeam requires AwardToTeam or NoWinner.',
+            );
+        }
+    }
+
+    final updatedTeamA = _applyScoreDelta(round.teamA, deltaA);
+    final updatedTeamB = _applyScoreDelta(round.teamB, deltaB);
+
+    final updatedCells = round.cells.map((cell) {
+      if (cell.id != active.cellId) return cell;
+      return cell.copyWith(
+        isClosed: true,
+        awardedTo: awardedTo,
+        clearAwardedTo: awardedTo == null,
+      );
+    }).toList();
+
+    final allClosed = updatedCells.isNotEmpty && updatedCells.every((c) => c.isClosed);
+    final nextStatus = allClosed ? GameStatus.finished : GameStatus.inProgress;
+    final winner = allClosed ? _computeWinner(updatedTeamA, updatedTeamB) : null;
+
+    final updatedRound = round.copyWith(
+      teamA: updatedTeamA,
+      teamB: updatedTeamB,
+      cells: updatedCells,
+      currentTurn: round.currentTurn.other,
+      clearActiveQuestion: true,
+      status: nextStatus,
+      winner: winner,
+      clearWinner: winner == null,
+    );
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: updatedRound,
+    );
+  }
+
+  void _ensureInProgress(Game game) {
+    if (game.status != GameStatus.inProgress) {
+      throw const GameEngineException('Game is already finished.');
+    }
+  }
+
+  Team _applyScoreDelta(Team team, int delta) {
+    if (delta == 0) return team;
+    final next = team.score + delta;
+    final clamped = (!config.allowNegativeScore && next < 0) ? 0 : next;
+    return team.copyWith(score: clamped);
+  }
+
+  TeamSide? _computeWinner(Team teamA, Team teamB) {
+    if (teamA.score > teamB.score) return TeamSide.a;
+    if (teamB.score > teamA.score) return TeamSide.b;
+    return null;
   }
 
   void _validateHelpers(List<HelperId> helpers, String label) {
