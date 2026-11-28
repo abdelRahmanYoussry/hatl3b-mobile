@@ -1,0 +1,4 @@
+abstract class CacheKeys {
+  static const lang = 'lang';
+  static const user = 'user';
+}

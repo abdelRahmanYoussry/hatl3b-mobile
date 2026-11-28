@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "app_name": "هتلعب",
+  "language": "English",
+  "start_playing": "يلا نلعب",
+  "categories": "الفئات",
+  "no_categories": "مفيش فئات لسه",
+  "retry": "حاول تاني",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "error_network": "اتأكد من الإنترنت وحاول تاني",
+  "error_server": "حصلت مشكلة عندنا، حاول تاني",
+  "error_unauthorized": "انتهت الجلسة، سجل دخول تاني",
+  "error_unknown": "حصل خطأ غير متوقع، حاول تاني"
+}

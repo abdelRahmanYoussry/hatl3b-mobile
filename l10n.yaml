@@ -1,0 +1,8 @@
+# flutter gen-l10n
+arb-dir: lib/core/localization/l10n
+output-dir: lib/core/localization/gen
+output-localization-file: loc.dart
+output-class: Loc
+nullable-getter: false
+template-arb-file: en.arb
+untranslated-messages-file: lib/core/localization/missing_translations.json

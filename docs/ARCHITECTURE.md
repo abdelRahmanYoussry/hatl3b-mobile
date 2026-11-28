@@ -1,0 +1,83 @@
+# Hatl3ab: architecture
+
+This is the same architecture and patterns as `drivethrough_flutter`, cleaned up and without business logic.
+
+## Folder layout
+
+```
+lib/
+├─ main.dart                 # init DI → runApp (SizeConfig + MaterialApp + l10n + Nav)
+├─ core/
+│  ├─ app/                   # AppBloc (session: current user), UserModel
+│  ├─ cache/                 # CacheHelper (SharedPreferences + JSON)
+│  ├─ constants/             # cache keys...
+│  ├─ di/di.dart             # GetIt: one place for every registration
+│  ├─ localization/          # l10n/*.arb (source) → gen/loc.dart (generated)
+│  ├─ navigation/            # Nav enum (all routes) + NavObs (route stack)
+│  ├─ remote/                # ApiHelper (Dio), ApiConfig (endpoints), Failure, safeCall
+│  ├─ repos/                 # cross-feature repos (LangRepo)
+│  ├─ theme/                 # tokens/ (colors, fonts, dimens) + extensions/ + app_theme.dart
+│  ├─ utils/                 # data_utils, safe_utils, logger, events, states/
+│  └─ widgets/               # shared widgets (buttons, loading, errors, dialogs, feedback)
+└─ modules/
+   └─ <feature>/
+      ├─ <feature>_page.dart
+      ├─ bloc/               # <feature>_bloc.dart (Cubit) + <feature>_state.dart
+      ├─ repo/               # <feature>_repo.dart
+      ├─ models/             # immutable models with defensive fromJson
+      └─ widgets/<widget>/   # <widget>.dart + <widget>_theme.dart (ThemeExtension)
+```
+
+## Data flow
+
+```
+Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ ApiHelper (Dio)
+  ▲               │                 │                 │ throws Failure
+  └──BlocBuilder──┘ emits state     └─ Either<Failure, T> (safeCall)
+```
+
+- **ApiHelper** returns the decoded JSON or **throws a `Failure`**: Network, Server, Unauthorized or Unknown. An interceptor adds the token and the `lang` header. A 401 response also fires `UserLoggedOutEvent`.
+- **Repo** wraps its body in `safeCall`, so it returns `Either<Failure, T>` and never throws. Repos have no Flutter imports.
+- **Cubit** emits loading, calls the repo, then `fold`s the result into a failed or success state.
+- **State** has one field per request, typed with `GenericListState<T>`, `GenericDataState<T>` or `GenericState`.
+- **Page** reads the state with `BlocBuilder` and shows `LoadingWidget`, `FailureView` or the content.
+
+## Adding a new feature (checklist)
+
+1. Create `modules/<feature>/` with `models/`, `repo/`, `bloc/` and `widgets/`. Copy `modules/categories` as the template.
+2. Add the endpoints to `ApiConfig`.
+3. Register them in `core/di/di.dart`: the repo with `registerLazySingleton` and the bloc with `registerFactory`.
+4. Add a value to the `Nav` enum, and return the page from `getWidget`, wrapped in its `BlocProvider`.
+5. Add the strings to **both** `en.arb` and `ar.arb`, then run `flutter gen-l10n`.
+6. If a widget needs styling, give it an `XTheme` ThemeExtension next to it and register it in `app_theme.dart`.
+7. Add a test with a fake `ApiHelper`, following `test/categories_bloc_test.dart`.
+
+## Theming rules (design is NOT final)
+
+- Raw colors live **only** in `core/theme/tokens/app_colors.dart`. Widgets use semantic names (`AppColors.primary`, `colorScheme.surface`...) or a ThemeExtension, never hex values.
+- Fonts are set in `AppFonts`. They are null until the Figma design ships.
+- Sizes follow the 390x844 Figma frame through size_config: `.w`, `.h`, `.sp` and `.s`.
+- When the new Figma design lands, update the tokens first, then the theme extensions. Screens should not need changes.
+
+## Language
+
+- Arabic is the default and English is the second language. The choice is stored by `LangRepo`, which is a `ChangeNotifier` that rebuilds MaterialApp.
+- Use `EdgeInsetsDirectional` and `AlignmentDirectional` everywhere, so RTL works without extra code.
+
+## Not decided yet (do NOT hard-code)
+
+- Realtime backend for the online rooms (Firebase, Supabase or WebSockets...).
+- Auth method, payments and packages.
+- Game rules: timer, number of teams and players, helpers.
+
+## Differences from drivethrough (intentional cleanups)
+
+| drivethrough | hatl3ab | why |
+|---|---|---|
+| `http`-based ApiHelper, with Dio only for multipart | A single Dio `ApiHelper` | One HTTP client, plus interceptors |
+| Token and lang passed on every call | Added by an interceptor | Less repeated code in repos |
+| `Either<String, T>` and two separate `Failure` classes | `Either<Failure, T>` with a sealed `Failure` | Typed errors and localized messages |
+| try/catch repeated in every repo | `safeCall` | Less code |
+| `LangRepo` and `LocaleProvider` | `LangRepo` only (a ChangeNotifier) | One source of truth |
+| `AppBloc()` singleton factory | `di<AppBloc>()` | Everything goes through DI |
+| `print` and `debugPrint` | `logger()`, debug builds only | Clean release logs |

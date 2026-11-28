@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "app_name": "Hatl3ab",
+  "language": "العربية",
+  "start_playing": "Start playing",
+  "categories": "Categories",
+  "no_categories": "No categories yet",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "error_network": "Check your internet connection and try again",
+  "error_server": "Something went wrong on our side, try again",
+  "error_unauthorized": "Your session expired, please sign in again",
+  "error_unknown": "Unexpected error, try again"
+}
