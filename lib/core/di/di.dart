@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
+import '../../modules/game/engine/game_engine.dart';
 import '../app/app_bloc.dart';
 import '../cache/cache_helper.dart';
 import '../config/game_config.dart';
@@ -19,6 +20,7 @@ final di = GetIt.instance;
 Future<void> initDI() async {
   // ---------- core ----------
   di.registerSingleton<GameConfig>(GameConfig());
+  di.registerLazySingleton(() => GameEngine(config: di()));
   final prefs = await SharedPreferences.getInstance();
   di.registerSingleton(CacheHelper(prefs));
   di.registerSingleton(NavObs());

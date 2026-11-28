@@ -407,6 +407,50 @@ class GameEngine {
     );
   }
 
+  /// Starts a new round for an existing game with the same categories, teams,
+  /// players, helper choices, and timer, while picking fresh unseen questions
+  /// (recycling least-recently-used when needed), resetting scores and used
+  /// helpers, and incrementing `timesPlayed`.
+  GameRoundCreationResult replay(
+    Game game, {
+    required ContentBundle content,
+    Map<String, DateTime> usedQuestionHistory = const {},
+  }) {
+    final categories = _resolveCategories(game.categoryIds, content);
+    final cells = <BoardCell>[];
+    for (final category in categories) {
+      cells.addAll(
+        questionPicker.pickCellsForCategory(
+          category: category,
+          config: config,
+          usedHistory: usedQuestionHistory,
+          random: _random,
+        ),
+      );
+    }
+
+    final prevRound = game.currentRound;
+    final nextRound = Round(
+      roundNumber: prevRound.roundNumber + 1,
+      teamA: prevRound.teamA.copyWith(score: 0, usedHelpers: const {}),
+      teamB: prevRound.teamB.copyWith(score: 0, usedHelpers: const {}),
+      cells: cells,
+      currentTurn: config.startingTeam,
+      status: GameStatus.inProgress,
+    );
+
+    final updatedGame = game.copyWith(
+      timesPlayed: game.timesPlayed + 1,
+      updatedAt: _clock().toUtc(),
+      currentRound: nextRound,
+    );
+
+    return GameRoundCreationResult(
+      game: updatedGame,
+      pickedQuestionIds: cells.map((c) => c.questionId).toList(),
+    );
+  }
+
   void _ensureInProgress(Game game) {
     if (game.status != GameStatus.inProgress) {
       throw const GameEngineException('Game is already finished.');
