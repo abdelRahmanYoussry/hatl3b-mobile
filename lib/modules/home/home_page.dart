@@ -3,7 +3,6 @@ import 'package:size_config/size_config.dart';
 
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
-import '../../core/navigation/nav.dart';
 import '../../core/repos/lang_repo.dart';
 import '../../core/theme/extensions/spacing_theme.dart';
 import '../../core/widgets/buttons/app_button.dart';
@@ -31,7 +30,7 @@ class HomePage extends StatelessWidget {
           children: [
             Text(loc.app_name, textAlign: TextAlign.center, style: theme.textTheme.displayMedium),
             SizedBox(height: 32.h),
-            AppButton(label: loc.start_playing, onPressed: () => Nav.categories.push(context)),
+            AppButton(label: loc.start_playing, onPressed: () {}),
           ],
         ),
       ),

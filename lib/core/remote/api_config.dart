@@ -8,7 +8,4 @@ abstract class ApiConfig {
 
   // ===================== Auth =====================
   static String profile() => 'auth/profile';
-
-  // ===================== Categories =====================
-  static String categories() => 'categories';
 }

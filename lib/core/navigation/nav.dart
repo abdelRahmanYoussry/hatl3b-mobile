@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../modules/categories/bloc/categories_bloc.dart';
-import '../../modules/categories/categories_page.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
@@ -21,7 +18,6 @@ import 'nav_obs.dart';
 enum Nav {
   splash,
   home,
-  categories,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -90,11 +86,6 @@ extension NavX on Nav {
         return const SplashPage();
       case Nav.home:
         return const HomePage();
-      case Nav.categories:
-        return BlocProvider(
-          create: (_) => di<CategoriesBloc>()..getCategories(),
-          child: const CategoriesPage(),
-        );
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
           return AppAlertDialog(title: args.title, message: args.message);

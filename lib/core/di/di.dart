@@ -1,8 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../modules/categories/bloc/categories_bloc.dart';
-import '../../modules/categories/repo/categories_repo.dart';
 import '../app/app_bloc.dart';
 import '../cache/cache_helper.dart';
 import '../navigation/nav_obs.dart';
@@ -29,8 +27,6 @@ Future<void> initDI() async {
   );
 
   // ---------- repos ----------
-  di.registerLazySingleton(() => CategoriesRepo(apiHelper: di()));
 
   // ---------- blocs ----------
-  di.registerFactory(() => CategoriesBloc(categoriesRepo: di()));
 }

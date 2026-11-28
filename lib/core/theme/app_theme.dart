@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:size_config/size_config.dart';
 
-import '../../modules/categories/widgets/category_item/category_item_theme.dart';
 import '../utils/text_style_builder.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog_theme.dart';
 import 'extensions/spacing_theme.dart';
@@ -109,11 +108,6 @@ ThemeData buildAppTheme() {
       AppAlertDialogTheme(
         titleStyle: textTheme.titleLarge!,
         messageStyle: TextStyleBuilder(fontWeight: FontWeight.w400, fontSize: 14.sp, color: AppColors.textSecondary),
-      ),
-      CategoryItemTheme(
-        titleStyle: TextStyleBuilder(fontWeight: FontWeight.w600, fontSize: 13.sp, color: AppColors.textPrimary),
-        backgroundColor: AppColors.surface,
-        borderRadius: radius,
       ),
     ],
   );
