@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
+import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
+import '../../modules/games_store/games_left_calculator.dart';
 import '../../modules/games_store/repo/games_repo.dart';
 import '../../modules/games_store/repo/local_games_repo.dart';
 import '../app/app_bloc.dart';
@@ -24,6 +26,7 @@ final di = GetIt.instance;
 Future<void> initDI() async {
   // ---------- core ----------
   di.registerSingleton<GameConfig>(GameConfig());
+  di.registerLazySingleton(() => const GamesLeftCalculator());
   di.registerLazySingleton(() => GameEngine(config: di()));
   final prefs = await SharedPreferences.getInstance();
   di.registerSingleton(CacheHelper(prefs));
@@ -49,4 +52,13 @@ Future<void> initDI() async {
   );
 
   // ---------- blocs ----------
+  di.registerFactory(
+    () => CreateGameCubit(
+      contentRepo: di(),
+      gamesRepo: di(),
+      gameEngine: di(),
+      config: di(),
+      gamesLeftCalculator: di(),
+    ),
+  );
 }

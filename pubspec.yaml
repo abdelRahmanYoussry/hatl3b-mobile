@@ -26,6 +26,7 @@ dependencies:
   dio: ^5.8.0+1
   pretty_dio_logger: ^1.4.0
   shared_preferences: ^2.5.3
+  uuid: ^4.5.1
 
   # ui
   size_config:
