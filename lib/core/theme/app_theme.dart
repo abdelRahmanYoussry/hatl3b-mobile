@@ -12,7 +12,9 @@ import 'tokens/app_fonts.dart';
 /// (`Theme.of`, `XTheme.of(context)`) and never hard-code colors or sizes.
 ///
 /// Must be called below SizeConfigInit (it uses .h / .sp).
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
+  final headingFont = AppFonts.headingFor(locale);
+  final bodyFont = AppFonts.bodyFor(locale);
   const colorScheme = ColorScheme(
     brightness: Brightness.light,
     primary: AppColors.primary,
@@ -39,27 +41,54 @@ ThemeData buildAppTheme() {
 
   final textTheme = TextTheme(
     displayMedium: TextStyleBuilder(
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
       fontSize: 40.sp,
       color: AppColors.textPrimary,
-      fontFamily: AppFonts.heading,
+      fontFamily: headingFont,
+    ),
+    headlineMedium: TextStyleBuilder(
+      fontWeight: FontWeight.w700,
+      fontSize: 24.sp,
+      color: AppColors.textPrimary,
+      fontFamily: headingFont,
     ),
     titleLarge: TextStyleBuilder(
       fontWeight: FontWeight.w700,
       fontSize: 20.sp,
       color: AppColors.textPrimary,
-      fontFamily: AppFonts.heading,
+      fontFamily: headingFont,
     ),
-    bodyLarge: TextStyleBuilder(fontWeight: FontWeight.w500, fontSize: 16.sp, color: AppColors.textPrimary),
-    bodyMedium: TextStyleBuilder(fontWeight: FontWeight.w400, fontSize: 14.sp, color: AppColors.textPrimary),
-    labelLarge: TextStyleBuilder(fontWeight: FontWeight.w700, fontSize: 16.sp, color: AppColors.onPrimary),
+    titleMedium: TextStyleBuilder(
+      fontWeight: FontWeight.w700,
+      fontSize: 16.sp,
+      color: AppColors.textPrimary,
+      fontFamily: headingFont,
+    ),
+    bodyLarge: TextStyleBuilder(
+      fontWeight: FontWeight.w500,
+      fontSize: 16.sp,
+      color: AppColors.textPrimary,
+      fontFamily: bodyFont,
+    ),
+    bodyMedium: TextStyleBuilder(
+      fontWeight: FontWeight.w400,
+      fontSize: 14.sp,
+      color: AppColors.textPrimary,
+      fontFamily: bodyFont,
+    ),
+    labelLarge: TextStyleBuilder(
+      fontWeight: FontWeight.w700,
+      fontSize: 16.sp,
+      color: AppColors.onPrimary,
+      fontFamily: bodyFont,
+    ),
   );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: AppColors.background,
-    fontFamily: AppFonts.body,
+    fontFamily: bodyFont,
     textTheme: textTheme,
     appBarTheme: AppBarTheme(
       centerTitle: true,

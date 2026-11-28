@@ -74,7 +74,7 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
           debugShowCheckedModeBanner: false,
           navigatorKey: Nav.mainNavKey,
           navigatorObservers: [di<NavObs>()],
-          theme: buildAppTheme(),
+          theme: buildAppTheme(locale: langRepo.locale),
           locale: langRepo.locale,
           supportedLocales: Loc.supportedLocales,
           localizationsDelegates: const [
