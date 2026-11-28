@@ -331,6 +331,82 @@ class GameEngine {
     );
   }
 
+  /// Manually adjusts [team]'s score by `steps * config.scoreStep` (e.g. +1 or -1).
+  ///
+  /// Negative scores are allowed when `config.allowNegativeScore` is true;
+  /// otherwise the score is clamped at 0.
+  Game adjustScore(
+    Game game, {
+    required TeamSide team,
+    required int steps,
+  }) {
+    _ensureInProgress(game);
+    if (steps == 0) return game;
+
+    final round = game.currentRound;
+    final delta = steps * config.scoreStep;
+    final updatedTeamA = team == TeamSide.a ? _applyScoreDelta(round.teamA, delta) : round.teamA;
+    final updatedTeamB = team == TeamSide.b ? _applyScoreDelta(round.teamB, delta) : round.teamB;
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(teamA: updatedTeamA, teamB: updatedTeamB),
+    );
+  }
+
+  /// Manually ends an in-progress game and computes the winner (or `null` for a draw).
+  Game finishGame(Game game) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final winner = _computeWinner(round.teamA, round.teamB);
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(
+        status: GameStatus.finished,
+        clearActiveQuestion: true,
+        winner: winner,
+        clearWinner: winner == null,
+      ),
+    );
+  }
+
+  /// Updates timer fields on the active question (countdown tick, pause/resume,
+  /// or `callFriend` countdown tick/close).
+  Game updateActiveQuestionTimer(
+    Game game, {
+    int? remainingSeconds,
+    bool? isTimerPaused,
+    int? callFriendRemainingSeconds,
+    bool clearCallFriend = false,
+  }) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final active = round.activeQuestion;
+    if (active == null) {
+      throw const GameEngineException('No active question to update timer for.');
+    }
+
+    final clampedMain = remainingSeconds == null
+        ? null
+        : (remainingSeconds < 0 ? 0 : remainingSeconds);
+    final clampedCallFriend = callFriendRemainingSeconds == null
+        ? null
+        : (callFriendRemainingSeconds < 0 ? 0 : callFriendRemainingSeconds);
+
+    final updatedActive = active.copyWith(
+      remainingSeconds: clampedMain,
+      isTimerPaused: isTimerPaused,
+      callFriendRemainingSeconds: clampedCallFriend,
+      clearCallFriend: clearCallFriend,
+    );
+
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(activeQuestion: updatedActive),
+    );
+  }
+
   void _ensureInProgress(Game game) {
     if (game.status != GameStatus.inProgress) {
       throw const GameEngineException('Game is already finished.');
