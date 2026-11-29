@@ -12,6 +12,7 @@ import 'bloc/create_game_cubit.dart';
 import 'widgets/category_picker/category_picker_section.dart';
 import 'widgets/helpers/helper_picker_section.dart';
 import 'widgets/names/names_section.dart';
+import 'widgets/split_teams/split_teams_section.dart';
 import 'widgets/timer_picker/timer_picker_section.dart';
 
 /// Scrollable single-page game creation screen.
@@ -105,6 +106,20 @@ class _CreateGamePageState extends State<CreateGamePage> {
                       config: config,
                       selectedSeconds: state.timerSeconds,
                       onSelected: cubit.setTimerSeconds,
+                    ),
+                    SizedBox(height: AppDimens.spaceM),
+                    SplitTeamsSection(
+                      config: config,
+                      teamAName: state.teamAName,
+                      teamBName: state.teamBName,
+                      playerCount: state.splitPlayerCount,
+                      playerNames: state.splitPlayerNames,
+                      teamAPlayers: state.teamAPlayers,
+                      teamBPlayers: state.teamBPlayers,
+                      canSplit: state.canSplit(config),
+                      onCountChanged: cubit.setSplitPlayerCount,
+                      onPlayerNameChanged: cubit.setSplitPlayerName,
+                      onSplit: cubit.splitTeams,
                     ),
                     SizedBox(height: AppDimens.spaceL),
                   ],
