@@ -416,6 +416,9 @@ class GameEngine {
     required ContentBundle content,
     Map<String, DateTime> usedQuestionHistory = const {},
   }) {
+    if (game.status != GameStatus.finished) {
+      throw const GameEngineException('Only finished games can be replayed.');
+    }
     final categories = _resolveCategories(game.categoryIds, content);
     final cells = <BoardCell>[];
     for (final category in categories) {

@@ -33,11 +33,8 @@ class CreateGameCubit extends Cubit<CreateGameState> {
             teamAHelpers: config.availableHelpers.take(config.helpersPerTeam).toList(),
             teamBHelpers: config.availableHelpers.take(config.helpersPerTeam).toList(),
             timerSeconds: config.defaultTimer,
-            splitPlayerCount: 4.clamp(config.splitPlayersMin, config.splitPlayersMax),
-            splitPlayerNames: List.filled(
-              4.clamp(config.splitPlayersMin, config.splitPlayersMax),
-              '',
-            ),
+            splitPlayerCount: config.defaultSplitPlayers,
+            splitPlayerNames: List.filled(config.defaultSplitPlayers, ''),
           ),
         );
 
@@ -124,6 +121,15 @@ class CreateGameCubit extends Cubit<CreateGameState> {
 
     selected.addAll(eligible.take(needed));
     emit(state.copyWith(selectedCategoryIds: selected));
+  }
+
+  /// Seeds localized default team names when the page first opens,
+  /// without overwriting any name the user has already typed.
+  void seedDefaultTeamNames({required String teamA, required String teamB}) {
+    final nextA = state.teamAName.isEmpty ? teamA : state.teamAName;
+    final nextB = state.teamBName.isEmpty ? teamB : state.teamBName;
+    if (nextA == state.teamAName && nextB == state.teamBName) return;
+    emit(state.copyWith(teamAName: nextA, teamBName: nextB));
   }
 
   void setGameName(String value) => emit(state.copyWith(gameName: value));

@@ -43,12 +43,12 @@ class CategoryPickerSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(loc.pick_categories_title, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 4),
+        SizedBox(height: AppDimens.spaceXXS),
         Text(
           loc.pick_categories_subtitle(config.categoriesPerTeam, config.categoriesPerGame),
           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: AppDimens.spaceS),
 
         // Search + Random fill row
         Row(
@@ -59,23 +59,23 @@ class CategoryPickerSection extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: loc.search_categories_hint,
                   prefixIcon: const Icon(Icons.search_rounded),
-                  contentPadding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
+                  contentPadding: EdgeInsetsDirectional.symmetric(
+                    horizontal: AppDimens.spaceS,
+                    vertical: AppDimens.spaceS,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: AppDimens.spaceXS),
             SizedBox(
-              height: 48,
+              height: AppDimens.minTapTarget + AppDimens.spaceXXS,
               child: ElevatedButton.icon(
                 onPressed: isFull ? null : onRandomFill,
-                icon: const Icon(Icons.shuffle_rounded, size: 20),
+                icon: Icon(Icons.shuffle_rounded, size: AppDimens.iconM),
                 label: Text(loc.random_fill),
                 style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+                  minimumSize: Size(0, AppDimens.minTapTarget),
+                  padding: EdgeInsetsDirectional.symmetric(horizontal: AppDimens.spaceM),
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                 ),
@@ -83,7 +83,7 @@ class CategoryPickerSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: AppDimens.spaceS),
 
         // Selected tray (x/6)
         _SelectedTray(
@@ -91,11 +91,11 @@ class CategoryPickerSection extends StatelessWidget {
           totalRequired: config.categoriesPerGame,
           onRemove: onRemoveCategory,
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: AppDimens.spaceM),
 
         if (sections.isEmpty)
           Padding(
-            padding: const EdgeInsetsDirectional.symmetric(vertical: 24),
+            padding: EdgeInsetsDirectional.symmetric(vertical: AppDimens.spaceL),
             child: Center(
               child: Text(
                 loc.no_matching_categories,
@@ -106,7 +106,10 @@ class CategoryPickerSection extends StatelessWidget {
         else
           for (final section in sections) ...[
             Padding(
-              padding: const EdgeInsetsDirectional.only(top: 8, bottom: 10),
+              padding: EdgeInsetsDirectional.only(
+                top: AppDimens.spaceXS,
+                bottom: AppDimens.spaceS,
+              ),
               child: Text(section.name, style: theme.textTheme.titleLarge),
             ),
             GridView.builder(
@@ -114,10 +117,14 @@ class CategoryPickerSection extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: section.categories.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: isTablet ? 4 : 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: isTablet ? 0.95 : 0.88,
+                crossAxisCount: isTablet
+                    ? AppDimens.tabletCategoryColumns
+                    : AppDimens.phoneCategoryColumns,
+                crossAxisSpacing: AppDimens.spaceS,
+                mainAxisSpacing: AppDimens.spaceS,
+                childAspectRatio: isTablet
+                    ? AppDimens.tabletCategoryAspect
+                    : AppDimens.phoneCategoryAspect,
               ),
               itemBuilder: (context, index) {
                 final category = section.categories[index];

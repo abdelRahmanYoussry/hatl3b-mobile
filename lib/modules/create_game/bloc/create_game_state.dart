@@ -16,20 +16,17 @@ class CreateGameState extends Equatable {
     this.searchQuery = '',
     this.selectedCategoryIds = const [],
     this.gameName = '',
-    this.teamAName = defaultTeamAName,
-    this.teamBName = defaultTeamBName,
+    this.teamAName = '',
+    this.teamBName = '',
     this.teamAHelpers = const [],
     this.teamBHelpers = const [],
     this.timerSeconds,
-    this.splitPlayerCount = 4,
-    this.splitPlayerNames = const ['', '', '', ''],
+    this.splitPlayerCount = 0,
+    this.splitPlayerNames = const [],
     this.teamAPlayers = const [],
     this.teamBPlayers = const [],
     this.createStatus = const GenericDataState<Game>(),
   });
-
-  static const String defaultTeamAName = 'الفريق الأول';
-  static const String defaultTeamBName = 'الفريق الثاني';
 
   final GenericDataState<ContentBundle> content;
   final Map<String, int> gamesLeftByCategory;

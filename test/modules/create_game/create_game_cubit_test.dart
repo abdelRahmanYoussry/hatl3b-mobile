@@ -121,6 +121,7 @@ void main() {
 
     test('enforces helper count, timer options, team split, validation, and persists game', () async {
       await cubit.load();
+      cubit.seedDefaultTeamNames(teamA: 'Team 1', teamB: 'Team 2');
       cubit.fillRandomCategories();
 
       // Cannot start until gameName is non-empty

@@ -54,6 +54,7 @@ class GameConfig extends Equatable {
     this.scoringMode = ScoringMode.currentTeamOnly,
     this.splitPlayersMin = 2,
     this.splitPlayersMax = 20,
+    this.defaultSplitPlayers = 4,
   })  : assert(
           timerOptions.contains(defaultTimer),
           'defaultTimer ($defaultTimer) must be present in timerOptions ($timerOptions)',
@@ -73,6 +74,10 @@ class GameConfig extends Equatable {
         assert(
           splitPlayersMin <= splitPlayersMax,
           'splitPlayersMin ($splitPlayersMin) must be <= splitPlayersMax ($splitPlayersMax)',
+        ),
+        assert(
+          defaultSplitPlayers >= splitPlayersMin && defaultSplitPlayers <= splitPlayersMax,
+          'defaultSplitPlayers ($defaultSplitPlayers) must be between $splitPlayersMin and $splitPlayersMax',
         );
 
   static bool _isStrictlyAscending(List<int> values) {
@@ -127,6 +132,9 @@ class GameConfig extends Equatable {
   /// Maximum player count in the "Split the teams for me" tool.
   final int splitPlayersMax;
 
+  /// Default player count shown when opening the "Split the teams for me" tool.
+  final int defaultSplitPlayers;
+
   /// Number of cells per category (`pointValues.length * questionsPerValue`).
   int get cellsPerCategory => pointValues.length * questionsPerValue;
 
@@ -150,5 +158,6 @@ class GameConfig extends Equatable {
         scoringMode,
         splitPlayersMin,
         splitPlayersMax,
+        defaultSplitPlayers,
       ];
 }

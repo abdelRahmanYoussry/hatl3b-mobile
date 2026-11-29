@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:size_config/size_config.dart';
 
 import '../../core/app/app_bloc.dart';
 import '../../core/di/di.dart';
@@ -34,8 +33,8 @@ class HomePage extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: isTablet ? 40 : 20.w,
-            vertical: 16,
+            horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
+            vertical: AppDimens.spaceM,
           ),
           child: Column(
             children: [
@@ -43,12 +42,14 @@ class HomePage extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: isTablet ? 520 : double.infinity),
+                    constraints: BoxConstraints(
+                      maxWidth: isTablet ? AppDimens.tabletFormMaxWidth : double.infinity,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _BrandLogo(appName: loc.app_name, isTablet: isTablet),
-                        const SizedBox(height: 20),
+                        SizedBox(height: AppDimens.spaceL),
                         Text(
                           loc.home_tagline,
                           textAlign: TextAlign.center,
@@ -62,17 +63,19 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isTablet ? 480 : double.infinity),
+                constraints: BoxConstraints(
+                  maxWidth: isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppButton(
                       label: loc.new_game,
-                      icon: const Icon(Icons.play_arrow_rounded, size: 26),
+                      icon: Icon(Icons.play_arrow_rounded, size: AppDimens.iconM),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.action,
                         foregroundColor: AppColors.onAction,
-                        minimumSize: const Size(double.infinity, 56),
+                        minimumSize: Size(double.infinity, AppDimens.buttonHeightLarge),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppDimens.radiusM),
                         ),
@@ -84,9 +87,9 @@ class HomePage extends StatelessWidget {
                       onPressed: onNewGame ??
                           () => context.showMessage(loc.coming_soon),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: AppDimens.spaceS),
                     SizedBox(
-                      height: 52,
+                      height: AppDimens.buttonHeight,
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.history_rounded),
                         label: Text(
@@ -96,7 +99,10 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.primary, width: 1.5),
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                            width: AppDimens.borderMedium,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppDimens.radiusM),
                           ),
@@ -105,7 +111,7 @@ class HomePage extends StatelessWidget {
                             () => context.showMessage(loc.coming_soon),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: AppDimens.spaceS),
                   ],
                 ),
               ),

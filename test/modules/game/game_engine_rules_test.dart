@@ -324,6 +324,13 @@ void main() {
       game = engine.selectCell(game, game.currentRound.cells[0].id);
       game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers);
       game = engine.resolveActiveQuestion(game, const CorrectAnswer());
+
+      // Replaying an in-progress game must throw
+      expect(
+        () => engine.replay(game, content: bundle, usedQuestionHistory: history),
+        throwsA(isA<GameEngineException>()),
+      );
+
       game = engine.finishGame(game);
 
       final replayed = engine.replay(game, content: bundle, usedQuestionHistory: history);
