@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../modules/auth/mock_login_sheet.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/create_game_page.dart';
+import '../../modules/game/board_page.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
@@ -22,6 +24,8 @@ enum Nav {
   splash,
   home,
   createGame,
+  mockLogin,
+  board,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -95,6 +99,12 @@ extension NavX on Nav {
           create: (_) => di<CreateGameCubit>()..load(),
           child: const CreateGamePage(),
         );
+      case Nav.mockLogin:
+        return const MockLoginSheet();
+      case Nav.board:
+        if (args is BoardPageParams) {
+          return BoardPage(gameId: args.gameId);
+        }
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
           return AppAlertDialog(title: args.title, message: args.message);
