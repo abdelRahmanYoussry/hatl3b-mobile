@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,7 +12,9 @@ import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
 import '../../modules/games_store/games_left_calculator.dart';
+import '../../modules/games_store/repo/game_media_repo.dart';
 import '../../modules/games_store/repo/games_repo.dart';
+import '../../modules/games_store/repo/local_game_media_repo.dart';
 import '../../modules/games_store/repo/local_games_repo.dart';
 import '../../modules/games_store/repo/online_games_repo.dart';
 import '../../modules/games_store/repo/supabase_online_games_repo.dart';
@@ -58,6 +62,12 @@ Future<void> initDI() async {
   );
   di.registerLazySingleton<GamesRepo>(
     () => LocalGamesRepo(cacheHelper: di()),
+  );
+  di.registerLazySingleton<GameMediaRepo>(
+    () => LocalGameMediaRepo(
+      mediaRoot: () async => (await getApplicationSupportDirectory()).path,
+      download: (url, savePath) => Dio().download(url, savePath),
+    ),
   );
 
   // ---------- Supabase (only when built with env/dev.json, see SupabaseConfig) ----------

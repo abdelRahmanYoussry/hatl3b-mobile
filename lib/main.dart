@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -14,6 +16,7 @@ import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
 import 'core/utils/events.dart';
+import 'modules/games_store/repo/game_media_repo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +25,8 @@ Future<void> main() async {
     await Supabase.initialize(url: SupabaseConfig.url, publishableKey: SupabaseConfig.publishableKey);
   }
   await initDI();
+  // Free space taken by media of games not played for a week (background).
+  unawaited(di<GameMediaRepo>().deleteOldMedia());
 
   eventBus.on<UserLoggedOutEvent>().listen((_) async {
     await di<AppBloc>().loggedOut();

@@ -2,8 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/data_utils.dart';
 
-/// Text plus optional media for a question or answer: offline asset paths
-/// (content.json) or URLs (Supabase Storage).
+/// Text plus optional media for a question or answer. Each media value is one of:
+/// an asset path (content.json, `assets/...`), a URL (Supabase Storage,
+/// `https://...`) or an absolute file path (downloaded by `GameMediaRepo`).
 class MediaSet extends Equatable {
   const MediaSet({
     required this.text,
@@ -28,6 +29,17 @@ class MediaSet extends Equatable {
 
   /// True when at least one media asset path is present.
   bool get hasMedia => image != null || video != null || audio != null;
+
+  /// The media value, whichever type is set (or `null`).
+  String? get media => image ?? video ?? audio;
+
+  /// Same text with the media value replaced, keeping its type.
+  MediaSet withMedia(String? value) => MediaSet(
+        text: text,
+        image: image == null ? null : value,
+        video: video == null ? null : value,
+        audio: audio == null ? null : value,
+      );
 
   Map<String, dynamic> toJson() => {
         'text': text,

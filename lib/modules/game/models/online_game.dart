@@ -119,6 +119,31 @@ class OnlineGame extends Equatable {
   /// The 36 board cells, by slot.
   final List<OnlineGameCell> cells;
 
+  /// Same game with other [cells] (e.g. media swapped for downloaded files).
+  OnlineGame copyWith({List<OnlineGameCell>? cells}) {
+    return OnlineGame(
+      id: id,
+      name: name,
+      team1Name: team1Name,
+      team2Name: team2Name,
+      team1Score: team1Score,
+      team2Score: team2Score,
+      turn: turn,
+      status: status,
+      isFree: isFree,
+      team1Helpers: team1Helpers,
+      team2Helpers: team2Helpers,
+      team1UsedHelpers: team1UsedHelpers,
+      team2UsedHelpers: team2UsedHelpers,
+      pendingAmbush: pendingAmbush,
+      state: state,
+      replayOf: replayOf,
+      updatedAt: updatedAt,
+      categories: categories,
+      cells: cells == null ? this.cells : List.unmodifiable(cells),
+    );
+  }
+
   @override
   List<Object?> get props => [
         id,
@@ -180,6 +205,8 @@ class OnlineGameCell extends Equatable {
     required this.answer,
     required this.isClosed,
     required this.awardedTo,
+    this.questionMediaPath = '',
+    this.answerMediaPath = '',
   });
 
   factory OnlineGameCell.fromJson(Map<String, dynamic> json, {Map<String, String> mediaUrls = const {}}) {
@@ -193,6 +220,8 @@ class OnlineGameCell extends Equatable {
       answer: mediaSetFromBackend(json, 'answer', mediaUrls),
       isClosed: answeredBy.isNotEmpty,
       awardedTo: teamSideFromBackend(answeredBy),
+      questionMediaPath: validateString(json['question_media_path']),
+      answerMediaPath: validateString(json['answer_media_path']),
     );
   }
 
@@ -205,6 +234,36 @@ class OnlineGameCell extends Equatable {
   final bool isClosed;
   final TeamSide? awardedTo;
 
+  /// Storage paths of the media (empty when none), used to name downloaded files.
+  final String questionMediaPath;
+  final String answerMediaPath;
+
+  OnlineGameCell copyWith({MediaSet? question, MediaSet? answer}) {
+    return OnlineGameCell(
+      slot: slot,
+      categoryId: categoryId,
+      points: points,
+      questionId: questionId,
+      question: question ?? this.question,
+      answer: answer ?? this.answer,
+      isClosed: isClosed,
+      awardedTo: awardedTo,
+      questionMediaPath: questionMediaPath,
+      answerMediaPath: answerMediaPath,
+    );
+  }
+
   @override
-  List<Object?> get props => [slot, categoryId, points, questionId, question, answer, isClosed, awardedTo];
+  List<Object?> get props => [
+        slot,
+        categoryId,
+        points,
+        questionId,
+        question,
+        answer,
+        isClosed,
+        awardedTo,
+        questionMediaPath,
+        answerMediaPath,
+      ];
 }
