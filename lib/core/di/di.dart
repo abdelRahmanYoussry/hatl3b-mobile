@@ -12,6 +12,8 @@ import '../../modules/game/engine/game_engine.dart';
 import '../../modules/games_store/games_left_calculator.dart';
 import '../../modules/games_store/repo/games_repo.dart';
 import '../../modules/games_store/repo/local_games_repo.dart';
+import '../../modules/games_store/repo/online_games_repo.dart';
+import '../../modules/games_store/repo/supabase_online_games_repo.dart';
 import '../app/app_bloc.dart';
 import '../cache/cache_helper.dart';
 import '../config/game_config.dart';
@@ -68,6 +70,9 @@ Future<void> initDI() async {
     );
     di.registerLazySingleton<CatalogRepo>(
       () => SupabaseCatalogRepo(gateway: di()),
+    );
+    di.registerLazySingleton<OnlineGamesRepo>(
+      () => SupabaseOnlineGamesRepo(gateway: di()),
     );
   }
 
