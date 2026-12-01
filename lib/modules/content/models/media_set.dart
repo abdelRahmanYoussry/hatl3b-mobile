@@ -2,7 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/data_utils.dart';
 
-/// Text plus optional offline media asset paths for a question or answer.
+/// Text plus optional media for a question or answer: offline asset paths
+/// (content.json) or URLs (Supabase Storage).
 class MediaSet extends Equatable {
   const MediaSet({
     required this.text,

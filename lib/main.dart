@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:size_config/size_config.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/app/app_bloc.dart';
 import 'core/di/di.dart';
 import 'core/localization/gen/loc.dart';
 import 'core/navigation/nav.dart';
 import 'core/navigation/nav_obs.dart';
+import 'core/remote/supabase_config.dart';
 import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
@@ -16,6 +18,9 @@ import 'core/utils/events.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _applyInitialOrientationPolicy();
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(url: SupabaseConfig.url, publishableKey: SupabaseConfig.publishableKey);
+  }
   await initDI();
 
   eventBus.on<UserLoggedOutEvent>().listen((_) async {

@@ -217,6 +217,162 @@ abstract class Loc {
   /// **'Unexpected error, try again'**
   String get error_unknown;
 
+  /// No description provided for @error_backend_insufficient_balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your games balance is empty. Buy a package to play'**
+  String get error_backend_insufficient_balance;
+
+  /// No description provided for @error_backend_category_exhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve played every question in one of these categories. Pick another one'**
+  String get error_backend_category_exhausted;
+
+  /// No description provided for @error_backend_not_enough_questions.
+  ///
+  /// In en, this message translates to:
+  /// **'There aren\'t enough questions in one of these categories right now. Pick another one'**
+  String get error_backend_not_enough_questions;
+
+  /// No description provided for @error_backend_invalid_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 6 different categories'**
+  String get error_backend_invalid_categories;
+
+  /// No description provided for @error_backend_invalid_game_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the game'**
+  String get error_backend_invalid_game_name;
+
+  /// No description provided for @error_backend_invalid_team_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for each team'**
+  String get error_backend_invalid_team_name;
+
+  /// No description provided for @error_backend_invalid_helpers.
+  ///
+  /// In en, this message translates to:
+  /// **'Each team picks 3 different helpers'**
+  String get error_backend_invalid_helpers;
+
+  /// No description provided for @error_backend_invalid_helper_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'This helper can\'t be used now'**
+  String get error_backend_invalid_helper_usage;
+
+  /// No description provided for @error_backend_invalid_replay.
+  ///
+  /// In en, this message translates to:
+  /// **'This game can\'t be played again'**
+  String get error_backend_invalid_replay;
+
+  /// No description provided for @error_backend_game_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This game no longer exists'**
+  String get error_backend_game_not_found;
+
+  /// No description provided for @error_backend_game_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is already over'**
+  String get error_backend_game_finished;
+
+  /// No description provided for @error_backend_preview_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'No try-it question for this category yet'**
+  String get error_backend_preview_not_found;
+
+  /// No description provided for @error_backend_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this'**
+  String get error_backend_forbidden;
+
+  /// No description provided for @error_backend_terms_not_accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms to continue'**
+  String get error_backend_terms_not_accepted;
+
+  /// No description provided for @error_backend_invalid_birth_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid birth date'**
+  String get error_backend_invalid_birth_date;
+
+  /// No description provided for @error_backend_phone_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already registered'**
+  String get error_backend_phone_taken;
+
+  /// No description provided for @error_backend_invalid_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get error_backend_invalid_phone;
+
+  /// No description provided for @error_backend_invalid_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first and last name (up to 50 letters each)'**
+  String get error_backend_invalid_name;
+
+  /// No description provided for @error_backend_invalid_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get error_backend_invalid_credentials;
+
+  /// No description provided for @error_backend_email_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Sign in instead'**
+  String get error_backend_email_taken;
+
+  /// No description provided for @error_backend_weak_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters with letters and numbers'**
+  String get error_backend_weak_password;
+
+  /// No description provided for @error_backend_invalid_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get error_backend_invalid_email;
+
+  /// No description provided for @error_backend_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute and try again'**
+  String get error_backend_rate_limited;
+
+  /// No description provided for @error_backend_invalid_reset_code.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or expired. Request a new one'**
+  String get error_backend_invalid_reset_code;
+
+  /// No description provided for @error_backend_same_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from your old one'**
+  String get error_backend_same_password;
+
+  /// No description provided for @error_backend_sign_up_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t create your account. Check your details and try again'**
+  String get error_backend_sign_up_failed;
+
   /// No description provided for @create_game_title.
   ///
   /// In en, this message translates to:
