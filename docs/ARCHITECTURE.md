@@ -61,7 +61,8 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 - Only the publishable (anon) key goes in the app. The service_role key never does.
 - `SupabaseGateway` (`core/remote`) is to Supabase what `ApiHelper` is to REST: repos depend on it, and tests use `FakeSupabaseGateway`. Repos wrap their body in `supabaseCall`, which maps Supabase errors to typed `Failure`s (`BackendFailure` carries a `BackendError` code with ar/en messages).
 - `AccountRepo` / `SupabaseAccountRepo` (`core/repos`): sign up, sign in, forgot password (6-digit code), rename, delete account. Sign-up rules live in `AccountRules`.
-- Integration tests in `test/integration` run against a LOCAL Supabase only (`env/local.json` from `npx supabase status`):
+- `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds ar/en), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
+- Integration tests in `test/integration` run against a LOCAL Supabase (`env/local.json` from `npx supabase status`); the read-only catalog test may also use `env/dev.json`:
   `flutter test test/integration --dart-define-from-file=env/local.json`
 
 ## Theming rules (design is NOT final)

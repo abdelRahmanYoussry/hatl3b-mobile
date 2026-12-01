@@ -7,7 +7,7 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/repos/supabase_account_repo.dart';
 import 'package:supabase/supabase.dart';
 
-import 'fake_supabase_gateway.dart';
+import '../remote/fake_supabase_gateway.dart';
 
 SignUpRequest request({
   String firstName = 'Mona',

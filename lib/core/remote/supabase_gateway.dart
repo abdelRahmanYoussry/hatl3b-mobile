@@ -37,11 +37,21 @@ abstract class SupabaseGateway {
   /// `select [columns] from [table] where <eq>`; at most one row, or `null`.
   Future<Map<String, dynamic>?> selectOne(String table, {required String columns, required Map<String, Object> eq});
 
+  /// `select [columns] from [table] where <eq>` (all matching rows).
+  Future<List<Map<String, dynamic>>> select(String table, {required String columns, Map<String, Object> eq = const {}});
+
   /// `update [table] set [values] where <eq>`.
   Future<void> update(String table, Map<String, dynamic> values, {required Map<String, Object> eq});
 
   /// Calls an edge function with POST and returns its decoded body.
   Future<dynamic> invokeFunction(String name, {Map<String, dynamic>? body});
+
+  /// URL of an object in a public bucket (no request is made).
+  String publicStorageUrl(String bucket, String path);
+
+  /// Temporary URLs for objects in a private bucket, keyed by path.
+  /// Paths the caller may not read are left out.
+  Future<Map<String, String>> signedStorageUrls(String bucket, List<String> paths, {required Duration expiresIn});
 }
 
 class SupabaseClientGateway implements SupabaseGateway {
@@ -101,6 +111,17 @@ class SupabaseClientGateway implements SupabaseGateway {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> select(
+    String table, {
+    required String columns,
+    Map<String, Object> eq = const {},
+  }) async {
+    PostgrestFilterBuilder<List<Map<String, dynamic>>> query = _client.from(table).select(columns);
+    eq.forEach((column, value) => query = query.eq(column, value));
+    return query;
+  }
+
+  @override
   Future<void> update(String table, Map<String, dynamic> values, {required Map<String, Object> eq}) async {
     PostgrestFilterBuilder<dynamic> query = _client.from(table).update(values);
     eq.forEach((column, value) => query = query.eq(column, value));
@@ -111,5 +132,22 @@ class SupabaseClientGateway implements SupabaseGateway {
   Future<dynamic> invokeFunction(String name, {Map<String, dynamic>? body}) async {
     final res = await _client.functions.invoke(name, body: body, method: HttpMethod.post);
     return res.data;
+  }
+
+  @override
+  String publicStorageUrl(String bucket, String path) => _client.storage.from(bucket).getPublicUrl(path);
+
+  @override
+  Future<Map<String, String>> signedStorageUrls(
+    String bucket,
+    List<String> paths, {
+    required Duration expiresIn,
+  }) async {
+    if (paths.isEmpty) return const {};
+    final results = await _client.storage.from(bucket).createSignedUrlsResult(paths, expiresIn.inSeconds);
+    return {
+      for (final result in results)
+        if (result is SignedUrlSuccess) result.path: result.signedUrl,
+    };
   }
 }

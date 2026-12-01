@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../modules/content/repo/asset_content_repo.dart';
+import '../../modules/content/repo/catalog_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
+import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
 import '../../modules/games_store/games_left_calculator.dart';
@@ -63,6 +65,9 @@ Future<void> initDI() async {
     );
     di.registerLazySingleton<AccountRepo>(
       () => SupabaseAccountRepo(gateway: di()),
+    );
+    di.registerLazySingleton<CatalogRepo>(
+      () => SupabaseCatalogRepo(gateway: di()),
     );
   }
 

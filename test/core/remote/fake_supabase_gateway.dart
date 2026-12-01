@@ -6,6 +6,12 @@ class FakeSupabaseGateway implements SupabaseGateway {
   String? userId;
   String? email;
   final Map<String, Map<String, dynamic>> profiles = {};
+
+  /// Rows returned by [select], by table name (filtered by `eq`).
+  final Map<String, List<Map<String, dynamic>>> tables = {};
+
+  /// Objects [signedStorageUrls] can sign, as `bucket/path`.
+  final Set<String> storageObjects = {};
   final Map<String, dynamic> rpcResults = {};
   final List<String> calls = [];
   Object? nextError;
@@ -90,5 +96,34 @@ class FakeSupabaseGateway implements SupabaseGateway {
   Future<dynamic> invokeFunction(String name, {Map<String, dynamic>? body}) async {
     _call('function:$name');
     return {'ok': true};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> select(
+    String table, {
+    required String columns,
+    Map<String, Object> eq = const {},
+  }) async {
+    _call('select:$table');
+    return [
+      for (final row in tables[table] ?? const <Map<String, dynamic>>[])
+        if (eq.entries.every((e) => row[e.key] == e.value)) row,
+    ];
+  }
+
+  @override
+  String publicStorageUrl(String bucket, String path) => 'https://storage.test/public/$bucket/$path';
+
+  @override
+  Future<Map<String, String>> signedStorageUrls(
+    String bucket,
+    List<String> paths, {
+    required Duration expiresIn,
+  }) async {
+    _call('sign:$bucket');
+    return {
+      for (final path in paths)
+        if (storageObjects.contains('$bucket/$path')) path: 'https://storage.test/signed/$bucket/$path?ttl=${expiresIn.inSeconds}',
+    };
   }
 }

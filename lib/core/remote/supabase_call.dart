@@ -31,6 +31,7 @@ Failure mapSupabaseError(Object error) {
     PostgrestException() => _fromPostgrest(error),
     AuthException() => _fromAuth(error),
     FunctionException() => _fromFunction(error),
+    StorageException() => _fromStorage(error),
     _ when _looksLikeNetwork(error) => const NetworkFailure(),
     _ => UnknownFailure(error.toString()),
   };
@@ -63,6 +64,13 @@ Failure _fromFunction(FunctionException e) {
   final details = e.details;
   final code = details is Map ? details['error']?.toString() : null;
   return code == null ? ServerFailure('server_error', e.status) : _fromCode(code, statusCode: e.status);
+}
+
+Failure _fromStorage(StorageException e) {
+  final status = int.tryParse(e.statusCode ?? '');
+  if (status == 401) return const UnauthorizedFailure();
+  if (status == 403) return BackendFailure(BackendError.forbidden, statusCode: status);
+  return ServerFailure('server_error', status);
 }
 
 Failure _fromCode(String code, {int? statusCode}) {
