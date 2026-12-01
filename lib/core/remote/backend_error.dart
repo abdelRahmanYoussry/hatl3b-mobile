@@ -2,7 +2,8 @@
 ///
 /// Server codes come from `private.fail('<code>')` in the backend migrations
 /// (see hatl3ab-BackEnd/docs/DATABASE.md); auth codes come from Supabase Auth.
-/// [phoneTaken] is raised by the app itself after `is_phone_available`.
+/// [phoneTaken], [invalidPhone] and [invalidName] are raised by the app itself
+/// (after `is_phone_available` / `AccountRules`).
 enum BackendError {
   // ---------- games ----------
   insufficientBalance('insufficient_balance'),
@@ -23,6 +24,8 @@ enum BackendError {
   termsNotAccepted('terms_not_accepted'),
   invalidBirthDate('invalid_birth_date'),
   phoneTaken('phone_taken'),
+  invalidPhone('invalid_phone'),
+  invalidName('invalid_name'),
 
   // ---------- Supabase Auth ----------
   invalidCredentials('invalid_credentials'),

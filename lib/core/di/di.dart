@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
@@ -14,9 +15,13 @@ import '../cache/cache_helper.dart';
 import '../config/game_config.dart';
 import '../navigation/nav_obs.dart';
 import '../remote/api_helper.dart';
+import '../remote/supabase_config.dart';
+import '../remote/supabase_gateway.dart';
+import '../repos/account_repo.dart';
 import '../repos/auth_repo.dart';
 import '../repos/lang_repo.dart';
 import '../repos/mock_auth_repo.dart';
+import '../repos/supabase_account_repo.dart';
 
 final di = GetIt.instance;
 
@@ -50,6 +55,16 @@ Future<void> initDI() async {
   di.registerLazySingleton<GamesRepo>(
     () => LocalGamesRepo(cacheHelper: di()),
   );
+
+  // ---------- Supabase (only when built with env/dev.json, see SupabaseConfig) ----------
+  if (SupabaseConfig.isConfigured) {
+    di.registerLazySingleton<SupabaseGateway>(
+      () => SupabaseClientGateway(Supabase.instance.client),
+    );
+    di.registerLazySingleton<AccountRepo>(
+      () => SupabaseAccountRepo(gateway: di()),
+    );
+  }
 
   // ---------- blocs ----------
   di.registerFactory(

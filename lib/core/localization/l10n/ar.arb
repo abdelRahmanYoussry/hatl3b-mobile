@@ -36,6 +36,8 @@
   "error_backend_terms_not_accepted": "لازم توافق على الشروط عشان تكمل",
   "error_backend_invalid_birth_date": "اكتب تاريخ ميلاد صحيح",
   "error_backend_phone_taken": "رقم التليفون ده متسجل قبل كده",
+  "error_backend_invalid_phone": "اكتب رقم تليفون صحيح",
+  "error_backend_invalid_name": "اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)",
   "error_backend_invalid_credentials": "الإيميل أو كلمة السر غلط",
   "error_backend_email_taken": "الإيميل ده متسجل قبل كده. سجّل دخول",
   "error_backend_weak_password": "كلمة السر لازم تكون 8 حروف على الأقل، وفيها حروف وأرقام",

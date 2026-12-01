@@ -36,6 +36,8 @@
   "error_backend_terms_not_accepted": "Accept the terms to continue",
   "error_backend_invalid_birth_date": "Enter a valid birth date",
   "error_backend_phone_taken": "This phone number is already registered",
+  "error_backend_invalid_phone": "Enter a valid phone number",
+  "error_backend_invalid_name": "Enter your first and last name (up to 50 letters each)",
   "error_backend_invalid_credentials": "Wrong email or password",
   "error_backend_email_taken": "This email is already registered. Sign in instead",
   "error_backend_weak_password": "Password must be at least 8 characters with letters and numbers",

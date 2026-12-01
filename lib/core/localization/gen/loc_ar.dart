@@ -124,6 +124,13 @@ class LocAr extends Loc {
   String get error_backend_phone_taken => 'رقم التليفون ده متسجل قبل كده';
 
   @override
+  String get error_backend_invalid_phone => 'اكتب رقم تليفون صحيح';
+
+  @override
+  String get error_backend_invalid_name =>
+      'اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)';
+
+  @override
   String get error_backend_invalid_credentials => 'الإيميل أو كلمة السر غلط';
 
   @override

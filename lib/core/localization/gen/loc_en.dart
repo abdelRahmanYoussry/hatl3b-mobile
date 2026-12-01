@@ -125,6 +125,13 @@ class LocEn extends Loc {
       'This phone number is already registered';
 
   @override
+  String get error_backend_invalid_phone => 'Enter a valid phone number';
+
+  @override
+  String get error_backend_invalid_name =>
+      'Enter your first and last name (up to 50 letters each)';
+
+  @override
   String get error_backend_invalid_credentials => 'Wrong email or password';
 
   @override

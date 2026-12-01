@@ -39,6 +39,8 @@ extension BackendErrorMessage on BackendError {
       BackendError.termsNotAccepted => loc.error_backend_terms_not_accepted,
       BackendError.invalidBirthDate => loc.error_backend_invalid_birth_date,
       BackendError.phoneTaken => loc.error_backend_phone_taken,
+      BackendError.invalidPhone => loc.error_backend_invalid_phone,
+      BackendError.invalidName => loc.error_backend_invalid_name,
       BackendError.invalidCredentials => loc.error_backend_invalid_credentials,
       BackendError.emailTaken => loc.error_backend_email_taken,
       BackendError.weakPassword => loc.error_backend_weak_password,

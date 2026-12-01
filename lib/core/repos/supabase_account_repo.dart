@@ -1,0 +1,148 @@
+import 'package:dartz/dartz.dart';
+
+import '../app/account_profile.dart';
+import '../app/sign_up_request.dart';
+import '../config/account_rules.dart';
+import '../remote/backend_error.dart';
+import '../remote/failure.dart';
+import '../remote/supabase_call.dart';
+import '../remote/supabase_gateway.dart';
+import '../utils/data_utils.dart';
+import 'account_repo.dart';
+
+/// [AccountRepo] backed by Supabase Auth, `public.profiles`,
+/// `is_phone_available` and the `delete-account` edge function.
+class SupabaseAccountRepo implements AccountRepo {
+  SupabaseAccountRepo({required this.gateway});
+
+  final SupabaseGateway gateway;
+
+  static const String _profiles = 'profiles';
+
+  @override
+  Future<Either<Failure, AccountProfile?>> getCurrentProfile() {
+    return supabaseCall(() async {
+      if (gateway.currentUserId == null) return null;
+      return _loadProfile();
+    });
+  }
+
+  @override
+  Future<Either<Failure, AccountProfile>> signUp(SignUpRequest request) {
+    return supabaseCall(() async {
+      final invalid = AccountRules.validateSignUp(request);
+      if (invalid != null) throw BackendFailure(invalid);
+
+      final countryCode = AccountRules.normalizeCountryCode(request.countryCode);
+      final phone = AccountRules.normalizePhone(request.phone);
+      if (!await _phoneAvailable(countryCode, phone)) throw BackendFailure(BackendError.phoneTaken);
+
+      await gateway.signUp(
+        email: request.email.trim(),
+        password: request.password,
+        data: {
+          'first_name': request.firstName.trim(),
+          'last_name': request.lastName.trim(),
+          'country_code': countryCode,
+          'phone': phone,
+          'birth_date': _isoDate(request.birthDate),
+          'terms_accepted': request.termsAccepted,
+        },
+      );
+      return _loadProfile();
+    });
+  }
+
+  @override
+  Future<Either<Failure, AccountProfile>> signIn({required String email, required String password}) {
+    return supabaseCall(() async {
+      await gateway.signIn(email: email.trim(), password: password);
+      return _loadProfile();
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> signOut() => supabaseCall(gateway.signOut);
+
+  @override
+  Future<Either<Failure, bool>> isPhoneAvailable({required String countryCode, required String phone}) {
+    return supabaseCall(() async {
+      if (!AccountRules.isValidPhone(countryCode: countryCode, phone: phone)) {
+        throw BackendFailure(BackendError.invalidPhone);
+      }
+      return _phoneAvailable(AccountRules.normalizeCountryCode(countryCode), AccountRules.normalizePhone(phone));
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> sendPasswordResetCode(String email) {
+    return supabaseCall(() async {
+      if (!AccountRules.isValidEmail(email)) throw BackendFailure(BackendError.invalidEmail);
+      await gateway.sendPasswordResetCode(email.trim());
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return supabaseCall(() async {
+      if (!AccountRules.isValidPassword(newPassword)) throw BackendFailure(BackendError.weakPassword);
+      await gateway.verifyPasswordResetCode(email: email.trim(), code: code.trim());
+      await gateway.updatePassword(newPassword);
+    });
+  }
+
+  @override
+  Future<Either<Failure, AccountProfile>> updateName({required String firstName, required String lastName}) {
+    return supabaseCall(() async {
+      if (!AccountRules.isValidName(firstName) || !AccountRules.isValidName(lastName)) {
+        throw BackendFailure(BackendError.invalidName);
+      }
+      await gateway.update(
+        _profiles,
+        {'first_name': firstName.trim(), 'last_name': lastName.trim()},
+        eq: {'id': _requireUserId()},
+      );
+      return _loadProfile();
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteAccount() {
+    return supabaseCall(() async {
+      _requireUserId();
+      await gateway.invokeFunction('delete-account');
+      // The server already removed the user; clearing the local session can
+      // fail because the token is gone, which is fine.
+      try {
+        await gateway.signOut();
+      } catch (_) {}
+    });
+  }
+
+  Future<bool> _phoneAvailable(String countryCode, String phone) async {
+    final result = await gateway.rpc(
+      'is_phone_available',
+      params: {'p_country_code': countryCode, 'p_phone': phone},
+    );
+    return validateBool(result);
+  }
+
+  Future<AccountProfile> _loadProfile() async {
+    final row = await gateway.selectOne(_profiles, columns: AccountProfile.columns, eq: {'id': _requireUserId()});
+    if (row == null) throw const UnauthorizedFailure();
+    return AccountProfile.fromJson(row, email: gateway.currentUserEmail ?? '');
+  }
+
+  String _requireUserId() {
+    final id = gateway.currentUserId;
+    if (id == null || id.isEmpty) throw const UnauthorizedFailure();
+    return id;
+  }
+
+  static String _isoDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+}

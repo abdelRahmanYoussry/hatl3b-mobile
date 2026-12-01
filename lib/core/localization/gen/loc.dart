@@ -313,6 +313,18 @@ abstract class Loc {
   /// **'This phone number is already registered'**
   String get error_backend_phone_taken;
 
+  /// No description provided for @error_backend_invalid_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get error_backend_invalid_phone;
+
+  /// No description provided for @error_backend_invalid_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first and last name (up to 50 letters each)'**
+  String get error_backend_invalid_name;
+
   /// No description provided for @error_backend_invalid_credentials.
   ///
   /// In en, this message translates to:
