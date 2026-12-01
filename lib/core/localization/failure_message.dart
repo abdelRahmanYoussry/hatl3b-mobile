@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../remote/backend_error.dart';
 import '../remote/failure.dart';
 import 'gen/loc.dart';
 
@@ -11,8 +12,42 @@ extension FailureMessage on Failure {
     return switch (this) {
       NetworkFailure() => loc.error_network,
       UnauthorizedFailure() => loc.error_unauthorized,
+      BackendFailure(:final error) => error.localized(loc),
       ServerFailure(:final message) => message == 'server_error' ? loc.error_server : message,
       UnknownFailure() => loc.error_unknown,
+    };
+  }
+}
+
+extension BackendErrorMessage on BackendError {
+  /// Localized text for a Supabase backend error code.
+  String localized(Loc loc) {
+    return switch (this) {
+      BackendError.insufficientBalance => loc.error_backend_insufficient_balance,
+      BackendError.categoryExhausted => loc.error_backend_category_exhausted,
+      BackendError.notEnoughQuestions => loc.error_backend_not_enough_questions,
+      BackendError.invalidCategories => loc.error_backend_invalid_categories,
+      BackendError.invalidGameName => loc.error_backend_invalid_game_name,
+      BackendError.invalidTeamName => loc.error_backend_invalid_team_name,
+      BackendError.invalidHelpers => loc.error_backend_invalid_helpers,
+      BackendError.invalidHelperUsage => loc.error_backend_invalid_helper_usage,
+      BackendError.invalidReplay => loc.error_backend_invalid_replay,
+      BackendError.gameNotFound => loc.error_backend_game_not_found,
+      BackendError.gameFinished => loc.error_backend_game_finished,
+      BackendError.previewNotFound => loc.error_backend_preview_not_found,
+      BackendError.forbidden => loc.error_backend_forbidden,
+      BackendError.termsNotAccepted => loc.error_backend_terms_not_accepted,
+      BackendError.invalidBirthDate => loc.error_backend_invalid_birth_date,
+      BackendError.phoneTaken => loc.error_backend_phone_taken,
+      BackendError.invalidCredentials => loc.error_backend_invalid_credentials,
+      BackendError.emailTaken => loc.error_backend_email_taken,
+      BackendError.weakPassword => loc.error_backend_weak_password,
+      BackendError.invalidEmail => loc.error_backend_invalid_email,
+      BackendError.rateLimited => loc.error_backend_rate_limited,
+      BackendError.invalidResetCode => loc.error_backend_invalid_reset_code,
+      BackendError.samePassword => loc.error_backend_same_password,
+      BackendError.signUpFailed => loc.error_backend_sign_up_failed,
+      BackendError.other => loc.error_server,
     };
   }
 }

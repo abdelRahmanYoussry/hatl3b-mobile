@@ -70,6 +70,88 @@ class LocAr extends Loc {
   String get error_unknown => 'حصل خطأ غير متوقع، حاول تاني';
 
   @override
+  String get error_backend_insufficient_balance =>
+      'رصيدك من الجيمات خلص. اشتري باقة عشان تلعب';
+
+  @override
+  String get error_backend_category_exhausted =>
+      'لعبت كل أسئلة فئة من دول. اختار فئة تانية';
+
+  @override
+  String get error_backend_not_enough_questions =>
+      'مفيش أسئلة كفاية في فئة من دول دلوقتي. اختار فئة تانية';
+
+  @override
+  String get error_backend_invalid_categories => 'اختار 6 فئات مختلفة';
+
+  @override
+  String get error_backend_invalid_game_name => 'اكتب اسم للجيم';
+
+  @override
+  String get error_backend_invalid_team_name => 'اكتب اسم لكل فريق';
+
+  @override
+  String get error_backend_invalid_helpers =>
+      'كل فريق يختار 3 وسائل مساعدة مختلفة';
+
+  @override
+  String get error_backend_invalid_helper_usage =>
+      'وسيلة المساعدة دي مينفعش تتستخدم دلوقتي';
+
+  @override
+  String get error_backend_invalid_replay => 'الجيم ده مينفعش يتلعب تاني';
+
+  @override
+  String get error_backend_game_not_found => 'الجيم ده مش موجود';
+
+  @override
+  String get error_backend_game_finished => 'الجيم ده خلص خلاص';
+
+  @override
+  String get error_backend_preview_not_found => 'مفيش سؤال تجريبي للفئة دي لسه';
+
+  @override
+  String get error_backend_forbidden => 'مش مسموحلك تعمل كده';
+
+  @override
+  String get error_backend_terms_not_accepted =>
+      'لازم توافق على الشروط عشان تكمل';
+
+  @override
+  String get error_backend_invalid_birth_date => 'اكتب تاريخ ميلاد صحيح';
+
+  @override
+  String get error_backend_phone_taken => 'رقم التليفون ده متسجل قبل كده';
+
+  @override
+  String get error_backend_invalid_credentials => 'الإيميل أو كلمة السر غلط';
+
+  @override
+  String get error_backend_email_taken => 'الإيميل ده متسجل قبل كده. سجّل دخول';
+
+  @override
+  String get error_backend_weak_password =>
+      'كلمة السر لازم تكون 8 حروف على الأقل، وفيها حروف وأرقام';
+
+  @override
+  String get error_backend_invalid_email => 'اكتب إيميل صحيح';
+
+  @override
+  String get error_backend_rate_limited =>
+      'محاولات كتير. استنى دقيقة وحاول تاني';
+
+  @override
+  String get error_backend_invalid_reset_code =>
+      'الكود غلط أو انتهى. اطلب كود جديد';
+
+  @override
+  String get error_backend_same_password => 'اختار كلمة سر غير القديمة';
+
+  @override
+  String get error_backend_sign_up_failed =>
+      'معرفناش نعمل الحساب. راجع بياناتك وحاول تاني';
+
+  @override
   String get create_game_title => 'إنشاء لعبة جديدة';
 
   @override

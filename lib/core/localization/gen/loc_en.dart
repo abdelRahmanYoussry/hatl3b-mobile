@@ -70,6 +70,91 @@ class LocEn extends Loc {
   String get error_unknown => 'Unexpected error, try again';
 
   @override
+  String get error_backend_insufficient_balance =>
+      'Your games balance is empty. Buy a package to play';
+
+  @override
+  String get error_backend_category_exhausted =>
+      'You\'ve played every question in one of these categories. Pick another one';
+
+  @override
+  String get error_backend_not_enough_questions =>
+      'There aren\'t enough questions in one of these categories right now. Pick another one';
+
+  @override
+  String get error_backend_invalid_categories => 'Pick 6 different categories';
+
+  @override
+  String get error_backend_invalid_game_name => 'Enter a name for the game';
+
+  @override
+  String get error_backend_invalid_team_name => 'Enter a name for each team';
+
+  @override
+  String get error_backend_invalid_helpers =>
+      'Each team picks 3 different helpers';
+
+  @override
+  String get error_backend_invalid_helper_usage =>
+      'This helper can\'t be used now';
+
+  @override
+  String get error_backend_invalid_replay => 'This game can\'t be played again';
+
+  @override
+  String get error_backend_game_not_found => 'This game no longer exists';
+
+  @override
+  String get error_backend_game_finished => 'This game is already over';
+
+  @override
+  String get error_backend_preview_not_found =>
+      'No try-it question for this category yet';
+
+  @override
+  String get error_backend_forbidden => 'You don\'t have access to this';
+
+  @override
+  String get error_backend_terms_not_accepted => 'Accept the terms to continue';
+
+  @override
+  String get error_backend_invalid_birth_date => 'Enter a valid birth date';
+
+  @override
+  String get error_backend_phone_taken =>
+      'This phone number is already registered';
+
+  @override
+  String get error_backend_invalid_credentials => 'Wrong email or password';
+
+  @override
+  String get error_backend_email_taken =>
+      'This email is already registered. Sign in instead';
+
+  @override
+  String get error_backend_weak_password =>
+      'Password must be at least 8 characters with letters and numbers';
+
+  @override
+  String get error_backend_invalid_email => 'Enter a valid email';
+
+  @override
+  String get error_backend_rate_limited =>
+      'Too many tries. Wait a minute and try again';
+
+  @override
+  String get error_backend_invalid_reset_code =>
+      'The code is wrong or expired. Request a new one';
+
+  @override
+  String get error_backend_same_password =>
+      'Choose a password different from your old one';
+
+  @override
+  String get error_backend_sign_up_failed =>
+      'We couldn\'t create your account. Check your details and try again';
+
+  @override
   String get create_game_title => 'Create game';
 
   @override
