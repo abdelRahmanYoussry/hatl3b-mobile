@@ -61,7 +61,12 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 - Only the publishable (anon) key goes in the app. The service_role key never does.
 - Status: the Supabase repos are ready and tested but **no screen uses them yet**. Screens still use the offline repos (`AssetContentRepo`, `LocalGamesRepo`, `MockAuthRepo`) until they are rebuilt from the final design; then cubits switch to `AccountRepo`, `CatalogRepo` and `OnlineGamesRepo`.
 - On a server-side 401 (expired session), `supabaseCall` fires `UserLoggedOutEvent`, like `ApiHelper`.
-- Game media URLs expire (24 h). Downloading them when a game starts, so it plays offline, is still to do.
+- Offline game media: `GameMediaRepo` / `LocalGameMediaRepo` (`modules/games_store/repo`) downloads a game's media into `<app support>/game_media/<gameId>/` (signed URLs expire after 24 h). The flow for the future cubit:
+  - after `startGame` / `getGame`, call `downloadGameMedia(game)` **without awaiting** and use the returned game when it completes (files that failed keep their URL)
+  - when reopening a game offline, call `useDownloadedMedia(game)`
+  - when the game finishes, call `deleteGameMedia(id)`
+  - `main.dart` calls `deleteOldMedia()` on start (games not used for 7 days)
+  - a `MediaSet` value can be an asset path, an `https://` URL or an absolute file path
 - `SupabaseGateway` (`core/remote`) is to Supabase what `ApiHelper` is to REST: repos depend on it, and tests use `FakeSupabaseGateway`. Repos wrap their body in `supabaseCall`, which maps Supabase errors to typed `Failure`s (`BackendFailure` carries a `BackendError` code with ar/en messages).
 - `AccountRepo` / `SupabaseAccountRepo` (`core/repos`): sign up, sign in, forgot password (6-digit code), rename, delete account. Sign-up rules live in `AccountRules`.
 - `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds ar/en), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
