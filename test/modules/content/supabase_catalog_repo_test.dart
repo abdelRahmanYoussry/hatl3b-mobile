@@ -17,7 +17,15 @@ BackendError? errorOf<T>(Either<Failure, T> result) =>
 Map<String, dynamic> section(String id, String name, int sort, {bool active = true}) =>
     {'id': id, 'name_ar': name, 'name_en': null, 'sort': sort, 'is_active': active};
 
-Map<String, dynamic> category(String id, String sectionId, String name, int sort, {String? image, bool active = true}) => {
+Map<String, dynamic> category(
+  String id,
+  String sectionId,
+  String name,
+  int sort, {
+  String? image,
+  bool active = true,
+}) =>
+    {
       'id': id,
       'section_id': sectionId,
       'name_ar': name,
@@ -138,7 +146,15 @@ void main() {
   test('getPackages returns active packages sorted', () async {
     gateway.tables['packages'] = [
       {'id': 'p3', 'games_count': 3, 'price_amount': '120.00', 'currency': 'EGP', 'sort': 3, 'is_active': true},
-      {'id': 'p1', 'games_count': 1, 'ios_product_id': 'games_1', 'price_amount': 50, 'currency': 'EGP', 'sort': 1, 'is_active': true},
+      {
+        'id': 'p1',
+        'games_count': 1,
+        'ios_product_id': 'games_1',
+        'price_amount': 50,
+        'currency': 'EGP',
+        'sort': 1,
+        'is_active': true,
+      },
       {'id': 'old', 'games_count': 9, 'price_amount': 1, 'currency': 'EGP', 'sort': 0, 'is_active': false},
     ];
     final packages = valueOf(await repo.getPackages());

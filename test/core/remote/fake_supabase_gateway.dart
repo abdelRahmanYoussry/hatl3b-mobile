@@ -81,7 +81,11 @@ class FakeSupabaseGateway implements SupabaseGateway {
   }
 
   @override
-  Future<Map<String, dynamic>?> selectOne(String table, {required String columns, required Map<String, Object> eq}) async {
+  Future<Map<String, dynamic>?> selectOne(
+    String table, {
+    required String columns,
+    required Map<String, Object> eq,
+  }) async {
     _call('select:$table');
     return profiles[eq['id']];
   }
@@ -123,7 +127,8 @@ class FakeSupabaseGateway implements SupabaseGateway {
     _call('sign:$bucket');
     return {
       for (final path in paths)
-        if (storageObjects.contains('$bucket/$path')) path: 'https://storage.test/signed/$bucket/$path?ttl=${expiresIn.inSeconds}',
+        if (storageObjects.contains('$bucket/$path'))
+          path: 'https://storage.test/signed/$bucket/$path?ttl=${expiresIn.inSeconds}',
     };
   }
 }

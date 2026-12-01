@@ -2,6 +2,14 @@
 
 Offline Arabic-first party trivia mobile game (Android & iOS).
 
+## Backend (Supabase)
+
+The backend lives in the `hatl3ab-BackEnd` repo, and production content comes from the client's Google Sheet. To run the app against Supabase, copy `env/example.json` to `env/dev.json`, fill it in, then:
+```powershell
+flutter run --dart-define-from-file=env/dev.json
+```
+The Supabase repos are ready but not wired to screens yet. See the Supabase section in `docs/ARCHITECTURE.md`. The Excel → `content.json` pipeline below feeds the offline build only.
+
 ## Content Pipeline (`tool/excel_to_json`)
 
 Game questions live in `assets/content/content.json` with offline media files under `assets/content/media/`.

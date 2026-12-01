@@ -21,7 +21,8 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - Phones (`shortestSide < 600`): portrait only. Tablets (`shortestSide >= 600`): tablet layout, all orientations allowed.
 
 ## Decided v1 Rules (all configurable in `GameConfig`)
-- **Offline only**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".
+- **Screens are offline for now**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".
+- **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo` through `SupabaseGateway`; see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
 - **Scoring modes**: `currentTeamOnly` (default) and `anyTeam`. Turn alternates after every resolved question. Manual −/+ adjust (step 100), negative scores allowed.
 - **Countdown timer**: per-game choice (`30s / 60s default / 90s / 120s / No limit`), pause/resume, auto-pause during `callFriend`.
 - **Helpers**: 4 available (`callFriend`, `twoAnswers`, `benchPlayer`, `bounceBack`), each team picks 3, usable once per game by the current-turn team on the question screen only.

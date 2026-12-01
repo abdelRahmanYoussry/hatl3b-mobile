@@ -59,6 +59,9 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
   `flutter run --dart-define-from-file=env/dev.json`
 - `SupabaseConfig.isConfigured` is false without the env file. Supabase is then not initialized and the app keeps using the local offline repos.
 - Only the publishable (anon) key goes in the app. The service_role key never does.
+- Status: the Supabase repos are ready and tested but **no screen uses them yet**. Screens still use the offline repos (`AssetContentRepo`, `LocalGamesRepo`, `MockAuthRepo`) until they are rebuilt from the final design; then cubits switch to `AccountRepo`, `CatalogRepo` and `OnlineGamesRepo`.
+- On a server-side 401 (expired session), `supabaseCall` fires `UserLoggedOutEvent`, like `ApiHelper`.
+- Game media URLs expire (24 h). Downloading them when a game starts, so it plays offline, is still to do.
 - `SupabaseGateway` (`core/remote`) is to Supabase what `ApiHelper` is to REST: repos depend on it, and tests use `FakeSupabaseGateway`. Repos wrap their body in `supabaseCall`, which maps Supabase errors to typed `Failure`s (`BackendFailure` carries a `BackendError` code with ar/en messages).
 - `AccountRepo` / `SupabaseAccountRepo` (`core/repos`): sign up, sign in, forgot password (6-digit code), rename, delete account. Sign-up rules live in `AccountRules`.
 - `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds ar/en), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
@@ -80,9 +83,11 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 
 ## Not decided yet (do NOT hard-code)
 
-- Realtime backend for the online rooms (Firebase, Supabase or WebSockets...).
-- Auth method, payments and packages.
-- Game rules: timer, number of teams and players, helpers.
+- Online rooms (Supabase Realtime is the likely fit, not designed yet).
+- In-app purchases (`verify-purchase` on the backend is still a placeholder).
+- Game rules from spec v0.3 that wait for the design (timer, helpers...). Server numbers come from `GameSettings`.
+
+Decided since: the backend is Supabase, sign-in is email + password (see the Supabase section).
 
 ## Differences from drivethrough (intentional cleanups)
 

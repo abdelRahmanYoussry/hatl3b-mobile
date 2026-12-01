@@ -143,6 +143,9 @@ class SupabaseAccountRepo implements AccountRepo {
     return id;
   }
 
-  static String _isoDate(DateTime date) =>
-      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  /// `YYYY-MM-DD`, the format the sign-up trigger reads.
+  static String _isoDate(DateTime date) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${date.year.toString().padLeft(4, '0')}-${two(date.month)}-${two(date.day)}';
+  }
 }

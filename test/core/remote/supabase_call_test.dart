@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/remote/supabase_call.dart';
+import 'package:hatl3ab/core/utils/events.dart';
 import 'package:supabase/supabase.dart';
 
 BackendError? errorOf(Failure f) => f is BackendFailure ? f.error : null;
@@ -102,5 +103,21 @@ void main() {
     expect(left.fold(errorOf, (_) => null), BackendError.gameFinished);
     final right = await supabaseCall(() async => 7);
     expect(right.getOrElse(() => 0), 7);
+  });
+
+  test('supabaseCall fires UserLoggedOutEvent only when the server ends the session', () async {
+    var events = 0;
+    final sub = eventBus.on<UserLoggedOutEvent>().listen((_) => events++);
+
+    await supabaseCall<void>(() async => throw const PostgrestException(message: 'JWT expired', code: 'PGRST301'));
+    await supabaseCall<void>(() async => throw const AuthException('x', code: 'session_not_found'));
+    // Thrown by the repo itself ("not signed in" checked locally): no event.
+    await supabaseCall<void>(() async => throw const UnauthorizedFailure());
+    // Other errors: no event.
+    await supabaseCall<void>(() async => throw const PostgrestException(message: 'game_finished', code: 'P0001'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(events, 2);
+    await sub.cancel();
   });
 }

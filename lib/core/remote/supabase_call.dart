@@ -3,11 +3,16 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:supabase/supabase.dart';
 
+import '../utils/events.dart';
 import 'backend_error.dart';
 import 'failure.dart';
 import 'safe_call.dart';
 
 /// Like [safeCall], but turns Supabase exceptions into typed [Failure]s first.
+///
+/// When the server says the session is gone, it fires `UserLoggedOutEvent`,
+/// like `ApiHelper` does on 401. A [Failure] thrown by the repo itself (for
+/// example "not signed in" checked locally) passes through without the event.
 ///
 /// ```dart
 /// Future<Either<Failure, int>> getBalance() => supabaseCall(() async {
@@ -18,8 +23,12 @@ import 'safe_call.dart';
 Future<Either<Failure, T>> supabaseCall<T>(Future<T> Function() body) => safeCall(() async {
       try {
         return await body();
+      } on Failure {
+        rethrow;
       } catch (e) {
-        throw mapSupabaseError(e);
+        final failure = mapSupabaseError(e);
+        if (failure is UnauthorizedFailure) eventBus.fire(UserLoggedOutEvent());
+        throw failure;
       }
     });
 
