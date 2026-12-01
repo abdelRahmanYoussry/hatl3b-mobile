@@ -33,4 +33,6 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 & "C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat" gen-l10n
 & "C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat" analyze
 & "C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat" test
+# Run against Supabase (env/dev.json is git-ignored; copy env/example.json)
+& "C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat" run --dart-define-from-file=env/dev.json
 ```

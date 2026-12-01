@@ -52,6 +52,14 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 6. If a widget needs styling, give it an `XTheme` ThemeExtension next to it and register it in `app_theme.dart`.
 7. Add a test with a fake `ApiHelper`, following `test/categories_bloc_test.dart`.
 
+## Supabase (backend)
+
+- The backend lives in the `hatl3ab-BackEnd` repo. Its `docs/DATABASE.md` lists the tables, RPCs and error codes.
+- Connection settings come from a git-ignored env file. Copy `env/example.json` to `env/dev.json` and fill it in, then run:
+  `flutter run --dart-define-from-file=env/dev.json`
+- `SupabaseConfig.isConfigured` is false without the env file. Supabase is then not initialized and the app keeps using the local offline repos.
+- Only the publishable (anon) key goes in the app. The service_role key never does.
+
 ## Theming rules (design is NOT final)
 
 - Raw colors live **only** in `core/theme/tokens/app_colors.dart`. Widgets use semantic names (`AppColors.primary`, `colorScheme.surface`...) or a ThemeExtension, never hex values.
