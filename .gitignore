@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Supabase environment (URL + anon key). Copy env/example.json to env/dev.json.
+/env/*.json
+!/env/example.json
