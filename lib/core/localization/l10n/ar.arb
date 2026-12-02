@@ -103,20 +103,14 @@
       "seconds": { "type": "int" }
     }
   },
+  "helper_ambush_name": "الكمين",
+  "helper_ambush_desc": "فعّله من اللوحة قبل ما تختار: لو فريقك أخد النقط، الفريق التاني يتخصم منه نفس النقط",
   "helper_two_answers_name": "إجابتين",
   "helper_two_answers_desc": "الفريق يحاول إجابتين على نفس السؤال",
   "helper_bench_player_name": "اقعد على جنب",
   "helper_bench_player_desc": "استبعاد لاعب من الفريق التاني في السؤال ده",
   "helper_bounce_back_name": "ردّها عليهم",
   "helper_bounce_back_desc": "حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)",
-  "timer_section_title": "وقت السؤال",
-  "timer_seconds_label": "{seconds} ث",
-  "@timer_seconds_label": {
-    "placeholders": {
-      "seconds": { "type": "int" }
-    }
-  },
-  "timer_no_limit": "بدون وقت",
   "split_teams_title": "قسّملي الفرق",
   "split_teams_subtitle": "اختياري — وزّع اللاعبين عشوائياً على الفريقين",
   "players_count_label": "عدد اللاعبين",

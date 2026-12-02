@@ -10,8 +10,8 @@ import 'helpers/helper_registry.dart';
 import 'helpers/helper_strategy.dart';
 import 'question_picker.dart';
 
-/// Result of creating or replaying a game: the new [game] plus the IDs of all
-/// questions placed on the board so the persistence layer can record them.
+/// Result of creating a game: the new [game] plus the IDs of all questions
+/// placed on the board so the persistence layer can record them.
 class GameRoundCreationResult {
   GameRoundCreationResult({
     required this.game,
@@ -22,7 +22,7 @@ class GameRoundCreationResult {
   final List<String> pickedQuestionIds;
 }
 
-/// Pure-Dart game rules engine. No Flutter imports.
+/// Pure-Dart game rules engine (spec v0.3, sections 4 and 5). No Flutter imports.
 ///
 /// Every method returns a new immutable [Game] instance without mutating inputs.
 class GameEngine {
@@ -42,8 +42,11 @@ class GameEngine {
   final DateTime Function() _clock;
   final Random _random;
 
-  /// Creates a new [Game] with its first [Round], picking unseen questions first
-  /// and recycling least-recently-used questions if needed.
+  /// Creates a new offline [Game] from local content, picking unseen questions
+  /// first and recycling least-recently-used questions if needed.
+  ///
+  /// Online games are created by the server (`start_game`) and turned into a
+  /// [Game] with `OnlineGameMapper.toGame`.
   GameRoundCreationResult create({
     required String id,
     required String name,
@@ -55,10 +58,8 @@ class GameEngine {
     required List<HelperId> teamBHelpers,
     List<Player> teamAPlayers = const [],
     List<Player> teamBPlayers = const [],
-    int? timerSeconds,
-    bool useDefaultTimer = false,
-    ScoringMode? scoringMode,
     Map<String, DateTime> usedQuestionHistory = const {},
+    String? replayOf,
   }) {
     final trimmedName = name.trim();
     final trimmedTeamA = teamAName.trim();
@@ -77,17 +78,11 @@ class GameEngine {
       );
     }
 
-    final resolvedTimer = useDefaultTimer ? config.defaultTimer : timerSeconds;
-    if (!config.timerOptions.contains(resolvedTimer)) {
-      throw GameEngineException('Unsupported timer option: $resolvedTimer.');
-    }
-
     _validateHelpers(teamAHelpers, 'Team A');
     _validateHelpers(teamBHelpers, 'Team B');
 
-    final categories = _resolveCategories(categoryIds, content);
     final cells = <BoardCell>[];
-    for (final category in categories) {
+    for (final category in _resolveCategories(categoryIds, content)) {
       cells.addAll(
         questionPicker.pickCellsForCategory(
           category: category,
@@ -99,34 +94,20 @@ class GameEngine {
     }
 
     final now = _clock().toUtc();
-    final round = Round(
-      roundNumber: 1,
-      teamA: Team(
-        side: TeamSide.a,
-        name: trimmedTeamA,
-        players: teamAPlayers,
-        selectedHelpers: teamAHelpers,
-      ),
-      teamB: Team(
-        side: TeamSide.b,
-        name: trimmedTeamB,
-        players: teamBPlayers,
-        selectedHelpers: teamBHelpers,
-      ),
-      cells: cells,
-      currentTurn: config.startingTeam,
-    );
-
     final game = Game(
       id: id,
       name: trimmedName,
       categoryIds: categoryIds,
-      timerSeconds: resolvedTimer,
-      scoringMode: scoringMode ?? config.scoringMode,
-      timesPlayed: 1,
       createdAt: now,
       updatedAt: now,
-      currentRound: round,
+      replayOf: replayOf,
+      currentRound: Round(
+        roundNumber: 1,
+        teamA: Team(side: TeamSide.a, name: trimmedTeamA, players: teamAPlayers, selectedHelpers: teamAHelpers),
+        teamB: Team(side: TeamSide.b, name: trimmedTeamB, players: teamBPlayers, selectedHelpers: teamBHelpers),
+        cells: cells,
+        currentTurn: config.startingTeam,
+      ),
     );
 
     return GameRoundCreationResult(
@@ -135,7 +116,37 @@ class GameEngine {
     );
   }
 
-  /// Opens an available board cell for the current turn team.
+  /// "Play again" (spec v0.3, 3.7): a NEW game with the same categories, teams,
+  /// players and helper picks, fresh questions, and scores from zero.
+  /// Online, it is a paid game created by the server with `replay_of`.
+  GameRoundCreationResult replay(
+    Game game, {
+    required String newId,
+    required ContentBundle content,
+    Map<String, DateTime> usedQuestionHistory = const {},
+  }) {
+    if (game.status != GameStatus.finished) {
+      throw const GameEngineException('Only finished games can be replayed.');
+    }
+    final round = game.currentRound;
+    return create(
+      id: newId,
+      name: game.name,
+      categoryIds: game.categoryIds,
+      content: content,
+      teamAName: round.teamA.name,
+      teamBName: round.teamB.name,
+      teamAHelpers: round.teamA.selectedHelpers,
+      teamBHelpers: round.teamB.selectedHelpers,
+      teamAPlayers: round.teamA.players,
+      teamBPlayers: round.teamB.players,
+      usedQuestionHistory: usedQuestionHistory,
+      replayOf: game.id,
+    );
+  }
+
+  /// Opens an available board cell for the current turn team. An ambush the
+  /// team armed on the board applies to this question.
   Game selectCell(Game game, String cellId) {
     _ensureInProgress(game);
     final round = game.currentRound;
@@ -151,6 +162,7 @@ class GameEngine {
       throw GameEngineException('Board cell "$cellId" is already closed.');
     }
 
+    final ambushBy = round.pendingAmbush == round.currentTurn ? round.currentTurn : null;
     final active = ActiveQuestion(
       cellId: cell.id,
       categoryId: cell.categoryId,
@@ -158,21 +170,22 @@ class GameEngine {
       points: cell.points,
       askingTeam: round.currentTurn,
       answeringTeam: round.currentTurn,
-      remainingSeconds: game.timerSeconds,
+      ambushBy: ambushBy,
     );
 
     return game.copyWith(
       updatedAt: _clock().toUtc(),
-      currentRound: round.copyWith(activeQuestion: active),
+      currentRound: round.copyWith(activeQuestion: active, clearPendingAmbush: ambushBy != null),
     );
   }
 
-  /// Activates a helper for [actingTeam] on the currently open question.
+  /// Uses a helper for [actingTeam] (spec v0.3, section 5).
   ///
   /// Rules enforced:
-  /// - Only while the game is in progress and a question is active.
-  /// - Only by the team whose turn it is.
-  /// - Helper must be enabled in [config], selected by the team, and unused.
+  /// - Only while the game is in progress, and only by the team whose turn it is.
+  /// - Each helper once per game, and only one the team picked.
+  /// - `ambush` is armed on the board, before a cell is chosen; every other
+  ///   helper is used on an open question.
   Game activateHelper(
     Game game, {
     required TeamSide actingTeam,
@@ -182,9 +195,6 @@ class GameEngine {
     _ensureInProgress(game);
     final round = game.currentRound;
     final active = round.activeQuestion;
-    if (active == null) {
-      throw const GameEngineException('Helpers can only be used on the question screen.');
-    }
     if (actingTeam != round.currentTurn) {
       throw const GameEngineException('Only the team whose turn it is can use a helper.');
     }
@@ -200,29 +210,46 @@ class GameEngine {
       throw GameEngineException('Helper "$helperId" was already used by team ${actingTeam.name}.');
     }
 
-    final strategy = helperRegistry.strategyFor(helperId);
-    final updatedActive = strategy.apply(
-      activeQuestion: active,
-      round: round,
-      config: config,
-      input: input,
-    );
-
     final updatedTeam = team.copyWith(usedHelpers: {...team.usedHelpers, helperId});
-    final updatedRound = round.copyWith(
+    final withTeam = round.copyWith(
       teamA: actingTeam == TeamSide.a ? updatedTeam : round.teamA,
       teamB: actingTeam == TeamSide.b ? updatedTeam : round.teamB,
-      activeQuestion: updatedActive,
     );
 
-    return game.copyWith(
-      updatedAt: _clock().toUtc(),
-      currentRound: updatedRound,
-    );
+    final Round updatedRound;
+    if (helperId.isUsedOnBoard) {
+      if (active != null) {
+        throw const GameEngineException('Ambush is armed on the board, before choosing a cell.');
+      }
+      // Counts as used whether or not the team then answers correctly.
+      updatedRound = withTeam.copyWith(pendingAmbush: actingTeam);
+    } else {
+      if (active == null) {
+        throw const GameEngineException('This helper can only be used on the question screen.');
+      }
+      updatedRound = withTeam.copyWith(
+        activeQuestion: helperRegistry.strategyFor(helperId).apply(
+              activeQuestion: active,
+              round: round,
+              config: config,
+              input: input,
+            ),
+      );
+    }
+
+    return game.copyWith(updatedAt: _clock().toUtc(), currentRound: updatedRound);
   }
 
-  /// Resolves the currently active question, updates scores, closes the cell,
-  /// alternates the turn, and auto-finishes the round if all cells are closed.
+  /// Applies the host's verdict ("who gets the points?"), updates scores,
+  /// closes the cell, alternates the turn, and finishes the game when all
+  /// cells are closed (spec v0.3, section 4).
+  ///
+  /// - [AwardToTeam]: that team gets the points.
+  /// - [NoWinner]: nobody does.
+  /// - `bounceBack`: only the bounced-to team can be awarded; [NoWinner] makes
+  ///   it lose the points.
+  /// - `ambush`: if the ambushing team gets the points, the other team loses
+  ///   the same points.
   Game resolveActiveQuestion(Game game, AnswerResolution resolution) {
     _ensureInProgress(game);
     final round = game.currentRound;
@@ -231,107 +258,65 @@ class GameEngine {
       throw const GameEngineException('No active question to resolve.');
     }
 
-    var deltaA = 0;
-    var deltaB = 0;
+    final deltas = {TeamSide.a: 0, TeamSide.b: 0};
     TeamSide? awardedTo;
 
     if (active.isBouncedBack) {
-      // On bounceBack, the opposing team (`active.answeringTeam`) answers in BOTH modes:
-      // correct -> they gain points; wrong / nobody -> they lose points.
       final judgedTeam = active.answeringTeam;
-      final bool judgedCorrect;
       switch (resolution) {
-        case CorrectAnswer():
-          judgedCorrect = true;
-        case WrongAnswer() || NoWinner():
-          judgedCorrect = false;
         case AwardToTeam(:final team):
           if (team != judgedTeam) {
             throw const GameEngineException(
               'When bounceBack is active, only the bounced-to team can be awarded points.',
             );
           }
-          judgedCorrect = true;
-      }
-
-      final signedPoints = judgedCorrect ? active.points : -active.points;
-      awardedTo = judgedCorrect ? judgedTeam : null;
-      if (judgedTeam == TeamSide.a) {
-        deltaA = signedPoints;
-      } else {
-        deltaB = signedPoints;
+          awardedTo = judgedTeam;
+          deltas[judgedTeam] = active.points;
+        case NoWinner():
+          deltas[judgedTeam] = -active.points;
       }
     } else {
-      switch (game.scoringMode) {
-        case ScoringMode.currentTeamOnly:
-          switch (resolution) {
-            case CorrectAnswer():
-              awardedTo = active.answeringTeam;
-              if (active.answeringTeam == TeamSide.a) {
-                deltaA = active.points;
-              } else {
-                deltaB = active.points;
-              }
-            case WrongAnswer():
-              awardedTo = null;
-            case AwardToTeam() || NoWinner():
-              throw const GameEngineException(
-                'ScoringMode.currentTeamOnly requires CorrectAnswer or WrongAnswer.',
-              );
-          }
-        case ScoringMode.anyTeam:
-          switch (resolution) {
-            case AwardToTeam(:final team):
-              awardedTo = team;
-              if (team == TeamSide.a) {
-                deltaA = active.points;
-              } else {
-                deltaB = active.points;
-              }
-            case NoWinner():
-              awardedTo = null;
-            case CorrectAnswer() || WrongAnswer():
-              throw const GameEngineException(
-                'ScoringMode.anyTeam requires AwardToTeam or NoWinner.',
-              );
-          }
+      switch (resolution) {
+        case AwardToTeam(:final team):
+          awardedTo = team;
+          deltas[team] = active.points;
+        case NoWinner():
+          awardedTo = null;
       }
     }
 
-    final updatedTeamA = _applyScoreDelta(round.teamA, deltaA);
-    final updatedTeamB = _applyScoreDelta(round.teamB, deltaB);
+    final ambushBy = active.ambushBy;
+    if (ambushBy != null && awardedTo == ambushBy) {
+      deltas[ambushBy.other] = deltas[ambushBy.other]! - active.points;
+    }
+
+    final updatedTeamA = _applyScoreDelta(round.teamA, deltas[TeamSide.a]!);
+    final updatedTeamB = _applyScoreDelta(round.teamB, deltas[TeamSide.b]!);
 
     final updatedCells = round.cells.map((cell) {
       if (cell.id != active.cellId) return cell;
-      return cell.copyWith(
-        isClosed: true,
-        awardedTo: awardedTo,
-        clearAwardedTo: awardedTo == null,
-      );
+      return cell.copyWith(isClosed: true, awardedTo: awardedTo, clearAwardedTo: awardedTo == null);
     }).toList();
 
     final allClosed = updatedCells.isNotEmpty && updatedCells.every((c) => c.isClosed);
-    final nextStatus = allClosed ? GameStatus.finished : GameStatus.inProgress;
     final winner = allClosed ? _computeWinner(updatedTeamA, updatedTeamB) : null;
-
-    final updatedRound = round.copyWith(
-      teamA: updatedTeamA,
-      teamB: updatedTeamB,
-      cells: updatedCells,
-      currentTurn: round.currentTurn.other,
-      clearActiveQuestion: true,
-      status: nextStatus,
-      winner: winner,
-      clearWinner: winner == null,
-    );
 
     return game.copyWith(
       updatedAt: _clock().toUtc(),
-      currentRound: updatedRound,
+      currentRound: round.copyWith(
+        teamA: updatedTeamA,
+        teamB: updatedTeamB,
+        cells: updatedCells,
+        currentTurn: round.currentTurn.other,
+        clearActiveQuestion: true,
+        status: allClosed ? GameStatus.finished : GameStatus.inProgress,
+        winner: winner,
+        clearWinner: winner == null,
+      ),
     );
   }
 
-  /// Manually adjusts [team]'s score by `steps * config.scoreStep` (e.g. +1 or -1).
+  /// Manually adjusts [team]'s score by `steps * config.scoreStep` (+ / − buttons).
   ///
   /// Negative scores are allowed when `config.allowNegativeScore` is true;
   /// otherwise the score is clamped at 0.
@@ -345,16 +330,17 @@ class GameEngine {
 
     final round = game.currentRound;
     final delta = steps * config.scoreStep;
-    final updatedTeamA = team == TeamSide.a ? _applyScoreDelta(round.teamA, delta) : round.teamA;
-    final updatedTeamB = team == TeamSide.b ? _applyScoreDelta(round.teamB, delta) : round.teamB;
-
     return game.copyWith(
       updatedAt: _clock().toUtc(),
-      currentRound: round.copyWith(teamA: updatedTeamA, teamB: updatedTeamB),
+      currentRound: round.copyWith(
+        teamA: team == TeamSide.a ? _applyScoreDelta(round.teamA, delta) : round.teamA,
+        teamB: team == TeamSide.b ? _applyScoreDelta(round.teamB, delta) : round.teamB,
+      ),
     );
   }
 
-  /// Manually ends an in-progress game and computes the winner (or `null` for a draw).
+  /// Ends an in-progress game (the "End" button) and computes the winner
+  /// (`null` = draw).
   Game finishGame(Game game) {
     _ensureInProgress(game);
     final round = game.currentRound;
@@ -365,17 +351,18 @@ class GameEngine {
       currentRound: round.copyWith(
         status: GameStatus.finished,
         clearActiveQuestion: true,
+        clearPendingAmbush: true,
         winner: winner,
         clearWinner: winner == null,
       ),
     );
   }
 
-  /// Updates timer fields on the active question (countdown tick, pause/resume,
-  /// or `callFriend` countdown tick/close).
+  /// Updates the question timer: [elapsedSeconds] counts up from 00:00 and
+  /// never closes the question. Also the `callFriend` countdown (tick / close).
   Game updateActiveQuestionTimer(
     Game game, {
-    int? remainingSeconds,
+    int? elapsedSeconds,
     bool? isTimerPaused,
     int? callFriendRemainingSeconds,
     bool clearCallFriend = false,
@@ -387,70 +374,17 @@ class GameEngine {
       throw const GameEngineException('No active question to update timer for.');
     }
 
-    final clampedMain = remainingSeconds == null
-        ? null
-        : (remainingSeconds < 0 ? 0 : remainingSeconds);
-    final clampedCallFriend = callFriendRemainingSeconds == null
-        ? null
-        : (callFriendRemainingSeconds < 0 ? 0 : callFriendRemainingSeconds);
-
-    final updatedActive = active.copyWith(
-      remainingSeconds: clampedMain,
-      isTimerPaused: isTimerPaused,
-      callFriendRemainingSeconds: clampedCallFriend,
-      clearCallFriend: clearCallFriend,
-    );
-
     return game.copyWith(
       updatedAt: _clock().toUtc(),
-      currentRound: round.copyWith(activeQuestion: updatedActive),
-    );
-  }
-
-  /// Starts a new round for an existing game with the same categories, teams,
-  /// players, helper choices, and timer, while picking fresh unseen questions
-  /// (recycling least-recently-used when needed), resetting scores and used
-  /// helpers, and incrementing `timesPlayed`.
-  GameRoundCreationResult replay(
-    Game game, {
-    required ContentBundle content,
-    Map<String, DateTime> usedQuestionHistory = const {},
-  }) {
-    if (game.status != GameStatus.finished) {
-      throw const GameEngineException('Only finished games can be replayed.');
-    }
-    final categories = _resolveCategories(game.categoryIds, content);
-    final cells = <BoardCell>[];
-    for (final category in categories) {
-      cells.addAll(
-        questionPicker.pickCellsForCategory(
-          category: category,
-          config: config,
-          usedHistory: usedQuestionHistory,
-          random: _random,
+      currentRound: round.copyWith(
+        activeQuestion: active.copyWith(
+          elapsedSeconds: elapsedSeconds == null ? null : max(0, elapsedSeconds),
+          isTimerPaused: isTimerPaused,
+          callFriendRemainingSeconds:
+              callFriendRemainingSeconds == null ? null : max(0, callFriendRemainingSeconds),
+          clearCallFriend: clearCallFriend,
         ),
-      );
-    }
-
-    final prevRound = game.currentRound;
-    final nextRound = Round(
-      roundNumber: prevRound.roundNumber + 1,
-      teamA: prevRound.teamA.copyWith(score: 0, usedHelpers: const {}),
-      teamB: prevRound.teamB.copyWith(score: 0, usedHelpers: const {}),
-      cells: cells,
-      currentTurn: config.startingTeam,
-      status: GameStatus.inProgress,
-    );
-
-    final updatedGame = game.copyWith(
-      timesPlayed: game.timesPlayed + 1,
-      updatedAt: _clock().toUtc(),
-      currentRound: nextRound,
-    );
-
-    return GameRoundCreationResult(
-      game: updatedGame,
-      pickedQuestionIds: cells.map((c) => c.questionId).toList(),
+      ),
     );
   }
 
@@ -463,8 +397,7 @@ class GameEngine {
   Team _applyScoreDelta(Team team, int delta) {
     if (delta == 0) return team;
     final next = team.score + delta;
-    final clamped = (!config.allowNegativeScore && next < 0) ? 0 : next;
-    return team.copyWith(score: clamped);
+    return team.copyWith(score: (!config.allowNegativeScore && next < 0) ? 0 : next);
   }
 
   TeamSide? _computeWinner(Team teamA, Team teamB) {
@@ -474,11 +407,8 @@ class GameEngine {
   }
 
   void _validateHelpers(List<HelperId> helpers, String label) {
-    if (helpers.length != config.helpersPerTeam ||
-        helpers.toSet().length != config.helpersPerTeam) {
-      throw GameEngineException(
-        '$label must pick exactly ${config.helpersPerTeam} unique helpers.',
-      );
+    if (helpers.length != config.helpersPerTeam || helpers.toSet().length != config.helpersPerTeam) {
+      throw GameEngineException('$label must pick exactly ${config.helpersPerTeam} unique helpers.');
     }
     for (final helper in helpers) {
       if (!config.availableHelpers.contains(helper)) {
@@ -488,14 +418,9 @@ class GameEngine {
   }
 
   List<Category> _resolveCategories(List<String> categoryIds, ContentBundle content) {
-    final result = <Category>[];
-    for (final catId in categoryIds) {
-      final category = content.categoryById(catId);
-      if (category == null) {
-        throw GameEngineException('Unknown category id: "$catId".');
-      }
-      result.add(category);
-    }
-    return result;
+    return [
+      for (final catId in categoryIds)
+        content.categoryById(catId) ?? (throw GameEngineException('Unknown category id: "$catId".')),
+    ];
   }
 }

@@ -261,6 +261,13 @@ class LocAr extends Loc {
   }
 
   @override
+  String get helper_ambush_name => 'الكمين';
+
+  @override
+  String get helper_ambush_desc =>
+      'فعّله من اللوحة قبل ما تختار: لو فريقك أخد النقط، الفريق التاني يتخصم منه نفس النقط';
+
+  @override
   String get helper_two_answers_name => 'إجابتين';
 
   @override
@@ -279,17 +286,6 @@ class LocAr extends Loc {
   @override
   String get helper_bounce_back_desc =>
       'حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)';
-
-  @override
-  String get timer_section_title => 'وقت السؤال';
-
-  @override
-  String timer_seconds_label(int seconds) {
-    return '$seconds ث';
-  }
-
-  @override
-  String get timer_no_limit => 'بدون وقت';
 
   @override
   String get split_teams_title => 'قسّملي الفرق';

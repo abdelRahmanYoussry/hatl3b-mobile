@@ -547,6 +547,18 @@ abstract class Loc {
   /// **'{seconds}s countdown to call a friend'**
   String helper_call_friend_desc(int seconds);
 
+  /// No description provided for @helper_ambush_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambush'**
+  String get helper_ambush_name;
+
+  /// No description provided for @helper_ambush_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arm it on the board before choosing: if your team gets the points, the other team loses the same points'**
+  String get helper_ambush_desc;
+
   /// No description provided for @helper_two_answers_name.
   ///
   /// In en, this message translates to:
@@ -582,24 +594,6 @@ abstract class Loc {
   /// In en, this message translates to:
   /// **'Send question to the other team (win or lose points)'**
   String get helper_bounce_back_desc;
-
-  /// No description provided for @timer_section_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Question timer'**
-  String get timer_section_title;
-
-  /// No description provided for @timer_seconds_label.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds}s'**
-  String timer_seconds_label(int seconds);
-
-  /// No description provided for @timer_no_limit.
-  ///
-  /// In en, this message translates to:
-  /// **'No limit'**
-  String get timer_no_limit;
 
   /// No description provided for @split_teams_title.
   ///

@@ -15,7 +15,7 @@ import 'create_game_state.dart';
 export 'create_game_state.dart';
 
 /// Manages the full Create Game form: category selection, search, random fill,
-/// team & game names, helper choices, timer picker, random team split, and
+/// team & game names, helper choices, random team split, and
 /// game creation + persistence.
 class CreateGameCubit extends Cubit<CreateGameState> {
   CreateGameCubit({
@@ -32,7 +32,6 @@ class CreateGameCubit extends Cubit<CreateGameState> {
           CreateGameState(
             teamAHelpers: config.availableHelpers.take(config.helpersPerTeam).toList(),
             teamBHelpers: config.availableHelpers.take(config.helpersPerTeam).toList(),
-            timerSeconds: config.defaultTimer,
             splitPlayerCount: config.defaultSplitPlayers,
             splitPlayerNames: List.filled(config.defaultSplitPlayers, ''),
           ),
@@ -159,16 +158,6 @@ class CreateGameCubit extends Cubit<CreateGameState> {
     );
   }
 
-  void setTimerSeconds(int? seconds) {
-    if (!config.timerOptions.contains(seconds)) return;
-    emit(
-      state.copyWith(
-        timerSeconds: seconds,
-        clearTimerSeconds: seconds == null,
-      ),
-    );
-  }
-
   void setSplitPlayerCount(int count) {
     final clamped = count.clamp(config.splitPlayersMin, config.splitPlayersMax);
     if (clamped == state.splitPlayerCount) return;
@@ -221,7 +210,6 @@ class CreateGameCubit extends Cubit<CreateGameState> {
         teamBHelpers: state.teamBHelpers,
         teamAPlayers: state.teamAPlayers,
         teamBPlayers: state.teamBPlayers,
-        timerSeconds: state.timerSeconds,
         usedQuestionHistory: state.usedQuestionHistory,
       );
 

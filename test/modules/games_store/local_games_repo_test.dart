@@ -10,9 +10,6 @@ Game _sampleGame(String id, DateTime updatedAt, {String name = 'لعبة'}) {
     id: id,
     name: name,
     categoryIds: const ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'],
-    timerSeconds: 60,
-    scoringMode: ScoringMode.currentTeamOnly,
-    timesPlayed: 1,
     createdAt: DateTime.utc(2026, 11, 1),
     updatedAt: updatedAt,
     currentRound: Round(

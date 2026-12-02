@@ -19,7 +19,6 @@ import 'widgets/category_picker/category_picker_section.dart';
 import 'widgets/helpers/helper_picker_section.dart';
 import 'widgets/names/names_section.dart';
 import 'widgets/split_teams/split_teams_section.dart';
-import 'widgets/timer_picker/timer_picker_section.dart';
 
 /// Scrollable single-page game creation screen with pinned "Start game" bar.
 class CreateGamePage extends StatefulWidget {
@@ -128,12 +127,6 @@ class _CreateGamePageState extends State<CreateGamePage> {
                             teamAHelpers: state.teamAHelpers,
                             teamBHelpers: state.teamBHelpers,
                             onToggle: cubit.toggleHelper,
-                          ),
-                          SizedBox(height: AppDimens.spaceM),
-                          TimerPickerSection(
-                            config: config,
-                            selectedSeconds: state.timerSeconds,
-                            onSelected: cubit.setTimerSeconds,
                           ),
                           SizedBox(height: AppDimens.spaceM),
                           SplitTeamsSection(

@@ -1,23 +1,23 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/config/game_config.dart';
 import '../../../core/utils/data_utils.dart';
-import '../../../core/utils/safe_utils.dart';
 import 'game_status.dart';
 import 'round.dart';
 
-/// Persisted game record containing setup metadata and the active [Round].
+/// Persisted game record containing setup metadata and its [Round].
+///
+/// "Play again" creates a NEW game (new id, fresh questions, scores from zero)
+/// that points back to this one with [replayOf] (spec v0.3, 3.7).
 class Game extends Equatable {
   Game({
     required this.id,
     required this.name,
     required List<String> categoryIds,
-    required this.timerSeconds,
-    required this.scoringMode,
-    required this.timesPlayed,
     required this.createdAt,
     required this.updatedAt,
     required this.currentRound,
+    this.replayOf,
+    this.isOnline = false,
   }) : categoryIds = List.unmodifiable(categoryIds);
 
   factory Game.fromJson(Map<String, dynamic> json) {
@@ -26,39 +26,38 @@ class Game extends Equatable {
       id: validateString(json['id']),
       name: validateString(json['name']),
       categoryIds: catsRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList(),
-      timerSeconds: json['timerSeconds'] == null ? null : validateInt(json['timerSeconds']),
-      scoringMode: ScoringMode.values.safeByName(validateString(json['scoringMode'])) ??
-          ScoringMode.currentTeamOnly,
-      timesPlayed: validateInt(json['timesPlayed'], 1),
       createdAt: DateTime.tryParse(validateString(json['createdAt'])) ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       updatedAt: DateTime.tryParse(validateString(json['updatedAt'])) ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       currentRound: Round.fromJson(validateMap(json['currentRound'])),
+      replayOf: validString(json['replayOf']) ? json['replayOf'].toString() : null,
+      isOnline: validateBool(json['isOnline']),
     );
   }
 
+  /// Same id as the backend game when the game was started online.
   final String id;
   final String name;
-  final List<String> categoryIds;
 
-  /// Per-question countdown duration in seconds (`null` = no limit).
-  final int? timerSeconds;
-  final ScoringMode scoringMode;
-  final int timesPlayed;
+  /// The 6 categories in board order.
+  final List<String> categoryIds;
   final DateTime createdAt;
   final DateTime updatedAt;
   final Round currentRound;
+
+  /// The finished game this one replays ("Play again"), or `null`.
+  final String? replayOf;
+
+  /// True when the game was started on the backend (`start_game`): its
+  /// progress is synced with `save_game_progress`. Offline games stay local.
+  final bool isOnline;
 
   GameStatus get status => currentRound.status;
 
   Game copyWith({
     String? name,
     List<String>? categoryIds,
-    int? timerSeconds,
-    bool clearTimerSeconds = false,
-    ScoringMode? scoringMode,
-    int? timesPlayed,
     DateTime? updatedAt,
     Round? currentRound,
   }) {
@@ -66,12 +65,11 @@ class Game extends Equatable {
       id: id,
       name: name ?? this.name,
       categoryIds: categoryIds ?? this.categoryIds,
-      timerSeconds: clearTimerSeconds ? null : (timerSeconds ?? this.timerSeconds),
-      scoringMode: scoringMode ?? this.scoringMode,
-      timesPlayed: timesPlayed ?? this.timesPlayed,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       currentRound: currentRound ?? this.currentRound,
+      replayOf: replayOf,
+      isOnline: isOnline,
     );
   }
 
@@ -79,24 +77,13 @@ class Game extends Equatable {
         'id': id,
         'name': name,
         'categoryIds': categoryIds,
-        'timerSeconds': timerSeconds,
-        'scoringMode': scoringMode.name,
-        'timesPlayed': timesPlayed,
         'createdAt': createdAt.toUtc().toIso8601String(),
         'updatedAt': updatedAt.toUtc().toIso8601String(),
         'currentRound': currentRound.toJson(),
+        'replayOf': replayOf,
+        'isOnline': isOnline,
       };
 
   @override
-  List<Object?> get props => [
-        id,
-        name,
-        categoryIds,
-        timerSeconds,
-        scoringMode,
-        timesPlayed,
-        createdAt,
-        updatedAt,
-        currentRound,
-      ];
+  List<Object?> get props => [id, name, categoryIds, createdAt, updatedAt, currentRound, replayOf, isOnline];
 }

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/config/game_config.dart';
 import '../../../core/utils/data_utils.dart';
+import '../../../core/utils/safe_utils.dart';
 
 /// Game numbers from the backend `public.app_settings` table (key/value rows).
 ///
@@ -66,6 +68,29 @@ class GameSettings extends Equatable {
   final String startingTeam;
   final int splitPlayersMin;
   final int splitPlayersMax;
+
+  /// The engine's [GameConfig] with these server numbers. Helper ids the app
+  /// does not know are skipped; settings the server does not have (e.g. the
+  /// "split the teams" default) keep the [base] values.
+  GameConfig toGameConfig([GameConfig? base]) {
+    final defaults = base ?? GameConfig();
+    final helpers = availableHelpers.map(HelperId.values.safeByName).whereType<HelperId>().toList();
+    return GameConfig(
+      categoriesPerGame: categoriesPerGame,
+      categoriesPerTeam: categoriesPerGame ~/ 2,
+      pointValues: pointValues,
+      questionsPerValue: questionsPerValue,
+      helpersPerTeam: helpersPerTeam,
+      availableHelpers: helpers.isEmpty ? defaults.availableHelpers : helpers,
+      callFriendSeconds: callFriendSeconds,
+      scoreStep: scoreStep,
+      allowNegativeScore: allowNegativeScore,
+      startingTeam: startingTeam == 'team2' ? TeamSide.b : TeamSide.a,
+      splitPlayersMin: splitPlayersMin,
+      splitPlayersMax: splitPlayersMax,
+      defaultSplitPlayers: defaults.defaultSplitPlayers.clamp(splitPlayersMin, splitPlayersMax),
+    );
+  }
 
   @override
   List<Object?> get props => [
