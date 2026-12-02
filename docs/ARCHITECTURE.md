@@ -67,6 +67,11 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
   - call `buy(shopPackage)` and listen to `outcomes`. `credited` comes only after the server confirmed the purchase with the store (`verify-purchase`). `willRetry` means the player paid and the purchase is checked again later, so tell them their money is safe.
   - purchases are consumables. The player's user id is sent with every purchase (Android obfuscatedAccountId, iOS appAccountToken), and the server rejects a purchase without it.
   - `GameBalance.paidGames` can be negative after a refund: show `owedGames`, and use `total` / `canStartGame`.
+- Game engine (spec v0.3): see the rules in `CLAUDE.md`. For an online game:
+  - `OnlineGamesRepo.startGame` → `OnlineGameMapper.toGame` → play with `GameEngine`
+  - after every step, `GameSaver.save(game)`: on the device first, then the server. Failures are kept and resent by `syncPending()`, so call it on app start and when the internet comes back.
+  - "Continue": `getGame` → `toGame`. The players and the open question come back from the `state` snapshot.
+  - load the server numbers with `CatalogRepo.getSettings()` and turn them into a `GameConfig` with `toGameConfig()`.
 - Offline game media: `GameMediaRepo` / `LocalGameMediaRepo` (`modules/games_store/repo`) downloads a game's media into `<app support>/game_media/<gameId>/` (signed URLs expire after 24 h). The flow for the future cubit:
   - after `startGame` / `getGame`, call `downloadGameMedia(game)` **without awaiting** and use the returned game when it completes (files that failed keep their URL)
   - when reopening a game offline, call `useDownloadedMedia(game)`

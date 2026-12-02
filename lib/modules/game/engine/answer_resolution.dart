@@ -1,31 +1,22 @@
 import '../models/game_models.dart';
 
-/// Host's verdict on the answer screen.
+/// Host's verdict on the answer screen: "who gets the points?" (spec v0.3, 3.5)
+/// with three choices: team A, team B, or nobody.
 sealed class AnswerResolution {
   const AnswerResolution();
 }
 
-/// Used in `ScoringMode.currentTeamOnly` (and when `bounceBack` is active):
-/// the judged team answered correctly.
-final class CorrectAnswer extends AnswerResolution {
-  const CorrectAnswer();
-}
-
-/// Used in `ScoringMode.currentTeamOnly` (and when `bounceBack` is active):
-/// the judged team answered incorrectly.
-final class WrongAnswer extends AnswerResolution {
-  const WrongAnswer();
-}
-
-/// Used in `ScoringMode.anyTeam`: awards the question points to [team].
+/// [team] answered correctly and gets the question's points.
+///
+/// While `bounceBack` is active, only the bounced-to team can be chosen.
 final class AwardToTeam extends AnswerResolution {
   const AwardToTeam(this.team);
 
   final TeamSide team;
 }
 
-/// Used in `ScoringMode.anyTeam`: nobody gets the points (or on `bounceBack`,
-/// the bounced-to team loses the points).
+/// Nobody answered correctly. While `bounceBack` is active, the bounced-to
+/// team loses the question's points.
 final class NoWinner extends AnswerResolution {
   const NoWinner();
 }

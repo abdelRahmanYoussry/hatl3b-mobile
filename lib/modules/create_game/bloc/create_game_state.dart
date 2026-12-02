@@ -20,7 +20,6 @@ class CreateGameState extends Equatable {
     this.teamBName = '',
     this.teamAHelpers = const [],
     this.teamBHelpers = const [],
-    this.timerSeconds,
     this.splitPlayerCount = 0,
     this.splitPlayerNames = const [],
     this.teamAPlayers = const [],
@@ -38,7 +37,6 @@ class CreateGameState extends Equatable {
   final String teamBName;
   final List<HelperId> teamAHelpers;
   final List<HelperId> teamBHelpers;
-  final int? timerSeconds;
   final int splitPlayerCount;
   final List<String> splitPlayerNames;
   final List<Player> teamAPlayers;
@@ -102,8 +100,6 @@ class CreateGameState extends Equatable {
     String? teamBName,
     List<HelperId>? teamAHelpers,
     List<HelperId>? teamBHelpers,
-    int? timerSeconds,
-    bool clearTimerSeconds = false,
     int? splitPlayerCount,
     List<String>? splitPlayerNames,
     List<Player>? teamAPlayers,
@@ -121,7 +117,6 @@ class CreateGameState extends Equatable {
       teamBName: teamBName ?? this.teamBName,
       teamAHelpers: teamAHelpers ?? this.teamAHelpers,
       teamBHelpers: teamBHelpers ?? this.teamBHelpers,
-      timerSeconds: clearTimerSeconds ? null : (timerSeconds ?? this.timerSeconds),
       splitPlayerCount: splitPlayerCount ?? this.splitPlayerCount,
       splitPlayerNames: splitPlayerNames ?? this.splitPlayerNames,
       teamAPlayers: teamAPlayers ?? this.teamAPlayers,
@@ -142,7 +137,6 @@ class CreateGameState extends Equatable {
         teamBName,
         teamAHelpers,
         teamBHelpers,
-        timerSeconds,
         splitPlayerCount,
         splitPlayerNames,
         teamAPlayers,

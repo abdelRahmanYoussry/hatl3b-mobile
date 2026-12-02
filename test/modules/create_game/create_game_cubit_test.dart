@@ -139,14 +139,6 @@ void main() {
       expect(cubit.state.teamAHelpers, hasLength(3));
       expect(cubit.state.canStart(config), isTrue);
 
-      // Timer options including null ("No limit")
-      cubit.setTimerSeconds(null);
-      expect(cubit.state.timerSeconds, isNull);
-      cubit.setTimerSeconds(90);
-      expect(cubit.state.timerSeconds, 90);
-      cubit.setTimerSeconds(45); // invalid option ignored
-      expect(cubit.state.timerSeconds, 90);
-
       // Split teams
       cubit.setSplitPlayerCount(5);
       for (var i = 0; i < 5; i++) {
@@ -161,7 +153,6 @@ void main() {
       final created = await cubit.createAndSaveGame();
       expect(created, isNotNull);
       expect(created!.id, 'game-123');
-      expect(created.timerSeconds, 90);
       expect(created.currentRound.teamA.players, hasLength(3));
       expect(created.currentRound.teamB.players, hasLength(2));
 

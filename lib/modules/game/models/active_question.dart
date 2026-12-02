@@ -13,12 +13,13 @@ class ActiveQuestion extends Equatable {
     required this.points,
     required this.askingTeam,
     required this.answeringTeam,
-    this.remainingSeconds,
+    this.elapsedSeconds = 0,
     this.isTimerPaused = false,
     List<HelperId> activeHelpers = const [],
     this.callFriendRemainingSeconds,
     this.benchedPlayerName,
     this.isBouncedBack = false,
+    this.ambushBy,
   }) : activeHelpers = List.unmodifiable(activeHelpers);
 
   factory ActiveQuestion.fromJson(Map<String, dynamic> json) {
@@ -33,7 +34,7 @@ class ActiveQuestion extends Equatable {
       points: validateInt(json['points']),
       askingTeam: askingTeam,
       answeringTeam: answeringTeam,
-      remainingSeconds: json['remainingSeconds'] == null ? null : validateInt(json['remainingSeconds']),
+      elapsedSeconds: validateInt(json['elapsedSeconds']),
       isTimerPaused: validateBool(json['isTimerPaused']),
       activeHelpers: helpersRaw
           .map((e) => HelperId.values.safeByName(e?.toString()))
@@ -46,6 +47,7 @@ class ActiveQuestion extends Equatable {
           ? json['benchedPlayerName'].toString()
           : null,
       isBouncedBack: validateBool(json['isBouncedBack']),
+      ambushBy: TeamSide.values.safeByName(validString(json['ambushBy']) ? json['ambushBy'].toString() : null),
     );
   }
 
@@ -60,10 +62,11 @@ class ActiveQuestion extends Equatable {
   /// Team currently being judged on the answer screen (flips on `bounceBack`).
   final TeamSide answeringTeam;
 
-  /// Remaining countdown seconds (`null` when the game has no timer limit).
-  final int? remainingSeconds;
+  /// Seconds on the question timer, counting up from 00:00 (spec v0.3, 3.4).
+  /// It never closes the question; the host decides.
+  final int elapsedSeconds;
 
-  /// Whether the main countdown is currently paused.
+  /// Whether the question timer is paused (e.g. during `callFriend`).
   final bool isTimerPaused;
 
   /// Helpers activated during this question.
@@ -78,14 +81,15 @@ class ActiveQuestion extends Equatable {
   /// True when `bounceBack` has transferred this question to the other team.
   final bool isBouncedBack;
 
-  bool get isTimeUp => remainingSeconds != null && remainingSeconds! <= 0;
+  /// Team that armed `ambush` for this question: if it gets the points, the
+  /// other team loses the same points.
+  final TeamSide? ambushBy;
 
   bool get isCallFriendActive => callFriendRemainingSeconds != null;
 
   ActiveQuestion copyWith({
     TeamSide? answeringTeam,
-    int? remainingSeconds,
-    bool clearRemainingSeconds = false,
+    int? elapsedSeconds,
     bool? isTimerPaused,
     List<HelperId>? activeHelpers,
     int? callFriendRemainingSeconds,
@@ -101,8 +105,7 @@ class ActiveQuestion extends Equatable {
       points: points,
       askingTeam: askingTeam,
       answeringTeam: answeringTeam ?? this.answeringTeam,
-      remainingSeconds:
-          clearRemainingSeconds ? null : (remainingSeconds ?? this.remainingSeconds),
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       isTimerPaused: isTimerPaused ?? this.isTimerPaused,
       activeHelpers: activeHelpers ?? this.activeHelpers,
       callFriendRemainingSeconds:
@@ -110,6 +113,7 @@ class ActiveQuestion extends Equatable {
       benchedPlayerName:
           clearBenchedPlayerName ? null : (benchedPlayerName ?? this.benchedPlayerName),
       isBouncedBack: isBouncedBack ?? this.isBouncedBack,
+      ambushBy: ambushBy,
     );
   }
 
@@ -120,12 +124,13 @@ class ActiveQuestion extends Equatable {
         'points': points,
         'askingTeam': askingTeam.name,
         'answeringTeam': answeringTeam.name,
-        'remainingSeconds': remainingSeconds,
+        'elapsedSeconds': elapsedSeconds,
         'isTimerPaused': isTimerPaused,
         'activeHelpers': activeHelpers.map((h) => h.name).toList(),
         'callFriendRemainingSeconds': callFriendRemainingSeconds,
         'benchedPlayerName': benchedPlayerName,
         'isBouncedBack': isBouncedBack,
+        'ambushBy': ambushBy?.name,
       };
 
   @override
@@ -136,11 +141,12 @@ class ActiveQuestion extends Equatable {
         points,
         askingTeam,
         answeringTeam,
-        remainingSeconds,
+        elapsedSeconds,
         isTimerPaused,
         activeHelpers,
         callFriendRemainingSeconds,
         benchedPlayerName,
         isBouncedBack,
+        ambushBy,
       ];
 }

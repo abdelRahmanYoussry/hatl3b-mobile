@@ -19,13 +19,17 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - State colors (`success` / `error` / `warning`) are placeholder tokens marked `// TODO(design)`.
 - Contrast rules: never yellow text on a light background; white text on orange must be bold and large.
 - Phones (`shortestSide < 600`): portrait only. Tablets (`shortestSide >= 600`): tablet layout, all orientations allowed.
+  **Decided 2026-12-01: the whole app becomes landscape (phones too) and numbers use Western digits; apply with the new design.**
 
 ## Decided v1 Rules (all configurable in `GameConfig`)
 - **Screens are offline for now**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".
 - **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo` through `SupabaseGateway`; see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
-- **Scoring modes**: `currentTeamOnly` (default) and `anyTeam`. Turn alternates after every resolved question. Manual −/+ adjust (step 100), negative scores allowed.
-- **Countdown timer**: per-game choice (`30s / 60s default / 90s / 120s / No limit`), pause/resume, auto-pause during `callFriend`.
-- **Helpers**: 4 available (`callFriend`, `twoAnswers`, `benchPlayer`, `bounceBack`), each team picks 3, usable once per game by the current-turn team on the question screen only.
+- **Game rules follow spec v0.3** (`GameEngine`): team A starts; the turn alternates after every question.
+- **Scoring**: the host picks who gets the points, "team A / team B / nobody" (`AwardToTeam` / `NoWinner`). Manual −/+ adjust (step 100), negative scores allowed.
+- **Question timer**: counts up from 00:00 (`elapsedSeconds`), never closes the question, and pauses during `callFriend` (60s countdown).
+- **Helpers**: 5 (`callFriend`, `ambush`, `twoAnswers`, `benchPlayer`, `bounceBack`; same ids as the backend). Each team picks 3, and each is usable once per game by the current-turn team. `ambush` is armed on the board before choosing a cell: if that team gets the points, the other team loses the same. The others are used on the question screen. With `bounceBack`, the other team answers and loses the points if wrong.
+- **Play again** = a new game (`replay` → new id, `replayOf`), paid online.
+- **Online games**: `OnlineGameMapper` turns a server game into a `Game` and back into `GameProgress`; `GameSaver` saves on the device and syncs (retrying with `syncPending`). Server numbers: `GameSettings.toGameConfig()`.
 - Never copy Seen Jeem's name, branding, images, helper names, or questions.
 
 ## Commands

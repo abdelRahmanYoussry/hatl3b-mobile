@@ -11,6 +11,7 @@ import '../../modules/content/repo/content_repo.dart';
 import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
+import '../../modules/games_store/game_saver.dart';
 import '../../modules/games_store/games_left_calculator.dart';
 import '../../modules/games_store/repo/game_media_repo.dart';
 import '../../modules/games_store/repo/games_repo.dart';
@@ -93,6 +94,15 @@ Future<void> initDI() async {
       () => StorePurchaseRepo(store: di(), gateway: di()),
     );
   }
+
+  // Saves games on the device and, for online games, on the server.
+  di.registerLazySingleton(
+    () => GameSaver(
+      gamesRepo: di(),
+      cacheHelper: di(),
+      onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
+    ),
+  );
 
   // ---------- blocs ----------
   di.registerFactory(

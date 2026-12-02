@@ -5,7 +5,7 @@ void main() {
   group('GameConfig', () {
     final config = GameConfig();
 
-    test('matches v1 rule defaults', () {
+    test('matches spec v0.3 defaults', () {
       expect(config.categoriesPerGame, 6);
       expect(config.categoriesPerTeam, 3);
       expect(config.pointValues, [200, 400, 600]);
@@ -13,17 +13,19 @@ void main() {
       expect(config.helpersPerTeam, 3);
       expect(config.availableHelpers, [
         HelperId.callFriend,
+        HelperId.ambush,
         HelperId.twoAnswers,
         HelperId.benchPlayer,
         HelperId.bounceBack,
       ]);
+      expect(config.availableHelpers.map((h) => h.name),
+          ['callFriend', 'ambush', 'twoAnswers', 'benchPlayer', 'bounceBack'],
+          reason: 'must match the backend helper ids');
+      expect(HelperId.values.where((h) => h.isUsedOnBoard), [HelperId.ambush]);
       expect(config.callFriendSeconds, 60);
-      expect(config.timerOptions, [30, 60, 90, 120, null]);
-      expect(config.defaultTimer, 60);
       expect(config.scoreStep, 100);
       expect(config.allowNegativeScore, isTrue);
       expect(config.startingTeam, TeamSide.a);
-      expect(config.scoringMode, ScoringMode.currentTeamOnly);
       expect(config.splitPlayersMin, 2);
       expect(config.splitPlayersMax, 20);
     });
@@ -40,11 +42,7 @@ void main() {
 
     test('asserts reject invalid configurations', () {
       expect(
-        () => GameConfig(defaultTimer: 45),
-        throwsA(isA<AssertionError>()),
-      );
-      expect(
-        () => GameConfig(helpersPerTeam: 5),
+        () => GameConfig(helpersPerTeam: 6),
         throwsA(isA<AssertionError>()),
       );
       expect(

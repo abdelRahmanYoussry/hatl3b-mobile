@@ -266,6 +266,13 @@ class LocEn extends Loc {
   }
 
   @override
+  String get helper_ambush_name => 'Ambush';
+
+  @override
+  String get helper_ambush_desc =>
+      'Arm it on the board before choosing: if your team gets the points, the other team loses the same points';
+
+  @override
   String get helper_two_answers_name => 'Two answers';
 
   @override
@@ -284,17 +291,6 @@ class LocEn extends Loc {
   @override
   String get helper_bounce_back_desc =>
       'Send question to the other team (win or lose points)';
-
-  @override
-  String get timer_section_title => 'Question timer';
-
-  @override
-  String timer_seconds_label(int seconds) {
-    return '${seconds}s';
-  }
-
-  @override
-  String get timer_no_limit => 'No limit';
 
   @override
   String get split_teams_title => 'Split the teams for me';

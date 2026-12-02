@@ -1,4 +1,4 @@
-export '../../../core/config/game_config.dart' show HelperId, ScoringMode, TeamSide;
+export '../../../core/config/game_config.dart' show HelperId, TeamSide;
 export 'active_question.dart';
 export 'board_cell.dart';
 export 'game.dart';

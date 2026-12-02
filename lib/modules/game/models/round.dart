@@ -19,6 +19,7 @@ class Round extends Equatable {
     this.activeQuestion,
     this.status = GameStatus.inProgress,
     this.winner,
+    this.pendingAmbush,
   }) : cells = List.unmodifiable(cells);
 
   factory Round.fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,9 @@ class Round extends Equatable {
       winner: TeamSide.values.safeByName(
         validString(json['winner']) ? json['winner'].toString() : null,
       ),
+      pendingAmbush: TeamSide.values.safeByName(
+        validString(json['pendingAmbush']) ? json['pendingAmbush'].toString() : null,
+      ),
     );
   }
 
@@ -46,6 +50,9 @@ class Round extends Equatable {
 
   /// Winner once [status] is [GameStatus.finished] (`null` = draw or in progress).
   final TeamSide? winner;
+
+  /// Team that armed `ambush` on the board for its next question (`null` = none).
+  final TeamSide? pendingAmbush;
 
   Team team(TeamSide side) => side == TeamSide.a ? teamA : teamB;
 
@@ -69,6 +76,8 @@ class Round extends Equatable {
     GameStatus? status,
     TeamSide? winner,
     bool clearWinner = false,
+    TeamSide? pendingAmbush,
+    bool clearPendingAmbush = false,
   }) {
     return Round(
       roundNumber: roundNumber ?? this.roundNumber,
@@ -79,6 +88,7 @@ class Round extends Equatable {
       activeQuestion: clearActiveQuestion ? null : (activeQuestion ?? this.activeQuestion),
       status: status ?? this.status,
       winner: clearWinner ? null : (winner ?? this.winner),
+      pendingAmbush: clearPendingAmbush ? null : (pendingAmbush ?? this.pendingAmbush),
     );
   }
 
@@ -91,6 +101,7 @@ class Round extends Equatable {
         'activeQuestion': activeQuestion?.toJson(),
         'status': status.name,
         'winner': winner?.name,
+        'pendingAmbush': pendingAmbush?.name,
       };
 
   @override
@@ -103,5 +114,6 @@ class Round extends Equatable {
         activeQuestion,
         status,
         winner,
+        pendingAmbush,
       ];
 }

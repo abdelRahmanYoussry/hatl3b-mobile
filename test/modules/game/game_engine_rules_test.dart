@@ -43,18 +43,8 @@ void main() {
 
   Game createGame(
     GameEngine engine, {
-    ScoringMode scoringMode = ScoringMode.currentTeamOnly,
-    int? timerSeconds = 60,
-    List<HelperId> helpersA = const [
-      HelperId.callFriend,
-      HelperId.twoAnswers,
-      HelperId.bounceBack,
-    ],
-    List<HelperId> helpersB = const [
-      HelperId.benchPlayer,
-      HelperId.twoAnswers,
-      HelperId.bounceBack,
-    ],
+    List<HelperId> helpersA = const [HelperId.callFriend, HelperId.ambush, HelperId.bounceBack],
+    List<HelperId> helpersB = const [HelperId.benchPlayer, HelperId.twoAnswers, HelperId.bounceBack],
     List<Player> playersA = const [],
     List<Player> playersB = const [],
     Map<String, DateTime> usedHistory = const {},
@@ -71,336 +61,248 @@ void main() {
           teamBHelpers: helpersB,
           teamAPlayers: playersA,
           teamBPlayers: playersB,
-          timerSeconds: timerSeconds,
-          scoringMode: scoringMode,
           usedQuestionHistory: usedHistory,
         )
         .game;
   }
 
-  group('Helper guards & strategies', () {
-    test('blocks helper on board (no active question), wrong team, unselected, and reuse', () {
+  /// The first open cell with [points].
+  String cellWith(Game game, int points) =>
+      game.currentRound.cells.firstWhere((c) => !c.isClosed && c.points == points).id;
+
+  group('Helper guards', () {
+    test('question helpers: not on the board, not by the other team, only picked ones, once each', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
       var game = createGame(engine);
 
-      // Blocked on board (no active question)
-      expect(
-        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers),
-        throwsA(isA<GameEngineException>()),
-      );
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.callFriend),
+          throwsA(isA<GameEngineException>()), reason: 'question helper on the board');
 
-      // Open question (Team A's turn)
       game = engine.selectCell(game, game.currentRound.cells[0].id);
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer),
+          throwsA(isA<GameEngineException>()), reason: 'not your turn');
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers),
+          throwsA(isA<GameEngineException>()), reason: 'not picked');
 
-      // Blocked for wrong team (Team B cannot use helpers on Team A's turn)
-      expect(
-        () => engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.twoAnswers),
-        throwsA(isA<GameEngineException>()),
-      );
-
-      // Blocked if team did not select that helper (Team A did not pick benchPlayer)
-      expect(
-        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer),
-        throwsA(isA<GameEngineException>()),
-      );
-
-      // Valid use of twoAnswers by Team A
-      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers);
-      expect(game.currentRound.activeQuestion?.activeHelpers, [HelperId.twoAnswers]);
-      expect(game.currentRound.teamA.usedHelpers, contains(HelperId.twoAnswers));
-
-      // Resolve, advance through Team B's turn, back to Team A -> reuse blocked
-      game = engine.resolveActiveQuestion(game, const WrongAnswer());
-      game = engine.selectCell(game, game.currentRound.cells[1].id);
-      game = engine.resolveActiveQuestion(game, const WrongAnswer());
-      game = engine.selectCell(game, game.currentRound.cells[2].id);
-
-      expect(
-        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers),
-        throwsA(isA<GameEngineException>()),
-      );
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.callFriend);
+      expect(game.currentRound.teamA.usedHelpers, {HelperId.callFriend});
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.callFriend),
+          throwsA(isA<GameEngineException>()), reason: 'used once only');
     });
 
-    test('callFriend pauses main timer and starts config.callFriendSeconds countdown', () {
-      final config = GameConfig(callFriendSeconds: 45);
-      final engine = GameEngine(config: config, random: Random(1));
+    test('callFriend pauses the question timer and starts the 60s countdown', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(1));
       var game = createGame(engine);
-
       game = engine.selectCell(game, game.currentRound.cells[0].id);
       game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.callFriend);
-
       final active = game.currentRound.activeQuestion!;
       expect(active.isTimerPaused, isTrue);
-      expect(active.callFriendRemainingSeconds, 45);
-      expect(active.activeHelpers, contains(HelperId.callFriend));
+      expect(active.callFriendRemainingSeconds, 60);
+      expect(active.activeHelpers, [HelperId.callFriend]);
     });
 
-    test('benchPlayer picks opposing player when players exist, or uses generic banner otherwise', () {
+    test('benchPlayer picks an opposing player when names exist, or shows a generic banner', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
-
-      // Case 1: opposing team has players
-      var withPlayers = createGame(
+      var game = createGame(
         engine,
-        helpersA: const [HelperId.benchPlayer, HelperId.callFriend, HelperId.twoAnswers],
-        playersB: const [Player(name: 'أحمد'), Player(name: 'مريم')],
+        helpersA: const [HelperId.benchPlayer, HelperId.ambush, HelperId.twoAnswers],
+        playersB: const [Player(name: 'كريم'), Player(name: 'منى')],
       );
-      withPlayers = engine.selectCell(withPlayers, withPlayers.currentRound.cells[0].id);
-
-      // Missing player name rejected
+      game = engine.selectCell(game, game.currentRound.cells[0].id);
       expect(
-        () => engine.activateHelper(
-          withPlayers,
-          actingTeam: TeamSide.a,
-          helperId: HelperId.benchPlayer,
-        ),
+        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer,
+            input: const HelperActivationInput(targetPlayerName: 'مش موجود')),
         throwsA(isA<GameEngineException>()),
       );
+      final named = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer,
+          input: const HelperActivationInput(targetPlayerName: 'منى'));
+      expect(named.currentRound.activeQuestion?.benchedPlayerName, 'منى');
 
-      // Unknown player name rejected
-      expect(
-        () => engine.activateHelper(
-          withPlayers,
-          actingTeam: TeamSide.a,
-          helperId: HelperId.benchPlayer,
-          input: const HelperActivationInput(targetPlayerName: 'غير موجود'),
-        ),
-        throwsA(isA<GameEngineException>()),
-      );
-
-      // Valid player name accepted
-      withPlayers = engine.activateHelper(
-        withPlayers,
-        actingTeam: TeamSide.a,
-        helperId: HelperId.benchPlayer,
-        input: const HelperActivationInput(targetPlayerName: 'مريم'),
-      );
-      expect(withPlayers.currentRound.activeQuestion?.benchedPlayerName, 'مريم');
-
-      // Case 2: opposing team has no players -> generic banner (null name)
-      var withoutPlayers = createGame(
-        engine,
-        helpersA: const [HelperId.benchPlayer, HelperId.callFriend, HelperId.twoAnswers],
-      );
-      withoutPlayers = engine.selectCell(withoutPlayers, withoutPlayers.currentRound.cells[0].id);
-      withoutPlayers = engine.activateHelper(
-        withoutPlayers,
-        actingTeam: TeamSide.a,
-        helperId: HelperId.benchPlayer,
-      );
-      expect(withoutPlayers.currentRound.activeQuestion?.benchedPlayerName, isNull);
-      expect(withoutPlayers.currentRound.activeQuestion?.activeHelpers, contains(HelperId.benchPlayer));
+      var generic = createGame(engine, helpersA: const [HelperId.benchPlayer, HelperId.ambush, HelperId.twoAnswers]);
+      generic = engine.selectCell(generic, generic.currentRound.cells[0].id);
+      generic = engine.activateHelper(generic, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer);
+      expect(generic.currentRound.activeQuestion?.benchedPlayerName, isNull);
     });
   });
 
-  group('bounceBack in both scoring modes', () {
-    test('currentTeamOnly: opponent gains points if correct, loses points (can go negative) if wrong', () {
-      final engine = GameEngine(config: GameConfig(), random: Random(1));
+  group('ambush (spec v0.3, section 5)', () {
+    test('armed on the board before choosing, applies to that question, never on the question screen', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(2));
+      var game = createGame(engine);
 
-      // Correct case
-      var g1 = createGame(engine, scoringMode: ScoringMode.currentTeamOnly);
-      final cell400 = g1.currentRound.cells.firstWhere((c) => c.points == 400);
-      g1 = engine.selectCell(g1, cell400.id);
-      g1 = engine.activateHelper(g1, actingTeam: TeamSide.a, helperId: HelperId.bounceBack);
-      expect(g1.currentRound.activeQuestion?.isBouncedBack, isTrue);
-      expect(g1.currentRound.activeQuestion?.answeringTeam, TeamSide.b);
+      game = engine.selectCell(game, cellWith(game, 400));
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush),
+          throwsA(isA<GameEngineException>()), reason: 'not on the question screen');
+      game = engine.resolveActiveQuestion(game, const NoWinner()); // turn -> B
 
-      g1 = engine.resolveActiveQuestion(g1, const CorrectAnswer());
-      expect(g1.currentRound.teamA.score, 0);
-      expect(g1.currentRound.teamB.score, 400);
-      expect(g1.currentRound.currentTurn, TeamSide.b);
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush),
+          throwsA(isA<GameEngineException>()), reason: 'only on your turn');
+      game = engine.selectCell(game, cellWith(game, 200));
+      game = engine.resolveActiveQuestion(game, const NoWinner()); // turn -> A
 
-      // Wrong case -> Team B loses 400 (goes to -400)
-      var g2 = createGame(engine, scoringMode: ScoringMode.currentTeamOnly);
-      g2 = engine.selectCell(g2, cell400.id);
-      g2 = engine.activateHelper(g2, actingTeam: TeamSide.a, helperId: HelperId.bounceBack);
-      g2 = engine.resolveActiveQuestion(g2, const WrongAnswer());
-      expect(g2.currentRound.teamA.score, 0);
-      expect(g2.currentRound.teamB.score, -400);
-      expect(g2.currentRound.currentTurn, TeamSide.b);
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      expect(game.currentRound.pendingAmbush, TeamSide.a, reason: 'shown on the team card');
+      expect(game.currentRound.teamA.usedHelpers, contains(HelperId.ambush), reason: 'used even if it misses');
+
+      game = engine.selectCell(game, cellWith(game, 600));
+      expect(game.currentRound.pendingAmbush, isNull);
+      expect(game.currentRound.activeQuestion?.ambushBy, TeamSide.a);
     });
 
-    test('anyTeam: opponent gains on AwardToTeam(opponent), loses on NoWinner, blocks awarding asking team', () {
-      final engine = GameEngine(config: GameConfig(), random: Random(1));
-      var game = createGame(engine, scoringMode: ScoringMode.anyTeam);
-      final cell600 = game.currentRound.cells.firstWhere((c) => c.points == 600);
+    test('if the ambushing team gets the points, the other team loses the same points', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(2));
+      var game = createGame(engine);
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      game = engine.selectCell(game, cellWith(game, 600));
+      game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.a));
+      expect((game.currentRound.teamA.score, game.currentRound.teamB.score), (600, -600));
+    });
 
-      game = engine.selectCell(game, cell600.id);
+    test('if the other team or nobody gets the points, the ambush does nothing', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(2));
+
+      var toB = createGame(engine);
+      toB = engine.activateHelper(toB, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      toB = engine.selectCell(toB, cellWith(toB, 400));
+      toB = engine.resolveActiveQuestion(toB, const AwardToTeam(TeamSide.b));
+      expect((toB.currentRound.teamA.score, toB.currentRound.teamB.score), (0, 400));
+
+      var nobody = createGame(engine);
+      nobody = engine.activateHelper(nobody, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      nobody = engine.selectCell(nobody, cellWith(nobody, 400));
+      nobody = engine.resolveActiveQuestion(nobody, const NoWinner());
+      expect((nobody.currentRound.teamA.score, nobody.currentRound.teamB.score), (0, 0));
+      expect(nobody.currentRound.teamA.usedHelpers, contains(HelperId.ambush));
+    });
+
+    test('negative scores are clamped when the config does not allow them', () {
+      final engine = GameEngine(config: GameConfig(allowNegativeScore: false), random: Random(2));
+      var game = createGame(engine);
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      game = engine.selectCell(game, cellWith(game, 200));
+      game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.a));
+      expect(game.currentRound.teamB.score, 0);
+    });
+  });
+
+  group('bounceBack', () {
+    test('the other team answers: right -> gains, nobody -> loses (can go negative), the asking team cannot be awarded', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(4));
+      var game = createGame(engine);
+      game = engine.selectCell(game, cellWith(game, 400));
       game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.bounceBack);
+      expect(game.currentRound.activeQuestion?.answeringTeam, TeamSide.b);
+      expect(() => engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.a)),
+          throwsA(isA<GameEngineException>()));
 
-      // Cannot award Team A when Team A bounced it to Team B
-      expect(
-        () => engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.a)),
-        throwsA(isA<GameEngineException>()),
-      );
+      final right = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
+      expect((right.currentRound.teamA.score, right.currentRound.teamB.score), (0, 400));
 
-      // Awarding Team B gives +600
-      final won = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
-      expect(won.currentRound.teamB.score, 600);
-      expect(won.currentRound.teamA.score, 0);
+      final wrong = engine.resolveActiveQuestion(game, const NoWinner());
+      expect((wrong.currentRound.teamA.score, wrong.currentRound.teamB.score), (0, -400));
+      expect(wrong.currentRound.cells.firstWhere((c) => c.isClosed).awardedTo, isNull);
+    });
 
-      // NoWinner deducts -600 from Team B
-      final lost = engine.resolveActiveQuestion(game, const NoWinner());
-      expect(lost.currentRound.teamB.score, -600);
-      expect(lost.currentRound.teamA.score, 0);
+    test('an ambush followed by bounceBack does nothing extra (the ambushing team did not answer)', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(4));
+      var game = createGame(engine);
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      game = engine.selectCell(game, cellWith(game, 200));
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.bounceBack);
+      game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
+      expect((game.currentRound.teamA.score, game.currentRound.teamB.score), (0, 200));
     });
   });
 
-  group('Manual score adjust, negatives, finish, draw, auto-finish', () {
-    test('manual adjust uses config.scoreStep and respects allowNegativeScore', () {
-      final allowNegEngine = GameEngine(config: GameConfig(allowNegativeScore: true), random: Random(1));
-      var g1 = createGame(allowNegEngine);
-      g1 = allowNegEngine.adjustScore(g1, team: TeamSide.a, steps: -1);
-      expect(g1.currentRound.teamA.score, -100);
-      g1 = allowNegEngine.adjustScore(g1, team: TeamSide.a, steps: 3);
-      expect(g1.currentRound.teamA.score, 200);
-
-      final clampEngine = GameEngine(config: GameConfig(allowNegativeScore: false), random: Random(1));
-      var g2 = createGame(clampEngine);
-      g2 = clampEngine.adjustScore(g2, team: TeamSide.a, steps: -2);
-      expect(g2.currentRound.teamA.score, 0);
+  group('Manual score adjust, finish, draw', () {
+    test('+ / − change the score by 100 and negatives are allowed', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(1));
+      var game = createGame(engine);
+      game = engine.adjustScore(game, team: TeamSide.a, steps: -2);
+      game = engine.adjustScore(game, team: TeamSide.b, steps: 3);
+      expect((game.currentRound.teamA.score, game.currentRound.teamB.score), (-200, 300));
+      expect(identical(engine.adjustScore(game, team: TeamSide.a, steps: 0), game), isTrue);
     });
 
-    test('auto-finishes when all 36 cells are resolved and detects winner or draw', () {
+    test('the game finishes by itself when all 36 cells are closed, with a winner or a draw', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
-      var game = createGame(engine, scoringMode: ScoringMode.currentTeamOnly);
-
-      // Resolve all 36 cells as Wrong -> 0 vs 0 -> draw
-      for (final cell in List.of(game.currentRound.cells)) {
-        game = engine.selectCell(game, cell.id);
-        game = engine.resolveActiveQuestion(game, const WrongAnswer());
+      var game = createGame(engine);
+      for (var i = 0; i < 36; i++) {
+        game = engine.selectCell(game, game.currentRound.cells.firstWhere((c) => !c.isClosed).id);
+        game = engine.resolveActiveQuestion(game, const NoWinner());
       }
-
       expect(game.status, GameStatus.finished);
-      expect(game.currentRound.allCellsClosed, isTrue);
-      expect(game.currentRound.winner, isNull);
       expect(game.currentRound.isDraw, isTrue);
-
-      // Further actions blocked once finished
-      expect(() => engine.finishGame(game), throwsA(isA<GameEngineException>()));
-      expect(
-        () => engine.adjustScore(game, team: TeamSide.a, steps: 1),
-        throwsA(isA<GameEngineException>()),
-      );
+      expect(() => engine.selectCell(game, game.currentRound.cells[0].id), throwsA(isA<GameEngineException>()));
     });
 
-    test('manual finishGame clears activeQuestion and determines winner', () {
+    test('the End button finishes early, clears the open question and any armed ambush', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
       var game = createGame(engine);
-      game = engine.adjustScore(game, team: TeamSide.b, steps: 2);
-      game = engine.selectCell(game, game.currentRound.cells[0].id);
+      game = engine.selectCell(game, cellWith(game, 600));
+      game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
+      game = engine.selectCell(game, cellWith(game, 200)); // B's question
+      game = engine.resolveActiveQuestion(game, const NoWinner()); // turn -> A
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
 
-      game = engine.finishGame(game);
-      expect(game.status, GameStatus.finished);
-      expect(game.currentRound.activeQuestion, isNull);
-      expect(game.currentRound.winner, TeamSide.b);
-      expect(game.currentRound.isDraw, isFalse);
+      final finished = engine.finishGame(game);
+      expect(finished.status, GameStatus.finished);
+      expect(finished.currentRound.winner, TeamSide.b);
+      expect(finished.currentRound.pendingAmbush, isNull);
+      expect(() => engine.finishGame(finished), throwsA(isA<GameEngineException>()));
     });
   });
 
-  group('Replay & resume mid-question', () {
-    test('replay picks new unseen questions, resets scores/helpers, keeps setup, increments timesPlayed', () {
-      final engine = GameEngine(config: GameConfig(), random: Random(7));
-      final round1 = engine.create(
-        id: 'g-replay',
-        name: 'سهرة',
-        categoryIds: catIds,
-        content: bundle,
-        teamAName: 'الأول',
-        teamBName: 'التاني',
-        teamAHelpers: const [HelperId.callFriend, HelperId.twoAnswers, HelperId.bounceBack],
-        teamBHelpers: const [HelperId.benchPlayer, HelperId.twoAnswers, HelperId.bounceBack],
-        teamAPlayers: const [Player(name: 'علي')],
-        teamBPlayers: const [Player(name: 'نور')],
-        timerSeconds: 90,
-      );
-
-      var game = round1.game;
-      final round1Ids = round1.pickedQuestionIds.toSet();
-      final history = {
-        for (final qId in round1Ids) qId: DateTime.utc(2026, 11, 29, 10, 0),
-      };
-
-      // Use a helper, score points, finish
-      game = engine.selectCell(game, game.currentRound.cells[0].id);
-      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers);
-      game = engine.resolveActiveQuestion(game, const CorrectAnswer());
-
-      // Replaying an in-progress game must throw
-      expect(
-        () => engine.replay(game, content: bundle, usedQuestionHistory: history),
-        throwsA(isA<GameEngineException>()),
-      );
+  group('Play again & resume', () {
+    test('"Play again" is a new game: new id, fresh unseen questions, same setup, scores from zero', () {
+      final engine = GameEngine(config: GameConfig(), random: Random(5));
+      var game = createGame(engine, playersA: const [Player(name: 'سارة')]);
+      game = engine.adjustScore(game, team: TeamSide.a, steps: 5);
+      final round1 = game.currentRound.cells.map((c) => c.questionId).toSet();
+      expect(() => engine.replay(game, newId: 'game-2', content: bundle), throwsA(isA<GameEngineException>()));
 
       game = engine.finishGame(game);
+      final history = {for (final id in round1) id: DateTime.utc(2026, 12, 1)};
+      final result = engine.replay(game, newId: 'game-2', content: bundle, usedQuestionHistory: history);
+      final replay = result.game;
 
-      final replayed = engine.replay(game, content: bundle, usedQuestionHistory: history);
-      final g2 = replayed.game;
-
-      expect(g2.id, game.id);
-      expect(g2.name, game.name);
-      expect(g2.categoryIds, game.categoryIds);
-      expect(g2.timerSeconds, 90);
-      expect(g2.timesPlayed, 2);
-      expect(g2.status, GameStatus.inProgress);
-      expect(g2.currentRound.roundNumber, 2);
-      expect(g2.currentRound.teamA.score, 0);
-      expect(g2.currentRound.teamB.score, 0);
-      expect(g2.currentRound.teamA.usedHelpers, isEmpty);
-      expect(g2.currentRound.teamB.usedHelpers, isEmpty);
-      expect(g2.currentRound.teamA.players, const [Player(name: 'علي')]);
-      expect(g2.currentRound.teamB.players, const [Player(name: 'نور')]);
-      expect(g2.currentRound.currentTurn, TeamSide.a);
-
-      // All 36 questions in round 2 should be unseen (zero overlap with round 1)
-      expect(replayed.pickedQuestionIds.toSet().intersection(round1Ids), isEmpty);
+      expect(replay.id, 'game-2');
+      expect(replay.replayOf, 'game-1');
+      expect(replay.status, GameStatus.inProgress);
+      expect(replay.categoryIds, game.categoryIds);
+      expect(replay.currentRound.teamA.name, 'Team A');
+      expect(replay.currentRound.teamA.players, const [Player(name: 'سارة')]);
+      expect(replay.currentRound.teamA.selectedHelpers, game.currentRound.teamA.selectedHelpers);
+      expect(replay.currentRound.teamA.score, 0);
+      expect(replay.currentRound.teamA.usedHelpers, isEmpty);
+      expect(result.pickedQuestionIds.toSet().intersection(round1), isEmpty);
     });
 
-    test('can persist and resume mid-question without losing timer or helper state', () {
+    test('a game saved mid-question resumes with its timer, helpers and ambush', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
       var game = createGame(engine);
-      game = engine.selectCell(game, game.currentRound.cells[0].id);
+      game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.ambush);
+      game = engine.selectCell(game, cellWith(game, 400));
       game = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.callFriend);
-      game = engine.updateActiveQuestionTimer(
-        game,
-        remainingSeconds: 37,
-        isTimerPaused: true,
-        callFriendRemainingSeconds: 22,
-      );
+      game = engine.updateActiveQuestionTimer(game, elapsedSeconds: 37, callFriendRemainingSeconds: 22);
 
-      // Simulate persistence round-trip
       final restored = Game.fromJson(game.toJson());
-      expect(restored.currentRound.activeQuestion?.remainingSeconds, 37);
-      expect(restored.currentRound.activeQuestion?.callFriendRemainingSeconds, 22);
-      expect(restored.currentRound.activeQuestion?.isTimerPaused, isTrue);
+      final active = restored.currentRound.activeQuestion!;
+      expect((active.elapsedSeconds, active.callFriendRemainingSeconds, active.isTimerPaused), (37, 22, true));
+      expect(active.ambushBy, TeamSide.a);
 
-      // Close callFriend, resume timer, then resolve
-      var resumed = engine.updateActiveQuestionTimer(
-        restored,
-        isTimerPaused: false,
-        clearCallFriend: true,
-      );
+      var resumed = engine.updateActiveQuestionTimer(restored, isTimerPaused: false, clearCallFriend: true);
       expect(resumed.currentRound.activeQuestion?.isCallFriendActive, isFalse);
-      expect(resumed.currentRound.activeQuestion?.isTimerPaused, isFalse);
-
-      resumed = engine.resolveActiveQuestion(resumed, const CorrectAnswer());
-      expect(resumed.currentRound.activeQuestion, isNull);
-      expect(resumed.currentRound.teamA.score, game.currentRound.cells[0].points);
+      resumed = engine.resolveActiveQuestion(resumed, const AwardToTeam(TeamSide.a));
+      expect((resumed.currentRound.teamA.score, resumed.currentRound.teamB.score), (400, -400));
     });
 
     test('engine and game models contain zero Flutter imports', () {
-      final dirs = [
-        Directory('lib/modules/game/models'),
-        Directory('lib/modules/game/engine'),
-      ];
-      for (final dir in dirs) {
+      for (final dir in [Directory('lib/modules/game/models'), Directory('lib/modules/game/engine')]) {
         for (final entity in dir.listSync(recursive: true).whereType<File>()) {
           if (!entity.path.endsWith('.dart')) continue;
-          final source = entity.readAsStringSync();
-          expect(
-            source.contains('package:flutter/'),
-            isFalse,
-            reason: '${entity.path} must be pure Dart with no Flutter imports',
-          );
+          expect(entity.readAsStringSync().contains('package:flutter/'), isFalse,
+              reason: '${entity.path} must be pure Dart with no Flutter imports');
         }
       }
     });

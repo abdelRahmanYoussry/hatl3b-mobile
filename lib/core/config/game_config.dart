@@ -1,22 +1,19 @@
 import 'package:equatable/equatable.dart';
 
-/// Identifiers for the available in-game helpers.
+/// Identifiers for the available in-game helpers (spec v0.3, section 5).
 ///
+/// The names match the backend helper ids exactly (`available_helpers`).
 /// Display names and descriptions live in the ARB localization files.
 enum HelperId {
   callFriend,
+  ambush,
   twoAnswers,
   benchPlayer,
-  bounceBack,
-}
+  bounceBack;
 
-/// Controls how points are awarded on the answer screen.
-enum ScoringMode {
-  /// Host judges Correct / Wrong for the active team only.
-  currentTeamOnly,
-
-  /// Host picks Team A, Team B, or Nobody.
-  anyTeam,
+  /// `ambush` is armed on the board before a cell is chosen; the others are
+  /// used on the question screen.
+  bool get isUsedOnBoard => this == HelperId.ambush;
 }
 
 /// Identifies one of the two competing teams.
@@ -39,27 +36,15 @@ class GameConfig extends Equatable {
     this.pointValues = const [200, 400, 600],
     this.questionsPerValue = 2,
     this.helpersPerTeam = 3,
-    this.availableHelpers = const [
-      HelperId.callFriend,
-      HelperId.twoAnswers,
-      HelperId.benchPlayer,
-      HelperId.bounceBack,
-    ],
+    this.availableHelpers = HelperId.values,
     this.callFriendSeconds = 60,
-    this.timerOptions = const [30, 60, 90, 120, null],
-    this.defaultTimer = 60,
     this.scoreStep = 100,
     this.allowNegativeScore = true,
     this.startingTeam = TeamSide.a,
-    this.scoringMode = ScoringMode.currentTeamOnly,
     this.splitPlayersMin = 2,
     this.splitPlayersMax = 20,
     this.defaultSplitPlayers = 4,
-  })  : assert(
-          timerOptions.contains(defaultTimer),
-          'defaultTimer ($defaultTimer) must be present in timerOptions ($timerOptions)',
-        ),
-        assert(
+  }) : assert(
           helpersPerTeam <= availableHelpers.length,
           'helpersPerTeam ($helpersPerTeam) cannot exceed availableHelpers (${availableHelpers.length})',
         ),
@@ -106,13 +91,8 @@ class GameConfig extends Equatable {
   final List<HelperId> availableHelpers;
 
   /// Countdown duration in seconds for the `callFriend` helper panel.
+  /// (The question timer itself counts up from 00:00 and never closes a question.)
   final int callFriendSeconds;
-
-  /// Allowed per-question countdown durations in seconds (`null` = no limit).
-  final List<int?> timerOptions;
-
-  /// Default per-question countdown duration in seconds (`null` = no limit).
-  final int? defaultTimer;
 
   /// Step used by manual −/+ score adjustments on team cards.
   final int scoreStep;
@@ -122,9 +102,6 @@ class GameConfig extends Equatable {
 
   /// Which team takes the first turn of a new round.
   final TeamSide startingTeam;
-
-  /// Scoring rule used on the answer screen.
-  final ScoringMode scoringMode;
 
   /// Minimum player count in the "Split the teams for me" tool.
   final int splitPlayersMin;
@@ -150,12 +127,9 @@ class GameConfig extends Equatable {
         helpersPerTeam,
         availableHelpers,
         callFriendSeconds,
-        timerOptions,
-        defaultTimer,
         scoreStep,
         allowNegativeScore,
         startingTeam,
-        scoringMode,
         splitPlayersMin,
         splitPlayersMax,
         defaultSplitPlayers,

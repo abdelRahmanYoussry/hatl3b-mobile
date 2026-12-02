@@ -3,6 +3,18 @@ import 'package:hatl3ab/modules/game/models/game_models.dart';
 
 void main() {
   group('Game models JSON round-trip', () {
+    test('old saved games (v0.2 fields) still load', () {
+      final legacy = {
+        'id': 'old', 'name': 'قديم', 'categoryIds': ['a'], 'timerSeconds': 60, 'scoringMode': 'currentTeamOnly',
+        'timesPlayed': 2,
+        'currentRound': {'roundNumber': 1, 'teamA': {'side': 'a', 'name': 'A'}, 'teamB': {'side': 'b', 'name': 'B'},
+          'cells': [], 'currentTurn': 'a', 'activeQuestion': {'cellId': 'x', 'remainingSeconds': 12}},
+      };
+      final game = Game.fromJson(legacy);
+      expect(game.currentRound.activeQuestion?.elapsedSeconds, 0);
+      expect((game.isOnline, game.replayOf), (false, null));
+    });
+
     test('round-trips full Game including ActiveQuestion, Teams, Players, Helpers, BoardCells', () {
       final created = DateTime.utc(2026, 11, 29, 10, 0, 0);
       final updated = DateTime.utc(2026, 11, 29, 10, 15, 0);
@@ -11,10 +23,9 @@ void main() {
         id: 'game-1',
         name: 'سهرة الجمعة',
         categoryIds: const ['egypt_history', 'egypt_geo', 'egypt_food', 'science', 'football', 'cinema'],
-        timerSeconds: 60,
-        scoringMode: ScoringMode.currentTeamOnly,
-        timesPlayed: 2,
         createdAt: created,
+        replayOf: 'game-0',
+        isOnline: true,
         updatedAt: updated,
         currentRound: Round(
           roundNumber: 2,
@@ -60,14 +71,16 @@ void main() {
             points: 400,
             askingTeam: TeamSide.b,
             answeringTeam: TeamSide.a,
-            remainingSeconds: 42,
+            elapsedSeconds: 42,
             isTimerPaused: true,
             activeHelpers: const [HelperId.bounceBack, HelperId.benchPlayer],
             callFriendRemainingSeconds: 30,
             benchedPlayerName: 'أحمد',
             isBouncedBack: true,
+            ambushBy: TeamSide.b,
           ),
           status: GameStatus.inProgress,
+          pendingAmbush: TeamSide.a,
         ),
       );
 
@@ -79,17 +92,18 @@ void main() {
       expect(decoded.currentRound.teamA.hasHelperAvailable(HelperId.twoAnswers), isTrue);
       expect(decoded.currentRound.activeQuestion?.isBouncedBack, isTrue);
       expect(decoded.currentRound.activeQuestion?.benchedPlayerName, 'أحمد');
+      expect(decoded.currentRound.activeQuestion?.elapsedSeconds, 42);
+      expect(decoded.currentRound.activeQuestion?.ambushBy, TeamSide.b);
+      expect(decoded.currentRound.pendingAmbush, TeamSide.a);
+      expect((decoded.replayOf, decoded.isOnline), ('game-0', true));
     });
 
-    test('round-trips no-limit timer and finished draw game', () {
+    test('round-trips a finished draw game', () {
       final now = DateTime.utc(2026, 11, 29, 12, 0, 0);
       final game = Game(
         id: 'game-2',
         name: 'بدون وقت',
         categoryIds: const ['a', 'b', 'c', 'd', 'e', 'f'],
-        timerSeconds: null,
-        scoringMode: ScoringMode.anyTeam,
-        timesPlayed: 1,
         createdAt: now,
         updatedAt: now,
         currentRound: Round(
@@ -105,7 +119,6 @@ void main() {
 
       final decoded = Game.fromJson(game.toJson());
       expect(decoded, game);
-      expect(decoded.timerSeconds, isNull);
       expect(decoded.currentRound.isDraw, isTrue);
     });
   });

@@ -36,79 +36,74 @@ ContentBundle _bundle() {
 }
 
 void main() {
-  group('GameEngine selectCell & resolveActiveQuestion', () {
-    final config = GameConfig();
-    final bundle = _bundle();
-    const cats = ['cat_0', 'cat_1', 'cat_2', 'cat_3', 'cat_4', 'cat_5'];
-    const helpers = [HelperId.callFriend, HelperId.twoAnswers, HelperId.benchPlayer];
+  final bundle = _bundle();
+  const catIds = ['cat_0', 'cat_1', 'cat_2', 'cat_3', 'cat_4', 'cat_5'];
 
-    Game newGame(GameEngine engine, {ScoringMode scoringMode = ScoringMode.currentTeamOnly}) {
-      return engine
+  group('GameEngine selectCell & resolveActiveQuestion (spec v0.3, section 4)', () {
+    late GameEngine engine;
+    late Game game;
+
+    setUp(() {
+      engine = GameEngine(config: GameConfig(), random: Random(3), clock: () => DateTime.utc(2026, 12, 2));
+      game = engine
           .create(
             id: 'g',
-            name: 'Test',
-            categoryIds: cats,
+            name: 'Game',
+            categoryIds: catIds,
             content: bundle,
             teamAName: 'A',
             teamBName: 'B',
-            teamAHelpers: helpers,
-            teamBHelpers: helpers,
-            timerSeconds: 60,
-            scoringMode: scoringMode,
+            teamAHelpers: const [HelperId.callFriend, HelperId.ambush, HelperId.twoAnswers],
+            teamBHelpers: const [HelperId.benchPlayer, HelperId.bounceBack, HelperId.ambush],
           )
           .game;
-    }
-
-    test('currentTeamOnly: awards points on Correct, 0 on Wrong, alternates turn every time', () {
-      final engine = GameEngine(config: config, random: Random(1));
-      var game = newGame(engine, scoringMode: ScoringMode.currentTeamOnly);
-      expect(game.currentRound.currentTurn, TeamSide.a);
-
-      // Turn 1: Team A answers 200 correctly
-      final c1 = game.currentRound.cells[0];
-      game = engine.selectCell(game, c1.id);
-      expect(game.currentRound.activeQuestion?.askingTeam, TeamSide.a);
-      expect(game.currentRound.activeQuestion?.remainingSeconds, 60);
-
-      game = engine.resolveActiveQuestion(game, const CorrectAnswer());
-      expect(game.currentRound.teamA.score, c1.points);
-      expect(game.currentRound.teamB.score, 0);
-      expect(game.currentRound.cellById(c1.id)?.isClosed, isTrue);
-      expect(game.currentRound.activeQuestion, isNull);
-      expect(game.currentRound.currentTurn, TeamSide.b);
-
-      // Cannot reopen closed cell
-      expect(() => engine.selectCell(game, c1.id), throwsA(isA<GameEngineException>()));
-
-      // Turn 2: Team B answers Wrong -> 0 points, cell closes, turn goes back to A
-      final c2 = game.currentRound.cells[1];
-      game = engine.selectCell(game, c2.id);
-      game = engine.resolveActiveQuestion(game, const WrongAnswer());
-      expect(game.currentRound.teamB.score, 0);
-      expect(game.currentRound.cellById(c2.id)?.isClosed, isTrue);
-      expect(game.currentRound.currentTurn, TeamSide.a);
     });
 
-    test('anyTeam: can award either team or nobody, turn still alternates', () {
-      final engine = GameEngine(config: config, random: Random(1));
-      var game = newGame(engine, scoringMode: ScoringMode.anyTeam);
+    test('team A starts, the question timer starts at 00:00, and the turn alternates whoever wins', () {
+      expect(game.currentRound.currentTurn, TeamSide.a);
+      final cells = game.currentRound.cells;
 
-      // Team A's turn, but Team B gets the points
-      final c1 = game.currentRound.cells[0];
-      game = engine.selectCell(game, c1.id);
+      game = engine.selectCell(game, cells[0].id);
+      expect(game.currentRound.activeQuestion?.elapsedSeconds, 0);
+      expect(game.currentRound.activeQuestion?.askingTeam, TeamSide.a);
+      // Team B answers better: B gets the points even though it was A's turn.
       game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
-      expect(game.currentRound.teamA.score, 0);
-      expect(game.currentRound.teamB.score, c1.points);
+      expect((game.currentRound.teamA.score, game.currentRound.teamB.score), (0, cells[0].points));
       expect(game.currentRound.currentTurn, TeamSide.b);
 
-      // Team B's turn, Nobody gets the points
-      final c2 = game.currentRound.cells[1];
-      game = engine.selectCell(game, c2.id);
-      game = engine.resolveActiveQuestion(game, const NoWinner());
-      expect(game.currentRound.teamA.score, 0);
-      expect(game.currentRound.teamB.score, c1.points);
-      expect(game.currentRound.cellById(c2.id)?.isClosed, isTrue);
+      game = engine.selectCell(game, cells[1].id);
+      game = engine.resolveActiveQuestion(game, const AwardToTeam(TeamSide.b));
       expect(game.currentRound.currentTurn, TeamSide.a);
+
+      game = engine.selectCell(game, cells[2].id);
+      game = engine.resolveActiveQuestion(game, const NoWinner());
+      expect(game.currentRound.currentTurn, TeamSide.b);
+      expect(game.currentRound.teamB.score, cells[0].points + cells[1].points);
+
+      final closed = game.currentRound.cells.take(3).toList();
+      expect(closed.map((c) => (c.isClosed, c.awardedTo)), [
+        (true, TeamSide.b),
+        (true, TeamSide.b),
+        (true, null),
+      ]);
+    });
+
+    test('a closed cell cannot be opened again, and only one question at a time', () {
+      final cell = game.currentRound.cells[0];
+      game = engine.selectCell(game, cell.id);
+      expect(() => engine.selectCell(game, game.currentRound.cells[1].id), throwsA(isA<GameEngineException>()));
+      game = engine.resolveActiveQuestion(game, const NoWinner());
+      expect(() => engine.selectCell(game, cell.id), throwsA(isA<GameEngineException>()));
+      expect(() => engine.resolveActiveQuestion(game, const NoWinner()), throwsA(isA<GameEngineException>()));
+    });
+
+    test('the question timer counts up and never closes the question', () {
+      game = engine.selectCell(game, game.currentRound.cells[0].id);
+      game = engine.updateActiveQuestionTimer(game, elapsedSeconds: 3600);
+      expect(game.currentRound.activeQuestion?.elapsedSeconds, 3600);
+      expect(game.currentRound.activeQuestion, isNotNull);
+      game = engine.updateActiveQuestionTimer(game, elapsedSeconds: -5);
+      expect(game.currentRound.activeQuestion?.elapsedSeconds, 0);
     });
   });
 }

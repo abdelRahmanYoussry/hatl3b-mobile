@@ -74,7 +74,6 @@ void main() {
         teamBName: 'الفريق الثاني',
         teamAHelpers: helpersA,
         teamBHelpers: helpersB,
-        timerSeconds: 60,
         usedQuestionHistory: usedHistory,
       );
 
@@ -113,7 +112,6 @@ void main() {
         teamBName: 'B',
         teamAHelpers: helpersA,
         teamBHelpers: helpersB,
-        timerSeconds: null,
         usedQuestionHistory: usedHistory,
       );
 
@@ -125,7 +123,7 @@ void main() {
       expect(cat0_200, ['cat_0_200_1', 'cat_0_200_3']);
     });
 
-    test('validates category count, helper count, and timer option', () {
+    test('validates category count and helper count', () {
       final engine = GameEngine(config: config);
 
       expect(
@@ -138,7 +136,6 @@ void main() {
           teamBName: 'B',
           teamAHelpers: helpersA,
           teamBHelpers: helpersB,
-          timerSeconds: 60,
         ),
         throwsA(isA<GameEngineException>()),
       );
@@ -153,22 +150,6 @@ void main() {
           teamBName: 'B',
           teamAHelpers: const [HelperId.callFriend],
           teamBHelpers: helpersB,
-          timerSeconds: 60,
-        ),
-        throwsA(isA<GameEngineException>()),
-      );
-
-      expect(
-        () => engine.create(
-          id: 'bad3',
-          name: 'Test',
-          categoryIds: catIds,
-          content: bundle,
-          teamAName: 'A',
-          teamBName: 'B',
-          teamAHelpers: helpersA,
-          teamBHelpers: helpersB,
-          timerSeconds: 45,
         ),
         throwsA(isA<GameEngineException>()),
       );
