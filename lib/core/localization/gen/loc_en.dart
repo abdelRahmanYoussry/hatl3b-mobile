@@ -132,6 +132,40 @@ class LocEn extends Loc {
       'Enter your first and last name (up to 50 letters each)';
 
   @override
+  String get error_backend_purchase_pending =>
+      'Your payment is still pending. Your games will be added once it goes through';
+
+  @override
+  String get error_backend_purchase_canceled =>
+      'The payment was canceled, no games were added';
+
+  @override
+  String get error_backend_purchase_refunded => 'This purchase was refunded';
+
+  @override
+  String get error_backend_purchase_not_found =>
+      'We couldn\'t confirm this purchase with the store yet. Try again in a minute';
+
+  @override
+  String get error_backend_purchase_wrong_user =>
+      'This purchase belongs to another account';
+
+  @override
+  String get error_backend_wrong_app => 'This purchase is not for this app';
+
+  @override
+  String get error_backend_unknown_product =>
+      'This package is not available right now';
+
+  @override
+  String get error_backend_store_unavailable =>
+      'We couldn\'t reach the store. Your payment is safe, try again shortly';
+
+  @override
+  String get error_backend_store_not_available =>
+      'The store isn\'t available on this device';
+
+  @override
   String get error_backend_invalid_credentials => 'Wrong email or password';
 
   @override
