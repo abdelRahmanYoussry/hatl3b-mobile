@@ -96,10 +96,15 @@ class FakeSupabaseGateway implements SupabaseGateway {
     profiles[eq['id']]?.addAll(values);
   }
 
+  /// Results of [invokeFunction] by function name (default `{'ok': true}`).
+  final Map<String, dynamic> functionResults = {};
+  Map<String, dynamic>? lastFunctionBody;
+
   @override
   Future<dynamic> invokeFunction(String name, {Map<String, dynamic>? body}) async {
     _call('function:$name');
-    return {'ok': true};
+    lastFunctionBody = body;
+    return functionResults[name] ?? {'ok': true};
   }
 
   @override

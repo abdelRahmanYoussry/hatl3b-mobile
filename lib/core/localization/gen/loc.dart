@@ -325,6 +325,60 @@ abstract class Loc {
   /// **'Enter your first and last name (up to 50 letters each)'**
   String get error_backend_invalid_name;
 
+  /// No description provided for @error_backend_purchase_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still pending. Your games will be added once it goes through'**
+  String get error_backend_purchase_pending;
+
+  /// No description provided for @error_backend_purchase_canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment was canceled, no games were added'**
+  String get error_backend_purchase_canceled;
+
+  /// No description provided for @error_backend_purchase_refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase was refunded'**
+  String get error_backend_purchase_refunded;
+
+  /// No description provided for @error_backend_purchase_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm this purchase with the store yet. Try again in a minute'**
+  String get error_backend_purchase_not_found;
+
+  /// No description provided for @error_backend_purchase_wrong_user.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another account'**
+  String get error_backend_purchase_wrong_user;
+
+  /// No description provided for @error_backend_wrong_app.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase is not for this app'**
+  String get error_backend_wrong_app;
+
+  /// No description provided for @error_backend_unknown_product.
+  ///
+  /// In en, this message translates to:
+  /// **'This package is not available right now'**
+  String get error_backend_unknown_product;
+
+  /// No description provided for @error_backend_store_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t reach the store. Your payment is safe, try again shortly'**
+  String get error_backend_store_unavailable;
+
+  /// No description provided for @error_backend_store_not_available.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available on this device'**
+  String get error_backend_store_not_available;
+
   /// No description provided for @error_backend_invalid_credentials.
   ///
   /// In en, this message translates to:

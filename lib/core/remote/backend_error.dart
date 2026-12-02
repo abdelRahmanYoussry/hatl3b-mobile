@@ -27,6 +27,19 @@ enum BackendError {
   invalidPhone('invalid_phone'),
   invalidName('invalid_name'),
 
+  // ---------- purchases (verify-purchase) ----------
+  purchasePending('purchase_pending'),
+  purchaseCanceled('purchase_canceled'),
+  purchaseRefunded('purchase_refunded'),
+  purchaseNotFound('purchase_not_found'),
+  purchaseWrongUser('purchase_wrong_user'),
+  wrongApp('wrong_app'),
+  unknownProduct('unknown_product'),
+  storeUnavailable('store_unavailable'),
+
+  /// The store is not reachable on this device (raised by the app).
+  storeNotAvailable('store_not_available'),
+
   // ---------- Supabase Auth ----------
   invalidCredentials('invalid_credentials'),
   emailTaken('email_exists'),
@@ -58,5 +71,8 @@ enum BackendError {
     'over_request_rate_limit': rateLimited,
     'over_sms_send_rate_limit': rateLimited,
     'email_address_not_authorized': invalidEmail,
+    'store_auth_failed': storeUnavailable,
+    'store_not_configured': storeUnavailable,
+    'product_not_in_store': unknownProduct,
   };
 }

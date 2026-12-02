@@ -13,13 +13,20 @@ class GameBalance extends Equatable {
     );
   }
 
-  /// Games bought (or given by an admin) and not used yet.
+  /// Games bought (or given by an admin) and not used yet. Negative after a
+  /// refund of games already played: the next purchase pays that first.
   final int paidGames;
 
   /// Free games left (one per person, ever).
   final int freeGames;
 
-  int get total => paidGames + freeGames;
+  /// Games owed from a refund (0 when none), e.g. for "you owe 1 game".
+  int get owedGames => paidGames < 0 ? -paidGames : 0;
+
+  /// Games the player can start now. A debt never hides the free game.
+  int get total => (paidGames < 0 ? 0 : paidGames) + freeGames;
+
+  bool get canStartGame => total > 0;
 
   @override
   List<Object?> get props => [paidGames, freeGames];

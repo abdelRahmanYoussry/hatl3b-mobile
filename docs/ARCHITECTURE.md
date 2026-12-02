@@ -61,6 +61,12 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 - Only the publishable (anon) key goes in the app. The service_role key never does.
 - Status: the Supabase repos are ready and tested but **no screen uses them yet**. Screens still use the offline repos (`AssetContentRepo`, `LocalGamesRepo`, `MockAuthRepo`) until they are rebuilt from the final design; then cubits switch to `AccountRepo`, `CatalogRepo` and `OnlineGamesRepo`.
 - On a server-side 401 (expired session), `supabaseCall` fires `UserLoggedOutEvent`, like `ApiHelper`.
+- Purchases: `PurchaseRepo` / `StorePurchaseRepo` (`modules/shop/repo`) on `StoreGateway` (`core/remote/store_gateway.dart`, faked in tests). Its plugin wrapper, `InAppPurchaseStoreGateway`, is the only file that imports `in_app_purchase`. The flow for the future shop cubit:
+  - call `start()` once after sign-in; it also finishes purchases left open last time
+  - get the packages with `CatalogRepo.getPackages()`, then `loadShop(packages)` to add the **store's** prices
+  - call `buy(shopPackage)` and listen to `outcomes`. `credited` comes only after the server confirmed the purchase with the store (`verify-purchase`). `willRetry` means the player paid and the purchase is checked again later, so tell them their money is safe.
+  - purchases are consumables. The player's user id is sent with every purchase (Android obfuscatedAccountId, iOS appAccountToken), and the server rejects a purchase without it.
+  - `GameBalance.paidGames` can be negative after a refund: show `owedGames`, and use `total` / `canStartGame`.
 - Offline game media: `GameMediaRepo` / `LocalGameMediaRepo` (`modules/games_store/repo`) downloads a game's media into `<app support>/game_media/<gameId>/` (signed URLs expire after 24 h). The flow for the future cubit:
   - after `startGame` / `getGame`, call `downloadGameMedia(game)` **without awaiting** and use the returned game when it completes (files that failed keep their URL)
   - when reopening a game offline, call `useDownloadedMedia(game)`

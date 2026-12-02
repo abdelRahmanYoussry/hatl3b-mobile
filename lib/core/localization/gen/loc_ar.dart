@@ -131,6 +131,38 @@ class LocAr extends Loc {
       'اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)';
 
   @override
+  String get error_backend_purchase_pending =>
+      'الدفع لسه بيتأكد. الجيمات هتتضاف أول ما يكمل';
+
+  @override
+  String get error_backend_purchase_canceled =>
+      'الدفع اتلغى، ومفيش جيمات اتضافت';
+
+  @override
+  String get error_backend_purchase_refunded => 'الشراء ده اترجعت فلوسه';
+
+  @override
+  String get error_backend_purchase_not_found =>
+      'معرفناش نتأكد من الشراء من المتجر لسه. جرّب تاني بعد دقيقة';
+
+  @override
+  String get error_backend_purchase_wrong_user => 'الشراء ده بتاع حساب تاني';
+
+  @override
+  String get error_backend_wrong_app => 'الشراء ده مش للعبة دي';
+
+  @override
+  String get error_backend_unknown_product => 'الباقة دي مش متاحة دلوقتي';
+
+  @override
+  String get error_backend_store_unavailable =>
+      'معرفناش نوصل للمتجر. فلوسك في أمان، جرّب تاني كمان شوية';
+
+  @override
+  String get error_backend_store_not_available =>
+      'المتجر مش متاح على الجهاز ده';
+
+  @override
   String get error_backend_invalid_credentials => 'الإيميل أو كلمة السر غلط';
 
   @override
