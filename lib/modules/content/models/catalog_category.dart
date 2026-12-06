@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/data_utils.dart';
+import 'category_mode.dart';
 import 'localized_text.dart';
 
 /// A category as the backend shows it to players: no question bank (the server
@@ -13,10 +14,11 @@ class CatalogCategory extends Equatable {
     required this.description,
     required this.imageUrl,
     required this.sort,
+    this.mode = CategoryMode.standard,
   });
 
   /// Columns read from `public.categories`.
-  static const String columns = 'id, section_id, name_ar, name_en, description_ar, description_en, image_path, sort';
+  static const String columns = 'id, section_id, name_ar, name_en, description_ar, description_en, image_path, sort, mode';
 
   /// [imageUrl] is resolved by the repo from `image_path` (public bucket).
   factory CatalogCategory.fromJson(Map<String, dynamic> json, {String imageUrl = ''}) {
@@ -27,6 +29,7 @@ class CatalogCategory extends Equatable {
       description: LocalizedText.fromJson(json, 'description'),
       imageUrl: imageUrl,
       sort: validateInt(json['sort']),
+      mode: CategoryMode.fromName(validateString(json['mode'])),
     );
   }
 
@@ -38,7 +41,8 @@ class CatalogCategory extends Equatable {
   /// Full image URL, or empty when the category has no image.
   final String imageUrl;
   final int sort;
+  final CategoryMode mode;
 
   @override
-  List<Object?> get props => [id, sectionId, name, description, imageUrl, sort];
+  List<Object?> get props => [id, sectionId, name, description, imageUrl, sort, mode];
 }

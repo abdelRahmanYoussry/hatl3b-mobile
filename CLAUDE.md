@@ -30,6 +30,7 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - **Helpers**: 5 (`callFriend`, `ambush`, `twoAnswers`, `benchPlayer`, `bounceBack`; same ids as the backend). Each team picks 3, and each is usable once per game by the current-turn team. `ambush` is armed on the board before choosing a cell: if that team gets the points, the other team loses the same. The others are used on the question screen. With `bounceBack`, the other team answers and loses the points if wrong.
 - **Play again** = a new game (`replay` → new id, `replayOf`), paid online.
 - **Online games**: `OnlineGameMapper` turns a server game into a `Game` and back into `GameProgress`; `GameSaver` saves on the device and syncs (retrying with `syncPending`). Server numbers: `GameSettings.toGameConfig()`.
+- **Acting categories**: `CategoryMode.acting` (backend `categories.mode`): every question in the category is a word one player acts out; the QR code shown to the actor holds the question text.
 - Never copy Seen Jeem's name, branding, images, helper names, or questions.
 
 ## Commands

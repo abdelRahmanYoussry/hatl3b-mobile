@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/data_utils.dart';
+import 'category_mode.dart';
 import 'question.dart';
 
 /// A playable trivia category containing a bank of questions.
@@ -11,6 +12,7 @@ class Category extends Equatable {
     required this.image,
     required this.description,
     required this.questions,
+    this.mode = CategoryMode.standard,
   });
 
   factory Category.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class Category extends Equatable {
       questions: List.unmodifiable(
         validateJsonList(json['questions'], Question.fromJson),
       ),
+      mode: CategoryMode.fromName(validateString(json['mode'])),
     );
   }
 
@@ -30,6 +33,7 @@ class Category extends Equatable {
   final String image;
   final String description;
   final List<Question> questions;
+  final CategoryMode mode;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -37,8 +41,9 @@ class Category extends Equatable {
         'image': image,
         'description': description,
         'questions': questions.map((q) => q.toJson()).toList(),
+        'mode': mode.name,
       };
 
   @override
-  List<Object?> get props => [id, name, image, description, questions];
+  List<Object?> get props => [id, name, image, description, questions, mode];
 }
