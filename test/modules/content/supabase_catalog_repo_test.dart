@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
+import 'package:hatl3ab/modules/content/models/catalog_category.dart';
+import 'package:hatl3ab/modules/content/models/category_mode.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
 import 'package:hatl3ab/modules/content/models/localized_text.dart';
 import 'package:hatl3ab/modules/content/repo/supabase_catalog_repo.dart';
@@ -24,6 +26,7 @@ Map<String, dynamic> category(
   int sort, {
   String? image,
   bool active = true,
+  String? mode,
 }) =>
     {
       'id': id,
@@ -35,6 +38,7 @@ Map<String, dynamic> category(
       'image_path': image,
       'sort': sort,
       'is_active': active,
+      'mode': mode,
     };
 
 void main() {
@@ -58,7 +62,7 @@ void main() {
         category('c2', 's1', 'ب', 1),
         category('c1', 's1', 'أ', 1, image: 'sheet/c1.png'),
         category('c0', 's1', 'ي', 0),
-        category('c3', 's2', 'ج', 0),
+        category('c3', 's2', 'ج', 0, mode: 'acting'),
         category('off', 's1', 'قديمة', 0, active: false),
         category('orphan', 'hidden', 'في قسم مخفي', 0),
       ];
@@ -87,6 +91,13 @@ void main() {
       expect(gateway.calls.where((c) => c == 'select:sections'), hasLength(1));
       await repo.getSections(forceRefresh: true);
       expect(gateway.calls.where((c) => c == 'select:sections'), hasLength(2));
+    });
+
+    test('reads the category mode (missing = standard)', () async {
+      final sections = valueOf(await repo.getSections());
+      expect(CatalogCategory.columns, contains('mode'));
+      expect(sections.last.categories.single.mode, CategoryMode.acting);
+      expect(sections.first.categories.map((c) => c.mode), everyElement(CategoryMode.standard));
     });
   });
 

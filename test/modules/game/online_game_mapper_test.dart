@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/modules/content/models/category_mode.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
@@ -37,12 +38,19 @@ Map<String, dynamic> serverPayload({Map<String, dynamic> state = const {}, Strin
       'team1_used_helpers': <String>[], 'team2_used_helpers': ['bounceBack'], 'pending_ambush': null,
       'state': state, 'updated_at': '2026-12-02T10:00:00Z',
     },
-    'categories': [for (var c = 5; c >= 0; c--) {'position': c, 'id': 'cat-$c', 'name_ar': 'فئة $c'}],
+    'categories': [for (var c = 5; c >= 0; c--) {'position': c, 'id': 'cat-$c', 'name_ar': 'فئة $c', if (c == 2) 'mode': 'acting'}],
     'cells': cells.reversed.toList(),
   };
 }
 
 void main() {
+  test('a server game knows which categories are acting', () {
+    final online = OnlineGame.fromJson(serverPayload());
+    final acting = online.categories.where((c) => c.mode == CategoryMode.acting).map((c) => c.id);
+    expect(acting, ['cat-2']);
+    expect(online.categories.where((c) => c.mode.isActing), hasLength(1));
+  });
+
   test('a server game becomes an engine game the engine can play', () {
     final game = OnlineGameMapper.toGame(OnlineGame.fromJson(serverPayload()));
 

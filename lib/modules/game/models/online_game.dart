@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/config/game_config.dart';
 import '../../../core/utils/data_utils.dart';
+import '../../content/models/category_mode.dart';
 import '../../content/models/localized_text.dart';
 import '../../content/models/media_set.dart';
 import '../../content/models/preview_question.dart';
@@ -170,7 +171,13 @@ class OnlineGame extends Equatable {
 
 /// One of the 6 categories of an [OnlineGame].
 class OnlineGameCategory extends Equatable {
-  const OnlineGameCategory({required this.id, required this.position, required this.name, required this.imageUrl});
+  const OnlineGameCategory({
+    required this.id,
+    required this.position,
+    required this.name,
+    required this.imageUrl,
+    this.mode = CategoryMode.standard,
+  });
 
   factory OnlineGameCategory.fromJson(Map<String, dynamic> json, {String Function(String path)? imageUrl}) {
     final path = validateString(json['image_path']);
@@ -179,6 +186,7 @@ class OnlineGameCategory extends Equatable {
       position: validateInt(json['position']),
       name: LocalizedText.fromJson(json, 'name'),
       imageUrl: path.isEmpty || imageUrl == null ? '' : imageUrl(path),
+      mode: CategoryMode.fromName(validateString(json['mode'])),
     );
   }
 
@@ -187,8 +195,11 @@ class OnlineGameCategory extends Equatable {
   final LocalizedText name;
   final String imageUrl;
 
+  /// In an acting category the cell's question text is the word to act out.
+  final CategoryMode mode;
+
   @override
-  List<Object?> get props => [id, position, name, imageUrl];
+  List<Object?> get props => [id, position, name, imageUrl, mode];
 }
 
 /// One board cell of an [OnlineGame]: its question, answer and result.
