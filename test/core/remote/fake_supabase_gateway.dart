@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:hatl3ab/core/remote/realtime_signal.dart';
 import 'package:hatl3ab/core/remote/supabase_gateway.dart';
 
 /// In-memory [SupabaseGateway] for repo tests. Records every call in [calls]
@@ -135,5 +138,24 @@ class FakeSupabaseGateway implements SupabaseGateway {
         if (storageObjects.contains('$bucket/$path'))
           path: 'https://storage.test/signed/$bucket/$path?ttl=${expiresIn.inSeconds}',
     };
+  }
+
+  /// Open [broadcastChannel] streams by topic; tests push signals into them.
+  final Map<String, StreamController<RealtimeSignal>> channels = {};
+
+  /// The broadcast event each topic listens to.
+  final Map<String, String> channelEvents = {};
+
+  @override
+  Stream<RealtimeSignal> broadcastChannel(String topic, {required String event}) {
+    calls.add('channel:$topic');
+    channelEvents[topic] = event;
+    final controller = StreamController<RealtimeSignal>();
+    controller.onCancel = () {
+      channels.remove(topic);
+      return controller.close();
+    };
+    channels[topic] = controller;
+    return controller.stream;
   }
 }

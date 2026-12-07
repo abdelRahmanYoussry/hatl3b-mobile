@@ -1,1 +1,22 @@
-{}
+{
+  "en": [
+    "error_backend_negative_score_not_allowed",
+    "error_backend_room_not_found",
+    "error_backend_room_full",
+    "error_backend_team_full",
+    "error_backend_room_not_in_lobby",
+    "error_backend_room_teams_incomplete",
+    "error_backend_room_code_unavailable",
+    "error_backend_room_game",
+    "error_backend_room_not_playing",
+    "error_backend_room_waiting",
+    "error_backend_question_open",
+    "error_backend_no_open_question",
+    "error_backend_cell_closed",
+    "error_backend_answers_closed",
+    "error_backend_answer_already_sent",
+    "error_backend_invalid_answers",
+    "error_backend_not_revealed",
+    "error_backend_invalid_verdict"
+  ]
+}

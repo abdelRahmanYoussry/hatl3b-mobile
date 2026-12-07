@@ -1,6 +1,6 @@
 # Hatl3ab (هتلعب)
 
-An offline-first Arabic/English party trivia mobile game (Android & iOS) with Egyptian flavor. Two teams compete on a 6-category × 6-cell board (200 / 400 / 600 × 2 = 36 questions). Questions are **open-ended** (no multiple choice) — the host reveals the answer and judges.
+An offline-first Arabic/Franco party trivia mobile game (Android & iOS) with Egyptian flavor. Two teams compete on a 6-category × 6-cell board (200 / 400 / 600 × 2 = 36 questions). Questions are **open-ended** (no multiple choice) — the host reveals the answer and judges.
 
 ## SDK
 - Flutter **3.47.8** (Dart 3.13), at `C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat`. Always use this exact SDK, never the `flutter` on PATH.
@@ -12,7 +12,7 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - Routing uses the `Nav` enum (`core/navigation/nav.dart`). Never call `Navigator.push` with a raw widget.
 - Repos are interfaces returning `Either<Failure, T>` through `safeCall` (zero Flutter imports), so a server implementation can replace local repos later without touching screens or cubits.
 - States use `Generic*State`.
-- Every user-facing string goes into both `ar.arb` and `en.arb`, then run `flutter gen-l10n`. Arabic (RTL) is the default; English is LTR. Use Directional widgets only.
+- **Languages: Arabic and Franco only** (decided 2026-12-07). Every user-facing string goes into both `ar.arb` (Arabic, the template) and `ar_Latn.arb` (Franco: Egyptian Arabic in Latin letters with digits, e.g. "Yalla nel3ab", 3 = ع, 7 = ح, 2 = ء, 5 = خ, 8 = غ), then run `flutter gen-l10n`. Arabic (RTL) is the default; Franco is LTR with Latin fonts. `en.arb` stays in the code but is not offered: do not add new keys to it. The home button toggles Arabic ⇄ Franco (`LangRepo`). Content (categories, questions) has optional Franco texts that fall back to Arabic: `LocalizedText.pick(franco:)`, `MediaSet.textFor(franco:)`. Use Directional widgets only.
 
 ## Design & Brand (final)
 - Brand tokens live ONLY in `core/theme/tokens/app_colors.dart`, `app_fonts.dart`, `app_dimens.dart`, and `app_breakpoints.dart`. Never hard-code hex values, strings, or magic numbers in widgets.
@@ -23,7 +23,7 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 
 ## Decided v1 Rules (all configurable in `GameConfig`)
 - **Screens are offline for now**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".
-- **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo` through `SupabaseGateway`; see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
+- **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo`, `RoomRepo` (online rooms over Realtime) through `SupabaseGateway`; see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
 - **Game rules follow spec v0.3** (`GameEngine`): team A starts; the turn alternates after every question.
 - **Scoring**: the host picks who gets the points, "team A / team B / nobody" (`AwardToTeam` / `NoWinner`). Manual −/+ adjust (step 100), negative scores allowed.
 - **Question timer**: counts up from 00:00 (`elapsedSeconds`), never closes the question, and pauses during `callFriend` (60s countdown).

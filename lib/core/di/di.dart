@@ -19,6 +19,8 @@ import '../../modules/games_store/repo/local_game_media_repo.dart';
 import '../../modules/games_store/repo/local_games_repo.dart';
 import '../../modules/games_store/repo/online_games_repo.dart';
 import '../../modules/games_store/repo/supabase_online_games_repo.dart';
+import '../../modules/online_room/repo/room_repo.dart';
+import '../../modules/online_room/repo/supabase_room_repo.dart';
 import '../../modules/shop/repo/purchase_repo.dart';
 import '../../modules/shop/repo/store_purchase_repo.dart';
 import '../app/app_bloc.dart';
@@ -88,6 +90,9 @@ Future<void> initDI() async {
     );
     di.registerLazySingleton<OnlineGamesRepo>(
       () => SupabaseOnlineGamesRepo(gateway: di()),
+    );
+    di.registerLazySingleton<RoomRepo>(
+      () => SupabaseRoomRepo(gateway: di()),
     );
     di.registerLazySingleton<StoreGateway>(() => InAppPurchaseStoreGateway());
     di.registerLazySingleton<PurchaseRepo>(

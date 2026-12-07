@@ -196,6 +196,67 @@ class LocEn extends Loc {
       'We couldn\'t create your account. Check your details and try again';
 
   @override
+  String get error_backend_negative_score_not_allowed =>
+      'النقط مينفعش تنزل تحت الصفر';
+
+  @override
+  String get error_backend_room_not_found =>
+      'الأوضة دي مش موجودة. اتأكد من الكود';
+
+  @override
+  String get error_backend_room_full => 'الأوضة اتملت (12 لاعب)';
+
+  @override
+  String get error_backend_team_full =>
+      'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
+
+  @override
+  String get error_backend_room_not_in_lobby =>
+      'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
+
+  @override
+  String get error_backend_room_teams_incomplete =>
+      'لازم يبقى في كل فريق لاعب على الأقل';
+
+  @override
+  String get error_backend_room_code_unavailable =>
+      'معرفناش نعمل أوضة دلوقتي، حاول تاني';
+
+  @override
+  String get error_backend_room_game => 'الجيم ده أونلاين، افتحه من الأوضة';
+
+  @override
+  String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
+
+  @override
+  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+
+  @override
+  String get error_backend_question_open => 'في سؤال مفتوح لسه';
+
+  @override
+  String get error_backend_no_open_question => 'مفيش سؤال مفتوح دلوقتي';
+
+  @override
+  String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
+
+  @override
+  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
+
+  @override
+  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+
+  @override
+  String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';
+
+  @override
+  String get error_backend_not_revealed => 'استنى الإجابة تتكشف الأول';
+
+  @override
+  String get error_backend_invalid_verdict =>
+      'مينفعش تدّي النقط للفريق ده في السؤال ده';
+
+  @override
   String get create_game_title => 'Create game';
 
   @override

@@ -2,28 +2,28 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/data_utils.dart';
 
-/// Text stored in Arabic (required) and English (optional) on the backend,
-/// e.g. `name_ar` / `name_en`.
+/// Text stored in Arabic (required) and Franco (optional) on the backend,
+/// e.g. `name_ar` / `name_franco`.
 class LocalizedText extends Equatable {
-  const LocalizedText({required this.ar, this.en = ''});
+  const LocalizedText({required this.ar, this.franco = ''});
 
-  /// Reads `<field>_ar` and `<field>_en` from a backend row.
+  /// Reads `<field>_ar` and `<field>_franco` from a backend row.
   factory LocalizedText.fromJson(Map<String, dynamic> json, String field) {
     return LocalizedText(
       ar: validateString(json['${field}_ar']).trim(),
-      en: validateString(json['${field}_en']).trim(),
+      franco: validateString(json['${field}_franco']).trim(),
     );
   }
 
   final String ar;
-  final String en;
+  final String franco;
 
-  /// The text for [languageCode] (`'ar'` / `'en'`); falls back to Arabic when
-  /// there is no English text.
-  String of(String languageCode) => languageCode == 'en' && en.isNotEmpty ? en : ar;
+  /// The Franco text when [franco] is asked and there is one; Arabic otherwise.
+  /// Screens pass `Localizations.localeOf(context).isFranco`.
+  String pick({required bool franco}) => franco && this.franco.isNotEmpty ? this.franco : ar;
 
-  bool get isEmpty => ar.isEmpty && en.isEmpty;
+  bool get isEmpty => ar.isEmpty && franco.isEmpty;
 
   @override
-  List<Object?> get props => [ar, en];
+  List<Object?> get props => [ar, franco];
 }

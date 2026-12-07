@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/app/app_bloc.dart';
 import 'core/di/di.dart';
+import 'core/localization/app_locales.dart';
 import 'core/localization/gen/loc.dart';
 import 'core/navigation/nav.dart';
 import 'core/navigation/nav_obs.dart';
@@ -89,9 +90,9 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
           supportedLocales: Loc.supportedLocales,
           localizationsDelegates: const [
             Loc.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            FrancoFallbackDelegate(GlobalMaterialLocalizations.delegate),
+            FrancoFallbackDelegate(GlobalWidgetsLocalizations.delegate),
+            FrancoFallbackDelegate(GlobalCupertinoLocalizations.delegate),
           ],
           builder: (context, child) {
             _syncOrientation(context);

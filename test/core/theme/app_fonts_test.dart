@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/localization/app_locales.dart';
 import 'package:hatl3ab/core/theme/app_theme.dart';
 import 'package:hatl3ab/core/theme/tokens/app_fonts.dart';
 import 'package:size_config/size_config.dart';
@@ -10,6 +11,11 @@ void main() {
       const ar = Locale('ar');
       expect(AppFonts.headingFor(ar), AppFonts.headingAr);
       expect(AppFonts.bodyFor(ar), AppFonts.bodyAr);
+    });
+
+    test('returns the Latin fonts for Franco', () {
+      expect(AppFonts.headingFor(AppLocales.franco), AppFonts.headingEn);
+      expect(AppFonts.bodyFor(AppLocales.franco), AppFonts.bodyEn);
     });
 
     test('returns English heading and body fonts for en locale', () {

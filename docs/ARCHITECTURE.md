@@ -48,7 +48,7 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 2. Add the endpoints to `ApiConfig`.
 3. Register them in `core/di/di.dart`: the repo with `registerLazySingleton` and the bloc with `registerFactory`.
 4. Add a value to the `Nav` enum, and return the page from `getWidget`, wrapped in its `BlocProvider`.
-5. Add the strings to **both** `en.arb` and `ar.arb`, then run `flutter gen-l10n`.
+5. Add the strings to **both** `ar.arb` (Arabic, the template) and `ar_Latn.arb` (Franco), then run `flutter gen-l10n`. `en.arb` is kept but not offered; do not add new keys to it.
 6. If a widget needs styling, give it an `XTheme` ThemeExtension next to it and register it in `app_theme.dart`.
 7. Add a test with a fake `ApiHelper`, following `test/categories_bloc_test.dart`.
 
@@ -78,10 +78,14 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
   - when the game finishes, call `deleteGameMedia(id)`
   - `main.dart` calls `deleteOldMedia()` on start (games not used for 7 days)
   - a `MediaSet` value can be an asset path, an `https://` URL or an absolute file path
-- `SupabaseGateway` (`core/remote`) is to Supabase what `ApiHelper` is to REST: repos depend on it, and tests use `FakeSupabaseGateway`. Repos wrap their body in `supabaseCall`, which maps Supabase errors to typed `Failure`s (`BackendFailure` carries a `BackendError` code with ar/en messages).
+- `SupabaseGateway` (`core/remote`) is to Supabase what `ApiHelper` is to REST: repos depend on it, and tests use `FakeSupabaseGateway`. Repos wrap their body in `supabaseCall`, which maps Supabase errors to typed `Failure`s (`BackendFailure` carries a `BackendError` code with Arabic and Franco messages).
 - `AccountRepo` / `SupabaseAccountRepo` (`core/repos`): sign up, sign in, forgot password (6-digit code), rename, delete account. Sign-up rules live in `AccountRules`.
-- `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds ar/en), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
+- `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds Arabic and Franco), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
 - `OnlineGamesRepo` / `SupabaseOnlineGamesRepo` (`modules/games_store/repo`): start a game (`StartGameRequest`), reload it, sync progress (`GameProgress` + `CellResult`), "My games" (`GameSummary`) and the balance (`GameBalance`). `OnlineGame` (`modules/game/models`) reuses `TeamSide`, `GameStatus` and `MediaSet`; its media URLs are signed for 24 hours. The local `GamesRepo` stays for offline saves until the screens move over.
+- `RoomRepo` / `SupabaseRoomRepo` (`modules/online_room/repo`): online rooms (Migrations 0016 + 0018). Lobby (`createRoom` with `CreateRoomRequest`, `joinRoom`, `heartbeat` every ~10 s, `setMemberTeam`, `setCaptain`, `leaveRoom`, `startRoom` → `Room`), play (`getRoomGame`, `pickCell`, `useHelper`, `submitAnswer`, `revealIfDue`, `judge`, `adjustScore`, `finishRoom` → `RoomGame`) and `watch(code)`, the live `RoomSignal`s of the private Realtime channel `room:<code>`.
+  - The server is the referee and broadcasts carry no data: on every signal except `RoomOffline`, fetch the state (`getRoom` in the lobby, `getRoomGame` in play). `RoomOnline` comes on every (re)connect, so a broadcast missed while offline is never a problem.
+  - `RoomGame` has no question text on the board; `active` (`RoomQuestion`) holds the open question (none for the benched player), the timers on the server clock (`serverTime()`, `revealIn`, `callFriendLeft`) and, after the reveal, `RoomReveal`. Media URLs are signed for 1 hour, once per path.
+  - Realtime goes through `SupabaseGateway.broadcastChannel` (`RealtimeSignal`), faked in `FakeSupabaseGateway.channels`.
 - Integration tests in `test/integration` run against a LOCAL Supabase (`env/local.json` from `npx supabase status`); the read-only catalog test may also use `env/dev.json`:
   `flutter test test/integration --dart-define-from-file=env/local.json`
 
@@ -94,7 +98,10 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 
 ## Language
 
-- Arabic is the default and English is the second language. The choice is stored by `LangRepo`, which is a `ChangeNotifier` that rebuilds MaterialApp.
+- **Arabic** (default, RTL) and **Franco** (decided 2026-12-07): Egyptian Arabic in Latin letters with digits (3 = ع, 7 = ح, 2 = ء, 5 = خ, 8 = غ), e.g. "Yalla nel3ab". The home language button toggles Arabic ⇄ Franco. The choice is stored by `LangRepo` (`ar` / `franco`), which is a `ChangeNotifier` that rebuilds MaterialApp.
+- Franco is the locale `ar_Latn` (`AppLocales.franco`, file `ar_Latn.arb`). It runs **left to right**, uses the Latin fonts, and Flutter's own widgets use their English texts (`FrancoFallbackDelegate` wraps the Global delegates in `main.dart`). Check `locale.isFranco` / `locale.isArabicScript`, never `languageCode == 'ar'` alone.
+- English stays in the code (`en.arb`, `AppLocales.english`) but is not offered for now; `ar.arb` is the template, so English falls back to Arabic for keys it lacks.
+- Content has an optional Franco version (backend Migration 0019): `LocalizedText` holds `ar` / `franco` (`pick(franco: …)`), and `MediaSet` holds `text` / `textFranco` (`textFor(franco: …)`). Both fall back to Arabic when the Franco text is empty. Screens pass `Localizations.localeOf(context).isFranco`. There is no English content.
 - Use `EdgeInsetsDirectional` and `AlignmentDirectional` everywhere, so RTL works without extra code.
 
 ## Not decided yet (do NOT hard-code)

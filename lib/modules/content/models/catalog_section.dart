@@ -14,7 +14,7 @@ class CatalogSection extends Equatable {
   });
 
   /// Columns read from `public.sections`.
-  static const String columns = 'id, name_ar, name_en, sort';
+  static const String columns = 'id, name_ar, name_franco, sort';
 
   factory CatalogSection.fromJson(Map<String, dynamic> json, {List<CatalogCategory> categories = const []}) {
     return CatalogSection(

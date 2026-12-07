@@ -68,7 +68,7 @@ void main() {
     expect(find.text('هتلعب'), findsOneWidget);
     expect(find.text('لعبة جديدة'), findsOneWidget);
     expect(find.text('ألعابي'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Franco'), findsOneWidget);
     expect(find.text('أحمد'), findsOneWidget);
 
     await tester.tap(find.text('لعبة جديدة'));

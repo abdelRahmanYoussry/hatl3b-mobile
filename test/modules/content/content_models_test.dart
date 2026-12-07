@@ -58,6 +58,15 @@ void main() {
       expect(ContentBundle.fromJson(bundle.toJson()), bundle);
     });
 
+    test('MediaSet keeps its Franco text and falls back to Arabic', () {
+      final media = MediaSet.fromJson({'text': 'سؤال', 'text_franco': 'So2al', 'image': 'assets/q.png'});
+      expect(media.textFor(franco: true), 'So2al');
+      expect(media.textFor(franco: false), 'سؤال');
+      expect(MediaSet.fromJson(media.toJson()), media);
+      expect(media.withMedia('/tmp/q.png').textFranco, 'So2al');
+      expect(const MediaSet(text: 'سؤال').textFor(franco: true), 'سؤال');
+    });
+
     test('tolerates missing, null, and wrong-typed fields without throwing', () {
       final media = MediaSet.fromJson({
         'text': 123,
