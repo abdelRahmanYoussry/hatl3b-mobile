@@ -18,7 +18,7 @@ class CatalogCategory extends Equatable {
   });
 
   /// Columns read from `public.categories`.
-  static const String columns = 'id, section_id, name_ar, name_en, description_ar, description_en, image_path, sort, mode';
+  static const String columns = 'id, section_id, name_ar, name_franco, description_ar, description_franco, image_path, sort, mode';
 
   /// [imageUrl] is resolved by the repo from `image_path` (public bucket).
   factory CatalogCategory.fromJson(Map<String, dynamic> json, {String imageUrl = ''}) {

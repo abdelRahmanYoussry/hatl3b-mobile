@@ -17,7 +17,7 @@ BackendError? errorOf<T>(Either<Failure, T> result) =>
     result.fold((f) => f is BackendFailure ? f.error : null, (_) => null);
 
 Map<String, dynamic> section(String id, String name, int sort, {bool active = true}) =>
-    {'id': id, 'name_ar': name, 'name_en': null, 'sort': sort, 'is_active': active};
+    {'id': id, 'name_ar': name, 'name_franco': null, 'sort': sort, 'is_active': active};
 
 Map<String, dynamic> category(
   String id,
@@ -32,9 +32,9 @@ Map<String, dynamic> category(
       'id': id,
       'section_id': sectionId,
       'name_ar': name,
-      'name_en': '$id-en',
+      'name_franco': '$id-franco',
       'description_ar': 'وصف',
-      'description_en': null,
+      'description_franco': null,
       'image_path': image,
       'sort': sort,
       'is_active': active,
@@ -78,9 +78,10 @@ void main() {
 
     test('maps names, descriptions and public image URLs', () async {
       final c1 = valueOf(await repo.getSections()).first.categories[1];
-      expect(c1.name, const LocalizedText(ar: 'أ', en: 'c1-en'));
-      expect(c1.name.of('en'), 'c1-en');
-      expect(c1.description.of('en'), 'وصف');
+      expect(c1.name, const LocalizedText(ar: 'أ', franco: 'c1-franco'));
+      expect(c1.name.pick(franco: true), 'c1-franco');
+      expect(c1.name.pick(franco: false), 'أ');
+      expect(c1.description.pick(franco: true), 'وصف', reason: 'no Franco text: Arabic');
       expect(c1.imageUrl, 'https://storage.test/public/category-images/sheet/c1.png');
       expect(valueOf(await repo.getSections()).first.categories.first.imageUrl, isEmpty);
     });
@@ -115,9 +116,11 @@ void main() {
         'question_id': 'q1',
         'category_id': 'c1',
         'question_text': 'سؤال؟',
+        'question_text_franco': 'So2al?',
         'question_media_type': 'image',
         'question_media_path': 'sheet/q.png',
         'answer_text': 'إجابة',
+        'answer_text_franco': '',
         'answer_media_type': 'audio',
         'answer_media_path': 'sheet/a.mp3',
       };
@@ -128,6 +131,9 @@ void main() {
       expect(gateway.lastRpcParams, {'p_category_id': 'c1'});
       expect(preview.id, 'q1');
       expect(preview.question.text, 'سؤال؟');
+      expect(preview.question.textFor(franco: true), 'So2al?');
+      expect(preview.question.textFor(franco: false), 'سؤال؟');
+      expect(preview.answer.textFor(franco: true), 'إجابة', reason: 'no Franco answer: Arabic');
       expect(preview.question.image, 'https://storage.test/signed/question-media/sheet/q.png?ttl=3600');
       expect(preview.question.audio, isNull);
       expect(preview.answer.text, 'إجابة');

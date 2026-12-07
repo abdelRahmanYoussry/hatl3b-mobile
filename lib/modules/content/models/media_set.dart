@@ -8,6 +8,7 @@ import '../../../core/utils/data_utils.dart';
 class MediaSet extends Equatable {
   const MediaSet({
     required this.text,
+    this.textFranco = '',
     this.image,
     this.video,
     this.audio,
@@ -16,13 +17,21 @@ class MediaSet extends Equatable {
   factory MediaSet.fromJson(Map<String, dynamic> json) {
     return MediaSet(
       text: validateString(json['text']),
+      textFranco: validateString(json['text_franco']),
       image: _nullableString(json['image']),
       video: _nullableString(json['video']),
       audio: _nullableString(json['audio']),
     );
   }
 
+  /// Arabic text (always set).
   final String text;
+
+  /// Franco text, or empty when the content has none.
+  final String textFranco;
+
+  /// The Franco text when [franco] is asked and there is one; Arabic otherwise.
+  String textFor({required bool franco}) => franco && textFranco.isNotEmpty ? textFranco : text;
   final String? image;
   final String? video;
   final String? audio;
@@ -36,6 +45,7 @@ class MediaSet extends Equatable {
   /// Same text with the media value replaced, keeping its type.
   MediaSet withMedia(String? value) => MediaSet(
         text: text,
+        textFranco: textFranco,
         image: image == null ? null : value,
         video: video == null ? null : value,
         audio: audio == null ? null : value,
@@ -43,6 +53,7 @@ class MediaSet extends Equatable {
 
   Map<String, dynamic> toJson() => {
         'text': text,
+        'text_franco': textFranco,
         'image': image,
         'video': video,
         'audio': audio,
@@ -52,5 +63,5 @@ class MediaSet extends Equatable {
       validString(src) ? src.toString().trim() : null;
 
   @override
-  List<Object?> get props => [text, image, video, audio];
+  List<Object?> get props => [text, textFranco, image, video, audio];
 }

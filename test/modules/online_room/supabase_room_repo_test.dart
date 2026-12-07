@@ -76,7 +76,7 @@ Map<String, dynamic> gameJson({Map<String, dynamic>? active, String status = 'ac
         'winner': winner,
       },
       'categories': [
-        {'position': 0, 'id': 'c0', 'name_ar': 'تاريخ', 'name_en': null, 'image_path': 'sheet/c0.png', 'mode': 'standard'},
+        {'position': 0, 'id': 'c0', 'name_ar': 'تاريخ', 'name_franco': 'Tare5', 'image_path': 'sheet/c0.png', 'mode': 'standard'},
       ],
       'cells': [
         {'slot': 0, 'category_id': 'c0', 'value': 200, 'answered_by': 'team1', 'closed': true},
@@ -103,12 +103,13 @@ Map<String, dynamic> activeJson({bool benched = false, bool revealed = false, bo
       'is_benched': benched,
       'question': benched
           ? null
-          : {'question_text': 'مين؟', 'question_media_type': 'image', 'question_media_path': 'sheet/q.png'},
+          : {'question_text': 'مين؟', 'question_text_franco': 'Meen?', 'question_media_type': 'image', 'question_media_path': 'sheet/q.png'},
       'sent': {'team1': true, 'team2': revealed},
       'my_answers': ['القاهرة'],
       'reveal': revealed
           ? {
               'answer_text': 'القاهرة',
+              'answer_text_franco': 'El Qahera',
               'answer_media_type': 'audio',
               'answer_media_path': 'sheet/a.mp3',
               'team1_answers': ['القاهرة', 'الجيزة'],
@@ -216,6 +217,7 @@ void main() {
       expect(game.game.status, GameStatus.inProgress);
       expect(game.game.helpersLeft(TeamSide.a), ['callFriend', 'twoAnswers']);
       expect(game.game.winner, isNull);
+      expect(game.categories.single.name.pick(franco: true), 'Tare5');
       expect(game.categories.single.imageUrl, 'https://storage.test/public/category-images/sheet/c0.png');
       expect([for (final c in game.cells) (c.isClosed, c.awardedTo)], [
         (true, TeamSide.a),
@@ -236,6 +238,7 @@ void main() {
 
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_slot': 2});
       expect(q.question?.text, 'مين؟');
+      expect(q.question?.textFor(franco: true), 'Meen?');
       expect(q.question?.image, 'https://storage.test/signed/question-media/sheet/q.png?ttl=3600');
       expect(q.askingTeam, TeamSide.b);
       expect(q.sentBy(TeamSide.a), isTrue);
@@ -295,6 +298,7 @@ void main() {
       });
       expect(q.isRevealed, isTrue);
       expect(q.reveal?.answer.text, 'القاهرة');
+      expect(q.reveal?.answer.textFor(franco: true), 'El Qahera');
       expect(q.reveal?.answer.audio, 'https://storage.test/signed/question-media/sheet/a.mp3?ttl=3600');
       expect(q.reveal?.answersOf(TeamSide.a), ['القاهرة', 'الجيزة']);
       expect(q.reveal?.answersOf(TeamSide.b), isNull);

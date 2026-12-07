@@ -31,14 +31,15 @@ class PreviewQuestion extends Equatable {
   List<Object?> get props => [id, categoryId, question, answer];
 }
 
-/// Builds a [MediaSet] from the backend's `<prefix>_text`, `<prefix>_media_type`
-/// and `<prefix>_media_path`, using the signed URL from [mediaUrls].
+/// Builds a [MediaSet] from the backend's `<prefix>_text`, `<prefix>_text_franco`,
+/// `<prefix>_media_type` and `<prefix>_media_path`, using the signed URL from [mediaUrls].
 MediaSet mediaSetFromBackend(Map<String, dynamic> json, String prefix, Map<String, String> mediaUrls) {
   final path = validateString(json['${prefix}_media_path']);
   final url = mediaUrls[path];
   final type = validateString(json['${prefix}_media_type']);
   return MediaSet(
     text: validateString(json['${prefix}_text']),
+    textFranco: validateString(json['${prefix}_text_franco']),
     image: type == 'image' ? url : null,
     video: type == 'video' ? url : null,
     audio: type == 'audio' ? url : null,

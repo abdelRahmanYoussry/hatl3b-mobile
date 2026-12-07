@@ -50,8 +50,8 @@ Map<String, dynamic> payload({String status = 'active', String? pendingAmbush}) 
         'updated_at': '2026-12-01T10:00:00Z',
       },
       'categories': [
-        {'position': 0, 'id': 'c0', 'name_ar': 'تاريخ', 'name_en': 'History', 'image_path': 'sheet/c0.png'},
-        {'position': 1, 'id': 'c1', 'name_ar': 'رياضة', 'name_en': null, 'image_path': null},
+        {'position': 0, 'id': 'c0', 'name_ar': 'تاريخ', 'name_franco': 'Tare5', 'image_path': 'sheet/c0.png'},
+        {'position': 1, 'id': 'c1', 'name_ar': 'رياضة', 'name_franco': null, 'image_path': null},
       ],
       'cells': [
         cell(0, mediaType: 'video', mediaPath: 'sheet/v.mp4'),
@@ -106,7 +106,7 @@ void main() {
       expect(game.state, {'timer': 60});
       expect(game.updatedAt, DateTime.utc(2026, 12, 1, 10));
 
-      expect(game.categories.first.name.of('en'), 'History');
+      expect(game.categories.first.name.pick(franco: true), 'Tare5');
       expect(game.categories.first.imageUrl, 'https://storage.test/public/category-images/sheet/c0.png');
       expect(game.categories.last.imageUrl, isEmpty);
     });
