@@ -1,0 +1,47 @@
+# Runs on every pull request and on every push to main.
+# The integration tests (tag `supabase`) need a local Supabase, so they stay
+# out of CI; run them by hand (see test/integration).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    name: analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.8
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Generated translations are up to date
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/core/localization/gen \
+            || { echo "::error::Run 'flutter gen-l10n' and commit lib/core/localization/gen"; exit 1; }
+
+      - name: Every key has a Franco translation
+        run: |
+          if grep -q '"ar_Latn"' lib/core/localization/missing_translations.json; then
+            cat lib/core/localization/missing_translations.json
+            echo "::error::Keys missing from ar_Latn.arb (see above)"
+            exit 1
+          fi
+
+      - run: flutter analyze
+
+      - run: flutter test --exclude-tags supabase
