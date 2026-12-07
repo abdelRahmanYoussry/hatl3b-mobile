@@ -1,0 +1,6 @@
+# Copy to android/key.properties (git-ignored) on the machine that builds for Google Play.
+# Never commit key.properties or the keystore; keep a backup of both in a password manager.
+storeFile=C:/Users/<you>/keys/hatl3ab-upload.jks
+storePassword=<keystore password>
+keyAlias=upload
+keyPassword=<key password>
