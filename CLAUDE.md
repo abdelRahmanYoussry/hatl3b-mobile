@@ -33,6 +33,21 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - **Acting categories**: `CategoryMode.acting` (backend `categories.mode`): every question in the category is a word one player acts out; the QR code shown to the actor holds the question text.
 - Never copy Seen Jeem's name, branding, images, helper names, or questions.
 
+## Project status, CI and release
+- Where the whole project stands (design, mobile, backend, stores, client questions):
+  `../hatl3ab-BackEnd/STATUS.md`, section "إحنا فين دلوقتي". Read it first; update it after each task.
+- CI (`.github/workflows/ci.yml`) on every PR and push to `main`: gen-l10n is up to date, every
+  key has Franco, `flutter analyze` with zero issues (infos fail too), `flutter test --exclude-tags supabase`.
+  Work on a branch, open a PR; the user merges.
+- Android package `com.hatl3ab.hatl3ab` is final (Google Play locks it with the first upload).
+  Release builds sign with the upload key from `android/key.properties` (git-ignored; see
+  `android/key.properties.example`), else the debug key. Never commit the keystore or passwords.
+- Google Play: the client's **personal** developer account, so production needs a closed test
+  with 12+ testers for 14 days first. In-app products can be created only after an AAB with
+  billing is uploaded.
+- Supabase: dev project `dtyqroezsxgozmipbbmv` (`env/dev.json`); prod `orasqbkqmkcsabumtjqm`
+  (Frankfurt, the client's). Integration tests (tag `supabase`) run only against the LOCAL stack.
+
 ## Commands
 ```powershell
 & "C:\Users\agrma\Desktop\Algoriza\sdks\3.47.8\flutter\bin\flutter.bat" pub get
