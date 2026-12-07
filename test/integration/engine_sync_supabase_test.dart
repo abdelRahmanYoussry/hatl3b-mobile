@@ -10,7 +10,6 @@ import 'dart:math';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/app/sign_up_request.dart';
-import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/remote/supabase_config.dart';
 import 'package:hatl3ab/core/remote/supabase_gateway.dart';
