@@ -94,589 +94,698 @@ abstract class Loc {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
+    Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
     Locale('en'),
   ];
 
   /// No description provided for @app_name.
   ///
-  /// In en, this message translates to:
-  /// **'Hatl3ab'**
+  /// In ar, this message translates to:
+  /// **'هتلعب'**
   String get app_name;
 
   /// No description provided for @home_tagline.
   ///
-  /// In en, this message translates to:
-  /// **'Party trivia with your friends'**
+  /// In ar, this message translates to:
+  /// **'تحدّي المعلومات مع صحابك'**
   String get home_tagline;
 
   /// No description provided for @language.
   ///
-  /// In en, this message translates to:
-  /// **'العربية'**
+  /// In ar, this message translates to:
+  /// **'Franco'**
   String get language;
 
   /// No description provided for @start_playing.
   ///
-  /// In en, this message translates to:
-  /// **'Start playing'**
+  /// In ar, this message translates to:
+  /// **'يلا نلعب'**
   String get start_playing;
 
   /// No description provided for @new_game.
   ///
-  /// In en, this message translates to:
-  /// **'New game'**
+  /// In ar, this message translates to:
+  /// **'لعبة جديدة'**
   String get new_game;
 
   /// No description provided for @my_games.
   ///
-  /// In en, this message translates to:
-  /// **'My games'**
+  /// In ar, this message translates to:
+  /// **'ألعابي'**
   String get my_games;
 
   /// No description provided for @account.
   ///
-  /// In en, this message translates to:
-  /// **'Account'**
+  /// In ar, this message translates to:
+  /// **'الحساب'**
   String get account;
 
   /// No description provided for @sign_in.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
   String get sign_in;
 
   /// No description provided for @log_out.
   ///
-  /// In en, this message translates to:
-  /// **'Log out'**
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
   String get log_out;
 
   /// No description provided for @guest_label.
   ///
-  /// In en, this message translates to:
-  /// **'Guest'**
+  /// In ar, this message translates to:
+  /// **'ضيف'**
   String get guest_label;
 
   /// No description provided for @coming_soon.
   ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
+  /// In ar, this message translates to:
+  /// **'قريباً'**
   String get coming_soon;
 
   /// No description provided for @categories.
   ///
-  /// In en, this message translates to:
-  /// **'Categories'**
+  /// In ar, this message translates to:
+  /// **'الفئات'**
   String get categories;
 
   /// No description provided for @no_categories.
   ///
-  /// In en, this message translates to:
-  /// **'No categories yet'**
+  /// In ar, this message translates to:
+  /// **'مفيش فئات لسه'**
   String get no_categories;
 
   /// No description provided for @retry.
   ///
-  /// In en, this message translates to:
-  /// **'Retry'**
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
   String get retry;
 
   /// No description provided for @cancel.
   ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
   String get cancel;
 
   /// No description provided for @confirm.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
   String get confirm;
 
   /// No description provided for @error_network.
   ///
-  /// In en, this message translates to:
-  /// **'Check your internet connection and try again'**
+  /// In ar, this message translates to:
+  /// **'اتأكد من الإنترنت وحاول تاني'**
   String get error_network;
 
   /// No description provided for @error_server.
   ///
-  /// In en, this message translates to:
-  /// **'Something went wrong on our side, try again'**
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة عندنا، حاول تاني'**
   String get error_server;
 
   /// No description provided for @error_unauthorized.
   ///
-  /// In en, this message translates to:
-  /// **'Your session expired, please sign in again'**
+  /// In ar, this message translates to:
+  /// **'انتهت الجلسة، سجل دخول تاني'**
   String get error_unauthorized;
 
   /// No description provided for @error_unknown.
   ///
-  /// In en, this message translates to:
-  /// **'Unexpected error, try again'**
+  /// In ar, this message translates to:
+  /// **'حصل خطأ غير متوقع، حاول تاني'**
   String get error_unknown;
 
   /// No description provided for @error_backend_insufficient_balance.
   ///
-  /// In en, this message translates to:
-  /// **'Your games balance is empty. Buy a package to play'**
+  /// In ar, this message translates to:
+  /// **'رصيدك من الجيمات خلص. اشتري باقة عشان تلعب'**
   String get error_backend_insufficient_balance;
 
   /// No description provided for @error_backend_category_exhausted.
   ///
-  /// In en, this message translates to:
-  /// **'You\'ve played every question in one of these categories. Pick another one'**
+  /// In ar, this message translates to:
+  /// **'لعبت كل أسئلة فئة من دول. اختار فئة تانية'**
   String get error_backend_category_exhausted;
 
   /// No description provided for @error_backend_not_enough_questions.
   ///
-  /// In en, this message translates to:
-  /// **'There aren\'t enough questions in one of these categories right now. Pick another one'**
+  /// In ar, this message translates to:
+  /// **'مفيش أسئلة كفاية في فئة من دول دلوقتي. اختار فئة تانية'**
   String get error_backend_not_enough_questions;
 
   /// No description provided for @error_backend_invalid_categories.
   ///
-  /// In en, this message translates to:
-  /// **'Pick 6 different categories'**
+  /// In ar, this message translates to:
+  /// **'اختار 6 فئات مختلفة'**
   String get error_backend_invalid_categories;
 
   /// No description provided for @error_backend_invalid_game_name.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a name for the game'**
+  /// In ar, this message translates to:
+  /// **'اكتب اسم للجيم'**
   String get error_backend_invalid_game_name;
 
   /// No description provided for @error_backend_invalid_team_name.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a name for each team'**
+  /// In ar, this message translates to:
+  /// **'اكتب اسم لكل فريق'**
   String get error_backend_invalid_team_name;
 
   /// No description provided for @error_backend_invalid_helpers.
   ///
-  /// In en, this message translates to:
-  /// **'Each team picks 3 different helpers'**
+  /// In ar, this message translates to:
+  /// **'كل فريق يختار 3 وسائل مساعدة مختلفة'**
   String get error_backend_invalid_helpers;
 
   /// No description provided for @error_backend_invalid_helper_usage.
   ///
-  /// In en, this message translates to:
-  /// **'This helper can\'t be used now'**
+  /// In ar, this message translates to:
+  /// **'وسيلة المساعدة دي مينفعش تتستخدم دلوقتي'**
   String get error_backend_invalid_helper_usage;
 
   /// No description provided for @error_backend_invalid_replay.
   ///
-  /// In en, this message translates to:
-  /// **'This game can\'t be played again'**
+  /// In ar, this message translates to:
+  /// **'الجيم ده مينفعش يتلعب تاني'**
   String get error_backend_invalid_replay;
 
   /// No description provided for @error_backend_game_not_found.
   ///
-  /// In en, this message translates to:
-  /// **'This game no longer exists'**
+  /// In ar, this message translates to:
+  /// **'الجيم ده مش موجود'**
   String get error_backend_game_not_found;
 
   /// No description provided for @error_backend_game_finished.
   ///
-  /// In en, this message translates to:
-  /// **'This game is already over'**
+  /// In ar, this message translates to:
+  /// **'الجيم ده خلص خلاص'**
   String get error_backend_game_finished;
 
   /// No description provided for @error_backend_preview_not_found.
   ///
-  /// In en, this message translates to:
-  /// **'No try-it question for this category yet'**
+  /// In ar, this message translates to:
+  /// **'مفيش سؤال تجريبي للفئة دي لسه'**
   String get error_backend_preview_not_found;
 
   /// No description provided for @error_backend_forbidden.
   ///
-  /// In en, this message translates to:
-  /// **'You don\'t have access to this'**
+  /// In ar, this message translates to:
+  /// **'مش مسموحلك تعمل كده'**
   String get error_backend_forbidden;
 
   /// No description provided for @error_backend_terms_not_accepted.
   ///
-  /// In en, this message translates to:
-  /// **'Accept the terms to continue'**
+  /// In ar, this message translates to:
+  /// **'لازم توافق على الشروط عشان تكمل'**
   String get error_backend_terms_not_accepted;
 
   /// No description provided for @error_backend_invalid_birth_date.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a valid birth date'**
+  /// In ar, this message translates to:
+  /// **'اكتب تاريخ ميلاد صحيح'**
   String get error_backend_invalid_birth_date;
 
   /// No description provided for @error_backend_phone_taken.
   ///
-  /// In en, this message translates to:
-  /// **'This phone number is already registered'**
+  /// In ar, this message translates to:
+  /// **'رقم التليفون ده متسجل قبل كده'**
   String get error_backend_phone_taken;
 
   /// No description provided for @error_backend_invalid_phone.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a valid phone number'**
+  /// In ar, this message translates to:
+  /// **'اكتب رقم تليفون صحيح'**
   String get error_backend_invalid_phone;
 
   /// No description provided for @error_backend_invalid_name.
   ///
-  /// In en, this message translates to:
-  /// **'Enter your first and last name (up to 50 letters each)'**
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)'**
   String get error_backend_invalid_name;
 
   /// No description provided for @error_backend_purchase_pending.
   ///
-  /// In en, this message translates to:
-  /// **'Your payment is still pending. Your games will be added once it goes through'**
+  /// In ar, this message translates to:
+  /// **'الدفع لسه بيتأكد. الجيمات هتتضاف أول ما يكمل'**
   String get error_backend_purchase_pending;
 
   /// No description provided for @error_backend_purchase_canceled.
   ///
-  /// In en, this message translates to:
-  /// **'The payment was canceled, no games were added'**
+  /// In ar, this message translates to:
+  /// **'الدفع اتلغى، ومفيش جيمات اتضافت'**
   String get error_backend_purchase_canceled;
 
   /// No description provided for @error_backend_purchase_refunded.
   ///
-  /// In en, this message translates to:
-  /// **'This purchase was refunded'**
+  /// In ar, this message translates to:
+  /// **'الشراء ده اترجعت فلوسه'**
   String get error_backend_purchase_refunded;
 
   /// No description provided for @error_backend_purchase_not_found.
   ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t confirm this purchase with the store yet. Try again in a minute'**
+  /// In ar, this message translates to:
+  /// **'معرفناش نتأكد من الشراء من المتجر لسه. جرّب تاني بعد دقيقة'**
   String get error_backend_purchase_not_found;
 
   /// No description provided for @error_backend_purchase_wrong_user.
   ///
-  /// In en, this message translates to:
-  /// **'This purchase belongs to another account'**
+  /// In ar, this message translates to:
+  /// **'الشراء ده بتاع حساب تاني'**
   String get error_backend_purchase_wrong_user;
 
   /// No description provided for @error_backend_wrong_app.
   ///
-  /// In en, this message translates to:
-  /// **'This purchase is not for this app'**
+  /// In ar, this message translates to:
+  /// **'الشراء ده مش للعبة دي'**
   String get error_backend_wrong_app;
 
   /// No description provided for @error_backend_unknown_product.
   ///
-  /// In en, this message translates to:
-  /// **'This package is not available right now'**
+  /// In ar, this message translates to:
+  /// **'الباقة دي مش متاحة دلوقتي'**
   String get error_backend_unknown_product;
 
   /// No description provided for @error_backend_store_unavailable.
   ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t reach the store. Your payment is safe, try again shortly'**
+  /// In ar, this message translates to:
+  /// **'معرفناش نوصل للمتجر. فلوسك في أمان، جرّب تاني كمان شوية'**
   String get error_backend_store_unavailable;
 
   /// No description provided for @error_backend_store_not_available.
   ///
-  /// In en, this message translates to:
-  /// **'The store isn\'t available on this device'**
+  /// In ar, this message translates to:
+  /// **'المتجر مش متاح على الجهاز ده'**
   String get error_backend_store_not_available;
 
   /// No description provided for @error_backend_invalid_credentials.
   ///
-  /// In en, this message translates to:
-  /// **'Wrong email or password'**
+  /// In ar, this message translates to:
+  /// **'الإيميل أو كلمة السر غلط'**
   String get error_backend_invalid_credentials;
 
   /// No description provided for @error_backend_email_taken.
   ///
-  /// In en, this message translates to:
-  /// **'This email is already registered. Sign in instead'**
+  /// In ar, this message translates to:
+  /// **'الإيميل ده متسجل قبل كده. سجّل دخول'**
   String get error_backend_email_taken;
 
   /// No description provided for @error_backend_weak_password.
   ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters with letters and numbers'**
+  /// In ar, this message translates to:
+  /// **'كلمة السر لازم تكون 8 حروف على الأقل، وفيها حروف وأرقام'**
   String get error_backend_weak_password;
 
   /// No description provided for @error_backend_invalid_email.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email'**
+  /// In ar, this message translates to:
+  /// **'اكتب إيميل صحيح'**
   String get error_backend_invalid_email;
 
   /// No description provided for @error_backend_rate_limited.
   ///
-  /// In en, this message translates to:
-  /// **'Too many tries. Wait a minute and try again'**
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. استنى دقيقة وحاول تاني'**
   String get error_backend_rate_limited;
 
   /// No description provided for @error_backend_invalid_reset_code.
   ///
-  /// In en, this message translates to:
-  /// **'The code is wrong or expired. Request a new one'**
+  /// In ar, this message translates to:
+  /// **'الكود غلط أو انتهى. اطلب كود جديد'**
   String get error_backend_invalid_reset_code;
 
   /// No description provided for @error_backend_same_password.
   ///
-  /// In en, this message translates to:
-  /// **'Choose a password different from your old one'**
+  /// In ar, this message translates to:
+  /// **'اختار كلمة سر غير القديمة'**
   String get error_backend_same_password;
 
   /// No description provided for @error_backend_sign_up_failed.
   ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t create your account. Check your details and try again'**
+  /// In ar, this message translates to:
+  /// **'معرفناش نعمل الحساب. راجع بياناتك وحاول تاني'**
   String get error_backend_sign_up_failed;
+
+  /// No description provided for @error_backend_negative_score_not_allowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقط مينفعش تنزل تحت الصفر'**
+  String get error_backend_negative_score_not_allowed;
+
+  /// No description provided for @error_backend_room_not_found.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة دي مش موجودة. اتأكد من الكود'**
+  String get error_backend_room_not_found;
+
+  /// No description provided for @error_backend_room_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة اتملت (12 لاعب)'**
+  String get error_backend_room_full;
+
+  /// No description provided for @error_backend_team_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني'**
+  String get error_backend_team_full;
+
+  /// No description provided for @error_backend_room_not_in_lobby.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي'**
+  String get error_backend_room_not_in_lobby;
+
+  /// No description provided for @error_backend_room_teams_incomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم يبقى في كل فريق لاعب على الأقل'**
+  String get error_backend_room_teams_incomplete;
+
+  /// No description provided for @error_backend_room_code_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نعمل أوضة دلوقتي، حاول تاني'**
+  String get error_backend_room_code_unavailable;
+
+  /// No description provided for @error_backend_room_game.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم ده أونلاين، افتحه من الأوضة'**
+  String get error_backend_room_game;
+
+  /// No description provided for @error_backend_room_not_playing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم مش شغال دلوقتي'**
+  String get error_backend_room_not_playing;
+
+  /// No description provided for @error_backend_room_waiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين اللاعبين اللي فصلوا يرجعوا'**
+  String get error_backend_room_waiting;
+
+  /// No description provided for @error_backend_question_open.
+  ///
+  /// In ar, this message translates to:
+  /// **'في سؤال مفتوح لسه'**
+  String get error_backend_question_open;
+
+  /// No description provided for @error_backend_no_open_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش سؤال مفتوح دلوقتي'**
+  String get error_backend_no_open_question;
+
+  /// No description provided for @error_backend_cell_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخانة دي اتلعبت خلاص'**
+  String get error_backend_cell_closed;
+
+  /// No description provided for @error_backend_answers_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش تبعت إجابة دلوقتي'**
+  String get error_backend_answers_closed;
+
+  /// No description provided for @error_backend_answer_already_sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريقك بعت الإجابة خلاص'**
+  String get error_backend_answer_already_sent;
+
+  /// No description provided for @error_backend_invalid_answers.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الإجابة (لحد 200 حرف)'**
+  String get error_backend_invalid_answers;
+
+  /// No description provided for @error_backend_not_revealed.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى الإجابة تتكشف الأول'**
+  String get error_backend_not_revealed;
+
+  /// No description provided for @error_backend_invalid_verdict.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش تدّي النقط للفريق ده في السؤال ده'**
+  String get error_backend_invalid_verdict;
 
   /// No description provided for @create_game_title.
   ///
-  /// In en, this message translates to:
-  /// **'Create game'**
+  /// In ar, this message translates to:
+  /// **'إنشاء لعبة جديدة'**
   String get create_game_title;
 
   /// No description provided for @pick_categories_title.
   ///
-  /// In en, this message translates to:
-  /// **'Pick categories'**
+  /// In ar, this message translates to:
+  /// **'اختار الفئات'**
   String get pick_categories_title;
 
   /// No description provided for @pick_categories_subtitle.
   ///
-  /// In en, this message translates to:
-  /// **'{perTeam} for your team, {perTeam} for the other team ({total} total)'**
+  /// In ar, this message translates to:
+  /// **'{perTeam} لفريقك و{perTeam} للفريق التاني ({total} فئات)'**
   String pick_categories_subtitle(int perTeam, int total);
 
   /// No description provided for @search_categories_hint.
   ///
-  /// In en, this message translates to:
-  /// **'Search categories...'**
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الفئة...'**
   String get search_categories_hint;
 
   /// No description provided for @random_fill.
   ///
-  /// In en, this message translates to:
-  /// **'Random'**
+  /// In ar, this message translates to:
+  /// **'عشوائي'**
   String get random_fill;
 
   /// No description provided for @selected_count.
   ///
-  /// In en, this message translates to:
-  /// **'Selected {selected}/{total}'**
+  /// In ar, this message translates to:
+  /// **'المختار {selected}/{total}'**
   String selected_count(int selected, int total);
 
   /// No description provided for @games_left_badge.
   ///
-  /// In en, this message translates to:
-  /// **'{count} left'**
+  /// In ar, this message translates to:
+  /// **'فاضل {count}'**
   String games_left_badge(int count);
 
   /// No description provided for @no_games_left.
   ///
-  /// In en, this message translates to:
-  /// **'0 left'**
+  /// In ar, this message translates to:
+  /// **'خلصت'**
   String get no_games_left;
 
   /// No description provided for @no_matching_categories.
   ///
-  /// In en, this message translates to:
-  /// **'No matching categories'**
+  /// In ar, this message translates to:
+  /// **'مفيش فئات مطابقة للبحث'**
   String get no_matching_categories;
 
   /// No description provided for @category_info_title.
   ///
-  /// In en, this message translates to:
-  /// **'About category'**
+  /// In ar, this message translates to:
+  /// **'عن الفئة'**
   String get category_info_title;
 
   /// No description provided for @game_and_teams_title.
   ///
-  /// In en, this message translates to:
-  /// **'Game & teams'**
+  /// In ar, this message translates to:
+  /// **'اسم اللعبة والفرق'**
   String get game_and_teams_title;
 
   /// No description provided for @game_name_label.
   ///
-  /// In en, this message translates to:
-  /// **'Game name'**
+  /// In ar, this message translates to:
+  /// **'اسم اللعبة'**
   String get game_name_label;
 
   /// No description provided for @game_name_hint.
   ///
-  /// In en, this message translates to:
-  /// **'e.g. Friday Night'**
+  /// In ar, this message translates to:
+  /// **'مثلاً: سهرة الخميس'**
   String get game_name_hint;
 
   /// No description provided for @team_a_label.
   ///
-  /// In en, this message translates to:
-  /// **'Team 1'**
+  /// In ar, this message translates to:
+  /// **'الفريق الأول'**
   String get team_a_label;
 
   /// No description provided for @team_b_label.
   ///
-  /// In en, this message translates to:
-  /// **'Team 2'**
+  /// In ar, this message translates to:
+  /// **'الفريق الثاني'**
   String get team_b_label;
 
   /// No description provided for @required_field.
   ///
-  /// In en, this message translates to:
-  /// **'Required'**
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
   String get required_field;
 
   /// No description provided for @helpers_section_title.
   ///
-  /// In en, this message translates to:
-  /// **'Helpers'**
+  /// In ar, this message translates to:
+  /// **'وسائل المساعدة'**
   String get helpers_section_title;
 
   /// No description provided for @helpers_pick_hint.
   ///
-  /// In en, this message translates to:
-  /// **'Pick {count} of {total} per team'**
+  /// In ar, this message translates to:
+  /// **'اختار {count} من {total} لكل فريق'**
   String helpers_pick_hint(int count, int total);
 
   /// No description provided for @helper_call_friend_name.
   ///
-  /// In en, this message translates to:
-  /// **'Call a friend'**
+  /// In ar, this message translates to:
+  /// **'كلّم صاحبك'**
   String get helper_call_friend_name;
 
   /// No description provided for @helper_call_friend_desc.
   ///
-  /// In en, this message translates to:
-  /// **'{seconds}s countdown to call a friend'**
+  /// In ar, this message translates to:
+  /// **'عدّاد {seconds} ثانية للتواصل مع صديق'**
   String helper_call_friend_desc(int seconds);
 
   /// No description provided for @helper_ambush_name.
   ///
-  /// In en, this message translates to:
-  /// **'Ambush'**
+  /// In ar, this message translates to:
+  /// **'الكمين'**
   String get helper_ambush_name;
 
   /// No description provided for @helper_ambush_desc.
   ///
-  /// In en, this message translates to:
-  /// **'Arm it on the board before choosing: if your team gets the points, the other team loses the same points'**
+  /// In ar, this message translates to:
+  /// **'فعّله من اللوحة قبل ما تختار: لو فريقك أخد النقط، الفريق التاني يتخصم منه نفس النقط'**
   String get helper_ambush_desc;
 
   /// No description provided for @helper_two_answers_name.
   ///
-  /// In en, this message translates to:
-  /// **'Two answers'**
+  /// In ar, this message translates to:
+  /// **'إجابتين'**
   String get helper_two_answers_name;
 
   /// No description provided for @helper_two_answers_desc.
   ///
-  /// In en, this message translates to:
-  /// **'Team gets two answer attempts'**
+  /// In ar, this message translates to:
+  /// **'الفريق يحاول إجابتين على نفس السؤال'**
   String get helper_two_answers_desc;
 
   /// No description provided for @helper_bench_player_name.
   ///
-  /// In en, this message translates to:
-  /// **'Bench a player'**
+  /// In ar, this message translates to:
+  /// **'اقعد على جنب'**
   String get helper_bench_player_name;
 
   /// No description provided for @helper_bench_player_desc.
   ///
-  /// In en, this message translates to:
-  /// **'Sit out one opposing player this question'**
+  /// In ar, this message translates to:
+  /// **'استبعاد لاعب من الفريق التاني في السؤال ده'**
   String get helper_bench_player_desc;
 
   /// No description provided for @helper_bounce_back_name.
   ///
-  /// In en, this message translates to:
-  /// **'Bounce back'**
+  /// In ar, this message translates to:
+  /// **'ردّها عليهم'**
   String get helper_bounce_back_name;
 
   /// No description provided for @helper_bounce_back_desc.
   ///
-  /// In en, this message translates to:
-  /// **'Send question to the other team (win or lose points)'**
+  /// In ar, this message translates to:
+  /// **'حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)'**
   String get helper_bounce_back_desc;
 
   /// No description provided for @split_teams_title.
   ///
-  /// In en, this message translates to:
-  /// **'Split the teams for me'**
+  /// In ar, this message translates to:
+  /// **'قسّملي الفرق'**
   String get split_teams_title;
 
   /// No description provided for @split_teams_subtitle.
   ///
-  /// In en, this message translates to:
-  /// **'Optional — randomly assign players to both teams'**
+  /// In ar, this message translates to:
+  /// **'اختياري — وزّع اللاعبين عشوائياً على الفريقين'**
   String get split_teams_subtitle;
 
   /// No description provided for @players_count_label.
   ///
-  /// In en, this message translates to:
-  /// **'Players count'**
+  /// In ar, this message translates to:
+  /// **'عدد اللاعبين'**
   String get players_count_label;
 
   /// No description provided for @player_n_hint.
   ///
-  /// In en, this message translates to:
-  /// **'Player {number} name'**
+  /// In ar, this message translates to:
+  /// **'اسم اللاعب {number}'**
   String player_n_hint(int number);
 
   /// No description provided for @split_now_button.
   ///
-  /// In en, this message translates to:
-  /// **'Split'**
+  /// In ar, this message translates to:
+  /// **'قسّم'**
   String get split_now_button;
 
   /// No description provided for @split_result_title.
   ///
-  /// In en, this message translates to:
-  /// **'Team assignments'**
+  /// In ar, this message translates to:
+  /// **'توزيعة الفرق'**
   String get split_result_title;
 
   /// No description provided for @split_need_more_players.
   ///
-  /// In en, this message translates to:
-  /// **'Enter at least 2 names to split'**
+  /// In ar, this message translates to:
+  /// **'اكتب اسمين على الأقل عشان نقسّم الفرق'**
   String get split_need_more_players;
 
   /// No description provided for @start_game_button.
   ///
-  /// In en, this message translates to:
-  /// **'Start game'**
+  /// In ar, this message translates to:
+  /// **'ابدأ اللعبة'**
   String get start_game_button;
 
   /// No description provided for @login_sheet_title.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in to start'**
+  /// In ar, this message translates to:
+  /// **'سجّل دخول عشان تبدأ'**
   String get login_sheet_title;
 
   /// No description provided for @login_sheet_subtitle.
   ///
-  /// In en, this message translates to:
-  /// **'Quick offline sign-in to keep your games saved locally'**
+  /// In ar, this message translates to:
+  /// **'تسجيل سريع أوفلاين لحفظ ألعابك على جهازك'**
   String get login_sheet_subtitle;
 
   /// No description provided for @login_google.
   ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام Google'**
   String get login_google;
 
   /// No description provided for @login_apple.
   ///
-  /// In en, this message translates to:
-  /// **'Continue with Apple'**
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام Apple'**
   String get login_apple;
 
   /// No description provided for @login_continue_guest.
   ///
-  /// In en, this message translates to:
-  /// **'Continue'**
+  /// In ar, this message translates to:
+  /// **'متابعة'**
   String get login_continue_guest;
 
   /// No description provided for @board_placeholder_title.
   ///
-  /// In en, this message translates to:
-  /// **'Game board'**
+  /// In ar, this message translates to:
+  /// **'لوحة اللعبة'**
   String get board_placeholder_title;
 }
 
@@ -697,6 +806,18 @@ class _LocDelegate extends LocalizationsDelegate<Loc> {
 }
 
 Loc lookupLoc(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      {
+        switch (locale.scriptCode) {
+          case 'Latn':
+            return LocArLatn();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'ar':

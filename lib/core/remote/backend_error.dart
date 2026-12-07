@@ -19,6 +19,26 @@ enum BackendError {
   gameFinished('game_finished'),
   previewNotFound('preview_not_found'),
   forbidden('forbidden'),
+  negativeScoreNotAllowed('negative_score_not_allowed'),
+
+  // ---------- online rooms ----------
+  roomNotFound('room_not_found'),
+  roomFull('room_full'),
+  teamFull('team_full'),
+  roomNotInLobby('room_not_in_lobby'),
+  roomTeamsIncomplete('room_teams_incomplete'),
+  roomCodeUnavailable('room_code_unavailable'),
+  roomGame('room_game'),
+  roomNotPlaying('room_not_playing'),
+  roomWaiting('room_waiting'),
+  questionOpen('question_open'),
+  noOpenQuestion('no_open_question'),
+  cellClosed('cell_closed'),
+  answersClosed('answers_closed'),
+  answerAlreadySent('answer_already_sent'),
+  invalidAnswers('invalid_answers'),
+  notRevealed('not_revealed'),
+  invalidVerdict('invalid_verdict'),
 
   // ---------- sign-up profile checks ----------
   termsNotAccepted('terms_not_accepted'),

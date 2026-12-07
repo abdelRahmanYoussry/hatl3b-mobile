@@ -16,7 +16,7 @@ class LocAr extends Loc {
   String get home_tagline => 'تحدّي المعلومات مع صحابك';
 
   @override
-  String get language => 'English';
+  String get language => 'Franco';
 
   @override
   String get start_playing => 'يلا نلعب';
@@ -191,6 +191,67 @@ class LocAr extends Loc {
       'معرفناش نعمل الحساب. راجع بياناتك وحاول تاني';
 
   @override
+  String get error_backend_negative_score_not_allowed =>
+      'النقط مينفعش تنزل تحت الصفر';
+
+  @override
+  String get error_backend_room_not_found =>
+      'الأوضة دي مش موجودة. اتأكد من الكود';
+
+  @override
+  String get error_backend_room_full => 'الأوضة اتملت (12 لاعب)';
+
+  @override
+  String get error_backend_team_full =>
+      'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
+
+  @override
+  String get error_backend_room_not_in_lobby =>
+      'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
+
+  @override
+  String get error_backend_room_teams_incomplete =>
+      'لازم يبقى في كل فريق لاعب على الأقل';
+
+  @override
+  String get error_backend_room_code_unavailable =>
+      'معرفناش نعمل أوضة دلوقتي، حاول تاني';
+
+  @override
+  String get error_backend_room_game => 'الجيم ده أونلاين، افتحه من الأوضة';
+
+  @override
+  String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
+
+  @override
+  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+
+  @override
+  String get error_backend_question_open => 'في سؤال مفتوح لسه';
+
+  @override
+  String get error_backend_no_open_question => 'مفيش سؤال مفتوح دلوقتي';
+
+  @override
+  String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
+
+  @override
+  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
+
+  @override
+  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+
+  @override
+  String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';
+
+  @override
+  String get error_backend_not_revealed => 'استنى الإجابة تتكشف الأول';
+
+  @override
+  String get error_backend_invalid_verdict =>
+      'مينفعش تدّي النقط للفريق ده في السؤال ده';
+
+  @override
   String get create_game_title => 'إنشاء لعبة جديدة';
 
   @override
@@ -331,4 +392,404 @@ class LocAr extends Loc {
 
   @override
   String get board_placeholder_title => 'لوحة اللعبة';
+}
+
+/// The translations for Arabic, using the Latin script (`ar_Latn`).
+class LocArLatn extends LocAr {
+  LocArLatn() : super('ar_Latn');
+
+  @override
+  String get app_name => 'Hatl3ab';
+
+  @override
+  String get home_tagline => 'Ta7adda el ma3lomat ma3 s7abak';
+
+  @override
+  String get language => 'عربي';
+
+  @override
+  String get start_playing => 'Yalla nel3ab';
+
+  @override
+  String get new_game => 'Le3ba gdeda';
+
+  @override
+  String get my_games => 'Al3aby';
+
+  @override
+  String get account => 'El 7esab';
+
+  @override
+  String get sign_in => 'Tasgel el do5ol';
+
+  @override
+  String get log_out => 'Tasgel el 5orog';
+
+  @override
+  String get guest_label => 'Deif';
+
+  @override
+  String get coming_soon => '2orayeban';
+
+  @override
+  String get categories => 'El fe2at';
+
+  @override
+  String get no_categories => 'Mafeesh fe2at lessa';
+
+  @override
+  String get retry => '7awel tany';
+
+  @override
+  String get cancel => 'Elgha2';
+
+  @override
+  String get confirm => 'Ta2keed';
+
+  @override
+  String get error_network => 'Et2akked men el internet w 7awel tany';
+
+  @override
+  String get error_server => '7aslet moshkela 3andena, 7awel tany';
+
+  @override
+  String get error_unauthorized => 'El galsa 5elset, sagel do5ol tany';
+
+  @override
+  String get error_unknown => '7asal 5ata2 msh motawa22a3, 7awel tany';
+
+  @override
+  String get error_backend_insufficient_balance =>
+      'Raseedak men el games 5eles. Eshtery ba2a 3ashan tel3ab';
+
+  @override
+  String get error_backend_category_exhausted =>
+      'Le3bt kol as2elet fe2a men dol. E5tar fe2a tanya';
+
+  @override
+  String get error_backend_not_enough_questions =>
+      'Mafeesh as2ela kfaya f fe2a men dol delwa2ty. E5tar fe2a tanya';
+
+  @override
+  String get error_backend_invalid_categories => 'E5tar 6 fe2at mo5tlefa';
+
+  @override
+  String get error_backend_invalid_game_name => 'Ekteb esm lel game';
+
+  @override
+  String get error_backend_invalid_team_name => 'Ekteb esm l kol fare2';
+
+  @override
+  String get error_backend_invalid_helpers =>
+      'Kol fare2 ye5tar 3 wasa2el mosa3da mo5tlefa';
+
+  @override
+  String get error_backend_invalid_helper_usage =>
+      'Waselet el mosa3da di mayenfa3sh testa5dem delwa2ty';
+
+  @override
+  String get error_backend_invalid_replay =>
+      'El game da mayenfa3sh yetle3eb tany';
+
+  @override
+  String get error_backend_game_not_found => 'El game da msh mawgood';
+
+  @override
+  String get error_backend_game_finished => 'El game da 5eles 5alas';
+
+  @override
+  String get error_backend_preview_not_found =>
+      'Mafeesh so2al tagreeby lel fe2a di lessa';
+
+  @override
+  String get error_backend_forbidden => 'Msh masmo7lak te3mel keda';
+
+  @override
+  String get error_backend_terms_not_accepted =>
+      'Lazem tewafe2 3ala el shorot 3ashan tkammel';
+
+  @override
+  String get error_backend_invalid_birth_date => 'Ekteb tare5 milad sa7';
+
+  @override
+  String get error_backend_phone_taken =>
+      'Ra2am el telefon da metsagel 2abl keda';
+
+  @override
+  String get error_backend_invalid_phone => 'Ekteb ra2am telefon sa7';
+
+  @override
+  String get error_backend_invalid_name =>
+      'Ekteb esmak el awel w esm el 3ela (le7ad 50 7arf l kol wa7ed)';
+
+  @override
+  String get error_backend_purchase_pending =>
+      'El daf3 lessa byet2akked. El games hatetdaf awel ma ykammel';
+
+  @override
+  String get error_backend_purchase_canceled =>
+      'El daf3 etlagha, w mafeesh games etdafet';
+
+  @override
+  String get error_backend_purchase_refunded => 'El shera2 da feloso rege3t';
+
+  @override
+  String get error_backend_purchase_not_found =>
+      'Ma3rafnash net2akked men el shera2 men el store lessa. Garrab tany ba3d de2i2a';
+
+  @override
+  String get error_backend_purchase_wrong_user =>
+      'El shera2 da beta3 7esab tany';
+
+  @override
+  String get error_backend_wrong_app => 'El shera2 da msh lel le3ba di';
+
+  @override
+  String get error_backend_unknown_product => 'El ba2a di msh mota7a delwa2ty';
+
+  @override
+  String get error_backend_store_unavailable =>
+      'Ma3rafnash newsal lel store. Felosak f amaan, garrab tany kaman shwaya';
+
+  @override
+  String get error_backend_store_not_available =>
+      'El store msh mota7 3ala el gehaz da';
+
+  @override
+  String get error_backend_invalid_credentials =>
+      'El email aw kelmet el ser 8alat';
+
+  @override
+  String get error_backend_email_taken =>
+      'El email da metsagel 2abl keda. Sagel do5ol';
+
+  @override
+  String get error_backend_weak_password =>
+      'Kelmet el ser lazem tkoon 8 7orof 3ala el a2al, w feha 7orof w ar2am';
+
+  @override
+  String get error_backend_invalid_email => 'Ekteb email sa7';
+
+  @override
+  String get error_backend_rate_limited =>
+      'Mo7awlat kteer. Estanna de2i2a w 7awel tany';
+
+  @override
+  String get error_backend_invalid_reset_code =>
+      'El code 8alat aw 5eles. Otlob code gdeed';
+
+  @override
+  String get error_backend_same_password => 'E5tar kelmet ser 8eer el 2adeema';
+
+  @override
+  String get error_backend_sign_up_failed =>
+      'Ma3rafnash ne3mel el 7esab. Ragga3 bayanatak w 7awel tany';
+
+  @override
+  String get error_backend_negative_score_not_allowed =>
+      'El no2at mayenfa3sh tenzel ta7t el sefr';
+
+  @override
+  String get error_backend_room_not_found =>
+      'El oda di msh mawgooda. Et2akked men el code';
+
+  @override
+  String get error_backend_room_full => 'El oda etmalet (12 la3eb)';
+
+  @override
+  String get error_backend_team_full =>
+      'El fare2 da etmala (6 la3eeba). E5tar el fare2 el tany';
+
+  @override
+  String get error_backend_room_not_in_lobby =>
+      'El game bada2 5alas, w mayenfa3sh te3mel keda delwa2ty';
+
+  @override
+  String get error_backend_room_teams_incomplete =>
+      'Lazem ykoon f kol fare2 la3eb 3ala el a2al';
+
+  @override
+  String get error_backend_room_code_unavailable =>
+      'Ma3rafnash ne3mel oda delwa2ty, 7awel tany';
+
+  @override
+  String get error_backend_room_game => 'El game da online, efta7o men el oda';
+
+  @override
+  String get error_backend_room_not_playing => 'El game msh sha8al delwa2ty';
+
+  @override
+  String get error_backend_room_waiting =>
+      'Mestanyeen el la3eeba elly fasalo yerga3o';
+
+  @override
+  String get error_backend_question_open => 'Fe so2al maftoo7 lessa';
+
+  @override
+  String get error_backend_no_open_question => 'Mafeesh so2al maftoo7 delwa2ty';
+
+  @override
+  String get error_backend_cell_closed => 'El 5ana di etle3bet 5alas';
+
+  @override
+  String get error_backend_answers_closed => 'Mayenfa3sh teb3at egaba delwa2ty';
+
+  @override
+  String get error_backend_answer_already_sent =>
+      'Fare2ak ba3at el egaba 5alas';
+
+  @override
+  String get error_backend_invalid_answers => 'Ekteb el egaba (le7ad 200 7arf)';
+
+  @override
+  String get error_backend_not_revealed => 'Estanna el egaba tetkeshef el awel';
+
+  @override
+  String get error_backend_invalid_verdict =>
+      'Mayenfa3sh tedy el no2at lel fare2 da fel so2al da';
+
+  @override
+  String get create_game_title => 'Le3ba gdeda';
+
+  @override
+  String get pick_categories_title => 'E5tar el fe2at';
+
+  @override
+  String pick_categories_subtitle(int perTeam, int total) {
+    return '$perTeam l fare2ak w $perTeam lel fare2 el tany ($total fe2at)';
+  }
+
+  @override
+  String get search_categories_hint => 'Dawwar b esm el fe2a...';
+
+  @override
+  String get random_fill => '3ashwa2y';
+
+  @override
+  String selected_count(int selected, int total) {
+    return 'El mo5tar $selected/$total';
+  }
+
+  @override
+  String games_left_badge(int count) {
+    return 'Fadel $count';
+  }
+
+  @override
+  String get no_games_left => '5elset';
+
+  @override
+  String get no_matching_categories => 'Mafeesh fe2at b el esm da';
+
+  @override
+  String get category_info_title => '3an el fe2a';
+
+  @override
+  String get game_and_teams_title => 'Esm el le3ba wel fera2';
+
+  @override
+  String get game_name_label => 'Esm el le3ba';
+
+  @override
+  String get game_name_hint => 'Masalan: Sahret el 5amees';
+
+  @override
+  String get team_a_label => 'El fare2 el awel';
+
+  @override
+  String get team_b_label => 'El fare2 el tany';
+
+  @override
+  String get required_field => 'Matloob';
+
+  @override
+  String get helpers_section_title => 'Wasa2el el mosa3da';
+
+  @override
+  String helpers_pick_hint(int count, int total) {
+    return 'E5tar $count men $total l kol fare2';
+  }
+
+  @override
+  String get helper_call_friend_name => 'Kallem sa7bak';
+
+  @override
+  String helper_call_friend_desc(int seconds) {
+    return '3addad $seconds sanya tekallem feha sa7bak';
+  }
+
+  @override
+  String get helper_ambush_name => 'El kameen';
+
+  @override
+  String get helper_ambush_desc =>
+      'Fa33alo men el lo7a 2abl ma te5tar: law fare2ak 5ad el no2at, el fare2 el tany yet5esem meno nafs el no2at';
+
+  @override
+  String get helper_two_answers_name => 'Egabteen';
+
+  @override
+  String get helper_two_answers_desc =>
+      'El fare2 y2ool egabteen 3ala nafs el so2al';
+
+  @override
+  String get helper_bench_player_name => 'O23od 3ala ganb';
+
+  @override
+  String get helper_bench_player_desc =>
+      'Ebe3ed la3eb men el fare2 el tany 3an el so2al da';
+
+  @override
+  String get helper_bounce_back_name => 'Roddaha 3aleihom';
+
+  @override
+  String get helper_bounce_back_desc =>
+      '7awwel el so2al lel fare2 el tany (yeksab aw ye5sar el no2at)';
+
+  @override
+  String get split_teams_title => '2assemly el fera2';
+
+  @override
+  String get split_teams_subtitle =>
+      'Msh daroory: wazza3 el la3eeba 3ashwa2y 3ala el fare2een';
+
+  @override
+  String get players_count_label => '3add el la3eeba';
+
+  @override
+  String player_n_hint(int number) {
+    return 'Esm el la3eb $number';
+  }
+
+  @override
+  String get split_now_button => '2assem';
+
+  @override
+  String get split_result_title => 'Tawzee3et el fera2';
+
+  @override
+  String get split_need_more_players =>
+      'Ekteb esmeen 3ala el a2al 3ashan n2assem el fera2';
+
+  @override
+  String get start_game_button => 'Ebda2 el le3ba';
+
+  @override
+  String get login_sheet_title => 'Sagel do5ol 3ashan tebda2';
+
+  @override
+  String get login_sheet_subtitle =>
+      'Tasgeel saree3 offline 3ashan te7faz al3abak 3ala gehazak';
+
+  @override
+  String get login_google => 'Kammel b Google';
+
+  @override
+  String get login_apple => 'Kammel b Apple';
+
+  @override
+  String get login_continue_guest => 'Kammel';
+
+  @override
+  String get board_placeholder_title => 'Lo7et el le3ba';
 }

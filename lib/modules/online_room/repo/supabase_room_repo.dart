@@ -1,0 +1,170 @@
+import 'package:dartz/dartz.dart';
+
+import '../../../core/config/game_config.dart';
+import '../../../core/remote/failure.dart';
+import '../../../core/remote/realtime_signal.dart';
+import '../../../core/remote/supabase_call.dart';
+import '../../../core/remote/supabase_gateway.dart';
+import '../../../core/utils/data_utils.dart';
+import '../../content/models/preview_question.dart';
+import '../../content/repo/supabase_catalog_repo.dart';
+import '../../game/models/online_game.dart';
+import '../models/room.dart';
+import '../models/room_game.dart';
+import '../models/room_requests.dart';
+import '../models/room_signal.dart';
+import 'room_repo.dart';
+
+/// [RoomRepo] backed by the room RPCs (Migrations 0016 and 0018) and the
+/// private Realtime channel `room:<code>`.
+class SupabaseRoomRepo implements RoomRepo {
+  SupabaseRoomRepo({required this.gateway, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  final SupabaseGateway gateway;
+  final DateTime Function() _clock;
+
+  /// The server's broadcast event (`private.room_notify`).
+  static const broadcastEvent = 'room_changed';
+
+  static String topicOf(String code) => 'room:$code';
+
+  /// Signed URLs only need to last for one question.
+  static const Duration mediaUrlLifetime = Duration(hours: 1);
+
+  /// Signed URLs already fetched, by media path. A path is signed once it is
+  /// readable (question media when the cell opens, answer media after the
+  /// reveal); paths the server refused are asked again on the next state.
+  final Map<String, String> _signed = {};
+
+  // ---------- lobby ----------
+
+  @override
+  Future<Either<Failure, Room>> createRoom(CreateRoomRequest request) =>
+      _room('create_room', request.toParams());
+
+  @override
+  Future<Either<Failure, Room>> joinRoom(String code, TeamSide team) =>
+      _room('join_room', {'p_code': code.trim().toUpperCase(), 'p_team': teamSideToBackend(team)});
+
+  @override
+  Future<Either<Failure, Room>> heartbeat(String roomId) => _room('room_heartbeat', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, Room>> getRoom(String roomId) => _room('get_room', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, Room>> setMemberTeam(String roomId, String userId, TeamSide team) => _room(
+        'set_member_team',
+        {'p_room_id': roomId, 'p_user_id': userId, 'p_team': teamSideToBackend(team)},
+      );
+
+  @override
+  Future<Either<Failure, Room>> setCaptain(String roomId, String userId) =>
+      _room('set_captain', {'p_room_id': roomId, 'p_user_id': userId});
+
+  @override
+  Future<Either<Failure, Unit>> leaveRoom(String roomId) {
+    return supabaseCall(() async {
+      await gateway.rpc('leave_room', params: {'p_room_id': roomId});
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<Failure, Room>> startRoom(String roomId) => _room('start_room', {'p_room_id': roomId});
+
+  // ---------- play ----------
+
+  @override
+  Future<Either<Failure, RoomGame>> getRoomGame(String roomId) => _game('get_room_game', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, RoomGame>> pickCell(String roomId, int slot) =>
+      _game('pick_cell', {'p_room_id': roomId, 'p_slot': slot});
+
+  @override
+  Future<Either<Failure, RoomGame>> useHelper(String roomId, HelperId helper, {String? targetUserId}) => _game(
+        'use_room_helper',
+        {'p_room_id': roomId, 'p_helper': helper.name, 'p_target_user': targetUserId},
+      );
+
+  @override
+  Future<Either<Failure, RoomGame>> submitAnswer(String roomId, List<String> answers) => _game(
+        'submit_answer',
+        {'p_room_id': roomId, 'p_answers': [for (final a in answers) a.trim()]},
+      );
+
+  @override
+  Future<Either<Failure, RoomGame>> revealIfDue(String roomId) => _game('reveal_if_due', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, RoomGame>> judge(String roomId, TeamSide? winner) => _game(
+        'judge',
+        {'p_room_id': roomId, 'p_answered_by': winner == null ? 'nobody' : teamSideToBackend(winner)},
+      );
+
+  @override
+  Future<Either<Failure, RoomGame>> adjustScore(String roomId, TeamSide team, int steps) => _game(
+        'adjust_room_score',
+        {'p_room_id': roomId, 'p_team': teamSideToBackend(team), 'p_steps': steps},
+      );
+
+  @override
+  Future<Either<Failure, RoomGame>> finishRoom(String roomId) => _game('finish_room', {'p_room_id': roomId});
+
+  // ---------- live ----------
+
+  @override
+  Stream<RoomSignal> watch(String code) {
+    return gateway.broadcastChannel(topicOf(code), event: broadcastEvent).map(
+          (signal) => switch (signal) {
+            RealtimeSubscribed() => const RoomOnline(),
+            RealtimeDisconnected() => const RoomOffline(),
+            RealtimeBroadcast(:final payload) => RoomChanged(RoomEvent.fromName(payload['event'])),
+          },
+        );
+  }
+
+  // ---------- helpers ----------
+
+  Future<Either<Failure, Room>> _room(String function, Map<String, dynamic> params) {
+    return supabaseCall(() async => Room.fromJson(validateMap(await gateway.rpc(function, params: params))));
+  }
+
+  Future<Either<Failure, RoomGame>> _game(String function, Map<String, dynamic> params) {
+    return supabaseCall(() async {
+      final json = validateMap(await gateway.rpc(function, params: params));
+      final receivedAt = _clock();
+      return RoomGame.fromJson(
+        json,
+        categoryImageUrl: (path) => gateway.publicStorageUrl(SupabaseCatalogRepo.categoryImagesBucket, path),
+        mediaUrls: await _signMedia(json),
+        receivedAt: receivedAt,
+      );
+    });
+  }
+
+  /// Signs the media of the open question (and of the answer once revealed).
+  Future<Map<String, String>> _signMedia(Map<String, dynamic> json) async {
+    final active = validateMap(json['active']);
+    final paths = {
+      ...mediaPathsOf(validateMap(active['question'])),
+      ...mediaPathsOf(validateMap(active['reveal'])),
+    };
+    final missing = [
+      for (final p in paths)
+        if (!_signed.containsKey(p)) p,
+    ];
+    if (missing.isNotEmpty) {
+      _signed.addAll(await gateway.signedStorageUrls(
+        SupabaseCatalogRepo.questionMediaBucket,
+        missing,
+        expiresIn: mediaUrlLifetime,
+      ));
+    }
+    return {
+      for (final p in paths)
+        if (_signed[p] case final url?) p: url,
+    };
+  }
+}

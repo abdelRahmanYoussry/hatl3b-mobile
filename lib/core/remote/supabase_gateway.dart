@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:supabase/supabase.dart';
+
+import 'realtime_signal.dart';
 
 /// The only gateway to Supabase, like [ApiHelper] is for REST. Repos depend on
 /// the abstract [SupabaseGateway] so it can be faked in tests.
@@ -52,6 +56,13 @@ abstract class SupabaseGateway {
   /// Temporary URLs for objects in a private bucket, keyed by path.
   /// Paths the caller may not read are left out.
   Future<Map<String, String>> signedStorageUrls(String bucket, List<String> paths, {required Duration expiresIn});
+
+  /// Listens to the broadcast [event] on the private Realtime channel [topic]
+  /// (RLS decides who may join). Emits [RealtimeSubscribed] on every
+  /// (re)connect, [RealtimeDisconnected] when it drops, and a
+  /// [RealtimeBroadcast] per message. Cancelling the subscription leaves the
+  /// channel. The stream never errors.
+  Stream<RealtimeSignal> broadcastChannel(String topic, {required String event});
 }
 
 class SupabaseClientGateway implements SupabaseGateway {
@@ -149,5 +160,38 @@ class SupabaseClientGateway implements SupabaseGateway {
       for (final result in results)
         if (result is SignedUrlSuccess) result.path: result.signedUrl,
     };
+  }
+
+  @override
+  Stream<RealtimeSignal> broadcastChannel(String topic, {required String event}) {
+    RealtimeChannel? channel;
+    late final StreamController<RealtimeSignal> controller;
+    controller = StreamController<RealtimeSignal>(
+      onListen: () {
+        channel = _client
+            .channel(topic, opts: const RealtimeChannelConfig(private: true))
+            .onBroadcast(
+              event: event,
+              // The client hands over the whole message ({type, event,
+              // payload}); the sender's data is its `payload`.
+              callback: (message) => controller.add(RealtimeBroadcast(
+                message['payload'] is Map ? Map<String, dynamic>.from(message['payload'] as Map) : const {},
+              )),
+            )
+            .subscribe((status, _) {
+          if (controller.isClosed) return;
+          controller.add(
+            status == RealtimeSubscribeStatus.subscribed ? const RealtimeSubscribed() : const RealtimeDisconnected(),
+          );
+        });
+      },
+      onCancel: () async {
+        final current = channel;
+        channel = null;
+        if (current != null) await _client.removeChannel(current);
+        await controller.close();
+      },
+    );
+    return controller.stream;
   }
 }

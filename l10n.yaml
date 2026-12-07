@@ -4,5 +4,5 @@ output-dir: lib/core/localization/gen
 output-localization-file: loc.dart
 output-class: Loc
 nullable-getter: false
-template-arb-file: en.arb
+template-arb-file: ar.arb
 untranslated-messages-file: lib/core/localization/missing_translations.json
