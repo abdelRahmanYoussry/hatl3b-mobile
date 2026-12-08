@@ -23,7 +23,7 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 
 ## Decided v1 Rules (all configurable in `GameConfig`)
 - **Screens are offline for now**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".
-- **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo`, `RoomRepo` (online rooms over Realtime) through `SupabaseGateway`; see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
+- **Supabase layer (ready, not wired to screens yet)**: `AccountRepo`, `CatalogRepo`, `OnlineGamesRepo`, `RoomRepo` (online rooms over Realtime) through `SupabaseGateway`; `RoomCubit` runs one room for the screens (refetch on every live signal, 10s heartbeat, countdowns from the server clock, asks to reveal when due, `canPickCell`/`canAnswer`/`canJudge`); see the Supabase section of `docs/ARCHITECTURE.md`. The backend repo is `hatl3ab-BackEnd`.
 - **Game rules follow spec v0.3** (`GameEngine`): team A starts; the turn alternates after every question.
 - **Scoring**: the host picks who gets the points, "team A / team B / nobody" (`AwardToTeam` / `NoWinner`). Manual −/+ adjust (step 100), negative scores allowed.
 - **Question timer**: counts up from 00:00 (`elapsedSeconds`), never closes the question, and pauses during `callFriend` (60s countdown).
