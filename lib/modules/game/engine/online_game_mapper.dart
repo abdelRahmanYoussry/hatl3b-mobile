@@ -20,6 +20,19 @@ abstract final class OnlineGameMapper {
 
   static int? slotOf(String cellId) => cellId.startsWith('slot-') ? int.tryParse(cellId.substring(5)) : null;
 
+  /// The `state` snapshot `start_game` stores for a new game (the players of
+  /// "split the teams"; no open question yet).
+  static Map<String, dynamic> initialState({
+    List<Player> teamAPlayers = const [],
+    List<Player> teamBPlayers = const [],
+  }) =>
+      {
+        _playersKey: {
+          TeamSide.a.name: teamAPlayers.map((p) => p.toJson()).toList(),
+          TeamSide.b.name: teamBPlayers.map((p) => p.toJson()).toList(),
+        },
+      };
+
   /// The engine [Game] for a backend game.
   static Game toGame(OnlineGame online) {
     final categories = [...online.categories]..sort((a, b) => a.position.compareTo(b.position));

@@ -12,6 +12,7 @@ import '../../modules/content/repo/catalog_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
 import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
+import '../../modules/create_game/bloc/new_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
 import '../../modules/games_store/game_saver.dart';
 import '../../modules/games_store/games_left_calculator.dart';
@@ -129,6 +130,17 @@ Future<void> initDI() async {
       () => PasswordResetCubit(
         accountRepo: di(),
         onSignedIn: () => di<AccountCubit>().restore(),
+      ),
+    );
+  }
+  if (di.isRegistered<CatalogRepo>()) {
+    // The new-game form over Supabase (replaces CreateGameCubit with the new design).
+    di.registerFactory(
+      () => NewGameCubit(
+        catalogRepo: di(),
+        onlineGamesRepo: di(),
+        gamesRepo: di(),
+        baseConfig: di(),
       ),
     );
   }
