@@ -19,6 +19,7 @@ import '../../modules/games_store/repo/local_game_media_repo.dart';
 import '../../modules/games_store/repo/local_games_repo.dart';
 import '../../modules/games_store/repo/online_games_repo.dart';
 import '../../modules/games_store/repo/supabase_online_games_repo.dart';
+import '../../modules/online_room/bloc/room_cubit.dart';
 import '../../modules/online_room/repo/room_repo.dart';
 import '../../modules/online_room/repo/supabase_room_repo.dart';
 import '../../modules/shop/repo/purchase_repo.dart';
@@ -119,4 +120,12 @@ Future<void> initDI() async {
       gamesLeftCalculator: di(),
     ),
   );
+  if (di.isRegistered<RoomRepo>()) {
+    di.registerFactory(
+      () => RoomCubit(
+        roomRepo: di(),
+        currentUserId: () => di<SupabaseGateway>().currentUserId,
+      ),
+    );
+  }
 }
