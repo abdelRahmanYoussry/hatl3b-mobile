@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../modules/auth/bloc/account_cubit.dart';
+import '../../modules/auth/bloc/password_reset_cubit.dart';
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/catalog_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
@@ -120,6 +122,16 @@ Future<void> initDI() async {
       gamesLeftCalculator: di(),
     ),
   );
+  if (di.isRegistered<AccountRepo>()) {
+    // The account is app-wide; the forgot-password flow is per screen.
+    di.registerLazySingleton(() => AccountCubit(accountRepo: di()));
+    di.registerFactory(
+      () => PasswordResetCubit(
+        accountRepo: di(),
+        onSignedIn: () => di<AccountCubit>().restore(),
+      ),
+    );
+  }
   if (di.isRegistered<RoomRepo>()) {
     di.registerFactory(
       () => RoomCubit(
