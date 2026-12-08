@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../modules/auth/bloc/account_cubit.dart';
+import '../../modules/auth/bloc/account_session.dart';
 import '../../modules/auth/bloc/password_reset_cubit.dart';
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/catalog_repo.dart';
@@ -14,6 +15,7 @@ import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/bloc/new_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
+import '../../modules/games_store/bloc/my_games_cubit.dart';
 import '../../modules/games_store/game_saver.dart';
 import '../../modules/games_store/games_left_calculator.dart';
 import '../../modules/games_store/repo/game_media_repo.dart';
@@ -25,6 +27,7 @@ import '../../modules/games_store/repo/supabase_online_games_repo.dart';
 import '../../modules/online_room/bloc/room_cubit.dart';
 import '../../modules/online_room/repo/room_repo.dart';
 import '../../modules/online_room/repo/supabase_room_repo.dart';
+import '../../modules/shop/bloc/shop_cubit.dart';
 import '../../modules/shop/repo/purchase_repo.dart';
 import '../../modules/shop/repo/store_purchase_repo.dart';
 import '../app/app_bloc.dart';
@@ -130,6 +133,30 @@ Future<void> initDI() async {
       () => PasswordResetCubit(
         accountRepo: di(),
         onSignedIn: () => di<AccountCubit>().restore(),
+      ),
+    );
+    // Follows the account on every screen: the store listens while signed in
+    // (finishing purchases left open) and waiting games sync on sign-in.
+    di.registerSingleton(
+      AccountSession(
+        account: di(),
+        onSignedIn: () async {
+          di<PurchaseRepo>().start();
+          await di<GameSaver>().syncPending();
+        },
+        onSignedOut: () => di<PurchaseRepo>().stop(),
+      )..start(),
+    );
+    di.registerFactory(
+      () => ShopCubit(catalogRepo: di(), purchaseRepo: di(), onlineGamesRepo: di()),
+    );
+  }
+  if (di.isRegistered<OnlineGamesRepo>()) {
+    di.registerFactory(
+      () => MyGamesCubit(
+        onlineGamesRepo: di(),
+        gamesRepo: di(),
+        syncPending: di<GameSaver>().syncPending,
       ),
     );
   }

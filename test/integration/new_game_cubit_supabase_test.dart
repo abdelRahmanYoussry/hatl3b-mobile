@@ -18,6 +18,7 @@ import 'package:hatl3ab/modules/auth/bloc/account_cubit.dart';
 import 'package:hatl3ab/modules/content/repo/supabase_catalog_repo.dart';
 import 'package:hatl3ab/modules/create_game/bloc/new_game_cubit.dart';
 import 'package:hatl3ab/modules/game/models/game_models.dart';
+import 'package:hatl3ab/modules/games_store/bloc/my_games_cubit.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
 import 'package:hatl3ab/modules/games_store/repo/supabase_online_games_repo.dart';
 import 'package:supabase/supabase.dart';
@@ -35,6 +36,13 @@ class MemoryGamesRepo implements GamesRepo {
     saved.add(game);
     return const Right(null);
   }
+
+  @override
+  Future<Either<Failure, Game?>> loadGame(String gameId) async =>
+      Right(saved.where((g) => g.id == gameId).lastOrNull);
+
+  @override
+  Future<Either<Failure, List<Game>>> listGames() async => Right(List.of(saved.reversed));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());
@@ -102,6 +110,17 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
       expect(newGame.state.balance.data!.freeGames, 0);
+
+      // "My games" lists it from the server and opens it.
+      final myGames = MyGamesCubit(
+        onlineGamesRepo: SupabaseOnlineGamesRepo(gateway: gateway),
+        gamesRepo: MemoryGamesRepo(),
+      );
+      await myGames.load();
+      expect(myGames.state.games.data.single.id, game.id, reason: '${myGames.state.games.failure}');
+      final opened = await myGames.openGame(game.id);
+      expect(opened!.currentRound.cells, hasLength(game.currentRound.cells.length));
+      await myGames.close();
     } finally {
       // Needs the delete-account Edge Function (edge runtime on); without it
       // the user just stays in the local database.
