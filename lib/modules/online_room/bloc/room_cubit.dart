@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/game_config.dart';
 import '../../../core/remote/failure.dart';
+import '../../../core/utils/periodic_timer.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
 import '../models/room_requests.dart';
@@ -12,10 +13,8 @@ import '../models/room_signal.dart';
 import '../repo/room_repo.dart';
 import 'room_state.dart';
 
+export '../../../core/utils/periodic_timer.dart';
 export 'room_state.dart';
-
-/// Starts a repeating timer (`Timer.periodic` in the app, a fake in tests).
-typedef PeriodicTimerFactory = Timer Function(Duration every, void Function(Timer timer) tick);
 
 /// Runs one online room for the signed-in player, from the lobby to the end
 /// of its game. The server is the referee; this cubit keeps the state fresh:
