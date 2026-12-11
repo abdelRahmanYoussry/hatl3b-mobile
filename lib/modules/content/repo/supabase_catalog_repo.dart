@@ -8,11 +8,13 @@ import '../models/catalog_category.dart';
 import '../models/catalog_section.dart';
 import '../models/game_package.dart';
 import '../models/game_settings.dart';
+import '../models/home_category.dart';
 import '../models/preview_question.dart';
 import 'catalog_repo.dart';
 
 /// [CatalogRepo] backed by Supabase tables (`sections`, `categories`,
-/// `packages`, `app_settings`), the `remaining_plays` / `get_preview` RPCs and
+/// `packages`, `app_settings`), the `remaining_plays` / `get_preview` /
+/// `home_categories` RPCs and
 /// Storage (`category-images` public, `question-media` private).
 class SupabaseCatalogRepo implements CatalogRepo {
   SupabaseCatalogRepo({required this.gateway});
@@ -61,6 +63,25 @@ class SupabaseCatalogRepo implements CatalogRepo {
 
       return _sections = List.unmodifiable(sections);
     });
+  }
+
+  @override
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() {
+    return supabaseCall(() async {
+      final rows = await gateway.rpc('home_categories');
+      return List.unmodifiable([
+        for (final row in rows is List ? rows : const [])
+          _homeCategory(validateMap(row)),
+      ]);
+    });
+  }
+
+  HomeCategory _homeCategory(Map<String, dynamic> row) {
+    final imagePath = validateString(row['image_path']);
+    return HomeCategory.fromJson(
+      row,
+      imageUrl: imagePath.isEmpty ? '' : gateway.publicStorageUrl(categoryImagesBucket, imagePath),
+    );
   }
 
   @override

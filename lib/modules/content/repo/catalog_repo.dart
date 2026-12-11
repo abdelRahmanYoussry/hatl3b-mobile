@@ -4,6 +4,7 @@ import '../../../core/remote/failure.dart';
 import '../models/catalog_section.dart';
 import '../models/game_package.dart';
 import '../models/game_settings.dart';
+import '../models/home_category.dart';
 import '../models/preview_question.dart';
 
 /// What the backend shows before a game starts: sections and categories,
@@ -15,6 +16,9 @@ abstract interface class CatalogRepo {
   /// Active sections with their active categories, sorted. Cached in memory
   /// unless [forceRefresh] is true.
   Future<Either<Failure, List<CatalogSection>>> getSections({bool forceRefresh = false});
+
+  /// The home carousel cards, in order (`home_categories`). Works signed out.
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories();
 
   /// `categoryId -> games left` for the current user (all categories when
   /// signed out).
