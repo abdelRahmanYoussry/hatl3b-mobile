@@ -16,6 +16,7 @@ class GameSettings extends Equatable {
     this.helpersPerTeam = 3,
     this.availableHelpers = const ['callFriend', 'ambush', 'twoAnswers', 'benchPlayer', 'bounceBack'],
     this.callFriendSeconds = 60,
+    this.questionWarnSeconds = 60,
     this.scoreStep = 100,
     this.allowNegativeScore = true,
     this.startingTeam = 'team1',
@@ -44,6 +45,7 @@ class GameSettings extends Equatable {
       helpersPerTeam: intOf('helpers_per_team', defaults.helpersPerTeam),
       availableHelpers: listOf('available_helpers', defaults.availableHelpers, (v) => validateString(v)),
       callFriendSeconds: intOf('call_friend_seconds', defaults.callFriendSeconds),
+      questionWarnSeconds: intOf('question_warn_seconds', defaults.questionWarnSeconds),
       scoreStep: intOf('score_step', defaults.scoreStep),
       allowNegativeScore: validateBool(values['allow_negative_score'], defaults.allowNegativeScore),
       startingTeam: validateString(values['starting_team'], defaults.startingTeam),
@@ -61,6 +63,9 @@ class GameSettings extends Equatable {
   /// Helper ids (display names live in the ARB files).
   final List<String> availableHelpers;
   final int callFriendSeconds;
+
+  /// Seconds after which the question timer turns red (`question_warn_seconds`).
+  final int questionWarnSeconds;
   final int scoreStep;
   final bool allowNegativeScore;
 
@@ -83,6 +88,7 @@ class GameSettings extends Equatable {
       helpersPerTeam: helpersPerTeam,
       availableHelpers: helpers.isEmpty ? defaults.availableHelpers : helpers,
       callFriendSeconds: callFriendSeconds,
+      questionWarnSeconds: questionWarnSeconds > 0 ? questionWarnSeconds : defaults.questionWarnSeconds,
       scoreStep: scoreStep,
       allowNegativeScore: allowNegativeScore,
       startingTeam: startingTeam == 'team2' ? TeamSide.b : TeamSide.a,
@@ -101,6 +107,7 @@ class GameSettings extends Equatable {
         helpersPerTeam,
         availableHelpers,
         callFriendSeconds,
+        questionWarnSeconds,
         scoreStep,
         allowNegativeScore,
         startingTeam,
