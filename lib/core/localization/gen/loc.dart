@@ -62,8 +62,7 @@ import 'loc_en.dart';
 /// be consistent with the languages listed in the Loc.supportedLocales
 /// property.
 abstract class Loc {
-  Loc(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  Loc(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +82,18 @@ abstract class Loc {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// No description provided for @app_name.
@@ -923,7 +921,7 @@ abstract class Loc {
   /// No description provided for @team_b_label.
   ///
   /// In ar, this message translates to:
-  /// **'الفريق الثاني'**
+  /// **'الفريق التاني'**
   String get team_b_label;
 
   /// No description provided for @required_field.
@@ -1525,6 +1523,198 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'احفظ وادخل الملعب'**
   String get new_password_save;
+
+  /// No description provided for @cg_pick_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار {count} فئات'**
+  String cg_pick_title(int count);
+
+  /// No description provided for @cg_step.
+  ///
+  /// In ar, this message translates to:
+  /// **'{step} من {total}'**
+  String cg_step(int step, int total);
+
+  /// No description provided for @cg_search.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على فئة...'**
+  String get cg_search;
+
+  /// No description provided for @cg_section_count.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فئة واحدة} =2{فئتين} few{{count} فئات} other{{count} فئة}}'**
+  String cg_section_count(int count);
+
+  /// No description provided for @cg_left.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count}'**
+  String cg_left(int count);
+
+  /// No description provided for @cg_try.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب'**
+  String get cg_try;
+
+  /// No description provided for @cg_slot_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان فاضي'**
+  String get cg_slot_empty;
+
+  /// No description provided for @cg_remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل {name}'**
+  String cg_remove(String name);
+
+  /// No description provided for @cg_collapse.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل القسم'**
+  String get cg_collapse;
+
+  /// No description provided for @cg_expand.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القسم'**
+  String get cg_expand;
+
+  /// No description provided for @trial_chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال تجريبي'**
+  String get trial_chip;
+
+  /// No description provided for @trial_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال ده عشان تشوف الفئة بس، ومش بيتحسب من الجيم'**
+  String get trial_note;
+
+  /// No description provided for @trial_reveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اظهر الإجابة'**
+  String get trial_reveal;
+
+  /// No description provided for @trial_answer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة:'**
+  String get trial_answer;
+
+  /// No description provided for @trial_pick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الفئة دي'**
+  String get trial_pick;
+
+  /// No description provided for @trial_unpick.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الفئة دي'**
+  String get trial_unpick;
+
+  /// No description provided for @cg_teams_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق والمساعدات'**
+  String get cg_teams_title;
+
+  /// No description provided for @cg_game_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجيم'**
+  String get cg_game_name;
+
+  /// No description provided for @cg_game_default.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيم {day}'**
+  String cg_game_default(String day);
+
+  /// 7 day names, comma separated, Monday first
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتنين,التلات,الأربع,الخميس,الجمعة,السبت,الحد'**
+  String get weekdays;
+
+  /// No description provided for @cg_helpers_count.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار {count} من {total}'**
+  String cg_helpers_count(int count, int total);
+
+  /// No description provided for @cg_start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ اللعب'**
+  String get cg_start;
+
+  /// No description provided for @split_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أسامي اللاعبين ونقسّمهم عشوائي'**
+  String get split_body;
+
+  /// No description provided for @split_names.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسامي اللاعبين'**
+  String get split_names;
+
+  /// No description provided for @split_player.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعب {number}'**
+  String split_player(int number);
+
+  /// No description provided for @split_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم الفرق'**
+  String get split_action;
+
+  /// No description provided for @split_agree.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتفقنا'**
+  String get split_agree;
+
+  /// No description provided for @split_again.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم تاني'**
+  String get split_again;
+
+  /// No description provided for @decrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل'**
+  String get decrease;
+
+  /// No description provided for @increase.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد'**
+  String get increase;
+
+  /// No description provided for @no_balance_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك خلص'**
+  String get no_balance_title;
+
+  /// No description provided for @no_balance_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشحن رصيدك من الباقات وارجع كمّل الجيم'**
+  String get no_balance_body;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {
@@ -1536,38 +1726,34 @@ class _LocDelegate extends LocalizationsDelegate<Loc> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_LocDelegate old) => false;
 }
 
 Loc lookupLoc(Locale locale) {
+
   // Lookup logic when language+script codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.scriptCode) {
-          case 'Latn':
-            return LocArLatn();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.scriptCode) {
+    case 'Latn': return LocArLatn();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return LocAr();
-    case 'en':
-      return LocEn();
+    case 'ar': return LocAr();
+    case 'en': return LocEn();
   }
 
   throw FlutterError(
     'Loc.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

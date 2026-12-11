@@ -169,7 +169,7 @@
   "game_name_label": "اسم اللعبة",
   "game_name_hint": "مثلاً: سهرة الخميس",
   "team_a_label": "الفريق الأول",
-  "team_b_label": "الفريق الثاني",
+  "team_b_label": "الفريق التاني",
   "required_field": "مطلوب",
   "helpers_section_title": "وسائل المساعدة",
   "helpers_pick_hint": "اختار {count} من {total} لكل فريق",
@@ -319,5 +319,82 @@
   },
   "new_password_title": "كلمة سر جديدة، وارجع للعب",
   "new_password": "كلمة السر الجديدة",
-  "new_password_save": "احفظ وادخل الملعب"
+  "new_password_save": "احفظ وادخل الملعب",
+  "cg_pick_title": "اختار {count} فئات",
+  "@cg_pick_title": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_step": "{step} من {total}",
+  "@cg_step": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "cg_search": "دوّر على فئة...",
+  "cg_section_count": "{count, plural, =1{فئة واحدة} =2{فئتين} few{{count} فئات} other{{count} فئة}}",
+  "@cg_section_count": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_left": "باقي {count}",
+  "@cg_left": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_try": "جرّب",
+  "cg_slot_empty": "مكان فاضي",
+  "cg_remove": "شيل {name}",
+  "@cg_remove": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "cg_collapse": "اقفل القسم",
+  "cg_expand": "افتح القسم",
+  "trial_chip": "سؤال تجريبي",
+  "trial_note": "السؤال ده عشان تشوف الفئة بس، ومش بيتحسب من الجيم",
+  "trial_reveal": "اظهر الإجابة",
+  "trial_answer": "الإجابة:",
+  "trial_pick": "اختار الفئة دي",
+  "trial_unpick": "شيل الفئة دي",
+  "cg_teams_title": "الفرق والمساعدات",
+  "cg_game_name": "اسم الجيم",
+  "cg_game_default": "جيم {day}",
+  "@cg_game_default": {
+    "placeholders": {
+      "day": { "type": "String" }
+    }
+  },
+  "weekdays": "الاتنين,التلات,الأربع,الخميس,الجمعة,السبت,الحد",
+  "@weekdays": {
+    "description": "7 day names, comma separated, Monday first"
+  },
+  "cg_helpers_count": "اختار {count} من {total}",
+  "@cg_helpers_count": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "cg_start": "ابدأ اللعب",
+  "split_body": "اكتب أسامي اللاعبين ونقسّمهم عشوائي",
+  "split_names": "أسامي اللاعبين",
+  "split_player": "لاعب {number}",
+  "@split_player": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "split_action": "قسّم الفرق",
+  "split_agree": "اتفقنا",
+  "split_again": "قسّم تاني",
+  "decrease": "قلّل",
+  "increase": "زوّد",
+  "no_balance_title": "رصيدك خلص",
+  "no_balance_body": "اشحن رصيدك من الباقات وارجع كمّل الجيم"
 }

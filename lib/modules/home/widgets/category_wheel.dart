@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -12,6 +11,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/theme/tokens/app_images.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../../content/models/home_category.dart';
+import 'category_art.dart';
 
 /// The home stage (Figma `Showcase A` + `Category Wheel`): a light beam, a
 /// round stage and five fanned category cards.
@@ -127,7 +127,13 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
                 for (final c in cards) c.$2,
                 if (widget.ribbon != null || widget.showNewBadge)
                   _NewRibbon(rtl: rtl, label: widget.ribbon ?? Loc.of(context).home_new_categories),
-                _place(rtl, left: 262, top: 43.35, size: const Size.square(37.95), child: const Icon3D(Icon3d.star, size: 37.95)),
+                _place(
+                  rtl,
+                  left: 262,
+                  top: 43.35,
+                  size: const Size.square(37.95),
+                  child: const Icon3D(Icon3d.star, size: 37.95),
+                ),
               ],
             );
           },
@@ -173,7 +179,9 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
 
   Widget _card(int index, double r, bool rtl) {
     final slot = _slotAt(r);
-    final bob = MediaQuery.disableAnimationsOf(context) ? 0.0 : 4 * math.sin(2 * math.pi * (_float.value + index * .23));
+    final bob = MediaQuery.disableAnimationsOf(context)
+        ? 0.0
+        : 4 * math.sin(2 * math.pi * (_float.value + index * .23));
     final x = rtl ? slot.center.dx : CategoryWheel.designSize.width - slot.center.dx;
     final degrees = rtl ? slot.degrees : -slot.degrees;
     const size = ShowcaseCard.designSize;
@@ -251,7 +259,8 @@ class _NewRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.of(context).label.copyWith(fontSize: 14, height: 20 / 14, color: AppColors.textOnYellow);
+    final style = AppTextStyles.of(context).label
+        .copyWith(fontSize: 14, height: 20 / 14, color: AppColors.textOnYellow);
     // Figma: centered at (213.4, 58.2), turned -6°.
     final cx = rtl ? 213.4 : CategoryWheel.designSize.width - 213.4;
     return Positioned(
@@ -291,23 +300,12 @@ class ShowcaseCard extends StatelessWidget {
   /// Picks the colours (and the fallback icon) in turn.
   final int index;
 
-  /// Shown when a category has no image (or it fails to load).
-  static const List<Icon3d> fallbackIcons = [
-    Icon3d.music,
-    Icon3d.language,
-    Icon3d.mediaVideo,
-    Icon3d.trophy,
-    Icon3d.newGameOrange,
-    Icon3d.question,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final (top, bottom, edge) = AppColors.showcasePalettes[index % AppColors.showcasePalettes.length];
     final franco = Localizations.localeOf(context).isFranco;
     final name = category.name.pick(franco: franco);
     final style = AppTextStyles.of(context).button.copyWith(fontSize: 16.97, height: 1.5, color: AppColors.textPrimary);
-    final fallback = Icon3D(fallbackIcons[index % fallbackIcons.length], size: 84.85);
 
     return Container(
       padding: const EdgeInsets.all(8.49),
@@ -326,7 +324,11 @@ class ShowcaseCard extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(12.73)),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [top, bottom],
+                  ),
                 ),
                 child: Stack(
                   clipBehavior: Clip.none,
@@ -339,17 +341,7 @@ class ShowcaseCard extends StatelessWidget {
                       height: 212.12,
                       child: SvgPicture.asset(AppImages.homeCardBurst),
                     ),
-                    SizedBox.square(
-                      dimension: 84.85,
-                      child: category.imageUrl.isEmpty
-                          ? fallback
-                          : CachedNetworkImage(
-                              imageUrl: category.imageUrl,
-                              fit: BoxFit.contain,
-                              placeholder: (_, _) => const SizedBox.shrink(),
-                              errorWidget: (_, _, _) => fallback,
-                            ),
-                    ),
+                    CategoryArt(imageUrl: category.imageUrl, index: index, size: 84.85),
                   ],
                 ),
               ),

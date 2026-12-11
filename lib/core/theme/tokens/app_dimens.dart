@@ -108,6 +108,25 @@ abstract final class AppDimens {
   static double get welcomeButtonWidth => 300.s;
   static double get gateLogoWidth => 146.s;
 
+  // New game (Figma S02).
+  static double get newGameRailWidth => 72.s;
+  static double get newGameRailSlot => 40.s;
+  static double get newGameSlotBadge => 16.s;
+  static double get newGameSectionIcon => 28.s;
+  static double get categoryCardWidth => 152.s;
+  static double get categoryCardHeight => 162.s;
+  static double get categoryCardImage => 77.s;
+
+  /// How far the 3D image rises above the card.
+  static double get categoryCardImageRise => 33.s;
+  static double get categoryCardBorder => 3.5.s;
+  static double get categoryTryIcon => 15.s;
+  static double get helperTileHeight => 64.s;
+  static double get trialDialogWidth => 636.s;
+  static double get trialCategoryWidth => 148.s;
+  static double get splitDialogWidth => 476.s;
+  static double get splitAvatar => 48.s;
+
   /// The longest name the profile chip shows before "…".
   static double get chipTextMaxWidth => 160.s;
 

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'loc.dart';
 
 // ignore_for_file: type=lint
@@ -100,8 +99,7 @@ class LocAr extends Loc {
   String get logout_confirm_title => 'تسجيل الخروج؟';
 
   @override
-  String get logout_confirm_body =>
-      'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
+  String get logout_confirm_body => 'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
 
   @override
   String get logout_confirm_action => 'اخرج';
@@ -169,12 +167,10 @@ class LocAr extends Loc {
   String get legal_updated => 'آخر تحديث: 6 ديسمبر 2026';
 
   @override
-  String get terms_body =>
-      '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
+  String get terms_body => '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
 
   @override
-  String get privacy_body =>
-      '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
+  String get privacy_body => '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
 
   @override
   String get account => 'الحساب';
@@ -207,8 +203,7 @@ class LocAr extends Loc {
   String get no_internet_title => 'النت فصل!';
 
   @override
-  String get no_internet_body =>
-      'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
+  String get no_internet_body => 'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
 
   @override
   String get loading_categories => 'بنحضّر الفئات...';
@@ -238,16 +233,13 @@ class LocAr extends Loc {
   String get error_unknown => 'حصل خطأ غير متوقع، حاول تاني';
 
   @override
-  String get error_backend_insufficient_balance =>
-      'رصيدك من الجيمات خلص. اشتري باقة عشان تلعب';
+  String get error_backend_insufficient_balance => 'رصيدك من الجيمات خلص. اشتري باقة عشان تلعب';
 
   @override
-  String get error_backend_category_exhausted =>
-      'لعبت كل أسئلة فئة من دول. اختار فئة تانية';
+  String get error_backend_category_exhausted => 'لعبت كل أسئلة فئة من دول. اختار فئة تانية';
 
   @override
-  String get error_backend_not_enough_questions =>
-      'مفيش أسئلة كفاية في فئة من دول دلوقتي. اختار فئة تانية';
+  String get error_backend_not_enough_questions => 'مفيش أسئلة كفاية في فئة من دول دلوقتي. اختار فئة تانية';
 
   @override
   String get error_backend_invalid_categories => 'اختار 6 فئات مختلفة';
@@ -259,12 +251,10 @@ class LocAr extends Loc {
   String get error_backend_invalid_team_name => 'اكتب اسم لكل فريق';
 
   @override
-  String get error_backend_invalid_helpers =>
-      'كل فريق يختار 3 وسائل مساعدة مختلفة';
+  String get error_backend_invalid_helpers => 'كل فريق يختار 3 وسائل مساعدة مختلفة';
 
   @override
-  String get error_backend_invalid_helper_usage =>
-      'وسيلة المساعدة دي مينفعش تتستخدم دلوقتي';
+  String get error_backend_invalid_helper_usage => 'وسيلة المساعدة دي مينفعش تتستخدم دلوقتي';
 
   @override
   String get error_backend_invalid_replay => 'الجيم ده مينفعش يتلعب تاني';
@@ -282,8 +272,7 @@ class LocAr extends Loc {
   String get error_backend_forbidden => 'مش مسموحلك تعمل كده';
 
   @override
-  String get error_backend_terms_not_accepted =>
-      'لازم توافق على الشروط عشان تكمل';
+  String get error_backend_terms_not_accepted => 'لازم توافق على الشروط عشان تكمل';
 
   @override
   String get error_backend_invalid_birth_date => 'اكتب تاريخ ميلاد صحيح';
@@ -295,23 +284,19 @@ class LocAr extends Loc {
   String get error_backend_invalid_phone => 'اكتب رقم تليفون صحيح';
 
   @override
-  String get error_backend_invalid_name =>
-      'اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)';
+  String get error_backend_invalid_name => 'اكتب اسمك الأول واسم العيلة (لحد 50 حرف لكل واحد)';
 
   @override
-  String get error_backend_purchase_pending =>
-      'الدفع لسه بيتأكد. الجيمات هتتضاف أول ما يكمل';
+  String get error_backend_purchase_pending => 'الدفع لسه بيتأكد. الجيمات هتتضاف أول ما يكمل';
 
   @override
-  String get error_backend_purchase_canceled =>
-      'الدفع اتلغى، ومفيش جيمات اتضافت';
+  String get error_backend_purchase_canceled => 'الدفع اتلغى، ومفيش جيمات اتضافت';
 
   @override
   String get error_backend_purchase_refunded => 'الشراء ده اترجعت فلوسه';
 
   @override
-  String get error_backend_purchase_not_found =>
-      'معرفناش نتأكد من الشراء من المتجر لسه. جرّب تاني بعد دقيقة';
+  String get error_backend_purchase_not_found => 'معرفناش نتأكد من الشراء من المتجر لسه. جرّب تاني بعد دقيقة';
 
   @override
   String get error_backend_purchase_wrong_user => 'الشراء ده بتاع حساب تاني';
@@ -323,12 +308,10 @@ class LocAr extends Loc {
   String get error_backend_unknown_product => 'الباقة دي مش متاحة دلوقتي';
 
   @override
-  String get error_backend_store_unavailable =>
-      'معرفناش نوصل للمتجر. فلوسك في أمان، جرّب تاني كمان شوية';
+  String get error_backend_store_unavailable => 'معرفناش نوصل للمتجر. فلوسك في أمان، جرّب تاني كمان شوية';
 
   @override
-  String get error_backend_store_not_available =>
-      'المتجر مش متاح على الجهاز ده';
+  String get error_backend_store_not_available => 'المتجر مش متاح على الجهاز ده';
 
   @override
   String get error_backend_invalid_credentials => 'الإيميل أو كلمة السر غلط';
@@ -337,53 +320,43 @@ class LocAr extends Loc {
   String get error_backend_email_taken => 'الإيميل ده متسجل قبل كده. سجّل دخول';
 
   @override
-  String get error_backend_weak_password =>
-      'كلمة السر لازم تكون 8 حروف على الأقل، وفيها حروف وأرقام';
+  String get error_backend_weak_password => 'كلمة السر لازم تكون 8 حروف على الأقل، وفيها حروف وأرقام';
 
   @override
   String get error_backend_invalid_email => 'اكتب إيميل صحيح';
 
   @override
-  String get error_backend_rate_limited =>
-      'محاولات كتير. استنى دقيقة وحاول تاني';
+  String get error_backend_rate_limited => 'محاولات كتير. استنى دقيقة وحاول تاني';
 
   @override
-  String get error_backend_invalid_reset_code =>
-      'الكود غلط أو انتهى. اطلب كود جديد';
+  String get error_backend_invalid_reset_code => 'الكود غلط أو انتهى. اطلب كود جديد';
 
   @override
   String get error_backend_same_password => 'اختار كلمة سر غير القديمة';
 
   @override
-  String get error_backend_sign_up_failed =>
-      'معرفناش نعمل الحساب. راجع بياناتك وحاول تاني';
+  String get error_backend_sign_up_failed => 'معرفناش نعمل الحساب. راجع بياناتك وحاول تاني';
 
   @override
-  String get error_backend_negative_score_not_allowed =>
-      'النقط مينفعش تنزل تحت الصفر';
+  String get error_backend_negative_score_not_allowed => 'النقط مينفعش تنزل تحت الصفر';
 
   @override
-  String get error_backend_room_not_found =>
-      'الأوضة دي مش موجودة. اتأكد من الكود';
+  String get error_backend_room_not_found => 'الأوضة دي مش موجودة. اتأكد من الكود';
 
   @override
   String get error_backend_room_full => 'الأوضة اتملت (12 لاعب)';
 
   @override
-  String get error_backend_team_full =>
-      'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
+  String get error_backend_team_full => 'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
 
   @override
-  String get error_backend_room_not_in_lobby =>
-      'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
+  String get error_backend_room_not_in_lobby => 'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
 
   @override
-  String get error_backend_room_teams_incomplete =>
-      'لازم يبقى في كل فريق لاعب على الأقل';
+  String get error_backend_room_teams_incomplete => 'لازم يبقى في كل فريق لاعب على الأقل';
 
   @override
-  String get error_backend_room_code_unavailable =>
-      'معرفناش نعمل أوضة دلوقتي، حاول تاني';
+  String get error_backend_room_code_unavailable => 'معرفناش نعمل أوضة دلوقتي، حاول تاني';
 
   @override
   String get error_backend_room_game => 'الجيم ده أونلاين، افتحه من الأوضة';
@@ -416,8 +389,7 @@ class LocAr extends Loc {
   String get error_backend_not_revealed => 'استنى الإجابة تتكشف الأول';
 
   @override
-  String get error_backend_invalid_verdict =>
-      'مينفعش تدّي النقط للفريق ده في السؤال ده';
+  String get error_backend_invalid_verdict => 'مينفعش تدّي النقط للفريق ده في السؤال ده';
 
   @override
   String get create_game_title => 'إنشاء لعبة جديدة';
@@ -468,7 +440,7 @@ class LocAr extends Loc {
   String get team_a_label => 'الفريق الأول';
 
   @override
-  String get team_b_label => 'الفريق الثاني';
+  String get team_b_label => 'الفريق التاني';
 
   @override
   String get required_field => 'مطلوب';
@@ -493,8 +465,7 @@ class LocAr extends Loc {
   String get helper_ambush_name => 'الكمين';
 
   @override
-  String get helper_ambush_desc =>
-      'فعّله من اللوحة قبل ما تختار: لو فريقك أخد النقط، الفريق التاني يتخصم منه نفس النقط';
+  String get helper_ambush_desc => 'فعّله من اللوحة قبل ما تختار: لو فريقك أخد النقط، الفريق التاني يتخصم منه نفس النقط';
 
   @override
   String get helper_two_answers_name => 'إجابتين';
@@ -506,22 +477,19 @@ class LocAr extends Loc {
   String get helper_bench_player_name => 'اقعد على جنب';
 
   @override
-  String get helper_bench_player_desc =>
-      'استبعاد لاعب من الفريق التاني في السؤال ده';
+  String get helper_bench_player_desc => 'استبعاد لاعب من الفريق التاني في السؤال ده';
 
   @override
   String get helper_bounce_back_name => 'ردّها عليهم';
 
   @override
-  String get helper_bounce_back_desc =>
-      'حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)';
+  String get helper_bounce_back_desc => 'حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)';
 
   @override
   String get split_teams_title => 'قسّملي الفرق';
 
   @override
-  String get split_teams_subtitle =>
-      'اختياري — وزّع اللاعبين عشوائياً على الفريقين';
+  String get split_teams_subtitle => 'اختياري — وزّع اللاعبين عشوائياً على الفريقين';
 
   @override
   String get players_count_label => 'عدد اللاعبين';
@@ -657,8 +625,7 @@ class LocAr extends Loc {
   String get birthday_open_picker => 'افتح الكالندر';
 
   @override
-  String get months =>
-      'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
+  String get months => 'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
 
   @override
   String get signup_password_title => 'آخر خطوة! اختار كلمة سر';
@@ -735,8 +702,7 @@ class LocAr extends Loc {
   String get reset_email_body => 'هنبعتلك كود على إيميلك';
 
   @override
-  String get reset_email_hint =>
-      'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
+  String get reset_email_hint => 'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
 
   @override
   String get reset_send => 'ابعت الكود';
@@ -793,11 +759,131 @@ class LocAr extends Loc {
 
   @override
   String get new_password_save => 'احفظ وادخل الملعب';
+
+  @override
+  String cg_pick_title(int count) {
+    return 'اختار $count فئات';
+  }
+
+  @override
+  String cg_step(int step, int total) {
+    return '$step من $total';
+  }
+
+  @override
+  String get cg_search => 'دوّر على فئة...';
+
+  @override
+  String cg_section_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فئة',
+      few: '$count فئات',
+      two: 'فئتين',
+      one: 'فئة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cg_left(int count) {
+    return 'باقي $count';
+  }
+
+  @override
+  String get cg_try => 'جرّب';
+
+  @override
+  String get cg_slot_empty => 'مكان فاضي';
+
+  @override
+  String cg_remove(String name) {
+    return 'شيل $name';
+  }
+
+  @override
+  String get cg_collapse => 'اقفل القسم';
+
+  @override
+  String get cg_expand => 'افتح القسم';
+
+  @override
+  String get trial_chip => 'سؤال تجريبي';
+
+  @override
+  String get trial_note => 'السؤال ده عشان تشوف الفئة بس، ومش بيتحسب من الجيم';
+
+  @override
+  String get trial_reveal => 'اظهر الإجابة';
+
+  @override
+  String get trial_answer => 'الإجابة:';
+
+  @override
+  String get trial_pick => 'اختار الفئة دي';
+
+  @override
+  String get trial_unpick => 'شيل الفئة دي';
+
+  @override
+  String get cg_teams_title => 'الفرق والمساعدات';
+
+  @override
+  String get cg_game_name => 'اسم الجيم';
+
+  @override
+  String cg_game_default(String day) {
+    return 'جيم $day';
+  }
+
+  @override
+  String get weekdays => 'الاتنين,التلات,الأربع,الخميس,الجمعة,السبت,الحد';
+
+  @override
+  String cg_helpers_count(int count, int total) {
+    return 'اختار $count من $total';
+  }
+
+  @override
+  String get cg_start => 'ابدأ اللعب';
+
+  @override
+  String get split_body => 'اكتب أسامي اللاعبين ونقسّمهم عشوائي';
+
+  @override
+  String get split_names => 'أسامي اللاعبين';
+
+  @override
+  String split_player(int number) {
+    return 'لاعب $number';
+  }
+
+  @override
+  String get split_action => 'قسّم الفرق';
+
+  @override
+  String get split_agree => 'اتفقنا';
+
+  @override
+  String get split_again => 'قسّم تاني';
+
+  @override
+  String get decrease => 'قلّل';
+
+  @override
+  String get increase => 'زوّد';
+
+  @override
+  String get no_balance_title => 'رصيدك خلص';
+
+  @override
+  String get no_balance_body => 'اشحن رصيدك من الباقات وارجع كمّل الجيم';
 }
 
 /// The translations for Arabic, using the Latin script (`ar_Latn`).
 class LocArLatn extends LocAr {
-  LocArLatn() : super('ar_Latn');
+  LocArLatn(): super('ar_Latn');
 
   @override
   String get app_name => 'Hatl3ab';
@@ -880,8 +966,7 @@ class LocArLatn extends LocAr {
   String get guest_title => 'Mesh mesagel dokhool';
 
   @override
-  String get guest_body =>
-      'Sagel 3ashan gamatak we rasidak yet7fazo 3ala 7sabak';
+  String get guest_body => 'Sagel 3ashan gamatak we rasidak yet7fazo 3ala 7sabak';
 
   @override
   String get delete_account => 'Mas7 el 7esab';
@@ -890,8 +975,7 @@ class LocArLatn extends LocAr {
   String get logout_confirm_title => 'Tesgeel el khorog?';
 
   @override
-  String get logout_confirm_body =>
-      'Gamatak we rasidak ma7fouzeen 3ala 7sabak, we terga3laha lama tesagel tany.';
+  String get logout_confirm_body => 'Gamatak we rasidak ma7fouzeen 3ala 7sabak, we terga3laha lama tesagel tany.';
 
   @override
   String get logout_confirm_action => 'Okhrog';
@@ -929,8 +1013,7 @@ class LocArLatn extends LocAr {
   String get htp_call_friend => 'Kallem 7ad yesa3dak lemoddet de2i2a';
 
   @override
-  String get htp_ambush =>
-      'Law gawebt sa7, el tany yetkhesem meno nafs el no2at';
+  String get htp_ambush => 'Law gawebt sa7, el tany yetkhesem meno nafs el no2at';
 
   @override
   String get htp_two_answers => '2ool egabteen badal wa7da';
@@ -948,27 +1031,22 @@ class LocArLatn extends LocAr {
   String get htp_step_2 => 'Sammo el fari2een we ekhtaro el mosa3dat';
 
   @override
-  String get htp_step_3 =>
-      'El fari2 elly 3aleeh el door yekhtar so2al we yegaweb bel kalam';
+  String get htp_step_3 => 'El fari2 elly 3aleeh el door yekhtar so2al we yegaweb bel kalam';
 
   @override
-  String get htp_step_4 =>
-      'El mo2addem yekshef el egaba we yeddy el no2at lelly gaweb sa7';
+  String get htp_step_4 => 'El mo2addem yekshef el egaba we yeddy el no2at lelly gaweb sa7';
 
   @override
-  String get htp_step_5 =>
-      'El door beyebaddel, welly yegma3 no2at aktar yeksab';
+  String get htp_step_5 => 'El door beyebaddel, welly yegma3 no2at aktar yeksab';
 
   @override
   String get legal_updated => 'A5er ta7dees: 6 December 2026';
 
   @override
-  String get terms_body =>
-      '1. Mo2addema\nAhlan bik fe Hatl3ab. Estekhdamak lel app ma3nah enak mewafe2 3ala el shorot di, fe 2raha kwayes 2abl ma tebda2.\n\n2. El 7esab\nLazem el bayanat elly betsagel beha tkoon sa7ee7a. Enta mas2ool 3an kelmet el ser beta3tak we 3an ay 7aga bet7sal men 7sabak.\n\n3. El game el magani\nKol 7esab gedid leeh game magani wa7ed bas. 3amal aktar men 7esab 3ashan takhod games magania tanya mamnoo3, wel 7esabat di momken tet2efel.\n\n4. El shera2 wel rasid\nEl games betteshery 3an taree2 App Store aw Google Play, we betetdaf le rasidak ba3d ma el daf3 yet2akked. Kol game gedid beyetkhesem game men el rasid, we «Kammel el game» mesh beyetkhesem.\n\n5. El estergaa3\nEl estergaa3 beyetem 3an taree2 Apple aw Google we 7asab seyasathom. Law felous ba2a ragaa3et, el games beta3etha betetshal men rasidak.\n\n6. El mo7tawa\nEl as2ela wel sowar wel aswat wel videos elly fel le3ba melk Hatl3ab aw as7abha, we mamnoo3 naskhaha aw estekhdamha barra el app.\n\n7. El estekhdam el ma2bool\nMamnoo3 estekhdam el app fe ay 7aga mokhalfa lel 2anoon, aw mo7awlet el wosool le bayanat 7ad tany, aw el tala3ob bel rasid.\n\n8. El ta3deelat\nMomken n3adel el shorot di men wa2t lel tany, we hanballaghak gowwa el app law feeh taghyeer mohem.\n\n9. El tawasol\nLaw 3andak ay so2al, te2dar tkallemna 3ala support@hatl3ab.com.';
+  String get terms_body => '1. Mo2addema\nAhlan bik fe Hatl3ab. Estekhdamak lel app ma3nah enak mewafe2 3ala el shorot di, fe 2raha kwayes 2abl ma tebda2.\n\n2. El 7esab\nLazem el bayanat elly betsagel beha tkoon sa7ee7a. Enta mas2ool 3an kelmet el ser beta3tak we 3an ay 7aga bet7sal men 7sabak.\n\n3. El game el magani\nKol 7esab gedid leeh game magani wa7ed bas. 3amal aktar men 7esab 3ashan takhod games magania tanya mamnoo3, wel 7esabat di momken tet2efel.\n\n4. El shera2 wel rasid\nEl games betteshery 3an taree2 App Store aw Google Play, we betetdaf le rasidak ba3d ma el daf3 yet2akked. Kol game gedid beyetkhesem game men el rasid, we «Kammel el game» mesh beyetkhesem.\n\n5. El estergaa3\nEl estergaa3 beyetem 3an taree2 Apple aw Google we 7asab seyasathom. Law felous ba2a ragaa3et, el games beta3etha betetshal men rasidak.\n\n6. El mo7tawa\nEl as2ela wel sowar wel aswat wel videos elly fel le3ba melk Hatl3ab aw as7abha, we mamnoo3 naskhaha aw estekhdamha barra el app.\n\n7. El estekhdam el ma2bool\nMamnoo3 estekhdam el app fe ay 7aga mokhalfa lel 2anoon, aw mo7awlet el wosool le bayanat 7ad tany, aw el tala3ob bel rasid.\n\n8. El ta3deelat\nMomken n3adel el shorot di men wa2t lel tany, we hanballaghak gowwa el app law feeh taghyeer mohem.\n\n9. El tawasol\nLaw 3andak ay so2al, te2dar tkallemna 3ala support@hatl3ab.com.';
 
   @override
-  String get privacy_body =>
-      '1. El bayanat elly bengma3ha\nEl esm, wel email, we ra2am el telephone, we tarikh el milad, we asamy el fera2 wel la3eba elly betektebha, we segel el games wel moshtarayat.\n\n2. Bnestakhdemha fe eh\n3ashan nshaghal 7sabak, we ne7faz rasidak we gamatak, we nemna3 tekrar el as2ela, we nab3atlak code «Neseet kelmet el ser».\n\n3. El daf3\nEl daf3 kollo beyetem 3an taree2 Apple we Google. E7na mesh bensoof wala bene7faz ay bayanat card.\n\n4. Mosharket el bayanat\nMesh bnbee3 bayanatak le ay 7ad. Bnestakhdem khadamat betsa3edna nshaghal el app (zay el server we ersal el emails), we beyeltezmo be 7emayet el bayanat.\n\n5. 7efz el bayanat\nBayanatak betfdal ma7foza tool ma 7sabak mawgood. Lama temsa7 7sabak, kol bayanatak betetmese7, ma 3ada segel el moshtarayat men gheer esmak, 3ashan el 2anoon wel matager beyetlobo.\n\n6. El atfal\nEl app lel 3eela kollaha, bas ensha2 el 7esab wel shera2 mas2oleyet el shakhs el kebeer elly 3amel el 7esab.\n\n7. 7o2ookak\nTe2dar t3adel bayanatak aw temsa7 7sabak fe ay wa2t men el e3dadat, aw totlob noskha men bayanatak.\n\n8. El tawasol\nLaw 3andak ay so2al 3an khososeytak, kallemna 3ala privacy@hatl3ab.com.';
+  String get privacy_body => '1. El bayanat elly bengma3ha\nEl esm, wel email, we ra2am el telephone, we tarikh el milad, we asamy el fera2 wel la3eba elly betektebha, we segel el games wel moshtarayat.\n\n2. Bnestakhdemha fe eh\n3ashan nshaghal 7sabak, we ne7faz rasidak we gamatak, we nemna3 tekrar el as2ela, we nab3atlak code «Neseet kelmet el ser».\n\n3. El daf3\nEl daf3 kollo beyetem 3an taree2 Apple we Google. E7na mesh bensoof wala bene7faz ay bayanat card.\n\n4. Mosharket el bayanat\nMesh bnbee3 bayanatak le ay 7ad. Bnestakhdem khadamat betsa3edna nshaghal el app (zay el server we ersal el emails), we beyeltezmo be 7emayet el bayanat.\n\n5. 7efz el bayanat\nBayanatak betfdal ma7foza tool ma 7sabak mawgood. Lama temsa7 7sabak, kol bayanatak betetmese7, ma 3ada segel el moshtarayat men gheer esmak, 3ashan el 2anoon wel matager beyetlobo.\n\n6. El atfal\nEl app lel 3eela kollaha, bas ensha2 el 7esab wel shera2 mas2oleyet el shakhs el kebeer elly 3amel el 7esab.\n\n7. 7o2ookak\nTe2dar t3adel bayanatak aw temsa7 7sabak fe ay wa2t men el e3dadat, aw totlob noskha men bayanatak.\n\n8. El tawasol\nLaw 3andak ay so2al 3an khososeytak, kallemna 3ala privacy@hatl3ab.com.';
 
   @override
   String get account => 'El 7esab';
@@ -1001,8 +1079,7 @@ class LocArLatn extends LocAr {
   String get no_internet_title => 'El net fasal!';
 
   @override
-  String get no_internet_body =>
-      'Et2akked men el wifi aw el data we garrab tany. Law kan feeh game shaghal, mat7fooz 3ala mobilak.';
+  String get no_internet_body => 'Et2akked men el wifi aw el data we garrab tany. Law kan feeh game shaghal, mat7fooz 3ala mobilak.';
 
   @override
   String get loading_categories => 'Bne7adar el fe2at...';
@@ -1032,16 +1109,13 @@ class LocArLatn extends LocAr {
   String get error_unknown => '7asal 5ata2 msh motawa22a3, 7awel tany';
 
   @override
-  String get error_backend_insufficient_balance =>
-      'Raseedak men el games 5eles. Eshtery ba2a 3ashan tel3ab';
+  String get error_backend_insufficient_balance => 'Raseedak men el games 5eles. Eshtery ba2a 3ashan tel3ab';
 
   @override
-  String get error_backend_category_exhausted =>
-      'Le3bt kol as2elet fe2a men dol. E5tar fe2a tanya';
+  String get error_backend_category_exhausted => 'Le3bt kol as2elet fe2a men dol. E5tar fe2a tanya';
 
   @override
-  String get error_backend_not_enough_questions =>
-      'Mafeesh as2ela kfaya f fe2a men dol delwa2ty. E5tar fe2a tanya';
+  String get error_backend_not_enough_questions => 'Mafeesh as2ela kfaya f fe2a men dol delwa2ty. E5tar fe2a tanya';
 
   @override
   String get error_backend_invalid_categories => 'E5tar 6 fe2at mo5tlefa';
@@ -1053,16 +1127,13 @@ class LocArLatn extends LocAr {
   String get error_backend_invalid_team_name => 'Ekteb esm l kol fare2';
 
   @override
-  String get error_backend_invalid_helpers =>
-      'Kol fare2 ye5tar 3 wasa2el mosa3da mo5tlefa';
+  String get error_backend_invalid_helpers => 'Kol fare2 ye5tar 3 wasa2el mosa3da mo5tlefa';
 
   @override
-  String get error_backend_invalid_helper_usage =>
-      'Waselet el mosa3da di mayenfa3sh testa5dem delwa2ty';
+  String get error_backend_invalid_helper_usage => 'Waselet el mosa3da di mayenfa3sh testa5dem delwa2ty';
 
   @override
-  String get error_backend_invalid_replay =>
-      'El game da mayenfa3sh yetle3eb tany';
+  String get error_backend_invalid_replay => 'El game da mayenfa3sh yetle3eb tany';
 
   @override
   String get error_backend_game_not_found => 'El game da msh mawgood';
@@ -1071,48 +1142,40 @@ class LocArLatn extends LocAr {
   String get error_backend_game_finished => 'El game da 5eles 5alas';
 
   @override
-  String get error_backend_preview_not_found =>
-      'Mafeesh so2al tagreeby lel fe2a di lessa';
+  String get error_backend_preview_not_found => 'Mafeesh so2al tagreeby lel fe2a di lessa';
 
   @override
   String get error_backend_forbidden => 'Msh masmo7lak te3mel keda';
 
   @override
-  String get error_backend_terms_not_accepted =>
-      'Lazem tewafe2 3ala el shorot 3ashan tkammel';
+  String get error_backend_terms_not_accepted => 'Lazem tewafe2 3ala el shorot 3ashan tkammel';
 
   @override
   String get error_backend_invalid_birth_date => 'Ekteb tare5 milad sa7';
 
   @override
-  String get error_backend_phone_taken =>
-      'Ra2am el telefon da metsagel 2abl keda';
+  String get error_backend_phone_taken => 'Ra2am el telefon da metsagel 2abl keda';
 
   @override
   String get error_backend_invalid_phone => 'Ekteb ra2am telefon sa7';
 
   @override
-  String get error_backend_invalid_name =>
-      'Ekteb esmak el awel w esm el 3ela (le7ad 50 7arf l kol wa7ed)';
+  String get error_backend_invalid_name => 'Ekteb esmak el awel w esm el 3ela (le7ad 50 7arf l kol wa7ed)';
 
   @override
-  String get error_backend_purchase_pending =>
-      'El daf3 lessa byet2akked. El games hatetdaf awel ma ykammel';
+  String get error_backend_purchase_pending => 'El daf3 lessa byet2akked. El games hatetdaf awel ma ykammel';
 
   @override
-  String get error_backend_purchase_canceled =>
-      'El daf3 etlagha, w mafeesh games etdafet';
+  String get error_backend_purchase_canceled => 'El daf3 etlagha, w mafeesh games etdafet';
 
   @override
   String get error_backend_purchase_refunded => 'El shera2 da feloso rege3t';
 
   @override
-  String get error_backend_purchase_not_found =>
-      'Ma3rafnash net2akked men el shera2 men el store lessa. Garrab tany ba3d de2i2a';
+  String get error_backend_purchase_not_found => 'Ma3rafnash net2akked men el shera2 men el store lessa. Garrab tany ba3d de2i2a';
 
   @override
-  String get error_backend_purchase_wrong_user =>
-      'El shera2 da beta3 7esab tany';
+  String get error_backend_purchase_wrong_user => 'El shera2 da beta3 7esab tany';
 
   @override
   String get error_backend_wrong_app => 'El shera2 da msh lel le3ba di';
@@ -1121,69 +1184,55 @@ class LocArLatn extends LocAr {
   String get error_backend_unknown_product => 'El ba2a di msh mota7a delwa2ty';
 
   @override
-  String get error_backend_store_unavailable =>
-      'Ma3rafnash newsal lel store. Felosak f amaan, garrab tany kaman shwaya';
+  String get error_backend_store_unavailable => 'Ma3rafnash newsal lel store. Felosak f amaan, garrab tany kaman shwaya';
 
   @override
-  String get error_backend_store_not_available =>
-      'El store msh mota7 3ala el gehaz da';
+  String get error_backend_store_not_available => 'El store msh mota7 3ala el gehaz da';
 
   @override
-  String get error_backend_invalid_credentials =>
-      'El email aw kelmet el ser 8alat';
+  String get error_backend_invalid_credentials => 'El email aw kelmet el ser 8alat';
 
   @override
-  String get error_backend_email_taken =>
-      'El email da metsagel 2abl keda. Sagel do5ol';
+  String get error_backend_email_taken => 'El email da metsagel 2abl keda. Sagel do5ol';
 
   @override
-  String get error_backend_weak_password =>
-      'Kelmet el ser lazem tkoon 8 7orof 3ala el a2al, w feha 7orof w ar2am';
+  String get error_backend_weak_password => 'Kelmet el ser lazem tkoon 8 7orof 3ala el a2al, w feha 7orof w ar2am';
 
   @override
   String get error_backend_invalid_email => 'Ekteb email sa7';
 
   @override
-  String get error_backend_rate_limited =>
-      'Mo7awlat kteer. Estanna de2i2a w 7awel tany';
+  String get error_backend_rate_limited => 'Mo7awlat kteer. Estanna de2i2a w 7awel tany';
 
   @override
-  String get error_backend_invalid_reset_code =>
-      'El code 8alat aw 5eles. Otlob code gdeed';
+  String get error_backend_invalid_reset_code => 'El code 8alat aw 5eles. Otlob code gdeed';
 
   @override
   String get error_backend_same_password => 'E5tar kelmet ser 8eer el 2adeema';
 
   @override
-  String get error_backend_sign_up_failed =>
-      'Ma3rafnash ne3mel el 7esab. Ragga3 bayanatak w 7awel tany';
+  String get error_backend_sign_up_failed => 'Ma3rafnash ne3mel el 7esab. Ragga3 bayanatak w 7awel tany';
 
   @override
-  String get error_backend_negative_score_not_allowed =>
-      'El no2at mayenfa3sh tenzel ta7t el sefr';
+  String get error_backend_negative_score_not_allowed => 'El no2at mayenfa3sh tenzel ta7t el sefr';
 
   @override
-  String get error_backend_room_not_found =>
-      'El oda di msh mawgooda. Et2akked men el code';
+  String get error_backend_room_not_found => 'El oda di msh mawgooda. Et2akked men el code';
 
   @override
   String get error_backend_room_full => 'El oda etmalet (12 la3eb)';
 
   @override
-  String get error_backend_team_full =>
-      'El fare2 da etmala (6 la3eeba). E5tar el fare2 el tany';
+  String get error_backend_team_full => 'El fare2 da etmala (6 la3eeba). E5tar el fare2 el tany';
 
   @override
-  String get error_backend_room_not_in_lobby =>
-      'El game bada2 5alas, w mayenfa3sh te3mel keda delwa2ty';
+  String get error_backend_room_not_in_lobby => 'El game bada2 5alas, w mayenfa3sh te3mel keda delwa2ty';
 
   @override
-  String get error_backend_room_teams_incomplete =>
-      'Lazem ykoon f kol fare2 la3eb 3ala el a2al';
+  String get error_backend_room_teams_incomplete => 'Lazem ykoon f kol fare2 la3eb 3ala el a2al';
 
   @override
-  String get error_backend_room_code_unavailable =>
-      'Ma3rafnash ne3mel oda delwa2ty, 7awel tany';
+  String get error_backend_room_code_unavailable => 'Ma3rafnash ne3mel oda delwa2ty, 7awel tany';
 
   @override
   String get error_backend_room_game => 'El game da online, efta7o men el oda';
@@ -1192,8 +1241,7 @@ class LocArLatn extends LocAr {
   String get error_backend_room_not_playing => 'El game msh sha8al delwa2ty';
 
   @override
-  String get error_backend_room_waiting =>
-      'Mestanyeen el la3eeba elly fasalo yerga3o';
+  String get error_backend_room_waiting => 'Mestanyeen el la3eeba elly fasalo yerga3o';
 
   @override
   String get error_backend_question_open => 'Fe so2al maftoo7 lessa';
@@ -1208,8 +1256,7 @@ class LocArLatn extends LocAr {
   String get error_backend_answers_closed => 'Mayenfa3sh teb3at egaba delwa2ty';
 
   @override
-  String get error_backend_answer_already_sent =>
-      'Fare2ak ba3at el egaba 5alas';
+  String get error_backend_answer_already_sent => 'Fare2ak ba3at el egaba 5alas';
 
   @override
   String get error_backend_invalid_answers => 'Ekteb el egaba (le7ad 200 7arf)';
@@ -1218,8 +1265,7 @@ class LocArLatn extends LocAr {
   String get error_backend_not_revealed => 'Estanna el egaba tetkeshef el awel';
 
   @override
-  String get error_backend_invalid_verdict =>
-      'Mayenfa3sh tedy el no2at lel fare2 da fel so2al da';
+  String get error_backend_invalid_verdict => 'Mayenfa3sh tedy el no2at lel fare2 da fel so2al da';
 
   @override
   String get create_game_title => 'Le3ba gdeda';
@@ -1295,36 +1341,31 @@ class LocArLatn extends LocAr {
   String get helper_ambush_name => 'El kameen';
 
   @override
-  String get helper_ambush_desc =>
-      'Fa33alo men el lo7a 2abl ma te5tar: law fare2ak 5ad el no2at, el fare2 el tany yet5esem meno nafs el no2at';
+  String get helper_ambush_desc => 'Fa33alo men el lo7a 2abl ma te5tar: law fare2ak 5ad el no2at, el fare2 el tany yet5esem meno nafs el no2at';
 
   @override
   String get helper_two_answers_name => 'Egabteen';
 
   @override
-  String get helper_two_answers_desc =>
-      'El fare2 y2ool egabteen 3ala nafs el so2al';
+  String get helper_two_answers_desc => 'El fare2 y2ool egabteen 3ala nafs el so2al';
 
   @override
   String get helper_bench_player_name => 'O23od 3ala ganb';
 
   @override
-  String get helper_bench_player_desc =>
-      'Ebe3ed la3eb men el fare2 el tany 3an el so2al da';
+  String get helper_bench_player_desc => 'Ebe3ed la3eb men el fare2 el tany 3an el so2al da';
 
   @override
   String get helper_bounce_back_name => 'Roddaha 3aleihom';
 
   @override
-  String get helper_bounce_back_desc =>
-      '7awwel el so2al lel fare2 el tany (yeksab aw ye5sar el no2at)';
+  String get helper_bounce_back_desc => '7awwel el so2al lel fare2 el tany (yeksab aw ye5sar el no2at)';
 
   @override
   String get split_teams_title => '2assemly el fera2';
 
   @override
-  String get split_teams_subtitle =>
-      'Msh daroory: wazza3 el la3eeba 3ashwa2y 3ala el fare2een';
+  String get split_teams_subtitle => 'Msh daroory: wazza3 el la3eeba 3ashwa2y 3ala el fare2een';
 
   @override
   String get players_count_label => '3add el la3eeba';
@@ -1341,8 +1382,7 @@ class LocArLatn extends LocAr {
   String get split_result_title => 'Tawzee3et el fera2';
 
   @override
-  String get split_need_more_players =>
-      'Ekteb esmeen 3ala el a2al 3ashan n2assem el fera2';
+  String get split_need_more_players => 'Ekteb esmeen 3ala el a2al 3ashan n2assem el fera2';
 
   @override
   String get start_game_button => 'Ebda2 el le3ba';
@@ -1351,8 +1391,7 @@ class LocArLatn extends LocAr {
   String get login_sheet_title => 'Sagel do5ol 3ashan tebda2';
 
   @override
-  String get login_sheet_subtitle =>
-      'Tasgeel saree3 offline 3ashan te7faz al3abak 3ala gehazak';
+  String get login_sheet_subtitle => 'Tasgeel saree3 offline 3ashan te7faz al3abak 3ala gehazak';
 
   @override
   String get login_google => 'Kammel b Google';
@@ -1373,8 +1412,7 @@ class LocArLatn extends LocAr {
   String get gate_title => 'Gamak el awel 3aleh hedeya!';
 
   @override
-  String get gate_body =>
-      'Saggel fe de2i2a, w ne7fazlak gamatak w rasidak 3ala ay mobile.';
+  String get gate_body => 'Saggel fe de2i2a, w ne7fazlak gamatak w rasidak 3ala ay mobile.';
 
   @override
   String get gate_sign_up => 'Yalla nsaggel';
@@ -1451,8 +1489,7 @@ class LocArLatn extends LocAr {
   String get birthday => 'Tarikh el milad';
 
   @override
-  String get birthday_invalid =>
-      'El tarikh da mesh mazbout, ektebo yom / shahr / sana';
+  String get birthday_invalid => 'El tarikh da mesh mazbout, ektebo yom / shahr / sana';
 
   @override
   String get birthday_picker_title => 'Tarikh miladak';
@@ -1464,8 +1501,7 @@ class LocArLatn extends LocAr {
   String get birthday_open_picker => 'Efta7 el calendar';
 
   @override
-  String get months =>
-      'Yanayer,Febrayer,Mares,Abril,Mayo,Yonyo,Yolyo,Aghostos,September,October,November,December';
+  String get months => 'Yanayer,Febrayer,Mares,Abril,Mayo,Yonyo,Yolyo,Aghostos,September,October,November,December';
 
   @override
   String get signup_password_title => 'Akher khatwa! Ekhtar kelmet ser';
@@ -1503,8 +1539,7 @@ class LocArLatn extends LocAr {
   }
 
   @override
-  String get welcome_body =>
-      'Gamak el magany etfata7. Gamma3 el fari2ein w yalla nel3ab!';
+  String get welcome_body => 'Gamak el magany etfata7. Gamma3 el fari2ein w yalla nel3ab!';
 
   @override
   String get welcome_action => 'Yalla 3al mal3ab';
@@ -1522,8 +1557,7 @@ class LocArLatn extends LocAr {
   String get signin_wrong_body => 'Et2aked men el email w kelmet el ser';
 
   @override
-  String get signin_wrong =>
-      'Egaba ghalat! El email aw kelmet el ser mesh mazboutin';
+  String get signin_wrong => 'Egaba ghalat! El email aw kelmet el ser mesh mazboutin';
 
   @override
   String get forgot_password => 'Nseit kelmet el ser?';
@@ -1544,8 +1578,7 @@ class LocArLatn extends LocAr {
   String get reset_email_body => 'Hanba3tlak code 3ala emailak';
 
   @override
-  String get reset_email_hint =>
-      'Ekteb emailak, w hanba3tlak code men 6 arqam teghayar beh kelmet el ser.';
+  String get reset_email_hint => 'Ekteb emailak, w hanba3tlak code men 6 arqam teghayar beh kelmet el ser.';
 
   @override
   String get reset_send => 'Eb3at el code';
@@ -1602,4 +1635,116 @@ class LocArLatn extends LocAr {
 
   @override
   String get new_password_save => 'E7faz w odkhol el mal3ab';
+
+  @override
+  String cg_pick_title(int count) {
+    return 'Ekhtar $count fe2at';
+  }
+
+  @override
+  String cg_step(int step, int total) {
+    return '$step men $total';
+  }
+
+  @override
+  String get cg_search => 'Dawar 3ala fe2a...';
+
+  @override
+  String cg_section_count(int count) {
+    return '$count fe2at';
+  }
+
+  @override
+  String cg_left(int count) {
+    return 'Ba2y $count';
+  }
+
+  @override
+  String get cg_try => 'Garrab';
+
+  @override
+  String get cg_slot_empty => 'Makan fady';
+
+  @override
+  String cg_remove(String name) {
+    return 'Shil $name';
+  }
+
+  @override
+  String get cg_collapse => 'E2fel el 2esm';
+
+  @override
+  String get cg_expand => 'Efta7 el 2esm';
+
+  @override
+  String get trial_chip => 'So2al tagribi';
+
+  @override
+  String get trial_note => 'El so2al da 3ashan tshouf el fe2a bas, w mesh byet7seb men el game';
+
+  @override
+  String get trial_reveal => 'Ezhar el egaba';
+
+  @override
+  String get trial_answer => 'El egaba:';
+
+  @override
+  String get trial_pick => 'Ekhtar el fe2a di';
+
+  @override
+  String get trial_unpick => 'Shil el fe2a di';
+
+  @override
+  String get cg_teams_title => 'El fera2 wel mosa3dat';
+
+  @override
+  String get cg_game_name => 'Esm el game';
+
+  @override
+  String cg_game_default(String day) {
+    return 'Game $day';
+  }
+
+  @override
+  String get weekdays => 'El etnein,El talat,El arba3,El khamis,El gom3a,El sabt,El 7ad';
+
+  @override
+  String cg_helpers_count(int count, int total) {
+    return 'Ekhtar $count men $total';
+  }
+
+  @override
+  String get cg_start => 'Ebda2 el le3b';
+
+  @override
+  String get split_body => 'Ekteb asami el la3ebin w n2assemhom 3ashwa2y';
+
+  @override
+  String get split_names => 'Asami el la3ebin';
+
+  @override
+  String split_player(int number) {
+    return 'La3eb $number';
+  }
+
+  @override
+  String get split_action => '2assem el fera2';
+
+  @override
+  String get split_agree => 'Ettafa2na';
+
+  @override
+  String get split_again => '2assem tany';
+
+  @override
+  String get decrease => '2allel';
+
+  @override
+  String get increase => 'Zawwed';
+
+  @override
+  String get no_balance_title => 'Rasidak khelés';
+
+  @override
+  String get no_balance_body => 'Eshhan rasidak men el ba2at w erga3 kammel el game';
 }

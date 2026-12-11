@@ -32,8 +32,8 @@ class NewGameCubit extends Cubit<NewGameState> {
     required this.gamesRepo,
     this.baseConfig,
     Random? random,
-  })  : _random = random ?? Random(),
-        super(const NewGameState());
+  }) : _random = random ?? Random(),
+       super(const NewGameState());
 
   final CatalogRepo catalogRepo;
   final OnlineGamesRepo onlineGamesRepo;
@@ -48,10 +48,12 @@ class NewGameCubit extends Cubit<NewGameState> {
   /// Loads everything the screen needs at once. [forceRefresh] skips the
   /// in-memory catalog cache (pull to refresh).
   Future<void> load({bool forceRefresh = false}) async {
-    emit(state.copyWith(
-      sections: const GenericListState<CatalogSection>(loading: true),
-      balance: state.balance.asLoading(),
-    ));
+    emit(
+      state.copyWith(
+        sections: const GenericListState<CatalogSection>(loading: true),
+        balance: state.balance.asLoading(),
+      ),
+    );
     final results = await Future.wait([
       catalogRepo.getSettings(forceRefresh: forceRefresh),
       catalogRepo.getSections(forceRefresh: forceRefresh),
@@ -80,18 +82,20 @@ class NewGameCubit extends Cubit<NewGameState> {
     final config = settings.getOrElse(() => throw StateError('unreachable')).toGameConfig(baseConfig);
     final playsLeft = plays.getOrElse(() => const {});
     final first = state.config == null;
-    emit(state.copyWith(
-      sections: GenericListState<CatalogSection>(data: sections.getOrElse(() => const [])),
-      config: config,
-      playsLeft: playsLeft,
-      balance: balanceState,
-      // Keep only picks that can still be played.
-      selectedCategoryIds: state.selectedCategoryIds.where((id) => (playsLeft[id] ?? 0) > 0).toList(),
-      teamAHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
-      teamBHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
-      splitPlayerCount: first ? config.defaultSplitPlayers : null,
-      splitPlayerNames: first ? List.filled(config.defaultSplitPlayers, '') : null,
-    ));
+    emit(
+      state.copyWith(
+        sections: GenericListState<CatalogSection>(data: sections.getOrElse(() => const [])),
+        config: config,
+        playsLeft: playsLeft,
+        balance: balanceState,
+        // Keep only picks that can still be played.
+        selectedCategoryIds: state.selectedCategoryIds.where((id) => (playsLeft[id] ?? 0) > 0).toList(),
+        teamAHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
+        teamBHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
+        splitPlayerCount: first ? config.defaultSplitPlayers : null,
+        splitPlayerNames: first ? List.filled(config.defaultSplitPlayers, '') : null,
+      ),
+    );
   }
 
   /// The "try it" question of [categoryId] (free, no game used).
@@ -99,9 +103,11 @@ class NewGameCubit extends Cubit<NewGameState> {
     emit(state.copyWith(previewCategoryId: categoryId, preview: const GenericDataState(loading: true)));
     final result = await catalogRepo.getPreview(categoryId);
     if (isClosed || state.previewCategoryId != categoryId) return;
-    emit(state.copyWith(
-      preview: result.fold((f) => GenericDataState(failure: f), (q) => GenericDataState(data: q)),
-    ));
+    emit(
+      state.copyWith(
+        preview: result.fold((f) => GenericDataState(failure: f), (q) => GenericDataState(data: q)),
+      ),
+    );
   }
 
   // --------------------------------------------------------------- categories
@@ -141,13 +147,20 @@ class NewGameCubit extends Cubit<NewGameState> {
 
   /// Fills empty team names with the screen's defaults; typed names stay.
   void seedDefaultTeamNames({required String teamA, required String teamB}) {
-    emit(state.copyWith(
-      teamAName: state.teamAName.isEmpty ? teamA : null,
-      teamBName: state.teamBName.isEmpty ? teamB : null,
-    ));
+    emit(
+      state.copyWith(
+        teamAName: state.teamAName.isEmpty ? teamA : null,
+        teamBName: state.teamBName.isEmpty ? teamB : null,
+      ),
+    );
   }
 
   void setGameName(String value) => emit(state.copyWith(gameName: value));
+
+  /// The screen's default name («جيم الجمعة»); a typed name stays.
+  void seedGameName(String name) {
+    if (state.gameName.isEmpty) emit(state.copyWith(gameName: name));
+  }
 
   void setTeamAName(String value) => emit(state.copyWith(teamAName: value));
 
@@ -172,13 +185,15 @@ class NewGameCubit extends Cubit<NewGameState> {
     if (config == null) return;
     final clamped = count.clamp(config.splitPlayersMin, config.splitPlayersMax);
     if (clamped == state.splitPlayerCount) return;
-    emit(state.copyWith(
-      splitPlayerCount: clamped,
-      splitPlayerNames: List.generate(
-        clamped,
-        (i) => i < state.splitPlayerNames.length ? state.splitPlayerNames[i] : '',
+    emit(
+      state.copyWith(
+        splitPlayerCount: clamped,
+        splitPlayerNames: List.generate(
+          clamped,
+          (i) => i < state.splitPlayerNames.length ? state.splitPlayerNames[i] : '',
+        ),
       ),
-    ));
+    );
   }
 
   void setSplitPlayerName(int index, String value) {
@@ -191,10 +206,12 @@ class NewGameCubit extends Cubit<NewGameState> {
     if (!state.canSplit) return;
     final names = state.splitPlayerNames.map((n) => n.trim()).where((n) => n.isNotEmpty).toList()..shuffle(_random);
     final mid = (names.length / 2).ceil();
-    emit(state.copyWith(
-      teamAPlayers: names.sublist(0, mid).map((n) => Player(name: n)).toList(),
-      teamBPlayers: names.sublist(mid).map((n) => Player(name: n)).toList(),
-    ));
+    emit(
+      state.copyWith(
+        teamAPlayers: names.sublist(0, mid).map((n) => Player(name: n)).toList(),
+        teamBPlayers: names.sublist(mid).map((n) => Player(name: n)).toList(),
+      ),
+    );
   }
 
   // -------------------------------------------------------------------- start
@@ -206,15 +223,17 @@ class NewGameCubit extends Cubit<NewGameState> {
     if (!state.canStart) return null;
     emit(state.copyWith(start: const GenericDataState(loading: true)));
 
-    final result = await onlineGamesRepo.startGame(StartGameRequest(
-      categoryIds: state.selectedCategoryIds,
-      name: state.gameName,
-      team1Name: state.teamAName,
-      team2Name: state.teamBName,
-      team1Helpers: state.teamAHelpers.map((h) => h.name).toList(),
-      team2Helpers: state.teamBHelpers.map((h) => h.name).toList(),
-      state: OnlineGameMapper.initialState(teamAPlayers: state.teamAPlayers, teamBPlayers: state.teamBPlayers),
-    ));
+    final result = await onlineGamesRepo.startGame(
+      StartGameRequest(
+        categoryIds: state.selectedCategoryIds,
+        name: state.gameName,
+        team1Name: state.teamAName,
+        team2Name: state.teamBName,
+        team1Helpers: state.teamAHelpers.map((h) => h.name).toList(),
+        team2Helpers: state.teamBHelpers.map((h) => h.name).toList(),
+        state: OnlineGameMapper.initialState(teamAPlayers: state.teamAPlayers, teamBPlayers: state.teamBPlayers),
+      ),
+    );
     if (isClosed) return null;
 
     final failure = result.fold<Failure?>((f) => f, (_) => null);
@@ -229,19 +248,22 @@ class NewGameCubit extends Cubit<NewGameState> {
     await gamesRepo.saveGame(game);
     if (isClosed) return game;
     emit(state.copyWith(start: GenericDataState(data: game)));
-    _refreshAfterStart();
+    refreshAccount();
     return game;
   }
 
-  /// One game was used: refresh the balance and the games left.
-  Future<void> _refreshAfterStart() async {
+  /// The balance and the games left again: after a game was used, or after
+  /// the player signed in from the screen.
+  Future<void> refreshAccount() async {
     final results = await Future.wait([catalogRepo.getRemainingPlays(), onlineGamesRepo.getBalance()]);
     if (isClosed) return;
     final plays = results[0] as Either<Failure, Map<String, int>>;
     final balance = results[1] as Either<Failure, GameBalance>;
-    emit(state.copyWith(
-      playsLeft: plays.getOrElse(() => state.playsLeft),
-      balance: balance.fold((_) => null, (b) => state.balance.asSuccess(b)),
-    ));
+    emit(
+      state.copyWith(
+        playsLeft: plays.getOrElse(() => state.playsLeft),
+        balance: balance.fold((_) => null, (b) => state.balance.asSuccess(b)),
+      ),
+    );
   }
 }

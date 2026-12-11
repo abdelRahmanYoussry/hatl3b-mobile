@@ -93,15 +93,17 @@ class NewGameState extends Equatable {
 
   /// [selectedCategoryIds] as categories, in board order.
   List<CatalogCategory> get selectedCategories => [
-        for (final id in selectedCategoryIds)
-          if (categoryById(id) case final category?) category,
-      ];
+    for (final id in selectedCategoryIds)
+      if (categoryById(id) case final category?) category,
+  ];
 
   /// `false` only when the balance is known to be empty (the shop opens
   /// instead). The server checks again on start.
   bool get hasGameToPlay => balance.data?.canStartGame ?? true;
 
-  bool get canStart {
+  /// Everything is picked and named (the balance is checked apart: the
+  /// screen opens the sign-up or the shop instead).
+  bool get isFormComplete {
     final c = config;
     return c != null &&
         !start.loading &&
@@ -110,9 +112,10 @@ class NewGameState extends Equatable {
         teamAName.trim().isNotEmpty &&
         teamBName.trim().isNotEmpty &&
         teamAHelpers.length == c.helpersPerTeam &&
-        teamBHelpers.length == c.helpersPerTeam &&
-        hasGameToPlay;
+        teamBHelpers.length == c.helpersPerTeam;
   }
+
+  bool get canStart => isFormComplete && hasGameToPlay;
 
   bool get canSplit {
     final c = config;
@@ -139,47 +142,46 @@ class NewGameState extends Equatable {
     List<Player>? teamAPlayers,
     List<Player>? teamBPlayers,
     GenericDataState<Game>? start,
-  }) =>
-      NewGameState(
-        sections: sections ?? this.sections,
-        config: config ?? this.config,
-        playsLeft: playsLeft ?? this.playsLeft,
-        balance: balance ?? this.balance,
-        preview: preview ?? this.preview,
-        previewCategoryId: previewCategoryId ?? this.previewCategoryId,
-        searchQuery: searchQuery ?? this.searchQuery,
-        selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
-        gameName: gameName ?? this.gameName,
-        teamAName: teamAName ?? this.teamAName,
-        teamBName: teamBName ?? this.teamBName,
-        teamAHelpers: teamAHelpers ?? this.teamAHelpers,
-        teamBHelpers: teamBHelpers ?? this.teamBHelpers,
-        splitPlayerCount: splitPlayerCount ?? this.splitPlayerCount,
-        splitPlayerNames: splitPlayerNames ?? this.splitPlayerNames,
-        teamAPlayers: teamAPlayers ?? this.teamAPlayers,
-        teamBPlayers: teamBPlayers ?? this.teamBPlayers,
-        start: start ?? this.start,
-      );
+  }) => NewGameState(
+    sections: sections ?? this.sections,
+    config: config ?? this.config,
+    playsLeft: playsLeft ?? this.playsLeft,
+    balance: balance ?? this.balance,
+    preview: preview ?? this.preview,
+    previewCategoryId: previewCategoryId ?? this.previewCategoryId,
+    searchQuery: searchQuery ?? this.searchQuery,
+    selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
+    gameName: gameName ?? this.gameName,
+    teamAName: teamAName ?? this.teamAName,
+    teamBName: teamBName ?? this.teamBName,
+    teamAHelpers: teamAHelpers ?? this.teamAHelpers,
+    teamBHelpers: teamBHelpers ?? this.teamBHelpers,
+    splitPlayerCount: splitPlayerCount ?? this.splitPlayerCount,
+    splitPlayerNames: splitPlayerNames ?? this.splitPlayerNames,
+    teamAPlayers: teamAPlayers ?? this.teamAPlayers,
+    teamBPlayers: teamBPlayers ?? this.teamBPlayers,
+    start: start ?? this.start,
+  );
 
   @override
   List<Object?> get props => [
-        sections,
-        config,
-        playsLeft,
-        balance,
-        preview,
-        previewCategoryId,
-        searchQuery,
-        selectedCategoryIds,
-        gameName,
-        teamAName,
-        teamBName,
-        teamAHelpers,
-        teamBHelpers,
-        splitPlayerCount,
-        splitPlayerNames,
-        teamAPlayers,
-        teamBPlayers,
-        start,
-      ];
+    sections,
+    config,
+    playsLeft,
+    balance,
+    preview,
+    previewCategoryId,
+    searchQuery,
+    selectedCategoryIds,
+    gameName,
+    teamAName,
+    teamBName,
+    teamAHelpers,
+    teamBHelpers,
+    splitPlayerCount,
+    splitPlayerNames,
+    teamAPlayers,
+    teamBPlayers,
+    start,
+  ];
 }

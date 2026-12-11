@@ -11,6 +11,10 @@ import '../../modules/auth/sign_up_page.dart';
 import '../../modules/auth/widgets/account_pickers.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/create_game_page.dart';
+import '../../modules/create_game/bloc/new_game_cubit.dart';
+import '../../modules/create_game/new_game_page.dart';
+import '../../modules/create_game/widgets/new_game/split_teams_dialog.dart';
+import '../../modules/create_game/widgets/new_game/trial_question_dialog.dart';
 import '../../modules/game/board_page.dart';
 import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/home/home_page.dart';
@@ -43,6 +47,8 @@ enum Nav {
   forgotPassword,
   countryPicker,
   birthDatePicker,
+  trialQuestion,
+  splitTeams,
   board,
   settings,
   howToPlay,
@@ -151,10 +157,7 @@ extension NavX on Nav {
       case Nav.splash:
         return const SplashPage();
       case Nav.home:
-        return BlocProvider(
-          create: (_) => di<HomeCubit>()..load(),
-          child: const HomePage(),
-        );
+        return BlocProvider(create: (_) => di<HomeCubit>()..load(), child: const HomePage());
       case Nav.settings:
         return SettingsPage(balance: args is SettingsPageParams ? args.balance : null);
       case Nav.howToPlay:
@@ -164,17 +167,16 @@ extension NavX on Nav {
       case Nav.privacy:
         return const LegalPage(doc: LegalDoc.privacy);
       case Nav.createGame:
-        return BlocProvider(
-          create: (_) => di<CreateGameCubit>()..load(),
-          child: const CreateGamePage(),
-        );
+        // The new design runs on the server catalog; the old page is the
+        // offline fallback (no env file).
+        if (di.isRegistered<NewGameCubit>()) {
+          return BlocProvider(create: (_) => di<NewGameCubit>()..load(), child: const NewGamePage());
+        }
+        return BlocProvider(create: (_) => di<CreateGameCubit>()..load(), child: const CreateGamePage());
       case Nav.mockLogin:
         return const MockLoginSheet();
       case Nav.freeGameGate:
-        return BlocProvider(
-          create: (_) => di<HomeCubit>()..loadCategories(),
-          child: const FreeGameGatePage(),
-        );
+        return BlocProvider(create: (_) => di<HomeCubit>()..loadCategories(), child: const FreeGameGatePage());
       case Nav.signUp:
         return BlocProvider(create: (_) => di<SignUpCubit>(), child: const SignUpPage());
       case Nav.signIn:
@@ -185,6 +187,17 @@ extension NavX on Nav {
         return CountryPickerDialog(selected: args is String ? args : SignUpState.defaultCountryCode);
       case Nav.birthDatePicker:
         return BirthDatePickerDialog(initial: args is DateTime ? args : null);
+      case Nav.trialQuestion:
+        if (args is TrialQuestionParams) {
+          return BlocProvider.value(
+            value: args.cubit,
+            child: TrialQuestionDialog(category: args.category, index: args.index),
+          );
+        }
+      case Nav.splitTeams:
+        if (args is NewGameCubit) {
+          return BlocProvider.value(value: args, child: const SplitTeamsDialog());
+        }
       case Nav.board:
         if (args is BoardPageParams) {
           return BoardPage(gameId: args.gameId);
@@ -213,7 +226,7 @@ class _UnknownRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text('Invalid args for route: ${nav.name}')),
-      );
+    appBar: AppBar(),
+    body: Center(child: Text('Invalid args for route: ${nav.name}')),
+  );
 }

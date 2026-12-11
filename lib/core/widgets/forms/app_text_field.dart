@@ -90,8 +90,7 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: styles.label),
-        SizedBox(height: AppDimens.space4),
+        if (label.isNotEmpty) ...[Text(label, style: styles.label), SizedBox(height: AppDimens.space4)],
         Focus(
           canRequestFocus: false,
           skipTraversal: true,
