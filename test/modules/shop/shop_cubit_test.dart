@@ -6,6 +6,7 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/modules/content/models/catalog_section.dart';
 import 'package:hatl3ab/modules/content/models/game_package.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/content/models/preview_question.dart';
 import 'package:hatl3ab/modules/content/repo/catalog_repo.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
@@ -39,6 +40,9 @@ class FakeCatalogRepo implements CatalogRepo {
 
   @override
   Future<Either<Failure, Map<String, int>>> getRemainingPlays() => throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => throw UnimplementedError();
 
   @override
   Future<Either<Failure, PreviewQuestion>> getPreview(String categoryId) => throw UnimplementedError();

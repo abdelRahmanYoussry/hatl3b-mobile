@@ -5,6 +5,7 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/modules/content/models/catalog_category.dart';
 import 'package:hatl3ab/modules/content/models/category_mode.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/content/models/localized_text.dart';
 import 'package:hatl3ab/modules/content/repo/supabase_catalog_repo.dart';
 import 'package:supabase/supabase.dart';
@@ -208,5 +209,33 @@ void main() {
   test('network errors become NetworkFailure', () async {
     gateway.nextError = Exception('ClientException: Failed host lookup');
     expect((await repo.getSections()).fold((f) => f, (_) => null), isA<NetworkFailure>());
+  });
+
+  group('getHomeCategories', () {
+    test('keeps the server order, maps names, images, mode, place and the new badge', () async {
+      gateway.rpcResults['home_categories'] = [
+        {'id': 'c8', 'section_id': 's1', 'name_ar': 'جغرافيا', 'name_franco': 'Gografya',
+         'image_path': 'sheet/geo.png', 'mode': 'standard', 'home_sort': 1, 'is_new': false},
+        {'id': 'c6', 'section_id': 's1', 'name_ar': 'أفلام', 'name_franco': null,
+         'image_path': null, 'mode': 'acting', 'home_sort': null, 'is_new': true},
+      ];
+
+      final cards = valueOf(await repo.getHomeCategories());
+
+      expect(cards.map((c) => c.id), ['c8', 'c6']);
+      expect(cards.first.name, const LocalizedText(ar: 'جغرافيا', franco: 'Gografya'));
+      expect(cards.first.imageUrl, gateway.publicStorageUrl(SupabaseCatalogRepo.categoryImagesBucket, 'sheet/geo.png'));
+      expect(cards.first.homeSort, 1);
+      expect(cards.first.isNew, isFalse);
+      expect(cards.last.imageUrl, isEmpty);
+      expect(cards.last.mode, CategoryMode.acting);
+      expect(cards.last.homeSort, isNull);
+      expect(cards.last.isNew, isTrue);
+      expect(cards.last, isA<HomeCategory>());
+    });
+
+    test('an empty or missing answer is an empty carousel', () async {
+      expect(valueOf(await repo.getHomeCategories()), isEmpty);
+    });
   });
 }

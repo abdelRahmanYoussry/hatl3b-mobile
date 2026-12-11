@@ -8,6 +8,7 @@ import 'package:hatl3ab/modules/content/models/catalog_category.dart';
 import 'package:hatl3ab/modules/content/models/catalog_section.dart';
 import 'package:hatl3ab/modules/content/models/game_package.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/content/models/localized_text.dart';
 import 'package:hatl3ab/modules/content/models/media_set.dart';
 import 'package:hatl3ab/modules/content/models/preview_question.dart';
@@ -69,6 +70,9 @@ class FakeCatalogRepo implements CatalogRepo {
     calls.add('getSections $forceRefresh');
     return sections;
   }
+
+  @override
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => throw UnimplementedError();
 
   @override
   Future<Either<Failure, Map<String, int>>> getRemainingPlays() async {
