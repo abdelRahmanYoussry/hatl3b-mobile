@@ -10,6 +10,7 @@ import 'package:hatl3ab/core/repos/auth_repo.dart';
 import 'package:hatl3ab/core/repos/lang_repo.dart';
 import 'package:hatl3ab/core/repos/sound_repo.dart';
 import 'package:hatl3ab/core/widgets/errors/failure_view.dart';
+import 'package:hatl3ab/core/widgets/feedback/app_snack_bar.dart';
 import 'package:hatl3ab/core/widgets/loading/app_loader.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/how_to_play/how_to_play_page.dart';
@@ -131,5 +132,19 @@ void main() {
     expect(tester.takeException(), isNull);
     // Leave before the splash opens the home.
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a toast shows at the top, then goes away', (tester) async {
+    await pumpScreen(tester, Scaffold(body: Builder(builder: (context) {
+      return TextButton(onPressed: () => context.showMessage('اتحفظ الجيم'), child: const Text('show'));
+    })));
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('اتحفظ الجيم'), findsOneWidget);
+    expect(tester.getCenter(find.text('اتحفظ الجيم')).dy, lessThan(100));
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('اتحفظ الجيم'), findsNothing);
   });
 }
