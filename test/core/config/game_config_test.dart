@@ -23,6 +23,7 @@ void main() {
           reason: 'must match the backend helper ids');
       expect(HelperId.values.where((h) => h.isUsedOnBoard), [HelperId.ambush]);
       expect(config.callFriendSeconds, 60);
+      expect(config.questionWarnSeconds, 60);
       expect(config.scoreStep, 100);
       expect(config.allowNegativeScore, isTrue);
       expect(config.startingTeam, TeamSide.a);
@@ -33,6 +34,15 @@ void main() {
     test('computes derived board totals', () {
       expect(config.cellsPerCategory, 6);
       expect(config.totalQuestionsPerGame, 36);
+    });
+
+    test('the question timer turns red at questionWarnSeconds', () {
+      expect(config.isQuestionOverTime(0), isFalse);
+      expect(config.isQuestionOverTime(59), isFalse);
+      expect(config.isQuestionOverTime(60), isTrue);
+      expect(config.isQuestionOverTime(125), isTrue);
+      expect(GameConfig(questionWarnSeconds: 30).isQuestionOverTime(30), isTrue);
+      expect(() => GameConfig(questionWarnSeconds: 0), throwsA(isA<AssertionError>()));
     });
 
     test('TeamSide.other flips between a and b', () {

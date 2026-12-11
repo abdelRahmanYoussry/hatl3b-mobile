@@ -38,6 +38,7 @@ class GameConfig extends Equatable {
     this.helpersPerTeam = 3,
     this.availableHelpers = HelperId.values,
     this.callFriendSeconds = 60,
+    this.questionWarnSeconds = 60,
     this.scoreStep = 100,
     this.allowNegativeScore = true,
     this.startingTeam = TeamSide.a,
@@ -55,6 +56,10 @@ class GameConfig extends Equatable {
         assert(
           pointValues.isNotEmpty && _isStrictlyAscending(pointValues),
           'pointValues must be non-empty and strictly ascending',
+        ),
+        assert(
+          questionWarnSeconds > 0,
+          'questionWarnSeconds ($questionWarnSeconds) must be positive',
         ),
         assert(
           splitPlayersMin <= splitPlayersMax,
@@ -94,6 +99,13 @@ class GameConfig extends Equatable {
   /// (The question timer itself counts up from 00:00 and never closes a question.)
   final int callFriendSeconds;
 
+  /// The question timer turns red once it reaches this many seconds
+  /// (client decision 2026-12-11). It still never closes the question.
+  final int questionWarnSeconds;
+
+  /// Whether a question timer showing [elapsedSeconds] should be shown in red.
+  bool isQuestionOverTime(int elapsedSeconds) => elapsedSeconds >= questionWarnSeconds;
+
   /// Step used by manual −/+ score adjustments on team cards.
   final int scoreStep;
 
@@ -127,6 +139,7 @@ class GameConfig extends Equatable {
         helpersPerTeam,
         availableHelpers,
         callFriendSeconds,
+        questionWarnSeconds,
         scoreStep,
         allowNegativeScore,
         startingTeam,

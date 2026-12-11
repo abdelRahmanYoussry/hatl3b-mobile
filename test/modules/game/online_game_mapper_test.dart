@@ -124,6 +124,7 @@ void main() {
       {'key': 'score_step', 'value': 50},
       {'key': 'starting_team', 'value': 'team2'},
       {'key': 'call_friend_seconds', 'value': 45},
+      {'key': 'question_warn_seconds', 'value': 90},
     ]).toGameConfig();
 
     expect(config.availableHelpers, [HelperId.callFriend, HelperId.ambush]);
@@ -131,6 +132,9 @@ void main() {
     expect(config.scoreStep, 50);
     expect(config.startingTeam, TeamSide.b);
     expect(config.callFriendSeconds, 45);
+    expect(config.questionWarnSeconds, 90);
     expect(config.totalQuestionsPerGame, 36);
+    expect(GameSettings.fromRows(const []).toGameConfig().questionWarnSeconds, 60,
+        reason: 'an older server without the key keeps the 60-second default');
   });
 }
