@@ -102,7 +102,9 @@ class AppButton extends StatelessWidget {
           height: height,
           width: expand ? double.infinity : null,
           child: Padding(
-            padding: EdgeInsetsDirectional.symmetric(horizontal: padding),
+            // A full-width button centers its content, so a small inset is
+            // enough (and lets long labels fit in a row of buttons).
+            padding: EdgeInsetsDirectional.symmetric(horizontal: expand ? AppDimens.space8 : padding),
             child: Center(widthFactor: 1, child: content),
           ),
         ),

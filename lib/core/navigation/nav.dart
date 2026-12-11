@@ -5,10 +5,13 @@ import '../../modules/auth/mock_login_sheet.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/create_game_page.dart';
 import '../../modules/game/board_page.dart';
+import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/home/home_page.dart';
+import '../../modules/how_to_play/how_to_play_page.dart';
+import '../../modules/legal/legal_page.dart';
+import '../../modules/settings/settings_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
-import '../theme/tokens/app_colors.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
 import '../widgets/icons/icon_3d.dart';
 import 'nav_obs.dart';
@@ -28,6 +31,10 @@ enum Nav {
   createGame,
   mockLogin,
   board,
+  settings,
+  howToPlay,
+  terms,
+  privacy,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -112,7 +119,7 @@ extension NavX on Nav {
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
-      barrierColor: AppColors.overlay.withValues(alpha: .6),
+      barrierColor: AppAlertDialog.barrierColor,
       routeSettings: RouteSettings(name: name, arguments: args),
       builder: getWidget,
     );
@@ -124,7 +131,18 @@ extension NavX on Nav {
       case Nav.splash:
         return const SplashPage();
       case Nav.home:
-        return HomePage(onNewGame: () => Nav.createGame.push(context));
+        return BlocProvider(
+          create: (_) => di<HomeCubit>()..load(),
+          child: const HomePage(),
+        );
+      case Nav.settings:
+        return SettingsPage(balance: args is SettingsPageParams ? args.balance : null);
+      case Nav.howToPlay:
+        return const HowToPlayPage();
+      case Nav.terms:
+        return const LegalPage(doc: LegalDoc.terms);
+      case Nav.privacy:
+        return const LegalPage(doc: LegalDoc.privacy);
       case Nav.createGame:
         return BlocProvider(
           create: (_) => di<CreateGameCubit>()..load(),

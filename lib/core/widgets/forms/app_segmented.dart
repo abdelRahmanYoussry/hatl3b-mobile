@@ -32,40 +32,51 @@ class AppSegmented<T> extends StatelessWidget {
         color: AppColors.brandSoft,
         borderRadius: BorderRadius.circular(AppDimens.segmentedRadius),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, MapEntry(key: value, value: text)) in options.entries.indexed) ...[
-            if (i > 0) SizedBox(width: gap),
-            Semantics(
-              button: true,
-              selected: value == selected,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onChanged == null || value == selected ? null : () => onChanged!(value),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  constraints: BoxConstraints(minWidth: AppDimens.space64 + AppDimens.space32),
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: AppDimens.space12),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: value == selected ? AppColors.surface : null,
-                    borderRadius: BorderRadius.circular(AppDimens.segmentRadius),
-                  ),
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    style: label.copyWith(
-                      fontFamily: AppFonts.bodyForText(text),
-                      color: value == selected ? AppColors.textPrimary : AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+      // In a fixed width the segments share it (long labels shrink).
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, MapEntry(key: value, value: text)) in options.entries.indexed) ...[
+              if (i > 0) SizedBox(width: gap),
+              if (box.hasBoundedWidth)
+                Flexible(child: _segment(label, value, text))
+              else
+                _segment(label, value, text),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
+
+  Widget _segment(TextStyle label, T value, String text) => Semantics(
+        button: true,
+        selected: value == selected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onChanged == null || value == selected ? null : () => onChanged!(value),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            constraints: BoxConstraints(minWidth: AppDimens.segmentMinWidth),
+            padding: EdgeInsetsDirectional.symmetric(horizontal: AppDimens.space12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: value == selected ? AppColors.surface : null,
+              borderRadius: BorderRadius.circular(AppDimens.segmentRadius),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                maxLines: 1,
+                style: label.copyWith(
+                  fontFamily: AppFonts.bodyForText(text),
+                  color: value == selected ? AppColors.textPrimary : AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }

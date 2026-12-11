@@ -1,89 +1,98 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/app/app_bloc.dart';
-import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/di/di.dart';
-import 'package:hatl3ab/core/localization/gen/loc.dart';
 import 'package:hatl3ab/core/repos/auth_repo.dart';
-import 'package:hatl3ab/core/repos/lang_repo.dart';
-import 'package:hatl3ab/core/repos/mock_auth_repo.dart';
-import 'package:hatl3ab/core/theme/app_theme.dart';
+import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/home/home_page.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:size_config/size_config.dart';
+import 'package:hatl3ab/modules/home/widgets/category_wheel.dart';
+import 'package:hatl3ab/modules/settings/settings_page.dart';
+import 'package:hatl3ab/modules/how_to_play/how_to_play_page.dart';
+
+import 'home_test_kit.dart';
 
 void main() {
-  setUp(() async {
-    await di.reset();
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final cache = CacheHelper(prefs);
-    di.registerSingleton(cache);
-    di.registerSingleton(LangRepo(cacheHelper: cache)..load());
-    final authRepo = MockAuthRepo(cacheHelper: cache);
-    di.registerLazySingleton<AuthRepo>(() => authRepo);
-    di.registerSingleton(AppBloc(authRepo: authRepo));
-  });
+  setUp(setUpScreenDi);
+  tearDown(di.reset);
 
-  tearDown(() async {
-    await di.reset();
-  });
-
-  Widget buildApp(Widget child) {
-    return SizeConfigInit(
-      referenceWidth: 390,
-      referenceHeight: 844,
-      builder: (context, orientation) => MaterialApp(
-        theme: buildAppTheme(locale: const Locale('ar')),
-        locale: const Locale('ar'),
-        supportedLocales: Loc.supportedLocales,
-        localizationsDelegates: const [
-          Loc.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: child,
-      ),
+  testWidgets('a guest sees «سجّل دخول», «يلا نلعب!» and the cards', (tester) async {
+    var newGame = 0;
+    var myGames = 0;
+    await pumpScreen(
+      tester,
+      HomePage(onNewGame: () => newGame++, onMyGames: () => myGames++),
+      cubit: homeCubit(cards: homeCards())..load(),
     );
-  }
 
-  testWidgets('HomePage displays brand, New game, My games, language toggle, and account menu', (tester) async {
-    await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'أحمد');
+    expect(find.text('سجّل دخول'), findsOneWidget);
+    expect(find.text('فئات جديدة'), findsOneWidget);
+    expect(find.byType(ShowcaseCard), findsNWidgets(5));
+    expect(find.text('كمّل الجيم'), findsNothing);
 
-    var newGameTapped = false;
-    var myGamesTapped = false;
-
-    await tester.pumpWidget(
-      buildApp(
-        HomePage(
-          onNewGame: () => newGameTapped = true,
-          onMyGames: () => myGamesTapped = true,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('هتلعب'), findsOneWidget);
-    expect(find.text('لعبة جديدة'), findsOneWidget);
-    expect(find.text('ألعابي'), findsOneWidget);
-    expect(find.text('Franco'), findsOneWidget);
-    expect(find.text('أحمد'), findsOneWidget);
-
-    await tester.tap(find.text('لعبة جديدة'));
-    expect(newGameTapped, isTrue);
-
+    await tester.tap(find.text('يلا نلعب!'));
     await tester.tap(find.text('ألعابي'));
-    expect(myGamesTapped, isTrue);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(newGame, 1);
+    expect(myGames, 1);
+  });
 
-    // Open account menu and log out
-    await tester.tap(find.text('أحمد'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('تسجيل الخروج'));
-    await tester.pumpAndSettle();
+  testWidgets('an unfinished game turns the main button into «كمّل الجيم»', (tester) async {
+    await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'أحمد');
+    await pumpScreen(
+      tester,
+      const HomePage(),
+      cubit: homeCubit(cards: homeCards(), games: [testGame()], balance: const GameBalance(paidGames: 3, freeGames: 0))
+        ..load(),
+    );
 
-    expect(di<AppBloc>().state.isLoggedIn, isFalse);
-    expect(find.text('ضيف'), findsOneWidget);
+    expect(find.text('كمّل الجيم'), findsOneWidget);
+    expect(find.text('لعبة جديدة'), findsOneWidget);
+    expect(find.text('أحمد'), findsOneWidget);
+    expect(find.text('3 جيمات'), findsOneWidget);
+  });
+
+  testWidgets('tapping a side card brings it to the front', (tester) async {
+    await pumpScreen(tester, const HomePage(), cubit: homeCubit(cards: homeCards())..load());
+
+    // The rect on screen includes the wheel's scale.
+    double drawnWidth(String name) =>
+        tester.getRect(find.ancestor(of: find.text(name), matching: find.byType(ShowcaseCard))).width;
+
+    expect(drawnWidth('أغاني'), greaterThan(drawnWidth('جغرافيا')));
+    // Its outer edge shows from behind the front card.
+    final side = tester.getRect(find.ancestor(of: find.text('جغرافيا'), matching: find.byType(ShowcaseCard)));
+    await tester.tapAt(Offset(side.left + 12, side.center.dy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(drawnWidth('جغرافيا'), greaterThan(drawnWidth('أغاني')));
+  });
+
+  testWidgets('settings and how to play open from the home', (tester) async {
+    await pumpScreen(tester, const HomePage(), cubit: homeCubit(cards: homeCards())..load());
+
+    await tester.tap(find.byTooltip('الإعدادات'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.tap(find.byTooltip('رجوع'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.byTooltip('إزاي تلعب'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(HowToPlayPage), findsOneWidget);
+  });
+
+  testWidgets('Franco has no overflow', (tester) async {
+    await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'Ahmed');
+    await pumpScreen(
+      tester,
+      const HomePage(),
+      locale: const Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
+      cubit: homeCubit(cards: homeCards(), games: [testGame()])..load(),
+    );
+    expect(find.text('Kammel el game'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

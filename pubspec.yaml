@@ -48,6 +48,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/splash/
+    - assets/images/home/
     - assets/icons/
     - assets/icons3d/
     - assets/content/content.json

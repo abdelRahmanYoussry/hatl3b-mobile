@@ -13,6 +13,9 @@ class LocEn extends Loc {
   String get app_name => 'Hatl3ab';
 
   @override
+  String get splash_loading => 'بنجهّز الملعب…';
+
+  @override
   String get home_tagline => 'Party trivia with your friends';
 
   @override
@@ -26,6 +29,152 @@ class LocEn extends Loc {
 
   @override
   String get my_games => 'My games';
+
+  @override
+  String get home_play => 'يلا نلعب!';
+
+  @override
+  String get home_continue => 'كمّل الجيم';
+
+  @override
+  String get home_sign_in => 'سجّل دخول';
+
+  @override
+  String get home_new_categories => 'فئات جديدة';
+
+  @override
+  String get home_free_game => 'جيم مجاني';
+
+  @override
+  String home_games_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم',
+      few: '$count جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get how_to_play => 'إزاي تلعب';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_sounds => 'الأصوات';
+
+  @override
+  String get settings_music => 'الموسيقى';
+
+  @override
+  String settings_version(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get privacy_policy => 'سياسة الخصوصية';
+
+  @override
+  String get terms => 'الشروط والأحكام';
+
+  @override
+  String get guest_title => 'مش مسجل دخول';
+
+  @override
+  String get guest_body => 'سجّل عشان جيماتك ورصيدك يتحفظوا على حسابك';
+
+  @override
+  String get delete_account => 'مسح الحساب';
+
+  @override
+  String get logout_confirm_title => 'تسجيل الخروج؟';
+
+  @override
+  String get logout_confirm_body =>
+      'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
+
+  @override
+  String get logout_confirm_action => 'اخرج';
+
+  @override
+  String get delete_confirm_title => 'تمسح حسابك؟';
+
+  @override
+  String delete_confirm_body(String balance) {
+    return 'رصيدك ($balance) وكل ألعابك هيتمسحوا ومش هيرجعوا، والجيم المجاني مش هيتجدد لو عملت حساب تاني.';
+  }
+
+  @override
+  String get delete_confirm_password => 'اكتب كلمة السر عشان تأكد';
+
+  @override
+  String get delete_confirm_action => 'امسح حسابي';
+
+  @override
+  String get account_deleted => 'حسابك اتمسح. نورتنا، ونستناك تاني!';
+
+  @override
+  String get htp_helpers_title => 'وسائل المساعدة (كل فريق بيختار 3)';
+
+  @override
+  String get htp_steps_title => 'خطوات اللعب';
+
+  @override
+  String get htp_after_question => 'بعد ما تشوف السؤال';
+
+  @override
+  String get htp_before_pick => 'قبل ما تختار السؤال';
+
+  @override
+  String get htp_call_friend => 'كلّم حد يساعدك لمدة دقيقة';
+
+  @override
+  String get htp_ambush => 'لو جاوبت صح، التاني يتخصم منه نفس النقط';
+
+  @override
+  String get htp_two_answers => 'قول إجابتين بدل واحدة';
+
+  @override
+  String get htp_bench => 'اختار لاعب من التاني يقعد برة السؤال';
+
+  @override
+  String get htp_bounce_back => 'للتاني، ولو غلط يتخصم منه';
+
+  @override
+  String get htp_step_1 => 'اختاروا 6 فئات';
+
+  @override
+  String get htp_step_2 => 'سمّوا الفريقين واختاروا المساعدات';
+
+  @override
+  String get htp_step_3 => 'الفريق اللي عليه الدور يختار سؤال ويجاوب بالكلام';
+
+  @override
+  String get htp_step_4 => 'المقدم يكشف الإجابة ويدي النقط للي جاوب صح';
+
+  @override
+  String get htp_step_5 => 'الدور بيبدّل، واللي يجمع نقط أكتر يكسب';
+
+  @override
+  String get legal_updated => 'آخر تحديث: 6 ديسمبر 2026';
+
+  @override
+  String get terms_body =>
+      '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
+
+  @override
+  String get privacy_body =>
+      '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
 
   @override
   String get account => 'Account';
@@ -50,6 +199,22 @@ class LocEn extends Loc {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get error_title => 'حصلت مشكلة';
+
+  @override
+  String get no_internet_title => 'النت فصل!';
+
+  @override
+  String get no_internet_body =>
+      'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
+
+  @override
+  String get loading_categories => 'بنحضّر الفئات...';
+
+  @override
+  String get game_saved => 'اتحفظ الجيم، كمّلوه وقت ما تحبوا';
 
   @override
   String get cancel => 'Cancel';

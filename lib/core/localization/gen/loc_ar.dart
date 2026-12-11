@@ -13,6 +13,9 @@ class LocAr extends Loc {
   String get app_name => 'هتلعب';
 
   @override
+  String get splash_loading => 'بنجهّز الملعب…';
+
+  @override
   String get home_tagline => 'تحدّي المعلومات مع صحابك';
 
   @override
@@ -26,6 +29,152 @@ class LocAr extends Loc {
 
   @override
   String get my_games => 'ألعابي';
+
+  @override
+  String get home_play => 'يلا نلعب!';
+
+  @override
+  String get home_continue => 'كمّل الجيم';
+
+  @override
+  String get home_sign_in => 'سجّل دخول';
+
+  @override
+  String get home_new_categories => 'فئات جديدة';
+
+  @override
+  String get home_free_game => 'جيم مجاني';
+
+  @override
+  String home_games_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم',
+      few: '$count جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get how_to_play => 'إزاي تلعب';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_sounds => 'الأصوات';
+
+  @override
+  String get settings_music => 'الموسيقى';
+
+  @override
+  String settings_version(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get privacy_policy => 'سياسة الخصوصية';
+
+  @override
+  String get terms => 'الشروط والأحكام';
+
+  @override
+  String get guest_title => 'مش مسجل دخول';
+
+  @override
+  String get guest_body => 'سجّل عشان جيماتك ورصيدك يتحفظوا على حسابك';
+
+  @override
+  String get delete_account => 'مسح الحساب';
+
+  @override
+  String get logout_confirm_title => 'تسجيل الخروج؟';
+
+  @override
+  String get logout_confirm_body =>
+      'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
+
+  @override
+  String get logout_confirm_action => 'اخرج';
+
+  @override
+  String get delete_confirm_title => 'تمسح حسابك؟';
+
+  @override
+  String delete_confirm_body(String balance) {
+    return 'رصيدك ($balance) وكل ألعابك هيتمسحوا ومش هيرجعوا، والجيم المجاني مش هيتجدد لو عملت حساب تاني.';
+  }
+
+  @override
+  String get delete_confirm_password => 'اكتب كلمة السر عشان تأكد';
+
+  @override
+  String get delete_confirm_action => 'امسح حسابي';
+
+  @override
+  String get account_deleted => 'حسابك اتمسح. نورتنا، ونستناك تاني!';
+
+  @override
+  String get htp_helpers_title => 'وسائل المساعدة (كل فريق بيختار 3)';
+
+  @override
+  String get htp_steps_title => 'خطوات اللعب';
+
+  @override
+  String get htp_after_question => 'بعد ما تشوف السؤال';
+
+  @override
+  String get htp_before_pick => 'قبل ما تختار السؤال';
+
+  @override
+  String get htp_call_friend => 'كلّم حد يساعدك لمدة دقيقة';
+
+  @override
+  String get htp_ambush => 'لو جاوبت صح، التاني يتخصم منه نفس النقط';
+
+  @override
+  String get htp_two_answers => 'قول إجابتين بدل واحدة';
+
+  @override
+  String get htp_bench => 'اختار لاعب من التاني يقعد برة السؤال';
+
+  @override
+  String get htp_bounce_back => 'للتاني، ولو غلط يتخصم منه';
+
+  @override
+  String get htp_step_1 => 'اختاروا 6 فئات';
+
+  @override
+  String get htp_step_2 => 'سمّوا الفريقين واختاروا المساعدات';
+
+  @override
+  String get htp_step_3 => 'الفريق اللي عليه الدور يختار سؤال ويجاوب بالكلام';
+
+  @override
+  String get htp_step_4 => 'المقدم يكشف الإجابة ويدي النقط للي جاوب صح';
+
+  @override
+  String get htp_step_5 => 'الدور بيبدّل، واللي يجمع نقط أكتر يكسب';
+
+  @override
+  String get legal_updated => 'آخر تحديث: 6 ديسمبر 2026';
+
+  @override
+  String get terms_body =>
+      '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
+
+  @override
+  String get privacy_body =>
+      '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
 
   @override
   String get account => 'الحساب';
@@ -49,7 +198,23 @@ class LocAr extends Loc {
   String get no_categories => 'مفيش فئات لسه';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'جرّب تاني';
+
+  @override
+  String get error_title => 'حصلت مشكلة';
+
+  @override
+  String get no_internet_title => 'النت فصل!';
+
+  @override
+  String get no_internet_body =>
+      'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
+
+  @override
+  String get loading_categories => 'بنحضّر الفئات...';
+
+  @override
+  String get game_saved => 'اتحفظ الجيم، كمّلوه وقت ما تحبوا';
 
   @override
   String get cancel => 'إلغاء';
@@ -405,6 +570,9 @@ class LocArLatn extends LocAr {
   String get app_name => 'Hatl3ab';
 
   @override
+  String get splash_loading => 'Bengahhez el mal3ab…';
+
+  @override
   String get home_tagline => 'Ta7adda el ma3lomat ma3 s7abak';
 
   @override
@@ -418,6 +586,156 @@ class LocArLatn extends LocAr {
 
   @override
   String get my_games => 'Al3aby';
+
+  @override
+  String get home_play => 'Yalla nel3ab!';
+
+  @override
+  String get home_continue => 'Kammel el game';
+
+  @override
+  String get home_sign_in => 'Sagel dokhool';
+
+  @override
+  String get home_new_categories => 'Fe2at gedida';
+
+  @override
+  String get home_free_game => 'Game magani';
+
+  @override
+  String home_games_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      two: 'gameen',
+      one: 'game wa7ed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'El e3dadat';
+
+  @override
+  String get how_to_play => 'Ezay tel3ab';
+
+  @override
+  String get back => 'Rogoo3';
+
+  @override
+  String get settings_language => 'El logha';
+
+  @override
+  String get settings_sounds => 'El aswat';
+
+  @override
+  String get settings_music => 'El mazzika';
+
+  @override
+  String settings_version(String version) {
+    return 'El esdar $version';
+  }
+
+  @override
+  String get privacy_policy => 'Seyaset el khososeya';
+
+  @override
+  String get terms => 'El shorot wel a7kam';
+
+  @override
+  String get guest_title => 'Mesh mesagel dokhool';
+
+  @override
+  String get guest_body =>
+      'Sagel 3ashan gamatak we rasidak yet7fazo 3ala 7sabak';
+
+  @override
+  String get delete_account => 'Mas7 el 7esab';
+
+  @override
+  String get logout_confirm_title => 'Tesgeel el khorog?';
+
+  @override
+  String get logout_confirm_body =>
+      'Gamatak we rasidak ma7fouzeen 3ala 7sabak, we terga3laha lama tesagel tany.';
+
+  @override
+  String get logout_confirm_action => 'Okhrog';
+
+  @override
+  String get delete_confirm_title => 'Temsa7 7sabak?';
+
+  @override
+  String delete_confirm_body(String balance) {
+    return 'Rasidak ($balance) we kol al3abak hayetmes7o we mesh hayerga3o, wel game el magani mesh hayetgadded law 3amalt 7esab tany.';
+  }
+
+  @override
+  String get delete_confirm_password => 'Ekteb kelmet el ser 3ashan t2akked';
+
+  @override
+  String get delete_confirm_action => 'Emsa7 7sabi';
+
+  @override
+  String get account_deleted => '7sabak etmasa7. Nawartena, we nestannak tany!';
+
+  @override
+  String get htp_helpers_title => 'Wasa2el el mosa3da (kol fari2 beyekhtar 3)';
+
+  @override
+  String get htp_steps_title => 'Khatawat el le3b';
+
+  @override
+  String get htp_after_question => 'Ba3d ma teshoof el so2al';
+
+  @override
+  String get htp_before_pick => '2abl ma tekhtar el so2al';
+
+  @override
+  String get htp_call_friend => 'Kallem 7ad yesa3dak lemoddet de2i2a';
+
+  @override
+  String get htp_ambush =>
+      'Law gawebt sa7, el tany yetkhesem meno nafs el no2at';
+
+  @override
+  String get htp_two_answers => '2ool egabteen badal wa7da';
+
+  @override
+  String get htp_bench => 'Ekhtar la3eb men el tany yo23od barra el so2al';
+
+  @override
+  String get htp_bounce_back => 'Lel tany, we law ghelet yetkhesem meno';
+
+  @override
+  String get htp_step_1 => 'Ekhtaro 6 fe2at';
+
+  @override
+  String get htp_step_2 => 'Sammo el fari2een we ekhtaro el mosa3dat';
+
+  @override
+  String get htp_step_3 =>
+      'El fari2 elly 3aleeh el door yekhtar so2al we yegaweb bel kalam';
+
+  @override
+  String get htp_step_4 =>
+      'El mo2addem yekshef el egaba we yeddy el no2at lelly gaweb sa7';
+
+  @override
+  String get htp_step_5 =>
+      'El door beyebaddel, welly yegma3 no2at aktar yeksab';
+
+  @override
+  String get legal_updated => 'A5er ta7dees: 6 December 2026';
+
+  @override
+  String get terms_body =>
+      '1. Mo2addema\nAhlan bik fe Hatl3ab. Estekhdamak lel app ma3nah enak mewafe2 3ala el shorot di, fe 2raha kwayes 2abl ma tebda2.\n\n2. El 7esab\nLazem el bayanat elly betsagel beha tkoon sa7ee7a. Enta mas2ool 3an kelmet el ser beta3tak we 3an ay 7aga bet7sal men 7sabak.\n\n3. El game el magani\nKol 7esab gedid leeh game magani wa7ed bas. 3amal aktar men 7esab 3ashan takhod games magania tanya mamnoo3, wel 7esabat di momken tet2efel.\n\n4. El shera2 wel rasid\nEl games betteshery 3an taree2 App Store aw Google Play, we betetdaf le rasidak ba3d ma el daf3 yet2akked. Kol game gedid beyetkhesem game men el rasid, we «Kammel el game» mesh beyetkhesem.\n\n5. El estergaa3\nEl estergaa3 beyetem 3an taree2 Apple aw Google we 7asab seyasathom. Law felous ba2a ragaa3et, el games beta3etha betetshal men rasidak.\n\n6. El mo7tawa\nEl as2ela wel sowar wel aswat wel videos elly fel le3ba melk Hatl3ab aw as7abha, we mamnoo3 naskhaha aw estekhdamha barra el app.\n\n7. El estekhdam el ma2bool\nMamnoo3 estekhdam el app fe ay 7aga mokhalfa lel 2anoon, aw mo7awlet el wosool le bayanat 7ad tany, aw el tala3ob bel rasid.\n\n8. El ta3deelat\nMomken n3adel el shorot di men wa2t lel tany, we hanballaghak gowwa el app law feeh taghyeer mohem.\n\n9. El tawasol\nLaw 3andak ay so2al, te2dar tkallemna 3ala support@hatl3ab.com.';
+
+  @override
+  String get privacy_body =>
+      '1. El bayanat elly bengma3ha\nEl esm, wel email, we ra2am el telephone, we tarikh el milad, we asamy el fera2 wel la3eba elly betektebha, we segel el games wel moshtarayat.\n\n2. Bnestakhdemha fe eh\n3ashan nshaghal 7sabak, we ne7faz rasidak we gamatak, we nemna3 tekrar el as2ela, we nab3atlak code «Neseet kelmet el ser».\n\n3. El daf3\nEl daf3 kollo beyetem 3an taree2 Apple we Google. E7na mesh bensoof wala bene7faz ay bayanat card.\n\n4. Mosharket el bayanat\nMesh bnbee3 bayanatak le ay 7ad. Bnestakhdem khadamat betsa3edna nshaghal el app (zay el server we ersal el emails), we beyeltezmo be 7emayet el bayanat.\n\n5. 7efz el bayanat\nBayanatak betfdal ma7foza tool ma 7sabak mawgood. Lama temsa7 7sabak, kol bayanatak betetmese7, ma 3ada segel el moshtarayat men gheer esmak, 3ashan el 2anoon wel matager beyetlobo.\n\n6. El atfal\nEl app lel 3eela kollaha, bas ensha2 el 7esab wel shera2 mas2oleyet el shakhs el kebeer elly 3amel el 7esab.\n\n7. 7o2ookak\nTe2dar t3adel bayanatak aw temsa7 7sabak fe ay wa2t men el e3dadat, aw totlob noskha men bayanatak.\n\n8. El tawasol\nLaw 3andak ay so2al 3an khososeytak, kallemna 3ala privacy@hatl3ab.com.';
 
   @override
   String get account => 'El 7esab';
@@ -441,7 +759,23 @@ class LocArLatn extends LocAr {
   String get no_categories => 'Mafeesh fe2at lessa';
 
   @override
-  String get retry => '7awel tany';
+  String get retry => 'Garrab tany';
+
+  @override
+  String get error_title => '7asalet moshkela';
+
+  @override
+  String get no_internet_title => 'El net fasal!';
+
+  @override
+  String get no_internet_body =>
+      'Et2akked men el wifi aw el data we garrab tany. Law kan feeh game shaghal, mat7fooz 3ala mobilak.';
+
+  @override
+  String get loading_categories => 'Bne7adar el fe2at...';
+
+  @override
+  String get game_saved => 'Et7afaz el game, kammelo wa2t ma t7ebbo';
 
   @override
   String get cancel => 'Elgha2';

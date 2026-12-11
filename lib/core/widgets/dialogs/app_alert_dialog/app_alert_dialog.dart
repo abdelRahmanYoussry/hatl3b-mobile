@@ -25,6 +25,8 @@ class AppAlertDialog extends StatelessWidget {
     this.confirmLabel,
     this.cancelLabel,
     this.destructive = false,
+    this.content,
+    this.onConfirm,
   });
 
   final String title;
@@ -37,6 +39,15 @@ class AppAlertDialog extends StatelessWidget {
   /// Defaults to «إلغاء». An empty string makes it an info dialog.
   final String? cancelLabel;
   final bool destructive;
+
+  /// Extra content under the message (e.g. a password field).
+  final Widget? content;
+
+  /// Replaces closing with `true` on confirm (e.g. to check a field first).
+  final VoidCallback? onConfirm;
+
+  /// The 60% overlay behind every dialog.
+  static Color get barrierColor => AppColors.overlay.withValues(alpha: .6);
 
   bool get isInfo => cancelLabel != null && cancelLabel!.isEmpty;
 
@@ -53,7 +64,7 @@ class AppAlertDialog extends StatelessWidget {
           : destructive
               ? AppButtonVariant.alert
               : AppButtonVariant.secondary,
-      onPressed: () => Navigator.pop(context, true),
+      onPressed: onConfirm ?? () => Navigator.pop(context, true),
     );
 
     return Dialog(
@@ -79,6 +90,10 @@ class AppAlertDialog extends StatelessWidget {
               if (message != null) ...[
                 SizedBox(height: AppDimens.space16),
                 Text(message!, style: theme.messageStyle, textAlign: TextAlign.center),
+              ],
+              if (content != null) ...[
+                SizedBox(height: AppDimens.space16),
+                content!,
               ],
               SizedBox(height: AppDimens.space16),
               Row(

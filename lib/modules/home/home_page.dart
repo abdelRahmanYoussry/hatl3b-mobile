@@ -1,110 +1,57 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/app/app_bloc.dart';
-import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
-import '../../core/repos/lang_repo.dart';
-import '../../core/theme/tokens/app_breakpoints.dart';
+import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
+import '../../core/theme/tokens/app_images.dart';
 import '../../core/widgets/buttons/app_button.dart';
+import '../../core/widgets/buttons/app_icon_button.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
+import '../../core/widgets/icons/icon_3d.dart';
+import '../auth/widgets/account_builder.dart';
+import '../game/board_page.dart';
+import '../games_store/models/game_balance.dart';
+import '../settings/settings_page.dart';
+import '../shop/widgets/balance_pill.dart';
+import 'bloc/home_cubit.dart';
+import 'widgets/category_wheel.dart';
+import 'widgets/home_banner.dart';
 
-/// Home screen: brand hero, language toggle, mock account menu, and primary
-/// bottom actions ("New game" and "My games").
+/// S01 · Home: the purple banner with the category wheel, the logo and the
+/// main buttons. «كمّل الجيم» replaces «يلا نلعب!» while a game is unfinished.
+///
+/// Needs a [HomeCubit] above it (`Nav.home` provides one).
 class HomePage extends StatelessWidget {
-  const HomePage({
-    super.key,
-    this.onNewGame,
-    this.onMyGames,
-  });
+  const HomePage({super.key, this.onNewGame, this.onMyGames});
 
+  /// Overrides for tests; by default they open the screens.
   final VoidCallback? onNewGame;
   final VoidCallback? onMyGames;
 
   @override
   Widget build(BuildContext context) {
-    final loc = Loc.of(context);
-    final theme = Theme.of(context);
-    final isTablet = context.isTablet;
-
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsetsDirectional.symmetric(
-            horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
-            vertical: AppDimens.spaceM,
-          ),
-          child: Column(
-            children: [
-              _TopBar(loc: loc),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: isTablet ? AppDimens.tabletFormMaxWidth : double.infinity,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _BrandLogo(appName: loc.app_name, isTablet: isTablet),
-                        SizedBox(height: AppDimens.spaceL),
-                        Text(
-                          loc.home_tagline,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+          padding: EdgeInsets.all(AppDimens.space16),
+          child: AccountBuilder(
+            onChanged: (account) => context.read<HomeCubit>().loadBalance(signedIn: account.signedIn),
+            builder: (context, account) => HomeBanner(
+              child: Stack(
+                children: [
+                  _Body(onNewGame: onNewGame, onMyGames: onMyGames),
+                  PositionedDirectional(
+                    top: AppDimens.space16,
+                    start: AppDimens.space16,
+                    end: AppDimens.space16,
+                    child: _TopBar(account: account),
                   ),
-                ),
+                ],
               ),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppButton(
-                      label: loc.new_game,
-                      variant: AppButtonVariant.alert,
-                      expand: true,
-                      onPressed: onNewGame ??
-                          () => context.showMessage(loc.coming_soon),
-                    ),
-                    SizedBox(height: AppDimens.spaceS),
-                    SizedBox(
-                      height: AppDimens.buttonHeight,
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.history_rounded),
-                        label: Text(
-                          loc.my_games,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: AppColors.primary,
-                            width: AppDimens.borderMedium,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppDimens.radiusM),
-                          ),
-                        ),
-                        onPressed: onMyGames ??
-                            () => context.showMessage(loc.coming_soon),
-                      ),
-                    ),
-                    SizedBox(height: AppDimens.spaceS),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -113,174 +60,170 @@ class HomePage extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.loc});
+  const _TopBar({required this.account});
 
-  final Loc loc;
+  final AccountInfo account;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final loc = Loc.of(context);
+    final balance = context.select((HomeCubit c) => c.state.balance.data);
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        BlocBuilder<AppBloc, AppState>(
-          bloc: di<AppBloc>(),
-          builder: (context, state) {
-            final user = state.user;
-            if (user == null) {
-              return Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusL),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      loc.guest_label,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            return PopupMenuButton<String>(
-              tooltip: loc.account,
-              onSelected: (value) {
-                if (value == 'logout') {
-                  di<AppBloc>().loggedOut();
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem<String>(
-                  enabled: false,
-                  child: Text(
-                    user.name,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem<String>(
-                  value: 'logout',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.logout_rounded, size: 20, color: AppColors.error),
-                      const SizedBox(width: 8),
-                      Text(
-                        loc.log_out,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.error),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusL),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.account_circle_rounded, size: 20, color: AppColors.accent),
-                    const SizedBox(width: 6),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 160),
-                      child: Text(
-                        user.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.onPrimary),
-                  ],
-                ),
-              ),
-            );
-          },
+        ProfileChip(
+          label: account.signedIn && account.firstName.isNotEmpty ? account.firstName : loc.home_sign_in,
+          signedIn: account.signedIn,
+          // TODO(phase 3): guests open the account entry, players their profile.
+          onPressed: () => account.signedIn ? _openSettings(context, balance) : Nav.mockLogin.sheet(context),
         ),
-        SizedBox(
-          height: 44,
-          child: TextButton.icon(
-            onPressed: di<LangRepo>().toggle,
-            icon: const Icon(Icons.language_rounded, size: 20),
-            label: Text(loc.language),
-          ),
+        const Spacer(),
+        if (account.signedIn && balance != null) ...[
+          BalancePill(label: BalancePill.labelFor(loc, balance)),
+          SizedBox(width: AppDimens.space8),
+        ],
+        AppIconButton(
+          icon: Icon3d.settingsOrange,
+          tooltip: loc.settings,
+          variant: AppIconButtonVariant.onBrand,
+          small: true,
+          onPressed: () => _openSettings(context, balance),
         ),
       ],
     );
   }
+
+  static Future<void> _openSettings(BuildContext context, GameBalance? balance) async {
+    await Nav.settings.push(context, args: SettingsPageParams(balance: balance));
+    // A sign out / delete in Settings changes the balance pill.
+    if (context.mounted) await context.read<HomeCubit>().loadBalance(signedIn: AccountBuilder.current.signedIn);
+  }
 }
 
-class _BrandLogo extends StatelessWidget {
-  const _BrandLogo({required this.appName, required this.isTablet});
+/// The logo and buttons (start side) and the category wheel (end side).
+class _Body extends StatelessWidget {
+  const _Body({this.onNewGame, this.onMyGames});
 
-  final String appName;
-  final bool isTablet;
+  final VoidCallback? onNewGame;
+  final VoidCallback? onMyGames;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: isTablet ? 48 : 36,
-        vertical: isTablet ? 36 : 28,
-      ),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.dark, AppColors.primary, AppColors.highlight],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
-        borderRadius: BorderRadius.circular(AppDimens.radiusL),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    final state = context.watch<HomeCubit>().state;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: AppDimens.space24, end: AppDimens.space12),
+      child: Row(
         children: [
-          Container(
-            width: isTablet ? 76 : 64,
-            height: isTablet ? 76 : 64,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(AppDimens.radiusM),
-            ),
-            child: Icon(
-              Icons.quiz_rounded,
-              size: isTablet ? 44 : 38,
-              color: AppColors.dark,
+          SizedBox(
+            width: AppDimens.homeActionsWidth,
+            child: _Actions(
+              hasGame: state.lastGame != null,
+              onPlay: () => _play(context),
+              onNewGame: () => _newGame(context),
+              onMyGames: onMyGames ?? () => context.showMessage(Loc.of(context).coming_soon),
             ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            appName,
-            style: theme.textTheme.displayMedium?.copyWith(
-              color: AppColors.accent,
-              fontSize: isTablet ? 52 : 42,
+          Expanded(
+            child: Center(
+              child: SizedBox(
+                height: AppDimens.homeStageHeight,
+                child: FittedBox(
+                  child: CategoryWheel(categories: state.categories.data, showNewBadge: state.hasNewCategories),
+                ),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// «كمّل الجيم» opens the unfinished game, «يلا نلعب!» a new one.
+  Future<void> _play(BuildContext context) async {
+    final game = context.read<HomeCubit>().state.lastGame;
+    if (game == null) return _newGame(context);
+    await Nav.board.push(context, args: BoardPageParams(gameId: game.id));
+    if (!context.mounted) return;
+    await context.read<HomeCubit>().loadLastGame();
+    // Left before the end: tell them it is saved (Figma `SYS · Home game saved`).
+    if (context.mounted && context.read<HomeCubit>().state.lastGame != null) {
+      context.showMessage(Loc.of(context).game_saved, tone: ToastTone.success);
+    }
+  }
+
+  Future<void> _newGame(BuildContext context) async {
+    if (onNewGame != null) return onNewGame!();
+    await Nav.createGame.push(context);
+    if (context.mounted) await context.read<HomeCubit>().loadLastGame();
+  }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions({required this.hasGame, required this.onPlay, required this.onNewGame, required this.onMyGames});
+
+  final bool hasGame;
+  final VoidCallback onPlay;
+  final VoidCallback onNewGame;
+  final VoidCallback onMyGames;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: AppDimens.homeLogoBoxWidth,
+          height: AppDimens.homeLogoBoxHeight,
+          child: Center(
+            child: Transform.rotate(
+              angle: directionalAngle(context, 4),
+              child: Image.asset(AppImages.logo, width: AppDimens.homeLogoWidth, fit: BoxFit.contain),
+            ),
+          ),
+        ),
+        SizedBox(height: AppDimens.space12),
+        AppButton(
+          label: hasGame ? loc.home_continue : loc.home_play,
+          icon: hasGame ? Icon3d.continueGame : Icon3d.newGame,
+          expand: true,
+          onPressed: onPlay,
+        ),
+        SizedBox(height: AppDimens.space12),
+        Row(
+          children: [
+            AppIconButton(
+              icon: Icon3d.howToPlayOrange,
+              tooltip: loc.how_to_play,
+              variant: AppIconButtonVariant.soft,
+              onPressed: () => Nav.howToPlay.push(context),
+            ),
+            SizedBox(width: AppDimens.space8),
+            Expanded(
+              child: AppButton(
+                label: loc.my_games,
+                icon: Icon3d.myGames,
+                variant: AppButtonVariant.soft,
+                size: AppButtonSize.medium,
+                expand: true,
+                onPressed: onMyGames,
+              ),
+            ),
+            if (hasGame) ...[
+              SizedBox(width: AppDimens.space8),
+              Expanded(
+                child: AppButton(
+                  label: loc.new_game,
+                  icon: Icon3d.newGame,
+                  variant: AppButtonVariant.soft,
+                  size: AppButtonSize.medium,
+                  expand: true,
+                  onPressed: onNewGame,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }

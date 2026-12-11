@@ -15,6 +15,7 @@ import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/bloc/new_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
+import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/games_store/bloc/my_games_cubit.dart';
 import '../../modules/games_store/game_saver.dart';
 import '../../modules/games_store/games_left_calculator.dart';
@@ -42,6 +43,7 @@ import '../remote/supabase_gateway.dart';
 import '../repos/account_repo.dart';
 import '../repos/auth_repo.dart';
 import '../repos/lang_repo.dart';
+import '../repos/sound_repo.dart';
 import '../repos/mock_auth_repo.dart';
 import '../repos/supabase_account_repo.dart';
 
@@ -59,6 +61,7 @@ Future<void> initDI() async {
   di.registerSingleton(CacheHelper(prefs));
   di.registerSingleton(NavObs());
   di.registerSingleton(LangRepo(cacheHelper: di())..load());
+  di.registerSingleton(SoundRepo(cacheHelper: di())..load());
   di.registerLazySingleton<AuthRepo>(() => MockAuthRepo(cacheHelper: di()));
   final appBloc = AppBloc(authRepo: di());
   await appBloc.restoreSession();
@@ -117,6 +120,14 @@ Future<void> initDI() async {
   );
 
   // ---------- blocs ----------
+  di.registerFactory(
+    () => HomeCubit(
+      contentRepo: di(),
+      gamesRepo: di(),
+      catalogRepo: di.isRegistered<CatalogRepo>() ? di<CatalogRepo>() : null,
+      onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
+    ),
+  );
   di.registerFactory(
     () => CreateGameCubit(
       contentRepo: di(),

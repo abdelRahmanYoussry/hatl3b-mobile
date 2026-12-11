@@ -38,7 +38,8 @@ class AppToggle extends StatelessWidget {
           child: AnimatedAlign(
             duration: duration,
             curve: Curves.easeOut,
-            alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+            // On = knob on the right in both languages, as in Figma.
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
               width: AppDimens.toggleKnob,
               height: AppDimens.toggleKnob,

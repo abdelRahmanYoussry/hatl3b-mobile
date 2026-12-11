@@ -1,0 +1,118 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/utils/states/generic_state.dart';
+import '../../content/models/home_category.dart';
+import '../../content/models/localized_text.dart';
+import '../../content/repo/catalog_repo.dart';
+import '../../content/repo/content_repo.dart';
+import '../../game/models/game_models.dart';
+import '../../games_store/models/game_balance.dart';
+import '../../games_store/repo/games_repo.dart';
+import '../../games_store/repo/online_games_repo.dart';
+
+class HomeState extends Equatable {
+  const HomeState({
+    this.categories = const GenericListState<HomeCategory>(),
+    this.lastGame,
+    this.balance = const GenericDataState<GameBalance>(),
+  });
+
+  /// The carousel cards, in the server's order.
+  final GenericListState<HomeCategory> categories;
+
+  /// The newest unfinished game on this device: «كمّل الجيم».
+  final Game? lastGame;
+
+  /// The signed-in player's games; empty when signed out.
+  final GenericDataState<GameBalance> balance;
+
+  /// At least one card is a new category: show «فئات جديدة».
+  bool get hasNewCategories => categories.data.any((c) => c.isNew);
+
+  HomeState copyWith({
+    GenericListState<HomeCategory>? categories,
+    Game? Function()? lastGame,
+    GenericDataState<GameBalance>? balance,
+  }) =>
+      HomeState(
+        categories: categories ?? this.categories,
+        lastGame: lastGame == null ? this.lastGame : lastGame(),
+        balance: balance ?? this.balance,
+      );
+
+  @override
+  List<Object?> get props => [categories, lastGame, balance];
+}
+
+/// Home (S01): the category carousel, the unfinished game and the balance.
+class HomeCubit extends Cubit<HomeState> {
+  HomeCubit({
+    required this.contentRepo,
+    required this.gamesRepo,
+    this.catalogRepo,
+    this.onlineGamesRepo,
+  }) : super(const HomeState());
+
+  /// The local content, used for the cards when the server is not reachable.
+  final ContentRepo contentRepo;
+  final GamesRepo gamesRepo;
+
+  /// Null when the app runs without Supabase.
+  final CatalogRepo? catalogRepo;
+  final OnlineGamesRepo? onlineGamesRepo;
+
+  /// How many cards the local fallback shows (the server's default too).
+  static const int fallbackCount = 6;
+
+  Future<void> load() async {
+    emit(state.copyWith(categories: state.categories.asLoading()));
+    await Future.wait([_loadCategories(), loadLastGame()]);
+  }
+
+  Future<void> _loadCategories() async {
+    final online = await catalogRepo?.getHomeCategories();
+    final fromServer = online?.getOrElse(() => const []) ?? const <HomeCategory>[];
+    if (fromServer.isNotEmpty) {
+      if (!isClosed) emit(state.copyWith(categories: GenericListState(data: fromServer)));
+      return;
+    }
+    // No server (or no internet): the device's own categories.
+    final local = await contentRepo.loadContent();
+    if (isClosed) return;
+    local.fold(
+      (failure) => emit(state.copyWith(categories: state.categories.asFailed(failure))),
+      (bundle) => emit(state.copyWith(
+        categories: GenericListState(data: [
+          for (final c in bundle.allCategories.take(fallbackCount))
+            HomeCategory(id: c.id, sectionId: '', name: LocalizedText(ar: c.name), imageUrl: '', mode: c.mode),
+        ]),
+      )),
+    );
+  }
+
+  /// Reloads the unfinished game (after coming back from a game).
+  Future<void> loadLastGame() async {
+    final games = await gamesRepo.listGames();
+    if (isClosed) return;
+    final open = games.getOrElse(() => const []).where((g) => g.status == GameStatus.inProgress).toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    emit(state.copyWith(lastGame: () => open.firstOrNull));
+  }
+
+  /// The balance pill: loads it when [signedIn], clears it otherwise.
+  Future<void> loadBalance({required bool signedIn}) async {
+    final repo = onlineGamesRepo;
+    if (!signedIn || repo == null) {
+      emit(state.copyWith(balance: const GenericDataState()));
+      return;
+    }
+    emit(state.copyWith(balance: state.balance.asLoading()));
+    final result = await repo.getBalance();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(balance: state.balance.asFailed(failure))),
+      (balance) => emit(state.copyWith(balance: GenericDataState(data: balance))),
+    );
+  }
+}

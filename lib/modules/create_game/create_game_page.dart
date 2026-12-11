@@ -12,7 +12,7 @@ import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/buttons/app_button.dart';
 import '../../core/widgets/errors/failure_view.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
-import '../../core/widgets/loading/loading_widget.dart';
+import '../../core/widgets/loading/app_loader.dart';
 import '../game/board_page.dart';
 import 'bloc/create_game_cubit.dart';
 import 'widgets/category_picker/category_picker_section.dart';
@@ -73,7 +73,7 @@ class _CreateGamePageState extends State<CreateGamePage> {
         builder: (context, state) {
           final cubit = context.read<CreateGameCubit>();
           if (state.content.loading) {
-            return const Center(child: LoadingWidget());
+            return Center(child: AppLoader(text: Loc.of(context).loading_categories));
           }
           if (state.content.failure != null) {
             return FailureView(

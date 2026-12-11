@@ -47,6 +47,7 @@ abstract final class AppColors {
   static const neutral900 = Color(0xFF1E1428);
 
   static const green100 = Color(0xFFDDF5E6);
+  static const green300 = Color(0xFF5BD08A);
   static const green500 = Color(0xFF22A65A);
   static const green700 = Color(0xFF187A42);
 
@@ -101,6 +102,31 @@ abstract final class AppColors {
 
   /// `bg/overlay`: dialog scrim (used with opacity).
   static const overlay = purple900;
+
+  /// The home banner's purple glow (Figma `Home Banner`, center → edges).
+  static const List<Color> homeBannerGradient = [purple400, Color(0xFF8C27D4), purple600, Color(0xFF570990), purple800];
+  static const List<double> homeBannerGradientStops = [0, .225, .45, .725, 1];
+
+  /// The soft shadow under the home showcase cards (#28034B at 25%).
+  static const showcaseCardShadow = Color(0x4028034B);
+
+  /// Showcase card art: (top, bottom, 3D edge), used in turn.
+  static const List<(Color, Color, Color)> showcasePalettes = [
+    (purple300, purple500, purple700),
+    (yellow300, yellow500, yellow700),
+    (orange300, orange500, orange700),
+    (green300, green500, green700),
+  ];
+
+  /// The purple radial background of the splash (center → edges).
+  static const List<Color> splashGradient = [Color(0xFF6B0FAD), Color(0xFF4A097C), Color(0xFF390664), purple900];
+  static const List<double> splashGradientStops = [0, .5, .75, 1];
+
+  /// Splash progress track: white at 18%.
+  static const progressTrack = Color(0x2EFFFFFF);
+
+  /// Splash loading text: white at 85%.
+  static const textOnBrandSoft = Color(0xD9FFFFFF);
 
   /// White at 16% on purple surfaces (icon buttons "On Brand").
   static const onBrandTint = Color(0x29FFFFFF);

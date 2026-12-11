@@ -28,6 +28,7 @@ abstract final class AppDimens {
   static double get segmentedRadius => 10.s;
   static double get segmentRadius => 6.s;
   static double get segmentHeight => 36.s;
+  static double get segmentMinWidth => 94.s;
 
   /// Toggle switch: 56 x 32 with a 24 knob.
   static double get toggleWidth => 56.s;
@@ -55,6 +56,46 @@ abstract final class AppDimens {
 
   /// Game top bar height (board, question).
   static double get topBarHeight => 64.s;
+
+  // Full-screen states (Figma `SYS · No internet`, `Loading`).
+  static double get stateIcon => 112.s;
+  static double get stateTextWidth => 420.s;
+  static double get stateButtonWidth => 240.s;
+  static double get loaderDot => 28.s;
+  static double get loaderGap => 14.s;
+
+  /// How high a loader dot jumps (46 - 28 in Figma).
+  static double get loaderHop => 18.s;
+  static double get loaderText => 22.s;
+
+  // Settings (Figma `S08`).
+  /// The account card on the end side.
+  static double get settingsCardWidth => 300.s;
+
+  /// The Arabic / Franco switch in the language row.
+  static double get settingsLanguageWidth => 200.s;
+
+  /// The step number circle in How to play.
+  static double get howToPlayBadge => 28.s;
+
+  // Home (Figma `Home Banner`).
+  /// The column with the logo and the home buttons.
+  static double get homeActionsWidth => 320.s;
+
+  /// The tilted logo: its box and the image width.
+  static double get homeLogoBoxWidth => 217.s;
+  static double get homeLogoBoxHeight => 153.s;
+  static double get homeLogoWidth => 208.s;
+
+  /// The category wheel's height (its 420 x 320 scene is scaled to it).
+  static double get homeStageHeight => 320.s;
+
+  /// The longest name the profile chip shows before "…".
+  static double get chipTextMaxWidth => 160.s;
+
+  /// The 3D icon inside the balance pill, and the gap next to it.
+  static double get balanceIcon => 28.s;
+  static double get balanceGap => 6.s;
 
   // 3D icon sizes (Rules 6): 16 inside a 32 circle, 24 in buttons / inputs /
   // icon buttons / timer, 32 in banners, 40+ in tiles, 72 in dialogs.
@@ -93,6 +134,9 @@ abstract final class AppDimens {
   // Borders
   static const double borderThin = 1;
   static const double borderMedium = 1.5;
+
+  /// The 2px border of inner-page cards (Figma `border/default`, 2).
+  static const double cardBorder = 2;
   static const double borderSelected = 3;
 
   // Icons

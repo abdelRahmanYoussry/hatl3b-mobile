@@ -104,6 +104,12 @@ abstract class Loc {
   /// **'هتلعب'**
   String get app_name;
 
+  /// No description provided for @splash_loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجهّز الملعب…'**
+  String get splash_loading;
+
   /// No description provided for @home_tagline.
   ///
   /// In ar, this message translates to:
@@ -133,6 +139,264 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'ألعابي'**
   String get my_games;
+
+  /// No description provided for @home_play.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا نلعب!'**
+  String get home_play;
+
+  /// No description provided for @home_continue.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل الجيم'**
+  String get home_continue;
+
+  /// No description provided for @home_sign_in.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول'**
+  String get home_sign_in;
+
+  /// No description provided for @home_new_categories.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئات جديدة'**
+  String get home_new_categories;
+
+  /// No description provided for @home_free_game.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيم مجاني'**
+  String get home_free_game;
+
+  /// No description provided for @home_games_count.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جيم واحد} =2{جيمين} few{{count} جيمات} other{{count} جيم}}'**
+  String home_games_count(int count);
+
+  /// No description provided for @settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settings;
+
+  /// No description provided for @how_to_play.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي تلعب'**
+  String get how_to_play;
+
+  /// No description provided for @back.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get back;
+
+  /// No description provided for @settings_language.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get settings_language;
+
+  /// No description provided for @settings_sounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصوات'**
+  String get settings_sounds;
+
+  /// No description provided for @settings_music.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموسيقى'**
+  String get settings_music;
+
+  /// No description provided for @settings_version.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settings_version(String version);
+
+  /// No description provided for @privacy_policy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacy_policy;
+
+  /// No description provided for @terms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get terms;
+
+  /// No description provided for @guest_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مسجل دخول'**
+  String get guest_title;
+
+  /// No description provided for @guest_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل عشان جيماتك ورصيدك يتحفظوا على حسابك'**
+  String get guest_body;
+
+  /// No description provided for @delete_account.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الحساب'**
+  String get delete_account;
+
+  /// No description provided for @logout_confirm_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get logout_confirm_title;
+
+  /// No description provided for @logout_confirm_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.'**
+  String get logout_confirm_body;
+
+  /// No description provided for @logout_confirm_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج'**
+  String get logout_confirm_action;
+
+  /// No description provided for @delete_confirm_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح حسابك؟'**
+  String get delete_confirm_title;
+
+  /// No description provided for @delete_confirm_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك ({balance}) وكل ألعابك هيتمسحوا ومش هيرجعوا، والجيم المجاني مش هيتجدد لو عملت حساب تاني.'**
+  String delete_confirm_body(String balance);
+
+  /// No description provided for @delete_confirm_password.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر عشان تأكد'**
+  String get delete_confirm_password;
+
+  /// No description provided for @delete_confirm_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح حسابي'**
+  String get delete_confirm_action;
+
+  /// No description provided for @account_deleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك اتمسح. نورتنا، ونستناك تاني!'**
+  String get account_deleted;
+
+  /// No description provided for @htp_helpers_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسائل المساعدة (كل فريق بيختار 3)'**
+  String get htp_helpers_title;
+
+  /// No description provided for @htp_steps_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات اللعب'**
+  String get htp_steps_title;
+
+  /// No description provided for @htp_after_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما تشوف السؤال'**
+  String get htp_after_question;
+
+  /// No description provided for @htp_before_pick.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل ما تختار السؤال'**
+  String get htp_before_pick;
+
+  /// No description provided for @htp_call_friend.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم حد يساعدك لمدة دقيقة'**
+  String get htp_call_friend;
+
+  /// No description provided for @htp_ambush.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو جاوبت صح، التاني يتخصم منه نفس النقط'**
+  String get htp_ambush;
+
+  /// No description provided for @htp_two_answers.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول إجابتين بدل واحدة'**
+  String get htp_two_answers;
+
+  /// No description provided for @htp_bench.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار لاعب من التاني يقعد برة السؤال'**
+  String get htp_bench;
+
+  /// No description provided for @htp_bounce_back.
+  ///
+  /// In ar, this message translates to:
+  /// **'للتاني، ولو غلط يتخصم منه'**
+  String get htp_bounce_back;
+
+  /// No description provided for @htp_step_1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختاروا 6 فئات'**
+  String get htp_step_1;
+
+  /// No description provided for @htp_step_2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّوا الفريقين واختاروا المساعدات'**
+  String get htp_step_2;
+
+  /// No description provided for @htp_step_3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريق اللي عليه الدور يختار سؤال ويجاوب بالكلام'**
+  String get htp_step_3;
+
+  /// No description provided for @htp_step_4.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقدم يكشف الإجابة ويدي النقط للي جاوب صح'**
+  String get htp_step_4;
+
+  /// No description provided for @htp_step_5.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور بيبدّل، واللي يجمع نقط أكتر يكسب'**
+  String get htp_step_5;
+
+  /// No description provided for @legal_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث: 6 ديسمبر 2026'**
+  String get legal_updated;
+
+  /// No description provided for @terms_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.'**
+  String get terms_body;
+
+  /// No description provided for @privacy_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.'**
+  String get privacy_body;
 
   /// No description provided for @account.
   ///
@@ -179,8 +443,38 @@ abstract class Loc {
   /// No description provided for @retry.
   ///
   /// In ar, this message translates to:
-  /// **'حاول تاني'**
+  /// **'جرّب تاني'**
   String get retry;
+
+  /// No description provided for @error_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة'**
+  String get error_title;
+
+  /// No description provided for @no_internet_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت فصل!'**
+  String get no_internet_title;
+
+  /// No description provided for @no_internet_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.'**
+  String get no_internet_body;
+
+  /// No description provided for @loading_categories.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحضّر الفئات...'**
+  String get loading_categories;
+
+  /// No description provided for @game_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ الجيم، كمّلوه وقت ما تحبوا'**
+  String get game_saved;
 
   /// No description provided for @cancel.
   ///
