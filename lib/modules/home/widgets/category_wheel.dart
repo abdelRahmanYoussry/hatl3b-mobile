@@ -19,7 +19,7 @@ import '../../content/models/home_category.dart';
 /// Drag sideways to turn the wheel; tap a side card to bring it to the front.
 /// Laid out on the 420 x 320 Figma box; the parent scales it to fit.
 class CategoryWheel extends StatefulWidget {
-  const CategoryWheel({super.key, required this.categories, this.showNewBadge = false});
+  const CategoryWheel({super.key, required this.categories, this.showNewBadge = false, this.ribbon});
 
   static const Size designSize = Size(420, 320);
 
@@ -27,6 +27,9 @@ class CategoryWheel extends StatefulWidget {
 
   /// Shows the «فئات جديدة» ribbon over the front card.
   final bool showNewBadge;
+
+  /// Another text for the ribbon (the free-game gate: «أول جيم مجاني»).
+  final String? ribbon;
 
   @override
   State<CategoryWheel> createState() => _CategoryWheelState();
@@ -122,7 +125,8 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
               children: [
                 const _Stage(),
                 for (final c in cards) c.$2,
-                if (widget.showNewBadge) _NewRibbon(rtl: rtl),
+                if (widget.ribbon != null || widget.showNewBadge)
+                  _NewRibbon(rtl: rtl, label: widget.ribbon ?? Loc.of(context).home_new_categories),
                 _place(rtl, left: 262, top: 43.35, size: const Size.square(37.95), child: const Icon3D(Icon3d.star, size: 37.95)),
               ],
             );
@@ -240,9 +244,10 @@ class _Stage extends StatelessWidget {
 
 /// «فئات جديدة»: a tilted yellow pill over the front card.
 class _NewRibbon extends StatelessWidget {
-  const _NewRibbon({required this.rtl});
+  const _NewRibbon({required this.rtl, required this.label});
 
   final bool rtl;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +270,7 @@ class _NewRibbon extends StatelessWidget {
               borderRadius: BorderRadius.all(Radius.circular(AppDimens.radiusFull)),
               boxShadow: [BoxShadow(color: AppColors.actionPrimaryEdge, offset: Offset(0, 3))],
             ),
-            child: Text(Loc.of(context).home_new_categories, style: style),
+            child: Text(label, style: style),
           ),
         ),
       ),

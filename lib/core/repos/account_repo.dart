@@ -26,13 +26,12 @@ abstract interface class AccountRepo {
   /// Forgot password, step 1: emails a 6-digit code.
   Future<Either<Failure, void>> sendPasswordResetCode(String email);
 
-  /// Forgot password, step 2: checks [code], then sets [newPassword].
-  /// The user is signed in afterwards.
-  Future<Either<Failure, void>> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  });
+  /// Forgot password, step 2: checks the emailed [code]. On success the user
+  /// is signed in, so [setNewPassword] can follow.
+  Future<Either<Failure, void>> verifyResetCode({required String email, required String code});
+
+  /// Forgot password, step 3: the new password of the signed-in user.
+  Future<Either<Failure, void>> setNewPassword(String newPassword);
 
   /// Only the names can be edited after sign-up.
   Future<Either<Failure, AccountProfile>> updateName({required String firstName, required String lastName});

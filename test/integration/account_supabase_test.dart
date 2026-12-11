@@ -94,9 +94,9 @@ void main() {
     // Forgot password with the 6-digit code from the email.
     valueOf(await repo.sendPasswordResetCode(email));
     final code = await _latestCode(email);
-    expect(errorOf(await repo.resetPassword(email: email, code: '000000', newPassword: 'secondpass2')),
-        BackendError.invalidResetCode);
-    valueOf(await repo.resetPassword(email: email, code: code, newPassword: 'secondpass2'));
+    expect(errorOf(await repo.verifyResetCode(email: email, code: '000000')), BackendError.invalidResetCode);
+    valueOf(await repo.verifyResetCode(email: email, code: code));
+    valueOf(await repo.setNewPassword('secondpass2'));
     valueOf(await repo.signOut());
     valueOf(await repo.signIn(email: email, password: 'secondpass2'));
 

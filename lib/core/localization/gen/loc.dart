@@ -1087,6 +1087,444 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'لوحة اللعبة'**
   String get board_placeholder_title;
+
+  /// No description provided for @gate_ribbon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول جيم مجاني'**
+  String get gate_ribbon;
+
+  /// No description provided for @gate_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيمك الأول عليه هدية!'**
+  String get gate_title;
+
+  /// No description provided for @gate_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.'**
+  String get gate_body;
+
+  /// No description provided for @gate_sign_up.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا نسجّل'**
+  String get gate_sign_up;
+
+  /// No description provided for @gate_have_account.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي حساب'**
+  String get gate_have_account;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get close;
+
+  /// No description provided for @signup_step.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String signup_step(int step, int total);
+
+  /// No description provided for @signup_name_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك إيه يا بطل؟'**
+  String get signup_name_title;
+
+  /// No description provided for @signup_name_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نناديك باسمك في اللعب'**
+  String get signup_name_body;
+
+  /// No description provided for @first_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الأول'**
+  String get first_name;
+
+  /// No description provided for @last_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العائلة'**
+  String get last_name;
+
+  /// No description provided for @name_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم لحد 50 حرف'**
+  String get name_invalid;
+
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get next;
+
+  /// No description provided for @signup_contact_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي نوصلك؟'**
+  String get signup_contact_title;
+
+  /// No description provided for @signup_contact_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نرجّعلك حسابك لو نسيته'**
+  String get signup_contact_body;
+
+  /// No description provided for @email.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل'**
+  String get email;
+
+  /// No description provided for @phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التليفون'**
+  String get phone;
+
+  /// No description provided for @email_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الإيميل كامل، زي name@email.com'**
+  String get email_invalid;
+
+  /// No description provided for @email_taken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل ده عليه حساب'**
+  String get email_taken;
+
+  /// No description provided for @email_taken_sign_in.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل بالإيميل ده'**
+  String get email_taken_sign_in;
+
+  /// No description provided for @phone_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم ناقص، اتأكد منه'**
+  String get phone_invalid;
+
+  /// No description provided for @country_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار البلد'**
+  String get country_title;
+
+  /// No description provided for @country_search.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على بلد...'**
+  String get country_search;
+
+  /// No description provided for @country_pick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار كود البلد'**
+  String get country_pick;
+
+  /// No description provided for @signup_birthday_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد ميلادك امتى؟ عشان نحتفل معاك'**
+  String get signup_birthday_title;
+
+  /// No description provided for @signup_birthday_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبه بإيدك أو دوس على الكالندر'**
+  String get signup_birthday_body;
+
+  /// No description provided for @birthday.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthday;
+
+  /// No description provided for @birthday_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة'**
+  String get birthday_invalid;
+
+  /// No description provided for @birthday_picker_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ ميلادك'**
+  String get birthday_picker_title;
+
+  /// No description provided for @birthday_picker_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب التاريخ بإيدك في الخانة'**
+  String get birthday_picker_hint;
+
+  /// No description provided for @birthday_open_picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الكالندر'**
+  String get birthday_open_picker;
+
+  /// 12 month names, comma separated, January first
+  ///
+  /// In ar, this message translates to:
+  /// **'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر'**
+  String get months;
+
+  /// No description provided for @signup_password_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر خطوة! اختار كلمة سر'**
+  String get signup_password_title;
+
+  /// No description provided for @password_rule.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 حروف على الأقل، وفيها حروف وأرقام'**
+  String get password_rule;
+
+  /// No description provided for @password.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر'**
+  String get password;
+
+  /// No description provided for @password_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة السر'**
+  String get password_confirm;
+
+  /// No description provided for @password_confirm_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد كلمة السر'**
+  String get password_confirm_hint;
+
+  /// No description provided for @password_mismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتين السر مش زي بعض'**
+  String get password_mismatch;
+
+  /// No description provided for @password_show.
+  ///
+  /// In ar, this message translates to:
+  /// **'اظهر كلمة السر'**
+  String get password_show;
+
+  /// No description provided for @password_hide.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفي كلمة السر'**
+  String get password_hide;
+
+  /// No description provided for @terms_agree.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق على'**
+  String get terms_agree;
+
+  /// No description provided for @signup_submit.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح جيمي المجاني'**
+  String get signup_submit;
+
+  /// No description provided for @welcome_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}!'**
+  String welcome_title(String name);
+
+  /// No description provided for @welcome_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!'**
+  String get welcome_body;
+
+  /// No description provided for @welcome_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا على الملعب'**
+  String get welcome_action;
+
+  /// No description provided for @signin_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت يا بطل!'**
+  String get signin_title;
+
+  /// No description provided for @signin_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل وكمّل جيماتك من مكان ما وقفت'**
+  String get signin_body;
+
+  /// No description provided for @signin_wrong_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني يا بطل!'**
+  String get signin_wrong_title;
+
+  /// No description provided for @signin_wrong_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من الإيميل وكلمة السر'**
+  String get signin_wrong_body;
+
+  /// No description provided for @signin_wrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابة غلط! الإيميل أو كلمة السر مش مظبوطين'**
+  String get signin_wrong;
+
+  /// No description provided for @forgot_password.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get forgot_password;
+
+  /// No description provided for @signin_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل الملعب'**
+  String get signin_action;
+
+  /// No description provided for @no_account.
+  ///
+  /// In ar, this message translates to:
+  /// **'معندكش حساب؟'**
+  String get no_account;
+
+  /// No description provided for @sign_up.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل'**
+  String get sign_up;
+
+  /// No description provided for @reset_email_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟ ولا يهمك'**
+  String get reset_email_title;
+
+  /// No description provided for @reset_email_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنبعتلك كود على إيميلك'**
+  String get reset_email_body;
+
+  /// No description provided for @reset_email_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.'**
+  String get reset_email_hint;
+
+  /// No description provided for @reset_send.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الكود'**
+  String get reset_send;
+
+  /// No description provided for @code_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف إيميلك!'**
+  String get code_title;
+
+  /// No description provided for @code_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الإيميل متسجل، هيوصلك كود من 6 أرقام'**
+  String get code_body;
+
+  /// No description provided for @code_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكود اللي وصلك على {email}'**
+  String code_hint(String email);
+
+  /// No description provided for @code_digit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم {index} من الكود'**
+  String code_digit(int index);
+
+  /// No description provided for @code_wrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده غلط، صلّحه وجرّب تاني'**
+  String get code_wrong;
+
+  /// No description provided for @code_expired_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود خلص وقته'**
+  String get code_expired_title;
+
+  /// No description provided for @code_expired_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود بيفضل شغال ساعة بس'**
+  String get code_expired_body;
+
+  /// No description provided for @code_expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده انتهى، اطلب كود جديد'**
+  String get code_expired;
+
+  /// No description provided for @code_not_arrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود مش واصل؟'**
+  String get code_not_arrived;
+
+  /// No description provided for @code_resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت كود جديد'**
+  String get code_resend;
+
+  /// No description provided for @code_resend_in.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت كود جديد بعد {time}'**
+  String code_resend_in(String time);
+
+  /// No description provided for @code_sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنا كود جديد على {email}'**
+  String code_sent(String email);
+
+  /// No description provided for @new_password_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر جديدة، وارجع للعب'**
+  String get new_password_title;
+
+  /// No description provided for @new_password.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get new_password;
+
+  /// No description provided for @new_password_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ وادخل الملعب'**
+  String get new_password_save;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {

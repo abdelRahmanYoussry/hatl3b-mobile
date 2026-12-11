@@ -566,4 +566,237 @@ class LocEn extends Loc {
 
   @override
   String get board_placeholder_title => 'Game board';
+
+  @override
+  String get gate_ribbon => 'أول جيم مجاني';
+
+  @override
+  String get gate_title => 'جيمك الأول عليه هدية!';
+
+  @override
+  String get gate_body => 'سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.';
+
+  @override
+  String get gate_sign_up => 'يلا نسجّل';
+
+  @override
+  String get gate_have_account => 'عندي حساب';
+
+  @override
+  String get close => 'اقفل';
+
+  @override
+  String signup_step(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get signup_name_title => 'اسمك إيه يا بطل؟';
+
+  @override
+  String get signup_name_body => 'عشان نناديك باسمك في اللعب';
+
+  @override
+  String get first_name => 'الاسم الأول';
+
+  @override
+  String get last_name => 'اسم العائلة';
+
+  @override
+  String get name_invalid => 'الاسم لحد 50 حرف';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get signup_contact_title => 'إزاي نوصلك؟';
+
+  @override
+  String get signup_contact_body => 'عشان نرجّعلك حسابك لو نسيته';
+
+  @override
+  String get email => 'الإيميل';
+
+  @override
+  String get phone => 'رقم التليفون';
+
+  @override
+  String get email_invalid => 'اكتب الإيميل كامل، زي name@email.com';
+
+  @override
+  String get email_taken => 'الإيميل ده عليه حساب';
+
+  @override
+  String get email_taken_sign_in => 'ادخل بالإيميل ده';
+
+  @override
+  String get phone_invalid => 'الرقم ناقص، اتأكد منه';
+
+  @override
+  String get country_title => 'اختار البلد';
+
+  @override
+  String get country_search => 'دوّر على بلد...';
+
+  @override
+  String get country_pick => 'اختار كود البلد';
+
+  @override
+  String get signup_birthday_title => 'عيد ميلادك امتى؟ عشان نحتفل معاك';
+
+  @override
+  String get signup_birthday_body => 'اكتبه بإيدك أو دوس على الكالندر';
+
+  @override
+  String get birthday => 'تاريخ الميلاد';
+
+  @override
+  String get birthday_invalid => 'التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة';
+
+  @override
+  String get birthday_picker_title => 'تاريخ ميلادك';
+
+  @override
+  String get birthday_picker_hint => 'أو اكتب التاريخ بإيدك في الخانة';
+
+  @override
+  String get birthday_open_picker => 'افتح الكالندر';
+
+  @override
+  String get months =>
+      'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
+
+  @override
+  String get signup_password_title => 'آخر خطوة! اختار كلمة سر';
+
+  @override
+  String get password_rule => '8 حروف على الأقل، وفيها حروف وأرقام';
+
+  @override
+  String get password => 'كلمة السر';
+
+  @override
+  String get password_confirm => 'تأكيد كلمة السر';
+
+  @override
+  String get password_confirm_hint => 'أكّد كلمة السر';
+
+  @override
+  String get password_mismatch => 'كلمتين السر مش زي بعض';
+
+  @override
+  String get password_show => 'اظهر كلمة السر';
+
+  @override
+  String get password_hide => 'اخفي كلمة السر';
+
+  @override
+  String get terms_agree => 'موافق على';
+
+  @override
+  String get signup_submit => 'افتح جيمي المجاني';
+
+  @override
+  String welcome_title(String name) {
+    return 'أهلًا يا $name!';
+  }
+
+  @override
+  String get welcome_body => 'جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!';
+
+  @override
+  String get welcome_action => 'يلا على الملعب';
+
+  @override
+  String get signin_title => 'رجعت يا بطل!';
+
+  @override
+  String get signin_body => 'ادخل وكمّل جيماتك من مكان ما وقفت';
+
+  @override
+  String get signin_wrong_title => 'جرّب تاني يا بطل!';
+
+  @override
+  String get signin_wrong_body => 'اتأكد من الإيميل وكلمة السر';
+
+  @override
+  String get signin_wrong => 'إجابة غلط! الإيميل أو كلمة السر مش مظبوطين';
+
+  @override
+  String get forgot_password => 'نسيت كلمة السر؟';
+
+  @override
+  String get signin_action => 'ادخل الملعب';
+
+  @override
+  String get no_account => 'معندكش حساب؟';
+
+  @override
+  String get sign_up => 'سجّل';
+
+  @override
+  String get reset_email_title => 'نسيت كلمة السر؟ ولا يهمك';
+
+  @override
+  String get reset_email_body => 'هنبعتلك كود على إيميلك';
+
+  @override
+  String get reset_email_hint =>
+      'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
+
+  @override
+  String get reset_send => 'ابعت الكود';
+
+  @override
+  String get code_title => 'شوف إيميلك!';
+
+  @override
+  String get code_body => 'لو الإيميل متسجل، هيوصلك كود من 6 أرقام';
+
+  @override
+  String code_hint(String email) {
+    return 'اكتب الكود اللي وصلك على $email';
+  }
+
+  @override
+  String code_digit(int index) {
+    return 'رقم $index من الكود';
+  }
+
+  @override
+  String get code_wrong => 'الكود ده غلط، صلّحه وجرّب تاني';
+
+  @override
+  String get code_expired_title => 'الكود خلص وقته';
+
+  @override
+  String get code_expired_body => 'الكود بيفضل شغال ساعة بس';
+
+  @override
+  String get code_expired => 'الكود ده انتهى، اطلب كود جديد';
+
+  @override
+  String get code_not_arrived => 'الكود مش واصل؟';
+
+  @override
+  String get code_resend => 'ابعت كود جديد';
+
+  @override
+  String code_resend_in(String time) {
+    return 'ابعت كود جديد بعد $time';
+  }
+
+  @override
+  String code_sent(String email) {
+    return 'بعتنا كود جديد على $email';
+  }
+
+  @override
+  String get new_password_title => 'كلمة سر جديدة، وارجع للعب';
+
+  @override
+  String get new_password => 'كلمة السر الجديدة';
+
+  @override
+  String get new_password_save => 'احفظ وادخل الملعب';
 }

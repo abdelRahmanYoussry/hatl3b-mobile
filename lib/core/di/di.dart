@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../modules/auth/bloc/account_cubit.dart';
 import '../../modules/auth/bloc/account_session.dart';
 import '../../modules/auth/bloc/password_reset_cubit.dart';
+import '../../modules/auth/bloc/sign_up_cubit.dart';
 import '../../modules/content/repo/asset_content_repo.dart';
 import '../../modules/content/repo/catalog_repo.dart';
 import '../../modules/content/repo/content_repo.dart';
@@ -146,6 +147,7 @@ Future<void> initDI() async {
         onSignedIn: () => di<AccountCubit>().restore(),
       ),
     );
+    di.registerFactory(() => SignUpCubit(accountRepo: di(), account: di()));
     // Follows the account on every screen: the store listens while signed in
     // (finishing purchases left open) and waiting games sync on sign-in.
     di.registerSingleton(

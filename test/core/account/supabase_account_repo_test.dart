@@ -126,19 +126,20 @@ void main() {
     test('send code, then verify code and set the new password', () async {
       gateway.profiles['u1'] = {'id': 'u1'};
       expect((await repo.sendPasswordResetCode('a@b.com')).isRight(), isTrue);
-      expect((await repo.resetPassword(email: 'a@b.com', code: ' 123456 ', newPassword: 'newpass99')).isRight(), isTrue);
+      expect((await repo.verifyResetCode(email: 'a@b.com', code: ' 123456 ')).isRight(), isTrue);
+      expect((await repo.setNewPassword('newpass99')).isRight(), isTrue);
       expect(gateway.calls, ['sendPasswordResetCode', 'verifyPasswordResetCode', 'updatePassword']);
     });
 
-    test('weak new password is rejected before checking the code', () async {
-      expect(errorOf(await repo.resetPassword(email: 'a@b.com', code: '123456', newPassword: 'short')),
+    test('weak new password is rejected before calling the server', () async {
+      expect(errorOf(await repo.setNewPassword('short')),
           BackendError.weakPassword);
       expect(gateway.calls, isEmpty);
     });
 
     test('expired code maps to invalidResetCode', () async {
       gateway.nextError = const AuthException('Token has expired or is invalid', statusCode: '403', code: 'otp_expired');
-      expect(errorOf(await repo.resetPassword(email: 'a@b.com', code: '000000', newPassword: 'newpass99')),
+      expect(errorOf(await repo.verifyResetCode(email: 'a@b.com', code: '000000')),
           BackendError.invalidResetCode);
     });
 

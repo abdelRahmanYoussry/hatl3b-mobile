@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/extensions/app_text_styles.dart';
 import '../../theme/tokens/app_colors.dart';
@@ -25,7 +26,13 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.suffix,
+    this.leading,
     this.enabled = true,
+    this.focusNode,
+    this.inputFormatters,
+    this.textDirection,
+    this.belowAction,
+    this.onFocusLost,
   });
 
   final String label;
@@ -50,14 +57,30 @@ class AppTextField extends StatelessWidget {
 
   /// Trailing widget inside the field (e.g. show password).
   final Widget? suffix;
+
+  /// Replaces [icon] with a widget (e.g. the password eye).
+  final Widget? leading;
   final bool enabled;
+  final FocusNode? focusNode;
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// For text that reads left to right in Arabic too (email, phone, dates).
+  final TextDirection? textDirection;
+
+  /// A link at the end of the helper / error line (e.g. «ادخل بالإيميل ده»).
+  final Widget? belowAction;
+
+  /// The user left the field (forms show its problem from then on).
+  final VoidCallback? onFocusLost;
 
   @override
   Widget build(BuildContext context) {
     final styles = AppTextStyles.of(context);
     final radius = BorderRadius.circular(AppDimens.radius16);
-    OutlineInputBorder border(Color color, double width) =>
-        OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: color, width: width));
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: color, width: width),
+    );
     final hasError = error != null && error!.isNotEmpty;
     final below = hasError ? error : helper;
     final height = small ? AppDimens.buttonS : AppDimens.inputHeight;
@@ -69,8 +92,17 @@ class AppTextField extends StatelessWidget {
       children: [
         Text(label, style: styles.label),
         SizedBox(height: AppDimens.space4),
-        TextField(
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: onFocusLost == null ? null : (focused) => focused ? null : onFocusLost!(),
+          child: TextField(
             controller: controller,
+            focusNode: focusNode,
+            inputFormatters: inputFormatters,
+            textDirection: textDirection,
+            // Left-to-right text (email, phone) still sits by the icon.
+            textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
             enabled: enabled,
             obscureText: obscureText,
             keyboardType: keyboardType,
@@ -92,12 +124,14 @@ class AppTextField extends StatelessWidget {
                 horizontal: AppDimens.space16,
                 vertical: (height - lineHeight) / 2,
               ),
-              prefixIcon: icon == null
-                  ? null
-                  : Padding(
-                      padding: EdgeInsetsDirectional.only(start: AppDimens.space16, end: AppDimens.space12),
-                      child: Icon3D(icon!, size: small ? AppDimens.icon20 : AppDimens.icon24),
-                    ),
+              prefixIcon:
+                  leading ??
+                  (icon == null
+                      ? null
+                      : Padding(
+                          padding: EdgeInsetsDirectional.only(start: AppDimens.space16, end: AppDimens.space12),
+                          child: Icon3D(icon!, size: small ? AppDimens.icon20 : AppDimens.icon24),
+                        )),
               prefixIconConstraints: const BoxConstraints(),
               suffixIcon: suffix,
               enabledBorder: hasError
@@ -107,11 +141,19 @@ class AppTextField extends StatelessWidget {
               focusedBorder: border(hasError ? AppColors.error : AppColors.focus, AppDimens.focusRing),
             ),
           ),
-        if (below != null && below.isNotEmpty) ...[
+        ),
+        if ((below != null && below.isNotEmpty) || belowAction != null) ...[
           SizedBox(height: AppDimens.space4),
-          Text(
-            below,
-            style: styles.caption.copyWith(color: hasError ? AppColors.error : AppColors.textMuted),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  below ?? '',
+                  style: styles.caption.copyWith(color: hasError ? AppColors.error : AppColors.textMuted),
+                ),
+              ),
+              ?belowAction,
+            ],
           ),
         ],
       ],

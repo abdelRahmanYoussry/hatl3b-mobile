@@ -90,6 +90,24 @@ abstract final class AppDimens {
   /// The category wheel's height (its 420 x 320 scene is scaled to it).
   static double get homeStageHeight => 320.s;
 
+  // Account pages (Figma `UI · Account`).
+  static double get accountCardWidth => 372.s;
+  static double get accountMascot => 128.s;
+  static double get accountBubbleMaxWidth => 300.s;
+  static double get bubbleTail => 16.s;
+  static double get stepBarHeight => 8.s;
+  static double get stepBarGap => 6.s;
+  static double get codeBox => 48.s;
+  static double get codeBoxGap => 8.s;
+  static double get checkbox => 20.s;
+  static double get pickerDialogWidth => 400.s;
+  static double get pickerItemHeight => 32.s;
+  static double get pickerRowHeight => 44.s;
+  static double get countryListHeight => 200.s;
+  static double get welcomeIcon => 96.s;
+  static double get welcomeButtonWidth => 300.s;
+  static double get gateLogoWidth => 146.s;
+
   /// The longest name the profile chip shows before "…".
   static double get chipTextMaxWidth => 160.s;
 

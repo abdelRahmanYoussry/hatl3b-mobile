@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../auth/account_flow.dart';
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
-import '../../core/theme/tokens/app_images.dart';
 import '../../core/widgets/buttons/app_button.dart';
 import '../../core/widgets/buttons/app_icon_button.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
@@ -74,7 +74,7 @@ class _TopBar extends StatelessWidget {
           label: account.signedIn && account.firstName.isNotEmpty ? account.firstName : loc.home_sign_in,
           signedIn: account.signedIn,
           // TODO(phase 3): guests open the account entry, players their profile.
-          onPressed: () => account.signedIn ? _openSettings(context, balance) : Nav.mockLogin.sheet(context),
+          onPressed: () => account.signedIn ? _openSettings(context, balance) : AccountFlow.signIn(context),
         ),
         const Spacer(),
         if (account.signedIn && balance != null) ...[
@@ -174,12 +174,7 @@ class _Actions extends StatelessWidget {
         SizedBox(
           width: AppDimens.homeLogoBoxWidth,
           height: AppDimens.homeLogoBoxHeight,
-          child: Center(
-            child: Transform.rotate(
-              angle: directionalAngle(context, 4),
-              child: Image.asset(AppImages.logo, width: AppDimens.homeLogoWidth, fit: BoxFit.contain),
-            ),
-          ),
+          child: Center(child: HomeLogo(width: AppDimens.homeLogoWidth)),
         ),
         SizedBox(height: AppDimens.space12),
         AppButton(

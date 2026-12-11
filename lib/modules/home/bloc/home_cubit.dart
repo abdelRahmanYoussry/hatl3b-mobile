@@ -67,10 +67,11 @@ class HomeCubit extends Cubit<HomeState> {
 
   Future<void> load() async {
     emit(state.copyWith(categories: state.categories.asLoading()));
-    await Future.wait([_loadCategories(), loadLastGame()]);
+    await Future.wait([loadCategories(), loadLastGame()]);
   }
 
-  Future<void> _loadCategories() async {
+  /// The carousel only (the free-game gate shows it too).
+  Future<void> loadCategories() async {
     final online = await catalogRepo?.getHomeCategories();
     final fromServer = online?.getOrElse(() => const []) ?? const <HomeCategory>[];
     if (fromServer.isNotEmpty) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../auth/account_flow.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
@@ -260,7 +261,7 @@ class _GuestCard extends StatelessWidget {
                 icon: Icon3d.profile,
                 expand: true,
                 // TODO(phase 3): the account entry (A0).
-                onPressed: () => Nav.mockLogin.sheet(context),
+                onPressed: () => AccountFlow.signIn(context),
               ),
             ],
           ),

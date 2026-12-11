@@ -9,15 +9,29 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/theme/tokens/app_images.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 
+/// How much decor a [HomeBanner] shows.
+enum BannerDecor {
+  /// The home: 3D question and crown, sparks and dots.
+  home,
+
+  /// The account pages: only a white spark and two dots (Figma `Stage`).
+  plain,
+
+  /// [plain] with the two yellow sparks (birthday, forgot password).
+  sparks,
+}
+
 /// The purple home card (Figma `Home Banner`): radial glow, a slowly turning
 /// sunburst, waves and floating 3D decor, with a 3D edge. [child] goes on top.
+/// The account pages use it too, with less [decor].
 class HomeBanner extends StatefulWidget {
-  const HomeBanner({super.key, required this.child});
+  const HomeBanner({super.key, required this.child, this.decor = BannerDecor.home});
 
   /// Figma size; the decor is laid out on it and scaled to the real height.
   static const Size designSize = Size(812, 358);
 
   final Widget child;
+  final BannerDecor decor;
 
   @override
   State<HomeBanner> createState() => _HomeBannerState();
@@ -74,7 +88,7 @@ class _HomeBannerState extends State<HomeBanner> with SingleTickerProviderStateM
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _Decor(size: size, spin: _spin),
+                  _Decor(size: size, spin: _spin, decor: widget.decor),
                   widget.child,
                 ],
               ),
@@ -106,10 +120,11 @@ class _StretchX extends GradientTransform {
 /// The background pieces, in Figma coordinates scaled by the banner height
 /// and mirrored in Franco.
 class _Decor extends StatelessWidget {
-  const _Decor({required this.size, required this.spin});
+  const _Decor({required this.size, required this.spin, required this.decor});
 
   final Size size;
   final Animation<double> spin;
+  final BannerDecor decor;
 
   @override
   Widget build(BuildContext context) {
@@ -132,11 +147,13 @@ class _Decor extends StatelessWidget {
           at(150, -340, 900, 900, RotationTransition(turns: spin, child: SvgPicture.asset(AppImages.homeSunburst))),
           at(-240, 276, 1300, 260, SvgPicture.asset(AppImages.homeWave, fit: BoxFit.fill)),
           at(-300, 288, 900, 200, SvgPicture.asset(AppImages.homeWaveLight, fit: BoxFit.fill)),
-          at(365.48, 35, 72.73, 72.73, Icon3D(Icon3d.question, size: 72.73 * k)),
-          at(-3.64, 260, 66.42, 66.42, Icon3D(Icon3d.crown, size: 66.42 * k)),
-          at(150, 39, 18, 18, SvgPicture.asset(AppImages.sparkYellow)),
+          if (decor == BannerDecor.home) ...[
+            at(365.48, 35, 72.73, 72.73, Icon3D(Icon3d.question, size: 72.73 * k)),
+            at(-3.64, 260, 66.42, 66.42, Icon3D(Icon3d.crown, size: 66.42 * k)),
+          ],
+          if (decor != BannerDecor.plain) at(150, 39, 18, 18, SvgPicture.asset(AppImages.sparkYellow)),
           at(520, 288, 14, 14, SvgPicture.asset(AppImages.sparkWhite)),
-          at(250, 308, 12, 12, SvgPicture.asset(AppImages.sparkYellow)),
+          if (decor != BannerDecor.plain) at(250, 308, 12, 12, SvgPicture.asset(AppImages.sparkYellow)),
           at(110, 109, 8, 8, dot(AppColors.orange500)),
           at(340, 139, 6, 6, dot(AppColors.yellow500)),
         ],
@@ -191,6 +208,19 @@ class ProfileChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The logo as the home shows it: turned 4°.
+class HomeLogo extends StatelessWidget {
+  const HomeLogo({super.key, required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: directionalAngle(context, 4),
+        child: Image.asset(AppImages.logo, width: width, fit: BoxFit.contain),
+      );
 }
 
 /// Turns a Figma (Arabic) angle in degrees for the current direction.

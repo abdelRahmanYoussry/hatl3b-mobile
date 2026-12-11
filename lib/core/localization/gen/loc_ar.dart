@@ -560,6 +560,239 @@ class LocAr extends Loc {
 
   @override
   String get board_placeholder_title => 'لوحة اللعبة';
+
+  @override
+  String get gate_ribbon => 'أول جيم مجاني';
+
+  @override
+  String get gate_title => 'جيمك الأول عليه هدية!';
+
+  @override
+  String get gate_body => 'سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.';
+
+  @override
+  String get gate_sign_up => 'يلا نسجّل';
+
+  @override
+  String get gate_have_account => 'عندي حساب';
+
+  @override
+  String get close => 'اقفل';
+
+  @override
+  String signup_step(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get signup_name_title => 'اسمك إيه يا بطل؟';
+
+  @override
+  String get signup_name_body => 'عشان نناديك باسمك في اللعب';
+
+  @override
+  String get first_name => 'الاسم الأول';
+
+  @override
+  String get last_name => 'اسم العائلة';
+
+  @override
+  String get name_invalid => 'الاسم لحد 50 حرف';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get signup_contact_title => 'إزاي نوصلك؟';
+
+  @override
+  String get signup_contact_body => 'عشان نرجّعلك حسابك لو نسيته';
+
+  @override
+  String get email => 'الإيميل';
+
+  @override
+  String get phone => 'رقم التليفون';
+
+  @override
+  String get email_invalid => 'اكتب الإيميل كامل، زي name@email.com';
+
+  @override
+  String get email_taken => 'الإيميل ده عليه حساب';
+
+  @override
+  String get email_taken_sign_in => 'ادخل بالإيميل ده';
+
+  @override
+  String get phone_invalid => 'الرقم ناقص، اتأكد منه';
+
+  @override
+  String get country_title => 'اختار البلد';
+
+  @override
+  String get country_search => 'دوّر على بلد...';
+
+  @override
+  String get country_pick => 'اختار كود البلد';
+
+  @override
+  String get signup_birthday_title => 'عيد ميلادك امتى؟ عشان نحتفل معاك';
+
+  @override
+  String get signup_birthday_body => 'اكتبه بإيدك أو دوس على الكالندر';
+
+  @override
+  String get birthday => 'تاريخ الميلاد';
+
+  @override
+  String get birthday_invalid => 'التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة';
+
+  @override
+  String get birthday_picker_title => 'تاريخ ميلادك';
+
+  @override
+  String get birthday_picker_hint => 'أو اكتب التاريخ بإيدك في الخانة';
+
+  @override
+  String get birthday_open_picker => 'افتح الكالندر';
+
+  @override
+  String get months =>
+      'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
+
+  @override
+  String get signup_password_title => 'آخر خطوة! اختار كلمة سر';
+
+  @override
+  String get password_rule => '8 حروف على الأقل، وفيها حروف وأرقام';
+
+  @override
+  String get password => 'كلمة السر';
+
+  @override
+  String get password_confirm => 'تأكيد كلمة السر';
+
+  @override
+  String get password_confirm_hint => 'أكّد كلمة السر';
+
+  @override
+  String get password_mismatch => 'كلمتين السر مش زي بعض';
+
+  @override
+  String get password_show => 'اظهر كلمة السر';
+
+  @override
+  String get password_hide => 'اخفي كلمة السر';
+
+  @override
+  String get terms_agree => 'موافق على';
+
+  @override
+  String get signup_submit => 'افتح جيمي المجاني';
+
+  @override
+  String welcome_title(String name) {
+    return 'أهلًا يا $name!';
+  }
+
+  @override
+  String get welcome_body => 'جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!';
+
+  @override
+  String get welcome_action => 'يلا على الملعب';
+
+  @override
+  String get signin_title => 'رجعت يا بطل!';
+
+  @override
+  String get signin_body => 'ادخل وكمّل جيماتك من مكان ما وقفت';
+
+  @override
+  String get signin_wrong_title => 'جرّب تاني يا بطل!';
+
+  @override
+  String get signin_wrong_body => 'اتأكد من الإيميل وكلمة السر';
+
+  @override
+  String get signin_wrong => 'إجابة غلط! الإيميل أو كلمة السر مش مظبوطين';
+
+  @override
+  String get forgot_password => 'نسيت كلمة السر؟';
+
+  @override
+  String get signin_action => 'ادخل الملعب';
+
+  @override
+  String get no_account => 'معندكش حساب؟';
+
+  @override
+  String get sign_up => 'سجّل';
+
+  @override
+  String get reset_email_title => 'نسيت كلمة السر؟ ولا يهمك';
+
+  @override
+  String get reset_email_body => 'هنبعتلك كود على إيميلك';
+
+  @override
+  String get reset_email_hint =>
+      'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
+
+  @override
+  String get reset_send => 'ابعت الكود';
+
+  @override
+  String get code_title => 'شوف إيميلك!';
+
+  @override
+  String get code_body => 'لو الإيميل متسجل، هيوصلك كود من 6 أرقام';
+
+  @override
+  String code_hint(String email) {
+    return 'اكتب الكود اللي وصلك على $email';
+  }
+
+  @override
+  String code_digit(int index) {
+    return 'رقم $index من الكود';
+  }
+
+  @override
+  String get code_wrong => 'الكود ده غلط، صلّحه وجرّب تاني';
+
+  @override
+  String get code_expired_title => 'الكود خلص وقته';
+
+  @override
+  String get code_expired_body => 'الكود بيفضل شغال ساعة بس';
+
+  @override
+  String get code_expired => 'الكود ده انتهى، اطلب كود جديد';
+
+  @override
+  String get code_not_arrived => 'الكود مش واصل؟';
+
+  @override
+  String get code_resend => 'ابعت كود جديد';
+
+  @override
+  String code_resend_in(String time) {
+    return 'ابعت كود جديد بعد $time';
+  }
+
+  @override
+  String code_sent(String email) {
+    return 'بعتنا كود جديد على $email';
+  }
+
+  @override
+  String get new_password_title => 'كلمة سر جديدة، وارجع للعب';
+
+  @override
+  String get new_password => 'كلمة السر الجديدة';
+
+  @override
+  String get new_password_save => 'احفظ وادخل الملعب';
 }
 
 /// The translations for Arabic, using the Latin script (`ar_Latn`).
@@ -1132,4 +1365,241 @@ class LocArLatn extends LocAr {
 
   @override
   String get board_placeholder_title => 'Lo7et el le3ba';
+
+  @override
+  String get gate_ribbon => 'Awel game magany';
+
+  @override
+  String get gate_title => 'Gamak el awel 3aleh hedeya!';
+
+  @override
+  String get gate_body =>
+      'Saggel fe de2i2a, w ne7fazlak gamatak w rasidak 3ala ay mobile.';
+
+  @override
+  String get gate_sign_up => 'Yalla nsaggel';
+
+  @override
+  String get gate_have_account => '3andi 7sab';
+
+  @override
+  String get close => 'E2fel';
+
+  @override
+  String signup_step(int step, int total) {
+    return 'El khatwa $step men $total';
+  }
+
+  @override
+  String get signup_name_title => 'Esmak eh ya batal?';
+
+  @override
+  String get signup_name_body => '3ashan nnadik be esmak fel le3b';
+
+  @override
+  String get first_name => 'El esm el awel';
+
+  @override
+  String get last_name => 'Esm el 3eila';
+
+  @override
+  String get name_invalid => 'El esm le7ad 50 7arf';
+
+  @override
+  String get next => 'Elly ba3do';
+
+  @override
+  String get signup_contact_title => 'Ezay nwsalak?';
+
+  @override
+  String get signup_contact_body => '3ashan nraga3lak 7sabak law nseito';
+
+  @override
+  String get email => 'El email';
+
+  @override
+  String get phone => 'Raqam el telephone';
+
+  @override
+  String get email_invalid => 'Ekteb el email kamel, zay name@email.com';
+
+  @override
+  String get email_taken => 'El email da 3aleh 7sab';
+
+  @override
+  String get email_taken_sign_in => 'Odkhol bel email da';
+
+  @override
+  String get phone_invalid => 'El raqam na2es, et2aked meno';
+
+  @override
+  String get country_title => 'Ekhtar el balad';
+
+  @override
+  String get country_search => 'Dawar 3ala balad...';
+
+  @override
+  String get country_pick => 'Ekhtar code el balad';
+
+  @override
+  String get signup_birthday_title => '3id miladak emta? 3ashan ne7tefel ma3ak';
+
+  @override
+  String get signup_birthday_body => 'Ektebo be 2idak aw dous 3al calendar';
+
+  @override
+  String get birthday => 'Tarikh el milad';
+
+  @override
+  String get birthday_invalid =>
+      'El tarikh da mesh mazbout, ektebo yom / shahr / sana';
+
+  @override
+  String get birthday_picker_title => 'Tarikh miladak';
+
+  @override
+  String get birthday_picker_hint => 'Aw ekteb el tarikh be 2idak fel khana';
+
+  @override
+  String get birthday_open_picker => 'Efta7 el calendar';
+
+  @override
+  String get months =>
+      'Yanayer,Febrayer,Mares,Abril,Mayo,Yonyo,Yolyo,Aghostos,September,October,November,December';
+
+  @override
+  String get signup_password_title => 'Akher khatwa! Ekhtar kelmet ser';
+
+  @override
+  String get password_rule => '8 7roof 3al a2al, w fiha 7roof w arqam';
+
+  @override
+  String get password => 'Kelmet el ser';
+
+  @override
+  String get password_confirm => 'Ta2kid kelmet el ser';
+
+  @override
+  String get password_confirm_hint => 'Akked kelmet el ser';
+
+  @override
+  String get password_mismatch => 'Kelmetein el ser mesh zay ba3d';
+
+  @override
+  String get password_show => 'Ezhar kelmet el ser';
+
+  @override
+  String get password_hide => 'Ekhfi kelmet el ser';
+
+  @override
+  String get terms_agree => 'Mowafe2 3ala';
+
+  @override
+  String get signup_submit => 'Efta7 gamy el magany';
+
+  @override
+  String welcome_title(String name) {
+    return 'Ahlan ya $name!';
+  }
+
+  @override
+  String get welcome_body =>
+      'Gamak el magany etfata7. Gamma3 el fari2ein w yalla nel3ab!';
+
+  @override
+  String get welcome_action => 'Yalla 3al mal3ab';
+
+  @override
+  String get signin_title => 'Rge3t ya batal!';
+
+  @override
+  String get signin_body => 'Odkhol w kammel gamatak men makan ma we2eft';
+
+  @override
+  String get signin_wrong_title => 'Garrab tany ya batal!';
+
+  @override
+  String get signin_wrong_body => 'Et2aked men el email w kelmet el ser';
+
+  @override
+  String get signin_wrong =>
+      'Egaba ghalat! El email aw kelmet el ser mesh mazboutin';
+
+  @override
+  String get forgot_password => 'Nseit kelmet el ser?';
+
+  @override
+  String get signin_action => 'Odkhol el mal3ab';
+
+  @override
+  String get no_account => 'Ma3andaksh 7sab?';
+
+  @override
+  String get sign_up => 'Saggel';
+
+  @override
+  String get reset_email_title => 'Nseit kelmet el ser? Wala yhemmak';
+
+  @override
+  String get reset_email_body => 'Hanba3tlak code 3ala emailak';
+
+  @override
+  String get reset_email_hint =>
+      'Ekteb emailak, w hanba3tlak code men 6 arqam teghayar beh kelmet el ser.';
+
+  @override
+  String get reset_send => 'Eb3at el code';
+
+  @override
+  String get code_title => 'Shouf emailak!';
+
+  @override
+  String get code_body => 'Law el email mtsaggel, hywsalak code men 6 arqam';
+
+  @override
+  String code_hint(String email) {
+    return 'Ekteb el code elly wsalak 3ala $email';
+  }
+
+  @override
+  String code_digit(int index) {
+    return 'Raqam $index men el code';
+  }
+
+  @override
+  String get code_wrong => 'El code da ghalat, salla7o w garrab tany';
+
+  @override
+  String get code_expired_title => 'El code khelés wa2to';
+
+  @override
+  String get code_expired_body => 'El code byfdal shaghal sa3a bas';
+
+  @override
+  String get code_expired => 'El code da entaha, otlob code gedid';
+
+  @override
+  String get code_not_arrived => 'El code mesh wasel?';
+
+  @override
+  String get code_resend => 'Eb3at code gedid';
+
+  @override
+  String code_resend_in(String time) {
+    return 'Eb3at code gedid ba3d $time';
+  }
+
+  @override
+  String code_sent(String email) {
+    return 'Ba3atna code gedid 3ala $email';
+  }
+
+  @override
+  String get new_password_title => 'Kelmet ser gedida, w erga3 lel le3b';
+
+  @override
+  String get new_password => 'Kelmet el ser el gedida';
+
+  @override
+  String get new_password_save => 'E7faz w odkhol el mal3ab';
 }

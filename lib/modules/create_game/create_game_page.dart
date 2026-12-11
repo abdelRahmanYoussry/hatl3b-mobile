@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/app/app_bloc.dart';
+import '../auth/account_flow.dart';
 import '../../core/config/game_config.dart';
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
@@ -45,10 +45,7 @@ class _CreateGamePageState extends State<CreateGamePage> {
   }
 
   Future<void> _onStartPressed(BuildContext context, CreateGameCubit cubit) async {
-    if (!di<AppBloc>().state.isLoggedIn) {
-      final signedIn = await Nav.mockLogin.sheet<bool>(context);
-      if (signedIn != true || !context.mounted) return;
-    }
+    if (!await AccountFlow.requireAccount(context) || !context.mounted) return;
 
     final game = await cubit.createAndSaveGame();
     if (!context.mounted) return;

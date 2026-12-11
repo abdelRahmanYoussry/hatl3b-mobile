@@ -83,14 +83,14 @@ class SupabaseAccountRepo implements AccountRepo {
   }
 
   @override
-  Future<Either<Failure, void>> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) {
+  Future<Either<Failure, void>> verifyResetCode({required String email, required String code}) {
+    return supabaseCall(() => gateway.verifyPasswordResetCode(email: email.trim(), code: code.trim()));
+  }
+
+  @override
+  Future<Either<Failure, void>> setNewPassword(String newPassword) {
     return supabaseCall(() async {
       if (!AccountRules.isValidPassword(newPassword)) throw BackendFailure(BackendError.weakPassword);
-      await gateway.verifyPasswordResetCode(email: email.trim(), code: code.trim());
       await gateway.updatePassword(newPassword);
     });
   }

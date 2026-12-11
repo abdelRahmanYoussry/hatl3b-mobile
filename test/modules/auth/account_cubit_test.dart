@@ -13,15 +13,15 @@ import 'package:hatl3ab/modules/auth/bloc/password_reset_cubit.dart';
 // ---------------------------------------------------------------- fixtures
 
 AccountProfile profile({String first = 'منى'}) => AccountProfile(
-      id: 'u1',
-      email: 'mona@example.com',
-      firstName: first,
-      lastName: 'علي',
-      countryCode: '+20',
-      phone: '1001234567',
-      birthDate: DateTime(1995, 3, 4),
-      isAdmin: false,
-    );
+  id: 'u1',
+  email: 'mona@example.com',
+  firstName: first,
+  lastName: 'علي',
+  countryCode: '+20',
+  phone: '1001234567',
+  birthDate: DateTime(1995, 3, 4),
+  isAdmin: false,
+);
 
 final request = SignUpRequest(
   firstName: 'منى',
@@ -83,13 +83,15 @@ class FakeAccountRepo implements AccountRepo {
   }
 
   @override
-  Future<Either<Failure, void>> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) async {
-    calls.add('resetPassword $email $code');
+  Future<Either<Failure, void>> verifyResetCode({required String email, required String code}) async {
+    calls.add('verifyResetCode $email $code');
     return resetResult;
+  }
+
+  @override
+  Future<Either<Failure, void>> setNewPassword(String newPassword) async {
+    calls.add('setNewPassword');
+    return voidResult;
   }
 
   @override
@@ -287,29 +289,59 @@ void main() {
       expect(cubit.state.send.failure, networkDown);
     });
 
-    test('a weak new password is refused without calling the server', () async {
-      await cubit.sendCode('mona@example.com');
-      expect(await cubit.reset(code: '123456', newPassword: 'short'), isFalse);
-      expect((cubit.state.reset.failure! as BackendFailure).error, BackendError.weakPassword);
-      expect(repo.calls.where((c) => c.startsWith('resetPassword')), isEmpty);
-    });
-
     test('a wrong code stays on the code step', () async {
       await cubit.sendCode('mona@example.com');
       repo.resetResult = const Left(ServerFailure('otp_expired'));
-      expect(await cubit.reset(code: '000000', newPassword: 'newpass123'), isFalse);
+      expect(await cubit.verifyCode('000000'), isFalse);
       expect(cubit.state.step, PasswordResetStep.code);
-      expect(cubit.state.reset.failure, isNotNull);
+      expect(cubit.state.verify.failure, isNotNull);
+      expect(cubit.state.codeExpired, isFalse);
       expect(signedIn, 0);
+
+      cubit.codeChanged();
+      expect(cubit.state.verify.failure, isNull);
     });
 
-    test('the right code sets the password and refreshes the account', () async {
+    test('a short code is not sent', () async {
       await cubit.sendCode('mona@example.com');
-      expect(await cubit.reset(code: ' 123456 ', newPassword: 'newpass123'), isTrue);
-      expect(repo.calls.last, 'resetPassword mona@example.com 123456');
+      expect(await cubit.verifyCode('123'), isFalse);
+      expect(repo.calls.where((c) => c.startsWith('verifyResetCode')), isEmpty);
+    });
+
+    test('a code older than an hour is expired without calling the server', () async {
+      var now = DateTime(2026, 12, 12, 10);
+      final timed = PasswordResetCubit(
+        accountRepo: repo,
+        onSignedIn: () async {},
+        now: () => now,
+        periodic: (_, _) => FakeTimer((_) {}),
+      );
+      addTearDown(timed.close);
+      await timed.sendCode('mona@example.com');
+      now = now.add(const Duration(hours: 1, seconds: 1));
+      expect(await timed.verifyCode('123456'), isFalse);
+      expect(timed.state.codeExpired, isTrue);
+      expect(repo.calls.where((c) => c.startsWith('verifyResetCode')), isEmpty);
+
+      await timed.sendCode('mona@example.com');
+      expect(timed.state.codeExpired, isFalse);
+    });
+
+    test('the right code signs in, then the new password is saved', () async {
+      await cubit.sendCode('mona@example.com');
+      expect(await cubit.verifyCode(' 123456 '), isTrue);
+      expect(repo.calls.last, 'verifyResetCode mona@example.com 123456');
       expect(signedIn, 1);
-      expect(cubit.state.step, PasswordResetStep.done);
+      expect(cubit.state.step, PasswordResetStep.password);
       expect(timers.single.cancelled, isTrue);
+
+      expect(await cubit.savePassword('short'), isFalse);
+      expect((cubit.state.save.failure! as BackendFailure).error, BackendError.weakPassword);
+      expect(repo.calls.last, isNot('setNewPassword'));
+
+      expect(await cubit.savePassword('newpass123'), isTrue);
+      expect(repo.calls.last, 'setNewPassword');
+      expect(cubit.state.step, PasswordResetStep.done);
     });
 
     test('change email goes back to the start', () async {

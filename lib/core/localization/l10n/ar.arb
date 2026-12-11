@@ -212,5 +212,112 @@
   "login_google": "المتابعة باستخدام Google",
   "login_apple": "المتابعة باستخدام Apple",
   "login_continue_guest": "متابعة",
-  "board_placeholder_title": "لوحة اللعبة"
+  "board_placeholder_title": "لوحة اللعبة",
+  "gate_ribbon": "أول جيم مجاني",
+  "gate_title": "جيمك الأول عليه هدية!",
+  "gate_body": "سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.",
+  "gate_sign_up": "يلا نسجّل",
+  "gate_have_account": "عندي حساب",
+  "close": "اقفل",
+  "signup_step": "الخطوة {step} من {total}",
+  "@signup_step": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "signup_name_title": "اسمك إيه يا بطل؟",
+  "signup_name_body": "عشان نناديك باسمك في اللعب",
+  "first_name": "الاسم الأول",
+  "last_name": "اسم العائلة",
+  "name_invalid": "الاسم لحد 50 حرف",
+  "next": "التالي",
+  "signup_contact_title": "إزاي نوصلك؟",
+  "signup_contact_body": "عشان نرجّعلك حسابك لو نسيته",
+  "email": "الإيميل",
+  "phone": "رقم التليفون",
+  "email_invalid": "اكتب الإيميل كامل، زي name@email.com",
+  "email_taken": "الإيميل ده عليه حساب",
+  "email_taken_sign_in": "ادخل بالإيميل ده",
+  "phone_invalid": "الرقم ناقص، اتأكد منه",
+  "country_title": "اختار البلد",
+  "country_search": "دوّر على بلد...",
+  "country_pick": "اختار كود البلد",
+  "signup_birthday_title": "عيد ميلادك امتى؟ عشان نحتفل معاك",
+  "signup_birthday_body": "اكتبه بإيدك أو دوس على الكالندر",
+  "birthday": "تاريخ الميلاد",
+  "birthday_invalid": "التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة",
+  "birthday_picker_title": "تاريخ ميلادك",
+  "birthday_picker_hint": "أو اكتب التاريخ بإيدك في الخانة",
+  "birthday_open_picker": "افتح الكالندر",
+  "months": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر",
+  "@months": {
+    "description": "12 month names, comma separated, January first"
+  },
+  "signup_password_title": "آخر خطوة! اختار كلمة سر",
+  "password_rule": "8 حروف على الأقل، وفيها حروف وأرقام",
+  "password": "كلمة السر",
+  "password_confirm": "تأكيد كلمة السر",
+  "password_confirm_hint": "أكّد كلمة السر",
+  "password_mismatch": "كلمتين السر مش زي بعض",
+  "password_show": "اظهر كلمة السر",
+  "password_hide": "اخفي كلمة السر",
+  "terms_agree": "موافق على",
+  "signup_submit": "افتح جيمي المجاني",
+  "welcome_title": "أهلًا يا {name}!",
+  "@welcome_title": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "welcome_body": "جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!",
+  "welcome_action": "يلا على الملعب",
+  "signin_title": "رجعت يا بطل!",
+  "signin_body": "ادخل وكمّل جيماتك من مكان ما وقفت",
+  "signin_wrong_title": "جرّب تاني يا بطل!",
+  "signin_wrong_body": "اتأكد من الإيميل وكلمة السر",
+  "signin_wrong": "إجابة غلط! الإيميل أو كلمة السر مش مظبوطين",
+  "forgot_password": "نسيت كلمة السر؟",
+  "signin_action": "ادخل الملعب",
+  "no_account": "معندكش حساب؟",
+  "sign_up": "سجّل",
+  "reset_email_title": "نسيت كلمة السر؟ ولا يهمك",
+  "reset_email_body": "هنبعتلك كود على إيميلك",
+  "reset_email_hint": "اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.",
+  "reset_send": "ابعت الكود",
+  "code_title": "شوف إيميلك!",
+  "code_body": "لو الإيميل متسجل، هيوصلك كود من 6 أرقام",
+  "code_hint": "اكتب الكود اللي وصلك على {email}",
+  "@code_hint": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "code_digit": "رقم {index} من الكود",
+  "@code_digit": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "code_wrong": "الكود ده غلط، صلّحه وجرّب تاني",
+  "code_expired_title": "الكود خلص وقته",
+  "code_expired_body": "الكود بيفضل شغال ساعة بس",
+  "code_expired": "الكود ده انتهى، اطلب كود جديد",
+  "code_not_arrived": "الكود مش واصل؟",
+  "code_resend": "ابعت كود جديد",
+  "code_resend_in": "ابعت كود جديد بعد {time}",
+  "@code_resend_in": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "code_sent": "بعتنا كود جديد على {email}",
+  "@code_sent": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "new_password_title": "كلمة سر جديدة، وارجع للعب",
+  "new_password": "كلمة السر الجديدة",
+  "new_password_save": "احفظ وادخل الملعب"
 }

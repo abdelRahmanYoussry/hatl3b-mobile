@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../modules/auth/bloc/password_reset_cubit.dart';
+import '../../modules/auth/bloc/sign_up_cubit.dart';
+import '../../modules/auth/forgot_password_page.dart';
+import '../../modules/auth/free_game_gate_page.dart';
 import '../../modules/auth/mock_login_sheet.dart';
+import '../../modules/auth/sign_in_page.dart';
+import '../../modules/auth/sign_up_page.dart';
+import '../../modules/auth/widgets/account_pickers.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/create_game_page.dart';
 import '../../modules/game/board_page.dart';
@@ -30,6 +37,12 @@ enum Nav {
   home,
   createGame,
   mockLogin,
+  freeGameGate,
+  signUp,
+  signIn,
+  forgotPassword,
+  countryPicker,
+  birthDatePicker,
   board,
   settings,
   howToPlay,
@@ -85,14 +98,21 @@ class AlertDialogParams {
 }
 
 extension NavX on Nav {
+  /// Opens the page and returns what it pops with, when that is a [T].
+  ///
+  /// The routes come from a plain `routes` map (dynamic results), so the
+  /// route is pushed untyped and the result checked here: a typed
+  /// `pushNamed<bool>` would fail its cast.
   Future<T?> push<T>(BuildContext context, {Object? args}) async {
     if (di<NavObs>().isLast(this)) return null;
-    return Navigator.of(context).pushNamed<T>(name, arguments: args);
+    final result = await Navigator.of(context).pushNamed<Object?>(name, arguments: args);
+    return result is T ? result : null;
   }
 
   Future<T?> replace<T>(BuildContext context, {Object? args}) async {
     if (di<NavObs>().isLast(this)) return null;
-    return Navigator.of(context).pushReplacementNamed<T, dynamic>(name, arguments: args);
+    final result = await Navigator.of(context).pushReplacementNamed<Object?, Object?>(name, arguments: args);
+    return result is T ? result : null;
   }
 
   Future<T?> replaceAll<T>(BuildContext context, {Object? args}) {
@@ -150,6 +170,21 @@ extension NavX on Nav {
         );
       case Nav.mockLogin:
         return const MockLoginSheet();
+      case Nav.freeGameGate:
+        return BlocProvider(
+          create: (_) => di<HomeCubit>()..loadCategories(),
+          child: const FreeGameGatePage(),
+        );
+      case Nav.signUp:
+        return BlocProvider(create: (_) => di<SignUpCubit>(), child: const SignUpPage());
+      case Nav.signIn:
+        return SignInPage(email: args is SignInPageParams ? args.email : null);
+      case Nav.forgotPassword:
+        return BlocProvider(create: (_) => di<PasswordResetCubit>(), child: const ForgotPasswordPage());
+      case Nav.countryPicker:
+        return CountryPickerDialog(selected: args is String ? args : SignUpState.defaultCountryCode);
+      case Nav.birthDatePicker:
+        return BirthDatePickerDialog(initial: args is DateTime ? args : null);
       case Nav.board:
         if (args is BoardPageParams) {
           return BoardPage(gameId: args.gameId);
