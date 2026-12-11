@@ -117,6 +117,7 @@ enum Icon3d {
   teamPurple('team-purple'),
   team1Avatar('team1-avatar'),
   team2Avatar('team2-avatar'),
+  theater('theater'),
   timer('timer'),
   timerOrange('timer-orange'),
   trophy('trophy'),

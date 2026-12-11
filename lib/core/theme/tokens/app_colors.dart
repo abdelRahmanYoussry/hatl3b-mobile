@@ -194,5 +194,15 @@ abstract final class AppColors {
   static const softCardShadow = Color(0x1428034B);
 
   /// `Soft/Dialog`: #28034B at 16%.
+  /// The board category image boxes, in turn (Figma S03).
+  static const boardCategoryTints = [yellow100, orange100, purple100, green100];
+
+  /// The result screen (Figma S06) and the full-screen media (P09).
+  static const resultBackground = Color(0xFF1A0038);
+  static const resultShade = Color(0xF2140033);
+  static const resultGlow = Color(0x99FFCC26);
+  static const mediaBackground = Color(0xFF0E0020);
+  static const mediaTrack = Color(0x33FFFFFF);
+
   static const softDialogShadow = Color(0x2928034B);
 }

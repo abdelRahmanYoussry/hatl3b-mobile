@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'loc.dart';
 
 // ignore_for_file: type=lint
@@ -99,7 +100,8 @@ class LocEn extends Loc {
   String get logout_confirm_title => 'تسجيل الخروج؟';
 
   @override
-  String get logout_confirm_body => 'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
+  String get logout_confirm_body =>
+      'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
 
   @override
   String get logout_confirm_action => 'اخرج';
@@ -167,10 +169,12 @@ class LocEn extends Loc {
   String get legal_updated => 'آخر تحديث: 6 ديسمبر 2026';
 
   @override
-  String get terms_body => '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
+  String get terms_body =>
+      '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
 
   @override
-  String get privacy_body => '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
+  String get privacy_body =>
+      '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
 
   @override
   String get account => 'Account';
@@ -203,7 +207,8 @@ class LocEn extends Loc {
   String get no_internet_title => 'النت فصل!';
 
   @override
-  String get no_internet_body => 'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
+  String get no_internet_body =>
+      'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
 
   @override
   String get loading_categories => 'بنحضّر الفئات...';
@@ -233,13 +238,16 @@ class LocEn extends Loc {
   String get error_unknown => 'Unexpected error, try again';
 
   @override
-  String get error_backend_insufficient_balance => 'Your games balance is empty. Buy a package to play';
+  String get error_backend_insufficient_balance =>
+      'Your games balance is empty. Buy a package to play';
 
   @override
-  String get error_backend_category_exhausted => 'You\'ve played every question in one of these categories. Pick another one';
+  String get error_backend_category_exhausted =>
+      'You\'ve played every question in one of these categories. Pick another one';
 
   @override
-  String get error_backend_not_enough_questions => 'There aren\'t enough questions in one of these categories right now. Pick another one';
+  String get error_backend_not_enough_questions =>
+      'There aren\'t enough questions in one of these categories right now. Pick another one';
 
   @override
   String get error_backend_invalid_categories => 'Pick 6 different categories';
@@ -251,10 +259,12 @@ class LocEn extends Loc {
   String get error_backend_invalid_team_name => 'Enter a name for each team';
 
   @override
-  String get error_backend_invalid_helpers => 'Each team picks 3 different helpers';
+  String get error_backend_invalid_helpers =>
+      'Each team picks 3 different helpers';
 
   @override
-  String get error_backend_invalid_helper_usage => 'This helper can\'t be used now';
+  String get error_backend_invalid_helper_usage =>
+      'This helper can\'t be used now';
 
   @override
   String get error_backend_invalid_replay => 'This game can\'t be played again';
@@ -266,7 +276,8 @@ class LocEn extends Loc {
   String get error_backend_game_finished => 'This game is already over';
 
   @override
-  String get error_backend_preview_not_found => 'No try-it question for this category yet';
+  String get error_backend_preview_not_found =>
+      'No try-it question for this category yet';
 
   @override
   String get error_backend_forbidden => 'You don\'t have access to this';
@@ -278,85 +289,106 @@ class LocEn extends Loc {
   String get error_backend_invalid_birth_date => 'Enter a valid birth date';
 
   @override
-  String get error_backend_phone_taken => 'This phone number is already registered';
+  String get error_backend_phone_taken =>
+      'This phone number is already registered';
 
   @override
   String get error_backend_invalid_phone => 'Enter a valid phone number';
 
   @override
-  String get error_backend_invalid_name => 'Enter your first and last name (up to 50 letters each)';
+  String get error_backend_invalid_name =>
+      'Enter your first and last name (up to 50 letters each)';
 
   @override
-  String get error_backend_purchase_pending => 'Your payment is still pending. Your games will be added once it goes through';
+  String get error_backend_purchase_pending =>
+      'Your payment is still pending. Your games will be added once it goes through';
 
   @override
-  String get error_backend_purchase_canceled => 'The payment was canceled, no games were added';
+  String get error_backend_purchase_canceled =>
+      'The payment was canceled, no games were added';
 
   @override
   String get error_backend_purchase_refunded => 'This purchase was refunded';
 
   @override
-  String get error_backend_purchase_not_found => 'We couldn\'t confirm this purchase with the store yet. Try again in a minute';
+  String get error_backend_purchase_not_found =>
+      'We couldn\'t confirm this purchase with the store yet. Try again in a minute';
 
   @override
-  String get error_backend_purchase_wrong_user => 'This purchase belongs to another account';
+  String get error_backend_purchase_wrong_user =>
+      'This purchase belongs to another account';
 
   @override
   String get error_backend_wrong_app => 'This purchase is not for this app';
 
   @override
-  String get error_backend_unknown_product => 'This package is not available right now';
+  String get error_backend_unknown_product =>
+      'This package is not available right now';
 
   @override
-  String get error_backend_store_unavailable => 'We couldn\'t reach the store. Your payment is safe, try again shortly';
+  String get error_backend_store_unavailable =>
+      'We couldn\'t reach the store. Your payment is safe, try again shortly';
 
   @override
-  String get error_backend_store_not_available => 'The store isn\'t available on this device';
+  String get error_backend_store_not_available =>
+      'The store isn\'t available on this device';
 
   @override
   String get error_backend_invalid_credentials => 'Wrong email or password';
 
   @override
-  String get error_backend_email_taken => 'This email is already registered. Sign in instead';
+  String get error_backend_email_taken =>
+      'This email is already registered. Sign in instead';
 
   @override
-  String get error_backend_weak_password => 'Password must be at least 8 characters with letters and numbers';
+  String get error_backend_weak_password =>
+      'Password must be at least 8 characters with letters and numbers';
 
   @override
   String get error_backend_invalid_email => 'Enter a valid email';
 
   @override
-  String get error_backend_rate_limited => 'Too many tries. Wait a minute and try again';
+  String get error_backend_rate_limited =>
+      'Too many tries. Wait a minute and try again';
 
   @override
-  String get error_backend_invalid_reset_code => 'The code is wrong or expired. Request a new one';
+  String get error_backend_invalid_reset_code =>
+      'The code is wrong or expired. Request a new one';
 
   @override
-  String get error_backend_same_password => 'Choose a password different from your old one';
+  String get error_backend_same_password =>
+      'Choose a password different from your old one';
 
   @override
-  String get error_backend_sign_up_failed => 'We couldn\'t create your account. Check your details and try again';
+  String get error_backend_sign_up_failed =>
+      'We couldn\'t create your account. Check your details and try again';
 
   @override
-  String get error_backend_negative_score_not_allowed => 'النقط مينفعش تنزل تحت الصفر';
+  String get error_backend_negative_score_not_allowed =>
+      'النقط مينفعش تنزل تحت الصفر';
 
   @override
-  String get error_backend_room_not_found => 'الأوضة دي مش موجودة. اتأكد من الكود';
+  String get error_backend_room_not_found =>
+      'الأوضة دي مش موجودة. اتأكد من الكود';
 
   @override
   String get error_backend_room_full => 'الأوضة اتملت (12 لاعب)';
 
   @override
-  String get error_backend_team_full => 'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
+  String get error_backend_team_full =>
+      'الفريق ده اتملى (6 لاعبين). اختار الفريق التاني';
 
   @override
-  String get error_backend_room_not_in_lobby => 'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
+  String get error_backend_room_not_in_lobby =>
+      'الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي';
 
   @override
-  String get error_backend_room_teams_incomplete => 'لازم يبقى في كل فريق لاعب على الأقل';
+  String get error_backend_room_teams_incomplete =>
+      'لازم يبقى في كل فريق لاعب على الأقل';
 
   @override
-  String get error_backend_room_code_unavailable => 'معرفناش نعمل أوضة دلوقتي، حاول تاني';
+  String get error_backend_room_code_unavailable =>
+      'معرفناش نعمل أوضة دلوقتي، حاول تاني';
 
   @override
   String get error_backend_room_game => 'الجيم ده أونلاين، افتحه من الأوضة';
@@ -389,7 +421,8 @@ class LocEn extends Loc {
   String get error_backend_not_revealed => 'استنى الإجابة تتكشف الأول';
 
   @override
-  String get error_backend_invalid_verdict => 'مينفعش تدّي النقط للفريق ده في السؤال ده';
+  String get error_backend_invalid_verdict =>
+      'مينفعش تدّي النقط للفريق ده في السؤال ده';
 
   @override
   String get create_game_title => 'Create game';
@@ -465,7 +498,8 @@ class LocEn extends Loc {
   String get helper_ambush_name => 'Ambush';
 
   @override
-  String get helper_ambush_desc => 'Arm it on the board before choosing: if your team gets the points, the other team loses the same points';
+  String get helper_ambush_desc =>
+      'Arm it on the board before choosing: if your team gets the points, the other team loses the same points';
 
   @override
   String get helper_two_answers_name => 'Two answers';
@@ -477,19 +511,22 @@ class LocEn extends Loc {
   String get helper_bench_player_name => 'Bench a player';
 
   @override
-  String get helper_bench_player_desc => 'Sit out one opposing player this question';
+  String get helper_bench_player_desc =>
+      'Sit out one opposing player this question';
 
   @override
   String get helper_bounce_back_name => 'Bounce back';
 
   @override
-  String get helper_bounce_back_desc => 'Send question to the other team (win or lose points)';
+  String get helper_bounce_back_desc =>
+      'Send question to the other team (win or lose points)';
 
   @override
   String get split_teams_title => 'Split the teams for me';
 
   @override
-  String get split_teams_subtitle => 'Optional — randomly assign players to both teams';
+  String get split_teams_subtitle =>
+      'Optional — randomly assign players to both teams';
 
   @override
   String get players_count_label => 'Players count';
@@ -515,7 +552,8 @@ class LocEn extends Loc {
   String get login_sheet_title => 'Sign in to start';
 
   @override
-  String get login_sheet_subtitle => 'Quick offline sign-in to keep your games saved locally';
+  String get login_sheet_subtitle =>
+      'Quick offline sign-in to keep your games saved locally';
 
   @override
   String get login_google => 'Continue with Google';
@@ -625,7 +663,8 @@ class LocEn extends Loc {
   String get birthday_open_picker => 'افتح الكالندر';
 
   @override
-  String get months => 'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
+  String get months =>
+      'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
 
   @override
   String get signup_password_title => 'آخر خطوة! اختار كلمة سر';
@@ -702,7 +741,8 @@ class LocEn extends Loc {
   String get reset_email_body => 'هنبعتلك كود على إيميلك';
 
   @override
-  String get reset_email_hint => 'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
+  String get reset_email_hint =>
+      'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
 
   @override
   String get reset_send => 'ابعت الكود';
@@ -879,4 +919,195 @@ class LocEn extends Loc {
 
   @override
   String get no_balance_body => 'اشحن رصيدك من الباقات وارجع كمّل الجيم';
+
+  @override
+  String get game_end => 'أنهي الجيم';
+
+  @override
+  String get game_end_title => 'تنهي الجيم؟';
+
+  @override
+  String get game_end_body => 'هنحسب النتيجة دلوقتي ونعلن الفايز.';
+
+  @override
+  String get game_exit => 'اخرج';
+
+  @override
+  String get game_exit_title => 'تخرج من الجيم؟';
+
+  @override
+  String get game_exit_body =>
+      'الجيم هيتحفظ زي ما هو، وتقدر تكمّله من الرئيسية في أي وقت.';
+
+  @override
+  String get game_keep_playing => 'كمّل اللعب';
+
+  @override
+  String get game_vs => 'VS';
+
+  @override
+  String game_score_minus(String team) {
+    return 'نقّص نقط $team';
+  }
+
+  @override
+  String game_score_plus(String team) {
+    return 'زوّد نقط $team';
+  }
+
+  @override
+  String game_score(String team, int score) {
+    return '$team: $score';
+  }
+
+  @override
+  String game_helper_used(String name) {
+    return '$name، اتستخدمت';
+  }
+
+  @override
+  String get game_ambush_arm => 'فعّل الكمين';
+
+  @override
+  String game_cell(String category, int points) {
+    return '$category $points';
+  }
+
+  @override
+  String game_helpers_of(String team) {
+    return 'مساعدات $team';
+  }
+
+  @override
+  String get game_answer => 'الإجابة';
+
+  @override
+  String game_bench_named(String name, String team) {
+    return '$name من $team قاعد على جنب في السؤال ده';
+  }
+
+  @override
+  String game_bench_any(String team) {
+    return 'لاعب من $team يقعد على جنب في السؤال ده';
+  }
+
+  @override
+  String game_bounce_banner(String team) {
+    return '«ردّها عليهم»: $team بيجاوب';
+  }
+
+  @override
+  String game_ambush_banner(String team, String other, int points) {
+    return 'الكمين: لو $team جاوب صح، $other يخسر $points';
+  }
+
+  @override
+  String game_two_answers_banner(String team) {
+    return 'إجابتين: $team يقدر يجاوب مرتين';
+  }
+
+  @override
+  String get acting_chip => 'تمثيل';
+
+  @override
+  String get acting_title => 'تعالى يا ممثل!';
+
+  @override
+  String get acting_body => 'امسح الكود بموبايلك، والكلمة هتظهر لك لوحدك';
+
+  @override
+  String get acting_ready => 'الممثل شاف الكلمة';
+
+  @override
+  String get acting_go_title => 'الممثل شاف الكلمة. يلا!';
+
+  @override
+  String get acting_go_body => 'من غير كلام ولا كتابة... إشارات وبس';
+
+  @override
+  String get media_play => 'شغّل';
+
+  @override
+  String get media_pause => 'وقّف';
+
+  @override
+  String get media_fullscreen => 'ملء الشاشة';
+
+  @override
+  String get media_failed => 'الميديا مش راضية تشتغل';
+
+  @override
+  String get who_gets_points => 'مين ياخد النقط؟';
+
+  @override
+  String get nobody_answered => 'محدش جاوب صح';
+
+  @override
+  String get back_to_question => 'ارجع للسؤال';
+
+  @override
+  String bounce_question(String team) {
+    return '$team جاوب صح؟';
+  }
+
+  @override
+  String bounce_yes(int points, String team) {
+    return 'أيوه، +$points ل$team';
+  }
+
+  @override
+  String bounce_no(int points, String team) {
+    return 'لأ، −$points من $team';
+  }
+
+  @override
+  String get call_friend_ready => 'اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»';
+
+  @override
+  String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
+
+  @override
+  String get call_friend_start => 'ابدأ';
+
+  @override
+  String get call_friend_end => 'إنهاء';
+
+  @override
+  String bench_pick_title(String team) {
+    return 'مين من $team يقعد على جنب؟';
+  }
+
+  @override
+  String get bench_pick_body => 'اللاعب ده مش هيشارك في السؤال ده بس';
+
+  @override
+  String get result_winner => 'الفايز';
+
+  @override
+  String get result_draw_label => 'النتيجة';
+
+  @override
+  String get result_draw_title => 'تعادل!';
+
+  @override
+  String result_win_body(int score, int diff) {
+    return 'كسبوا بـ $score نقطة، والفرق $diff نقطة';
+  }
+
+  @override
+  String result_draw_body(int score) {
+    return 'الفريقين جابوا $score نقطة';
+  }
+
+  @override
+  String get result_both => 'الفريقين';
+
+  @override
+  String get points_unit => 'نقطة';
+
+  @override
+  String get play_again => 'العب تاني';
+
+  @override
+  String get home => 'الرئيسية';
 }

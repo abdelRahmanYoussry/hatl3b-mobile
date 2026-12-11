@@ -396,5 +396,150 @@
   "decrease": "قلّل",
   "increase": "زوّد",
   "no_balance_title": "رصيدك خلص",
-  "no_balance_body": "اشحن رصيدك من الباقات وارجع كمّل الجيم"
+  "no_balance_body": "اشحن رصيدك من الباقات وارجع كمّل الجيم",
+  "game_end": "أنهي الجيم",
+  "game_end_title": "تنهي الجيم؟",
+  "game_end_body": "هنحسب النتيجة دلوقتي ونعلن الفايز.",
+  "game_exit": "اخرج",
+  "game_exit_title": "تخرج من الجيم؟",
+  "game_exit_body": "الجيم هيتحفظ زي ما هو، وتقدر تكمّله من الرئيسية في أي وقت.",
+  "game_keep_playing": "كمّل اللعب",
+  "game_vs": "VS",
+  "game_score_minus": "نقّص نقط {team}",
+  "@game_score_minus": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_score_plus": "زوّد نقط {team}",
+  "@game_score_plus": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_score": "{team}: {score}",
+  "@game_score": {
+    "placeholders": {
+      "team": { "type": "String" },
+      "score": { "type": "int" }
+    }
+  },
+  "game_helper_used": "{name}، اتستخدمت",
+  "@game_helper_used": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "game_ambush_arm": "فعّل الكمين",
+  "game_cell": "{category} {points}",
+  "@game_cell": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "game_helpers_of": "مساعدات {team}",
+  "@game_helpers_of": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_answer": "الإجابة",
+  "game_bench_named": "{name} من {team} قاعد على جنب في السؤال ده",
+  "@game_bench_named": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "team": { "type": "String" }
+    }
+  },
+  "game_bench_any": "لاعب من {team} يقعد على جنب في السؤال ده",
+  "@game_bench_any": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_bounce_banner": "«ردّها عليهم»: {team} بيجاوب",
+  "@game_bounce_banner": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_ambush_banner": "الكمين: لو {team} جاوب صح، {other} يخسر {points}",
+  "@game_ambush_banner": {
+    "placeholders": {
+      "team": { "type": "String" },
+      "other": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "game_two_answers_banner": "إجابتين: {team} يقدر يجاوب مرتين",
+  "@game_two_answers_banner": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "acting_chip": "تمثيل",
+  "acting_title": "تعالى يا ممثل!",
+  "acting_body": "امسح الكود بموبايلك، والكلمة هتظهر لك لوحدك",
+  "acting_ready": "الممثل شاف الكلمة",
+  "acting_go_title": "الممثل شاف الكلمة. يلا!",
+  "acting_go_body": "من غير كلام ولا كتابة... إشارات وبس",
+  "media_play": "شغّل",
+  "media_pause": "وقّف",
+  "media_fullscreen": "ملء الشاشة",
+  "media_failed": "الميديا مش راضية تشتغل",
+  "who_gets_points": "مين ياخد النقط؟",
+  "nobody_answered": "محدش جاوب صح",
+  "back_to_question": "ارجع للسؤال",
+  "bounce_question": "{team} جاوب صح؟",
+  "@bounce_question": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "bounce_yes": "أيوه، +{points} ل{team}",
+  "@bounce_yes": {
+    "placeholders": {
+      "points": { "type": "int" },
+      "team": { "type": "String" }
+    }
+  },
+  "bounce_no": "لأ، −{points} من {team}",
+  "@bounce_no": {
+    "placeholders": {
+      "points": { "type": "int" },
+      "team": { "type": "String" }
+    }
+  },
+  "call_friend_ready": "اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»",
+  "call_friend_running": "عداد السؤال واقف لحد ما المكالمة تخلص",
+  "call_friend_start": "ابدأ",
+  "call_friend_end": "إنهاء",
+  "bench_pick_title": "مين من {team} يقعد على جنب؟",
+  "@bench_pick_title": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "bench_pick_body": "اللاعب ده مش هيشارك في السؤال ده بس",
+  "result_winner": "الفايز",
+  "result_draw_label": "النتيجة",
+  "result_draw_title": "تعادل!",
+  "result_win_body": "كسبوا بـ {score} نقطة، والفرق {diff} نقطة",
+  "@result_win_body": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "diff": { "type": "int" }
+    }
+  },
+  "result_draw_body": "الفريقين جابوا {score} نقطة",
+  "@result_draw_body": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "result_both": "الفريقين",
+  "points_unit": "نقطة",
+  "play_again": "العب تاني",
+  "home": "الرئيسية"
 }

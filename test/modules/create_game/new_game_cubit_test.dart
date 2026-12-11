@@ -111,7 +111,7 @@ class FakeOnlineGamesRepo implements OnlineGamesRepo {
   Future<Either<Failure, GameBalance>> getBalance() async => balance;
 
   @override
-  Future<Either<Failure, OnlineGame>> getGame(String gameId) => throw UnimplementedError();
+  Future<Either<Failure, OnlineGame>> getGame(String gameId) async => startResult;
 
   @override
   Future<Either<Failure, DateTime>> saveProgress(GameProgress progress) => throw UnimplementedError();

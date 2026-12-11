@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/localization/gen/loc.dart';
+import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
+import '../../core/widgets/errors/failure_view.dart';
+import '../../core/widgets/icons/icon_3d.dart';
+import '../../core/widgets/loading/app_loader.dart';
+import 'bloc/game_cubit.dart';
+import 'widgets/board_grid.dart';
+import 'widgets/game_top_bar.dart';
+import 'widgets/question_view.dart';
+import 'widgets/result_view.dart';
 
 /// Route arguments for [BoardPage].
 class BoardPageParams {
@@ -11,32 +21,93 @@ class BoardPageParams {
   final String gameId;
 }
 
-/// Placeholder board screen opened at the end of Create Game (T29).
-/// Replaced with the full gameplay board in Milestone M5.
+/// The game (Figma S03–S06): the board, the open question and its answer,
+/// then the winner. Runs on the [GameCubit] that [Nav.board] provides.
 class BoardPage extends StatelessWidget {
-  const BoardPage({super.key, required this.gameId});
+  const BoardPage({super.key});
 
-  final String gameId;
+  /// The door: saves and goes back home, where «كمّل الجيم» picks it up.
+  static Future<void> exit(BuildContext context) async {
+    final loc = Loc.of(context);
+    final cubit = context.read<GameCubit>();
+    final ok = await Nav.alert(
+      context,
+      title: loc.game_exit_title,
+      message: loc.game_exit_body,
+      icon: Icon3d.exit,
+      confirmLabel: loc.game_exit,
+      cancelLabel: loc.game_keep_playing,
+    );
+    if (!ok || !context.mounted) return;
+    await cubit.save();
+    if (context.mounted) Navigator.of(context).pop();
+  }
+
+  /// X: ends the game now and shows the winner.
+  static Future<void> end(BuildContext context) async {
+    final loc = Loc.of(context);
+    final cubit = context.read<GameCubit>();
+    final ok = await Nav.alert(
+      context,
+      title: loc.game_end_title,
+      message: loc.game_end_body,
+      icon: Icon3d.endGame,
+      confirmLabel: loc.game_end,
+      cancelLabel: loc.cancel,
+      destructive: true,
+    );
+    if (ok) cubit.endGame();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final loc = Loc.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(loc.board_placeholder_title)),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsetsDirectional.all(AppDimens.spaceL),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.grid_view_rounded, size: AppDimens.iconL, color: AppColors.primary),
-              SizedBox(height: AppDimens.spaceM),
-              Text(loc.board_placeholder_title, style: theme.textTheme.headlineMedium),
-            ],
+    return BlocBuilder<GameCubit, GameState>(
+      buildWhen: (a, b) =>
+          a.isLoaded != b.isLoaded ||
+          a.game.loading != b.game.loading ||
+          a.game.failure != b.game.failure ||
+          a.isFinished != b.isFinished ||
+          (a.active == null) != (b.active == null),
+      builder: (context, state) {
+        final finished = state.isLoaded && state.isFinished;
+        return PopScope(
+          canPop: !state.isLoaded || finished,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) exit(context);
+          },
+          child: Scaffold(
+            backgroundColor: finished ? AppColors.resultBackground : AppColors.background,
+            body: switch (state) {
+              _ when state.game.failure != null => SafeArea(
+                child: FailureView(failure: state.game.failure!, onRetry: context.read<GameCubit>().retry),
+              ),
+              _ when !state.isLoaded => const Center(child: AppLoader()),
+              _ when finished => ResultView(
+                round: state.round!,
+                onHome: () => Nav.home.replaceAll<void>(context),
+                onPlayAgain: () => Nav.createGame.replace<void>(context),
+              ),
+              _ => SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppDimens.space16,
+                    AppDimens.space16,
+                    AppDimens.space16,
+                    AppDimens.space8,
+                  ),
+                  child: Column(
+                    children: [
+                      GameTopBar(onExit: () => exit(context), onEnd: () => end(context)),
+                      SizedBox(height: AppDimens.space12),
+                      Expanded(child: state.active == null ? const BoardGrid() : const QuestionView()),
+                    ],
+                  ),
+                ),
+              ),
+            },
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

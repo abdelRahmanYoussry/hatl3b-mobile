@@ -20,6 +20,7 @@ import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 import '../auth/account_pages_test.dart' show settle;
 import '../auth/account_test_kit.dart';
 import '../home/home_test_kit.dart' show pumpScreen;
+import '../game/game_test_kit.dart' show registerGameCubit;
 import 'new_game_cubit_test.dart' show FakeCatalogRepo, FakeOnlineGamesRepo;
 
 void main() {
@@ -32,6 +33,7 @@ void main() {
     di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di<CacheHelper>()));
     catalogRepo = FakeCatalogRepo();
     onlineRepo = FakeOnlineGamesRepo();
+    registerGameCubit(onlineGamesRepo: onlineRepo);
   });
 
   Future<NewGameCubit> pumpPage(WidgetTester tester) async {

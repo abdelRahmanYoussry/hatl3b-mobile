@@ -127,6 +127,28 @@ abstract final class AppDimens {
   static double get splitDialogWidth => 476.s;
   static double get splitAvatar => 48.s;
 
+  // Gameplay (Figma S03–S06).
+  static double get scoreboardHeight => 88.s;
+  static double get teamAvatar => 40.s;
+  static double get teamAvatarBorder => 3.s;
+  static double get scoreBoxWidth => 64.s;
+  static double get lifelineChip => 32.s;
+  static double get turnTagHeight => 24.s;
+  static double get boardCell => 40.s;
+  static double get boardCategoryIcon => 48.s;
+  static double get questionSideWidth => 216.s;
+  static double get questionTimerWidth => 124.s;
+  static double get questionHelperTile => 60.s;
+  static double get questionMediaWidth => 280.s;
+  static double get actingQr => 136.s;
+  static double get actingMasks => 112.s;
+  static double get revealCardWidth => 240.s;
+  static double get revealIcon => 96.s;
+  static double get callFriendRing => 112.s;
+  static double get callFriendStroke => 8.s;
+  static double get mediaPlay => 64.s;
+  static double get mediaProgress => 4.s;
+
   /// The longest name the profile chip shows before "…".
   static double get chipTextMaxWidth => 160.s;
 

@@ -20,4 +20,16 @@ abstract final class AppImages {
   static const String homeStageBeam = 'assets/images/home/stage_cone.svg';
   static const String homeStage = 'assets/images/home/stage.svg';
   static const String homeCardBurst = 'assets/images/home/card_burst.svg';
+
+  // Result (Figma S06).
+  static const String resultRays = 'assets/images/result/rays.svg';
+
+  // Acting question doodles (Figma `Decor / Acting · Wide`).
+  static const String actingClapper = 'assets/images/acting/clapper.svg';
+  static const String actingPopcorn = 'assets/images/acting/popcorn.svg';
+  static const String actingReel = 'assets/images/acting/reel.svg';
+  static const String actingStar = 'assets/images/acting/star.svg';
+  static const String actingTicket = 'assets/images/acting/ticket.svg';
+  static const String actingCamera = 'assets/images/acting/camera.svg';
+  static const String actingFilm = 'assets/images/acting/film.svg';
 }

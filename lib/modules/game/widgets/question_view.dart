@@ -1,0 +1,477 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/localization/app_locales.dart';
+import '../../../core/localization/gen/loc.dart';
+import '../../../core/navigation/nav.dart';
+import '../../../core/theme/extensions/app_text_styles.dart';
+import '../../../core/theme/tokens/app_colors.dart';
+import '../../../core/theme/tokens/app_dimens.dart';
+import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/buttons/app_link_button.dart';
+import '../../../core/widgets/icons/icon_3d.dart';
+import '../../content/models/media_set.dart';
+import '../../home/widgets/category_art.dart';
+import '../engine/answer_resolution.dart';
+import '../bloc/game_cubit.dart';
+import 'acting_panel.dart';
+import 'helper_presentation.dart';
+import 'helper_reveal.dart';
+import 'question_media.dart';
+
+/// The open question (Figma S04) and, after «الإجابة», the answer with
+/// «مين ياخد النقط؟» (Figma S05). The card is on the start side and the
+/// timer, helpers and actions on the end side.
+class QuestionView extends StatelessWidget {
+  const QuestionView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<GameCubit, GameState>(
+      builder: (context, state) {
+        final active = state.active;
+        if (active == null) return const SizedBox.shrink();
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _QuestionCard(state: state, active: active),
+            ),
+            SizedBox(width: AppDimens.space12),
+            SizedBox(
+              width: AppDimens.questionSideWidth,
+              child: state.answerShown ? _AwardSide(state: state, active: active) : _QuestionSide(state: state),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// «00:42» (Figma `Timer`): counts up, paused while the friend is called and
+/// before the actor has seen the word.
+class _TimerPill extends StatelessWidget {
+  const _TimerPill({required this.seconds, required this.paused});
+
+  final int seconds;
+  final bool paused;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = AppTextStyles.of(context);
+    return Container(
+      height: AppDimens.buttonM,
+      padding: EdgeInsets.symmetric(horizontal: AppDimens.space16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+        border: Border.all(color: AppColors.borderBrandSoft),
+        boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
+        children: [
+          Text(
+            CallFriendCard.clock(seconds),
+            textDirection: TextDirection.ltr,
+            style: styles.score.copyWith(color: AppColors.textPrimary),
+          ),
+          SizedBox(width: AppDimens.space8),
+          Icon3D(paused ? Icon3d.pause : Icon3d.timer, size: AppDimens.icon24),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionSide extends StatelessWidget {
+  const _QuestionSide({required this.state});
+
+  final GameState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    final active = state.active!;
+    final side = state.turn!;
+    final team = state.round!.team(side);
+    final waitingActor = state.isActing && !state.actorReady;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Center(
+          child: _TimerPill(seconds: active.elapsedSeconds, paused: active.isTimerPaused || waitingActor),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              loc.game_helpers_of(team.name),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: styles.caption.copyWith(color: AppColors.textMuted),
+            ),
+            SizedBox(height: AppDimens.space8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final (i, helper) in team.selectedHelpers.indexed) ...[
+                  if (i > 0) SizedBox(width: AppDimens.space12),
+                  _HelperTile(helper: helper, enabled: state.canUse(helper)),
+                ],
+              ],
+            ),
+          ],
+        ),
+        if (waitingActor)
+          AppButton(
+            label: loc.acting_ready,
+            icon: Icon3d.check,
+            size: AppButtonSize.medium,
+            expand: true,
+            onPressed: context.read<GameCubit>().actorReady,
+          )
+        else
+          AppButton(
+            label: loc.game_answer,
+            icon: Icon3d.eye,
+            size: AppButtonSize.medium,
+            expand: true,
+            onPressed: context.read<GameCubit>().showAnswer,
+          ),
+      ],
+    );
+  }
+}
+
+/// A helper of the team whose turn it is (Figma `Lifeline · …`). Used ones
+/// and «الكمين» (armed on the board) are faded.
+class _HelperTile extends StatelessWidget {
+  const _HelperTile({required this.helper, required this.enabled});
+
+  final HelperId helper;
+  final bool enabled;
+
+  Future<void> _use(BuildContext context) async {
+    final cubit = context.read<GameCubit>();
+    final side = cubit.state.turn!;
+    if (helper == HelperId.callFriend) {
+      if (cubit.useHelper(helper)) await showCallFriend(context);
+      return;
+    }
+    String? benched;
+    if (helper == HelperId.benchPlayer) {
+      final other = cubit.state.round!.team(side.other);
+      final names = [
+        for (final p in other.players)
+          if (p.name.trim().isNotEmpty) p.name,
+      ];
+      if (names.isNotEmpty) {
+        benched = await Nav.benchPicker.dialog<String>(
+          context,
+          args: BenchPickerParams(teamName: other.name, players: names),
+        );
+        if (benched == null) return;
+      }
+    }
+    if (cubit.useHelper(helper, benchedPlayer: benched) && context.mounted) {
+      await showHelperReveal(context, side: side, helper: helper);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    final name = helper.localizedName(loc);
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: name,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? () => _use(context) : null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: Container(
+            width: AppDimens.questionHelperTile,
+            padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppDimens.radius12),
+              border: Border.all(color: AppColors.borderBrandSoft),
+              boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon3D(helper.icon3d, size: AppDimens.icon32),
+                Text(
+                  name,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: styles.caption.copyWith(
+                    color: AppColors.textPrimary,
+                    fontSize: styles.caption.fontSize! * 0.84,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «مين ياخد النقط؟» (Figma S05), or with «ردّها عليهم» only the team that
+/// answered: right or wrong.
+class _AwardSide extends StatelessWidget {
+  const _AwardSide({required this.state, required this.active});
+
+  final GameState state;
+  final ActiveQuestion active;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    final cubit = context.read<GameCubit>();
+    final round = state.round!;
+    final judged = round.team(active.answeringTeam);
+    final points = active.points;
+
+    Widget teamButton(TeamSide side) => AppButton(
+      label: round.team(side).name,
+      variant: side == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
+      size: AppButtonSize.medium,
+      expand: true,
+      onPressed: () => cubit.award(AwardToTeam(side)),
+    );
+
+    final buttons = active.isBouncedBack
+        ? [
+            AppButton(
+              label: loc.bounce_yes(points, judged.name),
+              icon: Icon3d.correct,
+              variant: active.answeringTeam == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
+              size: AppButtonSize.medium,
+              expand: true,
+              onPressed: () => cubit.award(AwardToTeam(active.answeringTeam)),
+            ),
+            AppButton(
+              label: loc.bounce_no(points, judged.name),
+              icon: Icon3d.wrong,
+              variant: AppButtonVariant.soft,
+              size: AppButtonSize.medium,
+              expand: true,
+              onPressed: () => cubit.award(const NoWinner()),
+            ),
+          ]
+        : [
+            teamButton(TeamSide.a),
+            teamButton(TeamSide.b),
+            AppButton(
+              label: loc.nobody_answered,
+              icon: Icon3d.nobody,
+              variant: AppButtonVariant.soft,
+              size: AppButtonSize.medium,
+              expand: true,
+              onPressed: () => cubit.award(const NoWinner()),
+            ),
+          ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          active.isBouncedBack ? loc.bounce_question(judged.name) : loc.who_gets_points,
+          textAlign: TextAlign.center,
+          style: styles.h3,
+        ),
+        for (final b in buttons) b,
+        Center(
+          child: AppLinkButton(label: loc.back_to_question, small: true, onPressed: cubit.backToQuestion),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuestionCard extends StatelessWidget {
+  const _QuestionCard({required this.state, required this.active});
+
+  final GameState state;
+  final ActiveQuestion active;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    final franco = Localizations.localeOf(context).isFranco;
+    final info = state.content?.category(active.categoryId);
+    final categoryName = info?.name.pick(franco: franco) ?? '';
+    final content = state.content?.question(active.questionId);
+    final MediaSet? set = state.answerShown ? content?.answer : content?.question;
+    final text = set?.textFor(franco: franco) ?? '';
+    final media = set == null ? null : MediaItem.of(set);
+    final index = state.game.data!.categoryIds.indexOf(active.categoryId);
+
+    Widget body;
+    if (state.isActing && !state.answerShown) {
+      body = ActingPanel(word: content?.question.text ?? '', categoryName: categoryName, ready: state.actorReady);
+    } else {
+      final textBlock = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (state.answerShown) ...[
+            Text(loc.game_answer, style: styles.label.copyWith(color: AppColors.textMuted)),
+            SizedBox(height: AppDimens.space4),
+          ],
+          Flexible(
+            child: SingleChildScrollView(
+              child: Text(text, textAlign: TextAlign.center, style: state.answerShown ? styles.h1 : styles.question),
+            ),
+          ),
+        ],
+      );
+      body = media == null
+          ? Center(child: textBlock)
+          : Row(
+              children: [
+                SizedBox(
+                  width: AppDimens.questionMediaWidth,
+                  child: QuestionMedia(item: media),
+                ),
+                SizedBox(width: AppDimens.space16),
+                Expanded(child: textBlock),
+              ],
+            );
+    }
+
+    return Container(
+      padding: EdgeInsets.all(AppDimens.space16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radius20),
+        border: Border.all(color: AppColors.border, width: AppDimens.cardBorder),
+        boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space4 / 2),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CategoryArt(imageUrl: info?.imageUrl ?? '', index: index < 0 ? 0 : index, size: AppDimens.icon24),
+                    SizedBox(width: AppDimens.space4),
+                    Text(categoryName, style: styles.label.copyWith(color: AppColors.textBrand)),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Container(
+                height: AppDimens.pill40,
+                padding: EdgeInsets.symmetric(horizontal: AppDimens.space12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.actionPrimary,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+                  boxShadow: [BoxShadow(color: AppColors.actionPrimaryEdge, offset: Offset(0, AppDimens.edge3d))],
+                ),
+                child: Text('${active.points}', style: styles.h3.copyWith(color: AppColors.textOnYellow)),
+              ),
+            ],
+          ),
+          SizedBox(height: AppDimens.space16),
+          Expanded(child: body),
+          for (final banner in _banners(loc, state, active)) ...[SizedBox(height: AppDimens.space8), banner],
+        ],
+      ),
+    );
+  }
+
+  /// The helpers in play on this question, one pill each.
+  static List<Widget> _banners(Loc loc, GameState state, ActiveQuestion active) {
+    final round = state.round!;
+    String name(TeamSide side) => round.team(side).name;
+    final asking = active.askingTeam;
+    return [
+      if (active.activeHelpers.contains(HelperId.benchPlayer))
+        _Banner(
+          icon: Icon3d.bench,
+          text: (active.benchedPlayerName ?? '').isNotEmpty
+              ? loc.game_bench_named(active.benchedPlayerName!, name(asking.other))
+              : loc.game_bench_any(name(asking.other)),
+        ),
+      if (active.activeHelpers.contains(HelperId.twoAnswers))
+        _Banner(icon: Icon3d.twoAnswers, text: loc.game_two_answers_banner(name(asking))),
+      if (active.isBouncedBack)
+        _Banner(icon: Icon3d.bounceBack, text: loc.game_bounce_banner(name(active.answeringTeam)), alert: true),
+      if (active.ambushBy case final by?)
+        _Banner(
+          icon: Icon3d.ambush,
+          text: loc.game_ambush_banner(name(by), name(by.other), active.points),
+          alert: true,
+        ),
+    ];
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.icon, required this.text, this.alert = false});
+
+  final Icon3d icon;
+  final String text;
+  final bool alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = AppTextStyles.of(context);
+    return Center(
+      child: Container(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppDimens.space4,
+          AppDimens.space4,
+          AppDimens.space12,
+          AppDimens.space4,
+        ),
+        decoration: BoxDecoration(
+          color: alert ? AppColors.teamBSoft : AppColors.brandSoft,
+          borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon3D(icon, size: AppDimens.icon24),
+            SizedBox(width: AppDimens.space8),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: styles.label.copyWith(color: alert ? AppColors.orange700 : AppColors.textBrand),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

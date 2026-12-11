@@ -15,6 +15,7 @@ import '../../modules/content/repo/content_repo.dart';
 import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/bloc/new_game_cubit.dart';
+import '../../modules/game/bloc/game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
 import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/games_store/bloc/my_games_cubit.dart';
@@ -68,19 +69,12 @@ Future<void> initDI() async {
   await appBloc.restoreSession();
   di.registerSingleton(appBloc);
   di.registerLazySingleton<ApiHelper>(
-    () => DioApiHelper(
-      tokenProvider: () => di<AppBloc>().token,
-      langProvider: () => di<LangRepo>().lang,
-    ),
+    () => DioApiHelper(tokenProvider: () => di<AppBloc>().token, langProvider: () => di<LangRepo>().lang),
   );
 
   // ---------- repos ----------
-  di.registerLazySingleton<ContentRepo>(
-    () => AssetContentRepo(loadAssetString: rootBundle.loadString),
-  );
-  di.registerLazySingleton<GamesRepo>(
-    () => LocalGamesRepo(cacheHelper: di()),
-  );
+  di.registerLazySingleton<ContentRepo>(() => AssetContentRepo(loadAssetString: rootBundle.loadString));
+  di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di()));
   di.registerLazySingleton<GameMediaRepo>(
     () => LocalGameMediaRepo(
       mediaRoot: () async => (await getApplicationSupportDirectory()).path,
@@ -90,25 +84,13 @@ Future<void> initDI() async {
 
   // ---------- Supabase (only when built with env/dev.json, see SupabaseConfig) ----------
   if (SupabaseConfig.isConfigured) {
-    di.registerLazySingleton<SupabaseGateway>(
-      () => SupabaseClientGateway(Supabase.instance.client),
-    );
-    di.registerLazySingleton<AccountRepo>(
-      () => SupabaseAccountRepo(gateway: di()),
-    );
-    di.registerLazySingleton<CatalogRepo>(
-      () => SupabaseCatalogRepo(gateway: di()),
-    );
-    di.registerLazySingleton<OnlineGamesRepo>(
-      () => SupabaseOnlineGamesRepo(gateway: di()),
-    );
-    di.registerLazySingleton<RoomRepo>(
-      () => SupabaseRoomRepo(gateway: di()),
-    );
+    di.registerLazySingleton<SupabaseGateway>(() => SupabaseClientGateway(Supabase.instance.client));
+    di.registerLazySingleton<AccountRepo>(() => SupabaseAccountRepo(gateway: di()));
+    di.registerLazySingleton<CatalogRepo>(() => SupabaseCatalogRepo(gateway: di()));
+    di.registerLazySingleton<OnlineGamesRepo>(() => SupabaseOnlineGamesRepo(gateway: di()));
+    di.registerLazySingleton<RoomRepo>(() => SupabaseRoomRepo(gateway: di()));
     di.registerLazySingleton<StoreGateway>(() => InAppPurchaseStoreGateway());
-    di.registerLazySingleton<PurchaseRepo>(
-      () => StorePurchaseRepo(store: di(), gateway: di()),
-    );
+    di.registerLazySingleton<PurchaseRepo>(() => StorePurchaseRepo(store: di(), gateway: di()));
   }
 
   // Saves games on the device and, for online games, on the server.
@@ -130,23 +112,23 @@ Future<void> initDI() async {
     ),
   );
   di.registerFactory(
-    () => CreateGameCubit(
-      contentRepo: di(),
+    () =>
+        CreateGameCubit(contentRepo: di(), gamesRepo: di(), gameEngine: di(), config: di(), gamesLeftCalculator: di()),
+  );
+  // One game on the board: plays it, times it and saves every step.
+  di.registerFactory(
+    () => GameCubit(
       gamesRepo: di(),
-      gameEngine: di(),
-      config: di(),
-      gamesLeftCalculator: di(),
+      contentRepo: di(),
+      engine: di(),
+      saver: di(),
+      onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
     ),
   );
   if (di.isRegistered<AccountRepo>()) {
     // The account is app-wide; the forgot-password flow is per screen.
     di.registerLazySingleton(() => AccountCubit(accountRepo: di()));
-    di.registerFactory(
-      () => PasswordResetCubit(
-        accountRepo: di(),
-        onSignedIn: () => di<AccountCubit>().restore(),
-      ),
-    );
+    di.registerFactory(() => PasswordResetCubit(accountRepo: di(), onSignedIn: () => di<AccountCubit>().restore()));
     di.registerFactory(() => SignUpCubit(accountRepo: di(), account: di()));
     // Follows the account on every screen: the store listens while signed in
     // (finishing purchases left open) and waiting games sync on sign-in.
@@ -160,36 +142,18 @@ Future<void> initDI() async {
         onSignedOut: () => di<PurchaseRepo>().stop(),
       )..start(),
     );
-    di.registerFactory(
-      () => ShopCubit(catalogRepo: di(), purchaseRepo: di(), onlineGamesRepo: di()),
-    );
+    di.registerFactory(() => ShopCubit(catalogRepo: di(), purchaseRepo: di(), onlineGamesRepo: di()));
   }
   if (di.isRegistered<OnlineGamesRepo>()) {
     di.registerFactory(
-      () => MyGamesCubit(
-        onlineGamesRepo: di(),
-        gamesRepo: di(),
-        syncPending: di<GameSaver>().syncPending,
-      ),
+      () => MyGamesCubit(onlineGamesRepo: di(), gamesRepo: di(), syncPending: di<GameSaver>().syncPending),
     );
   }
   if (di.isRegistered<CatalogRepo>()) {
     // The new-game form over Supabase (replaces CreateGameCubit with the new design).
-    di.registerFactory(
-      () => NewGameCubit(
-        catalogRepo: di(),
-        onlineGamesRepo: di(),
-        gamesRepo: di(),
-        baseConfig: di(),
-      ),
-    );
+    di.registerFactory(() => NewGameCubit(catalogRepo: di(), onlineGamesRepo: di(), gamesRepo: di(), baseConfig: di()));
   }
   if (di.isRegistered<RoomRepo>()) {
-    di.registerFactory(
-      () => RoomCubit(
-        roomRepo: di(),
-        currentUserId: () => di<SupabaseGateway>().currentUserId,
-      ),
-    );
+    di.registerFactory(() => RoomCubit(roomRepo: di(), currentUserId: () => di<SupabaseGateway>().currentUserId));
   }
 }

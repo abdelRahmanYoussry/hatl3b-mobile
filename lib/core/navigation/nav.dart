@@ -15,7 +15,10 @@ import '../../modules/create_game/bloc/new_game_cubit.dart';
 import '../../modules/create_game/new_game_page.dart';
 import '../../modules/create_game/widgets/new_game/split_teams_dialog.dart';
 import '../../modules/create_game/widgets/new_game/trial_question_dialog.dart';
+import '../../modules/game/bloc/game_cubit.dart';
 import '../../modules/game/board_page.dart';
+import '../../modules/game/widgets/helper_reveal.dart';
+import '../../modules/game/widgets/question_media.dart';
 import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/how_to_play/how_to_play_page.dart';
@@ -50,6 +53,10 @@ enum Nav {
   trialQuestion,
   splitTeams,
   board,
+  helperReveal,
+  callFriend,
+  benchPicker,
+  mediaFullscreen,
   settings,
   howToPlay,
   terms,
@@ -200,8 +207,16 @@ extension NavX on Nav {
         }
       case Nav.board:
         if (args is BoardPageParams) {
-          return BoardPage(gameId: args.gameId);
+          return BlocProvider(create: (_) => di<GameCubit>()..load(args.gameId), child: const BoardPage());
         }
+      case Nav.helperReveal:
+        if (args is HelperRevealParams) return HelperRevealCard(params: args);
+      case Nav.callFriend:
+        if (args is GameCubit) return BlocProvider.value(value: args, child: const CallFriendCard());
+      case Nav.benchPicker:
+        if (args is BenchPickerParams) return BenchPickerDialog(params: args);
+      case Nav.mediaFullscreen:
+        if (args is MediaItem) return MediaFullscreenPage(item: args);
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
           return AppAlertDialog(

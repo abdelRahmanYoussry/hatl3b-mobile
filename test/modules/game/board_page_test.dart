@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/cache/cache_helper.dart';
+import 'package:hatl3ab/core/config/game_config.dart';
+import 'package:hatl3ab/core/di/di.dart';
+import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
+import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
+import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
+import 'package:hatl3ab/modules/game/board_page.dart';
+import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
+import 'package:hatl3ab/modules/game/widgets/question_view.dart';
+import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
+import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
+
+import '../auth/account_pages_test.dart' show settle;
+import '../auth/account_test_kit.dart';
+import '../home/home_test_kit.dart' show pumpScreen;
+import 'game_test_kit.dart';
+
+void main() {
+  const benchName = 'اقعد على جنب';
+  setUp(() async {
+    await setUpAccountDi();
+    di.registerSingleton<GameConfig>(GameConfig());
+    di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di<CacheHelper>()));
+    registerGameCubit();
+  });
+
+  Future<GameCubit> pumpBoard(
+    WidgetTester tester, {
+    Locale locale = const Locale('ar'),
+    List<Player> playersA = const [],
+  }) async {
+    await saveLocalGame(di<GamesRepo>(), playersA: playersA);
+    final cubit = di<GameCubit>();
+    await pumpScreen(
+      tester,
+      BlocProvider(create: (_) => cubit..load('g1'), child: const BoardPage()),
+      locale: locale,
+    );
+    await settle(tester);
+    return cubit;
+  }
+
+  /// A helper tile on the question's side column (the scoreboard has the same name).
+  Finder onSide(String label) =>
+      find.descendant(of: find.byType(QuestionView), matching: find.bySemanticsLabel(label)).first;
+
+  Future<void> openCell(WidgetTester tester, GameCubit cubit, String categoryId, int points) async {
+    final cell = cubit.state.round!.cells.firstWhere((c) => c.categoryId == categoryId && c.points == points);
+    cubit.selectCell(cell.id);
+    await settle(tester);
+  }
+
+  testWidgets('the board shows the six categories, the teams and every cell', (tester) async {
+    await pumpBoard(tester);
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 6; i++) {
+      expect(find.text('فئة $i'), findsOneWidget);
+    }
+    expect(find.text('النسور'), findsOneWidget, reason: 'the turn tag');
+    expect(find.text('200'), findsNWidgets(12));
+    expect(find.bySemanticsLabel('فئة 0 400'), findsNWidgets(2));
+  });
+
+  testWidgets('a cell opens the question, «الإجابة» the answer, and a team takes the points', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await tester.tap(find.bySemanticsLabel('فئة 0 400').first);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('سؤال c0 400'), findsOneWidget);
+    expect(find.text('مساعدات النسور'), findsOneWidget);
+    await tester.tap(find.text('الإجابة'));
+    await settle(tester);
+    expect(find.text('إجابة c0 400'), findsOneWidget);
+    expect(find.text('مين ياخد النقط؟'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'النسور'));
+    await settle(tester);
+    expect(cubit.state.active, isNull);
+    expect(cubit.state.round!.teamA.score, 400);
+    expect(find.text('400'), findsWidgets);
+    expect(find.text('الصقور'), findsOneWidget, reason: 'their turn now');
+  });
+
+  testWidgets('a helper shows its card, then its banner on the question', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    await tester.tap(onSide('إجابتين'));
+    await tester.pump();
+    expect(find.byType(HelperRevealCard), findsOneWidget);
+    await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsNothing);
+    expect(find.textContaining('إجابتين:'), findsOneWidget);
+    expect(cubit.state.canUse(HelperId.twoAnswers), isFalse);
+  });
+
+  testWidgets('call friend: «ابدأ» runs the countdown and «إنهاء» goes back', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    await tester.tap(onSide('كلّم صاحبك'));
+    await settle(tester);
+    expect(find.text('01:00'), findsOneWidget);
+    await tester.tap(find.text('ابدأ'));
+    await tester.pump(const Duration(seconds: 3));
+    expect(cubit.state.active!.callFriendRemainingSeconds, lessThan(60));
+    await tester.tap(find.text('إنهاء'));
+    await settle(tester);
+    expect(find.byType(CallFriendCard), findsNothing);
+    expect(cubit.state.active!.isCallFriendActive, isFalse);
+  });
+
+  testWidgets('bench player: the other team picks who sits out', (tester) async {
+    final cubit = await pumpBoard(
+      tester,
+      playersA: const [
+        Player(name: 'كريم'),
+        Player(name: 'سلمى'),
+      ],
+    );
+    await openCell(tester, cubit, 'c0', 200);
+    cubit.award(const NoWinner());
+    await openCell(tester, cubit, 'c1', 200);
+    expect(cubit.state.turn, TeamSide.b, reason: 'team B has «على جنب»');
+    await tester.tap(onSide(benchName));
+    await settle(tester);
+    expect(find.text('مين من النسور يقعد على جنب؟'), findsOneWidget);
+    await tester.tap(find.text('سلمى'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(AppButton, 'تأكيد'));
+    await tester.pump();
+    await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
+    await settle(tester);
+    expect(cubit.state.active!.benchedPlayerName, 'سلمى');
+    expect(find.text('سلمى من النسور قاعد على جنب في السؤال ده'), findsOneWidget);
+  });
+
+  testWidgets('the acting question shows the QR, then the go once the actor saw it', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c5', 200);
+    expect(tester.takeException(), isNull);
+    expect(find.text('تعالى يا ممثل!'), findsOneWidget);
+    expect(find.text('الإجابة'), findsNothing, reason: 'the actor first');
+    await tester.tap(find.text('الممثل شاف الكلمة'));
+    await settle(tester);
+    expect(find.text('الممثل شاف الكلمة. يلا!'), findsOneWidget);
+  });
+
+  testWidgets('X ends the game after the confirm and shows the result', (tester) async {
+    await pumpBoard(tester);
+    await tester.tap(find.byTooltip('أنهي الجيم'));
+    await settle(tester);
+    expect(find.text('تنهي الجيم؟'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'أنهي الجيم'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('تعادل!'), findsOneWidget);
+    expect(find.text('العب تاني'), findsOneWidget);
+  });
+
+  testWidgets('the winner screen names the team and the difference', (tester) async {
+    final cubit = await pumpBoard(tester);
+    cubit
+      ..adjustScore(TeamSide.a, 6)
+      ..adjustScore(TeamSide.b, 2)
+      ..endGame();
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('الفايز'), findsOneWidget);
+    expect(find.text('كسبوا بـ 600 نقطة، والفرق 400 نقطة'), findsOneWidget);
+  });
+
+  testWidgets('Franco: the board and a question lay out', (tester) async {
+    final cubit = await pumpBoard(
+      tester,
+      locale: const Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
+    );
+    expect(tester.takeException(), isNull);
+    await openCell(tester, cubit, 'c0', 600);
+    expect(tester.takeException(), isNull);
+    expect(find.text('El egaba'), findsOneWidget);
+  });
+}

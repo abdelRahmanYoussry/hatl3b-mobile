@@ -62,7 +62,8 @@ import 'loc_en.dart';
 /// be consistent with the languages listed in the Loc.supportedLocales
 /// property.
 abstract class Loc {
-  Loc(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  Loc(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,18 +83,19 @@ abstract class Loc {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// No description provided for @app_name.
@@ -1715,6 +1717,318 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'اشحن رصيدك من الباقات وارجع كمّل الجيم'**
   String get no_balance_body;
+
+  /// No description provided for @game_end.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهي الجيم'**
+  String get game_end;
+
+  /// No description provided for @game_end_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنهي الجيم؟'**
+  String get game_end_title;
+
+  /// No description provided for @game_end_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنحسب النتيجة دلوقتي ونعلن الفايز.'**
+  String get game_end_body;
+
+  /// No description provided for @game_exit.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج'**
+  String get game_exit;
+
+  /// No description provided for @game_exit_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخرج من الجيم؟'**
+  String get game_exit_title;
+
+  /// No description provided for @game_exit_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم هيتحفظ زي ما هو، وتقدر تكمّله من الرئيسية في أي وقت.'**
+  String get game_exit_body;
+
+  /// No description provided for @game_keep_playing.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل اللعب'**
+  String get game_keep_playing;
+
+  /// No description provided for @game_vs.
+  ///
+  /// In ar, this message translates to:
+  /// **'VS'**
+  String get game_vs;
+
+  /// No description provided for @game_score_minus.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقّص نقط {team}'**
+  String game_score_minus(String team);
+
+  /// No description provided for @game_score_plus.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد نقط {team}'**
+  String game_score_plus(String team);
+
+  /// No description provided for @game_score.
+  ///
+  /// In ar, this message translates to:
+  /// **'{team}: {score}'**
+  String game_score(String team, int score);
+
+  /// No description provided for @game_helper_used.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، اتستخدمت'**
+  String game_helper_used(String name);
+
+  /// No description provided for @game_ambush_arm.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الكمين'**
+  String get game_ambush_arm;
+
+  /// No description provided for @game_cell.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} {points}'**
+  String game_cell(String category, int points);
+
+  /// No description provided for @game_helpers_of.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساعدات {team}'**
+  String game_helpers_of(String team);
+
+  /// No description provided for @game_answer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة'**
+  String get game_answer;
+
+  /// No description provided for @game_bench_named.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} من {team} قاعد على جنب في السؤال ده'**
+  String game_bench_named(String name, String team);
+
+  /// No description provided for @game_bench_any.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعب من {team} يقعد على جنب في السؤال ده'**
+  String game_bench_any(String team);
+
+  /// No description provided for @game_bounce_banner.
+  ///
+  /// In ar, this message translates to:
+  /// **'«ردّها عليهم»: {team} بيجاوب'**
+  String game_bounce_banner(String team);
+
+  /// No description provided for @game_ambush_banner.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمين: لو {team} جاوب صح، {other} يخسر {points}'**
+  String game_ambush_banner(String team, String other, int points);
+
+  /// No description provided for @game_two_answers_banner.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابتين: {team} يقدر يجاوب مرتين'**
+  String game_two_answers_banner(String team);
+
+  /// No description provided for @acting_chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمثيل'**
+  String get acting_chip;
+
+  /// No description provided for @acting_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى يا ممثل!'**
+  String get acting_title;
+
+  /// No description provided for @acting_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الكود بموبايلك، والكلمة هتظهر لك لوحدك'**
+  String get acting_body;
+
+  /// No description provided for @acting_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'الممثل شاف الكلمة'**
+  String get acting_ready;
+
+  /// No description provided for @acting_go_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الممثل شاف الكلمة. يلا!'**
+  String get acting_go_title;
+
+  /// No description provided for @acting_go_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير كلام ولا كتابة... إشارات وبس'**
+  String get acting_go_body;
+
+  /// No description provided for @media_play.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل'**
+  String get media_play;
+
+  /// No description provided for @media_pause.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف'**
+  String get media_pause;
+
+  /// No description provided for @media_fullscreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة'**
+  String get media_fullscreen;
+
+  /// No description provided for @media_failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميديا مش راضية تشتغل'**
+  String get media_failed;
+
+  /// No description provided for @who_gets_points.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين ياخد النقط؟'**
+  String get who_gets_points;
+
+  /// No description provided for @nobody_answered.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش جاوب صح'**
+  String get nobody_answered;
+
+  /// No description provided for @back_to_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للسؤال'**
+  String get back_to_question;
+
+  /// No description provided for @bounce_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'{team} جاوب صح؟'**
+  String bounce_question(String team);
+
+  /// No description provided for @bounce_yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، +{points} ل{team}'**
+  String bounce_yes(int points, String team);
+
+  /// No description provided for @bounce_no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، −{points} من {team}'**
+  String bounce_no(int points, String team);
+
+  /// No description provided for @call_friend_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»'**
+  String get call_friend_ready;
+
+  /// No description provided for @call_friend_running.
+  ///
+  /// In ar, this message translates to:
+  /// **'عداد السؤال واقف لحد ما المكالمة تخلص'**
+  String get call_friend_running;
+
+  /// No description provided for @call_friend_start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get call_friend_start;
+
+  /// No description provided for @call_friend_end.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get call_friend_end;
+
+  /// No description provided for @bench_pick_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين من {team} يقعد على جنب؟'**
+  String bench_pick_title(String team);
+
+  /// No description provided for @bench_pick_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللاعب ده مش هيشارك في السؤال ده بس'**
+  String get bench_pick_body;
+
+  /// No description provided for @result_winner.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفايز'**
+  String get result_winner;
+
+  /// No description provided for @result_draw_label.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get result_draw_label;
+
+  /// No description provided for @result_draw_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعادل!'**
+  String get result_draw_title;
+
+  /// No description provided for @result_win_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'كسبوا بـ {score} نقطة، والفرق {diff} نقطة'**
+  String result_win_body(int score, int diff);
+
+  /// No description provided for @result_draw_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريقين جابوا {score} نقطة'**
+  String result_draw_body(int score);
+
+  /// No description provided for @result_both.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريقين'**
+  String get result_both;
+
+  /// No description provided for @points_unit.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة'**
+  String get points_unit;
+
+  /// No description provided for @play_again.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب تاني'**
+  String get play_again;
+
+  /// No description provided for @home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get home;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {
@@ -1726,34 +2040,38 @@ class _LocDelegate extends LocalizationsDelegate<Loc> {
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_LocDelegate old) => false;
 }
 
 Loc lookupLoc(Locale locale) {
-
   // Lookup logic when language+script codes are specified.
   switch (locale.languageCode) {
-    case 'ar': {
-  switch (locale.scriptCode) {
-    case 'Latn': return LocArLatn();
-   }
-  break;
-   }
+    case 'ar':
+      {
+        switch (locale.scriptCode) {
+          case 'Latn':
+            return LocArLatn();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return LocAr();
-    case 'en': return LocEn();
+    case 'ar':
+      return LocAr();
+    case 'en':
+      return LocEn();
   }
 
   throw FlutterError(
     'Loc.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }
