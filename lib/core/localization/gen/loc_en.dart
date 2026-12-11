@@ -55,6 +55,9 @@ class LocEn extends Loc {
   String get cancel => 'Cancel';
 
   @override
+  String get ok => 'تمام';
+
+  @override
   String get confirm => 'Confirm';
 
   @override

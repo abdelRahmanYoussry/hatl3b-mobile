@@ -71,19 +71,8 @@ class HomePage extends StatelessWidget {
                   children: [
                     AppButton(
                       label: loc.new_game,
-                      icon: Icon(Icons.play_arrow_rounded, size: AppDimens.iconM),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.action,
-                        foregroundColor: AppColors.onAction,
-                        minimumSize: Size(double.infinity, AppDimens.buttonHeightLarge),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimens.radiusM),
-                        ),
-                        textStyle: theme.textTheme.titleLarge?.copyWith(
-                          color: AppColors.onAction,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      variant: AppButtonVariant.alert,
+                      expand: true,
                       onPressed: onNewGame ??
                           () => context.showMessage(loc.coming_soon),
                     ),

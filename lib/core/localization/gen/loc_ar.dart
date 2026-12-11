@@ -55,6 +55,9 @@ class LocAr extends Loc {
   String get cancel => 'إلغاء';
 
   @override
+  String get ok => 'تمام';
+
+  @override
   String get confirm => 'تأكيد';
 
   @override
@@ -442,6 +445,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get cancel => 'Elgha2';
+
+  @override
+  String get ok => 'Tamam';
 
   @override
   String get confirm => 'Ta2keed';

@@ -188,6 +188,12 @@ abstract class Loc {
   /// **'إلغاء'**
   String get cancel;
 
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get ok;
+
   /// No description provided for @confirm.
   ///
   /// In ar, this message translates to:

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:size_config/size_config.dart';
 
-import '../utils/text_style_builder.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog_theme.dart';
+import 'extensions/app_text_styles.dart';
 import 'extensions/spacing_theme.dart';
 import 'tokens/app_colors.dart';
 import 'tokens/app_dimens.dart';
@@ -13,7 +13,6 @@ import 'tokens/app_fonts.dart';
 ///
 /// Must be called below SizeConfigInit (it uses .h / .sp).
 ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
-  final headingFont = AppFonts.headingFor(locale);
   final bodyFont = AppFonts.bodyFor(locale);
   const colorScheme = ColorScheme(
     brightness: Brightness.light,
@@ -35,53 +34,22 @@ ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
 
   final radius = BorderRadius.circular(AppDimens.radiusM);
   final inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppDimens.radiusS),
+    borderRadius: BorderRadius.circular(AppDimens.radius16),
     borderSide: const BorderSide(color: AppColors.border),
   );
 
+  final styles = AppTextStyles.forLocale(locale);
   final textTheme = TextTheme(
-    displayMedium: TextStyleBuilder(
-      fontWeight: FontWeight.w700,
-      fontSize: 40.sp,
-      color: AppColors.textPrimary,
-      fontFamily: headingFont,
-    ),
-    headlineMedium: TextStyleBuilder(
-      fontWeight: FontWeight.w700,
-      fontSize: 24.sp,
-      color: AppColors.textPrimary,
-      fontFamily: headingFont,
-    ),
-    titleLarge: TextStyleBuilder(
-      fontWeight: FontWeight.w700,
-      fontSize: 20.sp,
-      color: AppColors.textPrimary,
-      fontFamily: headingFont,
-    ),
-    titleMedium: TextStyleBuilder(
-      fontWeight: FontWeight.w700,
-      fontSize: 16.sp,
-      color: AppColors.textPrimary,
-      fontFamily: headingFont,
-    ),
-    bodyLarge: TextStyleBuilder(
-      fontWeight: FontWeight.w500,
-      fontSize: 16.sp,
-      color: AppColors.textPrimary,
-      fontFamily: bodyFont,
-    ),
-    bodyMedium: TextStyleBuilder(
-      fontWeight: FontWeight.w400,
-      fontSize: 14.sp,
-      color: AppColors.textPrimary,
-      fontFamily: bodyFont,
-    ),
-    labelLarge: TextStyleBuilder(
-      fontWeight: FontWeight.w700,
-      fontSize: 16.sp,
-      color: AppColors.onPrimary,
-      fontFamily: bodyFont,
-    ),
+    displayMedium: styles.display,
+    headlineLarge: styles.h1,
+    headlineMedium: styles.h2,
+    titleLarge: styles.h3,
+    titleMedium: styles.button,
+    bodyLarge: styles.bodyL,
+    bodyMedium: styles.body,
+    labelLarge: styles.button.copyWith(color: AppColors.onPrimary),
+    labelMedium: styles.label,
+    bodySmall: styles.caption,
   );
 
   return ThemeData(
@@ -122,9 +90,13 @@ ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
       fillColor: AppColors.surface,
       border: inputBorder,
       enabledBorder: inputBorder,
-      focusedBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+      focusedBorder: inputBorder.copyWith(
+        borderSide: const BorderSide(color: AppColors.focus, width: AppDimens.focusRing),
+      ),
       errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.error)),
-      hintStyle: TextStyleBuilder(fontWeight: FontWeight.w400, fontSize: 14.sp, color: AppColors.textSecondary),
+      hintStyle: styles.body.copyWith(color: AppColors.textMuted),
+      constraints: BoxConstraints(minHeight: AppDimens.inputHeight),
+      contentPadding: EdgeInsets.symmetric(horizontal: AppDimens.space16, vertical: AppDimens.space12),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -132,14 +104,15 @@ ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
       shape: RoundedRectangleBorder(borderRadius: radius),
     ),
     extensions: [
+      styles,
       SpacingTheme(
         pagePadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         sheetPadding: EdgeInsets.symmetric(horizontal: 20.w),
         dialogPadding: EdgeInsets.symmetric(horizontal: 20.w),
       ),
       AppAlertDialogTheme(
-        titleStyle: textTheme.titleLarge!,
-        messageStyle: TextStyleBuilder(fontWeight: FontWeight.w400, fontSize: 14.sp, color: AppColors.textSecondary),
+        titleStyle: styles.h2.copyWith(color: AppColors.textPrimary),
+        messageStyle: styles.body.copyWith(color: AppColors.textSecondary),
       ),
     ],
   );

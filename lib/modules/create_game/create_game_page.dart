@@ -64,7 +64,6 @@ class _CreateGamePageState extends State<CreateGamePage> {
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
-    final theme = Theme.of(context);
     final config = di<GameConfig>();
     final isTablet = context.isTablet;
 
@@ -174,19 +173,8 @@ class _CreateGamePageState extends State<CreateGamePage> {
                         child: AppButton(
                           label: loc.start_game_button,
                           loading: state.createStatus.loading,
-                          icon: Icon(Icons.play_arrow_rounded, size: AppDimens.iconM),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.action,
-                            foregroundColor: AppColors.onAction,
-                            minimumSize: Size(double.infinity, AppDimens.buttonHeightLarge),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppDimens.radiusM),
-                            ),
-                            textStyle: theme.textTheme.titleLarge?.copyWith(
-                              color: AppColors.onAction,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          variant: AppButtonVariant.alert,
+                          expand: true,
                           onPressed: state.canStart(config)
                               ? () => _onStartPressed(context, cubit)
                               : null,

@@ -8,7 +8,9 @@ import '../../modules/game/board_page.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
+import '../theme/tokens/app_colors.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
+import '../widgets/icons/icon_3d.dart';
 import 'nav_obs.dart';
 
 /// Every page, sheet and dialog in the app is a value of this enum.
@@ -31,20 +33,48 @@ enum Nav {
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
 
   /// Shortcut for a confirm dialog that always returns a bool.
-  static Future<bool> alert(BuildContext context, {required String title, String? message}) async {
+  ///
+  /// Pass `cancelLabel: ''` for an info dialog with one «تمام» button.
+  static Future<bool> alert(
+    BuildContext context, {
+    required String title,
+    String? message,
+    Icon3d? icon,
+    String? confirmLabel,
+    String? cancelLabel,
+    bool destructive = false,
+  }) async {
     final result = await Nav.alertDialog.dialog<bool>(
       context,
-      args: AlertDialogParams(title: title, message: message),
+      args: AlertDialogParams(
+        title: title,
+        message: message,
+        icon: icon,
+        confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel,
+        destructive: destructive,
+      ),
     );
     return result == true;
   }
 }
 
 class AlertDialogParams {
-  const AlertDialogParams({required this.title, this.message});
+  const AlertDialogParams({
+    required this.title,
+    this.message,
+    this.icon,
+    this.confirmLabel,
+    this.cancelLabel,
+    this.destructive = false,
+  });
 
   final String title;
   final String? message;
+  final Icon3d? icon;
+  final String? confirmLabel;
+  final String? cancelLabel;
+  final bool destructive;
 }
 
 extension NavX on Nav {
@@ -82,6 +112,7 @@ extension NavX on Nav {
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
+      barrierColor: AppColors.overlay.withValues(alpha: .6),
       routeSettings: RouteSettings(name: name, arguments: args),
       builder: getWidget,
     );
@@ -107,7 +138,14 @@ extension NavX on Nav {
         }
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
-          return AppAlertDialog(title: args.title, message: args.message);
+          return AppAlertDialog(
+            title: args.title,
+            message: args.message,
+            icon: args.icon,
+            confirmLabel: args.confirmLabel,
+            cancelLabel: args.cancelLabel,
+            destructive: args.destructive,
+          );
         }
     }
     return _UnknownRoute(nav: this);

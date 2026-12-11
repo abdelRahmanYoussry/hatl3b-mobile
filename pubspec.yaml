@@ -49,6 +49,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/icons3d/
     - assets/content/content.json
     - assets/content/media/
   fonts:

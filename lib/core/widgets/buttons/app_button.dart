@@ -1,40 +1,112 @@
 import 'package:flutter/material.dart';
-import 'package:size_config/size_config.dart';
 
+import '../../theme/extensions/app_text_styles.dart';
+import '../../theme/tokens/app_colors.dart';
+import '../../theme/tokens/app_dimens.dart';
+import '../icons/icon_3d.dart';
 import '../loading/loading_widget.dart';
+import 'pressable_3d.dart';
 
-/// Primary button with a built-in loading state (bind it to `state.x.loading`).
+/// Button colors (Figma `Button` / style).
+enum AppButtonVariant {
+  /// Play Yellow: the main call to action, one per screen.
+  primary(AppColors.actionPrimary, AppColors.actionPrimaryEdge, AppColors.textOnYellow),
+
+  /// Purple.
+  secondary(AppColors.actionSecondary, AppColors.actionSecondaryEdge, AppColors.textOnBrand),
+
+  /// Action Orange: end game, destructive confirm.
+  alert(AppColors.actionAlert, AppColors.actionAlertEdge, AppColors.textOnBrand),
+
+  /// Light purple: cancel / back.
+  soft(AppColors.brandSoft, AppColors.cardEdge, AppColors.textBrand, border: AppColors.borderBrandSoft);
+
+  const AppButtonVariant(this.face, this.edge, this.foreground, {this.border});
+
+  final Color face;
+  final Color edge;
+  final Color foreground;
+  final Color? border;
+}
+
+/// Button heights: L 56 (main call to action), M 48, S 40 (in game).
+enum AppButtonSize { large, medium, small }
+
+/// The design's soft 3D button: a face with a hard 4px darker edge under it.
+/// Pressing moves the face down 4px and removes the edge.
+///
+/// [loading] shows a spinner and ignores taps (bind it to `state.x.loading`).
+/// A null [onPressed] shows the disabled colors.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.loading = false,
+    this.variant = AppButtonVariant.primary,
+    this.size = AppButtonSize.large,
     this.icon,
-    this.style,
+    this.loading = false,
+    this.expand = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final AppButtonVariant variant;
+  final AppButtonSize size;
+
+  /// Shown before the label (on the right in Arabic).
+  final Icon3d? icon;
   final bool loading;
-  final Widget? icon;
-  final ButtonStyle? style;
+
+  /// Takes the full width of its parent.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
-    final onPrimary = Theme.of(context).colorScheme.onPrimary;
-    return ElevatedButton(
-      onPressed: loading ? null : onPressed,
-      style: style,
-      child: loading
-          ? LoadingWidget(size: 22.s, color: onPrimary)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[icon!, SizedBox(width: 8.w)],
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+    final enabled = onPressed != null;
+    final styles = AppTextStyles.of(context);
+    final foreground = enabled ? variant.foreground : AppColors.textMuted;
+    final textStyle = (size == AppButtonSize.large ? styles.buttonL : styles.button).copyWith(color: foreground);
+    final (height, padding) = switch (size) {
+      AppButtonSize.large => (AppDimens.buttonL, AppDimens.space32),
+      AppButtonSize.medium => (AppDimens.buttonM, AppDimens.space24),
+      AppButtonSize.small => (AppDimens.buttonS, AppDimens.space16),
+    };
+
+    final content = loading
+        ? LoadingWidget(size: AppDimens.icon24, color: foreground)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Opacity(opacity: enabled ? 1 : .4, child: Icon3D(icon!, size: AppDimens.icon24)),
+                SizedBox(width: AppDimens.space8),
               ],
-            ),
+              Flexible(
+                child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ],
+          );
+
+    return Semantics(
+      button: true,
+      enabled: enabled && !loading,
+      child: Pressable3D(
+        onPressed: loading ? null : onPressed,
+        face: enabled ? variant.face : AppColors.actionDisabled,
+        edge: enabled ? variant.edge : AppColors.actionDisabledEdge,
+        border: enabled ? variant.border : null,
+        radius: AppDimens.radius16,
+        showDisabledEdge: true,
+        child: SizedBox(
+          height: height,
+          width: expand ? double.infinity : null,
+          child: Padding(
+            padding: EdgeInsetsDirectional.symmetric(horizontal: padding),
+            child: Center(widthFactor: 1, child: content),
+          ),
+        ),
+      ),
     );
   }
 }

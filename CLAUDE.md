@@ -18,8 +18,8 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - Brand tokens live ONLY in `core/theme/tokens/app_colors.dart`, `app_fonts.dart`, `app_dimens.dart`, and `app_breakpoints.dart`. Never hard-code hex values, strings, or magic numbers in widgets.
 - State colors (`success` / `error` / `warning`) are placeholder tokens marked `// TODO(design)`.
 - Contrast rules: never yellow text on a light background; white text on orange must be bold and large.
-- Phones (`shortestSide < 600`): portrait only. Tablets (`shortestSide >= 600`): tablet layout, all orientations allowed.
-  **Decided 2026-12-01: the whole app becomes landscape (phones too) and numbers use Western digits; apply with the new design.**
+- **Landscape on every device** (applied 2026-12-11; Figma frames are 844x390): `AppBreakpoints.orientations`. Tablets (`shortestSide >= 600`) get the tablet layout (scaled phone design for now). Numbers use Western digits. `SizeConfigInit` takes the frame short side first (390 x 844) because size_config measures the short side as the width.
+- **Design system in code** (from Figma `02 Design System`): tokens mirror the Figma variables (`AppColors` scales + semantic names, `AppDimens.space*/radius*/button*/icon*`), text styles in `AppTextStyles.of(context)` (Arabic: Baloo Bhaijaan 2 + Tajawal, Franco: Fredoka + Nunito Sans). Shared widgets in `core/widgets`: `AppButton` (primary/secondary/alert/soft, L/M/S, 4px 3D edge that sinks on press via `Pressable3D`), `AppIconButton`, `AppLinkButton`, `AppTextField`, `AppChip`, `AppToggle`, `AppSegmented`, `AppAlertDialog` (`Nav.alert`, icon + destructive + info), toasts (`context.showMessage(tone:)`), `AppBanner`. Icons are the 3D PNGs as 256px WebP in `assets/icons3d/` via `Icon3d` / `Icon3D` (arrows drawn for Arabic, mirrored in Franco; never recolor, use the -orange/-purple variants).
 
 ## Decided v1 Rules (all configurable in `GameConfig`)
 - **Screens are offline for now**: local JSON content (`assets/content/content.json`), local persistence via `CacheHelper`, mock offline login (`MockAuthRepo`) gated at "Start game".

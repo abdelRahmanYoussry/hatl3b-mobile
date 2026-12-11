@@ -75,6 +75,7 @@ void main() {
     // Team A is full -> tapping unselected bounceBack does nothing
     await tester.tap(find.text('ردّها عليهم').first);
     // Team B has room -> tap works
+    await tester.ensureVisible(find.text('ردّها عليهم').last);
     await tester.tap(find.text('ردّها عليهم').last);
     expect(toggles, [(TeamSide.b, HelperId.bounceBack)]);
   });

@@ -14,20 +14,8 @@ void main() {
       expect(AppBreakpoints.isTabletSize(const Size(1024, 768)), isTrue);
     });
 
-    test('locks phones to portrait and allows all orientations on tablets', () {
-      expect(
-        AppBreakpoints.preferredOrientationsFor(const Size(390, 844)),
-        [DeviceOrientation.portraitUp],
-      );
-      expect(
-        AppBreakpoints.preferredOrientationsFor(const Size(768, 1024)),
-        containsAll([
-          DeviceOrientation.portraitUp,
-          DeviceOrientation.portraitDown,
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight,
-        ]),
-      );
+    test('every device is landscape only', () {
+      expect(AppBreakpoints.orientations, [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     });
 
     testWidgets('context.isTablet reflects MediaQuery size', (tester) async {
