@@ -597,7 +597,7 @@ class LocAr extends Loc {
   String get last_name => 'اسم العائلة';
 
   @override
-  String get name_invalid => 'الاسم لحد 50 حرف';
+  String get name_invalid => 'اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد';
 
   @override
   String get next => 'التالي';
@@ -1227,6 +1227,15 @@ class LocAr extends Loc {
 
   @override
   String get my_games_offline => 'مفيش نت: دي الجيمات اللي على الموبايل بس';
+
+  @override
+  String get full_name => 'الاسم بالكامل';
+
+  @override
+  String get full_name_hint => 'اسمك واسم العيلة';
+
+  @override
+  String get birthday_pick_hint => 'دوس واختار اليوم والشهر والسنة';
 }
 
 /// The translations for Arabic, using the Latin script (`ar_Latn`).
@@ -1837,7 +1846,8 @@ class LocArLatn extends LocAr {
   String get last_name => 'Esm el 3eila';
 
   @override
-  String get name_invalid => 'El esm le7ad 50 7arf';
+  String get name_invalid =>
+      'Ekteb esmak w esm el 3eila, le7ad 50 7arf le kol wa7ed';
 
   @override
   String get next => 'Elly ba3do';
@@ -2468,4 +2478,13 @@ class LocArLatn extends LocAr {
 
   @override
   String get my_games_offline => 'Mafeesh net: dy el gemat elly 3al mobile bas';
+
+  @override
+  String get full_name => 'El esm kamel';
+
+  @override
+  String get full_name_hint => 'Esmak w esm el 3eila';
+
+  @override
+  String get birthday_pick_hint => 'Dous w e5tar el yom wel shahr wel sana';
 }

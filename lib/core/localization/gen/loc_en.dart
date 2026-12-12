@@ -603,7 +603,7 @@ class LocEn extends Loc {
   String get last_name => 'اسم العائلة';
 
   @override
-  String get name_invalid => 'الاسم لحد 50 حرف';
+  String get name_invalid => 'اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد';
 
   @override
   String get next => 'التالي';
@@ -1233,4 +1233,13 @@ class LocEn extends Loc {
 
   @override
   String get my_games_offline => 'مفيش نت: دي الجيمات اللي على الموبايل بس';
+
+  @override
+  String get full_name => 'الاسم بالكامل';
+
+  @override
+  String get full_name_hint => 'اسمك واسم العيلة';
+
+  @override
+  String get birthday_pick_hint => 'دوس واختار اليوم والشهر والسنة';
 }

@@ -1157,7 +1157,7 @@ abstract class Loc {
   /// No description provided for @name_invalid.
   ///
   /// In ar, this message translates to:
-  /// **'الاسم لحد 50 حرف'**
+  /// **'اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد'**
   String get name_invalid;
 
   /// No description provided for @next.
@@ -2239,6 +2239,24 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'مفيش نت: دي الجيمات اللي على الموبايل بس'**
   String get my_games_offline;
+
+  /// No description provided for @full_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالكامل'**
+  String get full_name;
+
+  /// No description provided for @full_name_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك واسم العيلة'**
+  String get full_name_hint;
+
+  /// No description provided for @birthday_pick_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس واختار اليوم والشهر والسنة'**
+  String get birthday_pick_hint;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {

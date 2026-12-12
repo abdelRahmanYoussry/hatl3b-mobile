@@ -24,14 +24,12 @@ void main() {
 
   Future<void> fillToPassword() async {
     cubit
-      ..firstNameChanged('منى')
-      ..lastNameChanged('علي');
+      ..fullNameChanged('  منى   أحمد علي ')
+      ..birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4));
     await cubit.next();
     cubit
       ..emailChanged(' mona@example.com ')
       ..phoneChanged('0100 123 4567');
-    await cubit.next();
-    cubit.birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4));
     await cubit.next();
     cubit
       ..passwordChanged('secret123')
@@ -44,12 +42,15 @@ void main() {
     expect(await cubit.next(), isFalse);
     expect(cubit.state.step, SignUpStep.name);
 
-    cubit.firstNameChanged('منى');
-    expect(cubit.state.canContinue, isFalse);
-    cubit.lastNameChanged('علي');
+    cubit.fullNameChanged('منى');
+    expect(cubit.state.problemOf(SignUpField.fullName), SignUpProblem.invalidName, reason: 'one word');
+    cubit.fullNameChanged('منى علي');
+    expect(cubit.state.canContinue, isFalse, reason: 'no birthday yet');
+    cubit.birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4));
     expect(await cubit.next(), isTrue);
     expect(cubit.state.step, SignUpStep.contact);
     expect(cubit.state.stepNumber, 2);
+    expect(SignUpState.stepCount, 3);
   });
 
   test('a problem shows only after the user leaves a filled field', () {
@@ -66,8 +67,8 @@ void main() {
 
   test('the contact step checks the phone on the server', () async {
     cubit
-      ..firstNameChanged('منى')
-      ..lastNameChanged('علي');
+      ..fullNameChanged('منى علي')
+      ..birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4));
     await cubit.next();
     cubit
       ..emailChanged('mona@example.com')
@@ -83,7 +84,7 @@ void main() {
     expect(cubit.state.errorOf(SignUpField.phone), isNull);
     repo.phoneResult = const Right(true);
     expect(await cubit.next(), isTrue);
-    expect(cubit.state.step, SignUpStep.birthday);
+    expect(cubit.state.step, SignUpStep.password);
   });
 
   test('the password step needs a strong password, a match and the terms', () async {
@@ -109,6 +110,8 @@ void main() {
     expect(cubit.state.step, SignUpStep.welcome);
     expect(account.state.isSignedIn, isTrue);
     final request = cubit.state.toRequest();
+    expect(request.firstName, 'منى');
+    expect(request.lastName, 'أحمد علي');
     expect(request.email, 'mona@example.com');
     expect(request.phone, '1001234567');
     expect(cubit.back(), isFalse);
@@ -136,8 +139,8 @@ void main() {
   test('back walks the steps and closes on the first', () async {
     expect(cubit.back(), isFalse);
     cubit
-      ..firstNameChanged('منى')
-      ..lastNameChanged('علي');
+      ..fullNameChanged('منى علي')
+      ..birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4));
     await cubit.next();
     expect(cubit.back(), isTrue);
     expect(cubit.state.step, SignUpStep.name);

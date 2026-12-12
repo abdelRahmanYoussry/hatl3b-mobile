@@ -176,7 +176,7 @@
   "signup_name_body": "3ashan nnadik be esmak fel le3b",
   "first_name": "El esm el awel",
   "last_name": "Esm el 3eila",
-  "name_invalid": "El esm le7ad 50 7arf",
+  "name_invalid": "Ekteb esmak w esm el 3eila, le7ad 50 7arf le kol wa7ed",
   "next": "Elly ba3do",
   "signup_contact_title": "Ezay nwsalak?",
   "signup_contact_body": "3ashan nraga3lak 7sabak law nseito",
@@ -356,5 +356,8 @@
   "my_games_draw": "Ta3adol",
   "my_games_empty_title": "Lessa matl3abtesh ay game",
   "my_games_empty_body": "Awel game tel3abo hayet7efez hena, w te2dar tekammelo fe ay wa2t.",
-  "my_games_offline": "Mafeesh net: dy el gemat elly 3al mobile bas"
+  "my_games_offline": "Mafeesh net: dy el gemat elly 3al mobile bas",
+  "full_name": "El esm kamel",
+  "full_name_hint": "Esmak w esm el 3eila",
+  "birthday_pick_hint": "Dous w e5tar el yom wel shahr wel sana"
 }

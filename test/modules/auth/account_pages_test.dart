@@ -102,12 +102,26 @@ void main() {
     expect(find.text('رجعت يا بطل!'), findsOneWidget);
   });
 
-  testWidgets('sign up walks the steps from the form', (tester) async {
+  testWidgets('sign up walks the three steps from the form', (tester) async {
     await pumpScreen(tester, BlocProvider(create: (_) => di<SignUpCubit>(), child: const SignUpPage()));
     expect(find.text('اسمك إيه يا بطل؟'), findsOneWidget);
+    expect(find.text('الاسم بالكامل'), findsOneWidget);
+
+    // One word is not enough: the server keeps a first and a family name.
     await tester.enterText(find.byType(TextField).at(0), 'منى');
-    await tester.enterText(find.byType(TextField).at(1), 'علي');
+    // The birthday is picked, never typed: the field opens the wheels.
+    await tester.tap(find.text('دوس واختار اليوم والشهر والسنة'));
+    await settle(tester);
+    expect(find.text('تاريخ ميلادك'), findsOneWidget);
+    await tester.tap(find.text('تمام'));
+    await settle(tester);
+    final birthday = tester.element(find.byType(SignUpPage)).read<SignUpCubit>().state.birthDate!;
+    final shown = BirthDateText.of(birthday);
+    expect(find.text(shown), findsOneWidget);
+    expect(find.text('اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'منى أحمد علي');
     await tester.pump();
+    expect(find.text('اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد'), findsNothing);
     await tester.tap(find.text('التالي'));
     await settle(tester);
     expect(find.text('إزاي نوصلك؟'), findsOneWidget);
@@ -118,26 +132,21 @@ void main() {
     await tester.tap(find.text('التالي'));
     await settle(tester);
     expect(repo.calls.last, 'isPhoneAvailable +20 1001234567');
-    expect(find.text('عيد ميلادك امتى؟ عشان نحتفل معاك'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), '04031995');
-    await tester.pump();
-    expect(find.text('04 / 03 / 1995'), findsOneWidget);
-    await tester.tap(find.text('التالي'));
-    await settle(tester);
     expect(find.text('آخر خطوة! اختار كلمة سر'), findsOneWidget);
 
-    // The back arrow returns to the birthday, keeping it.
+    // Back twice returns to the first step, keeping the name and the birthday.
     await tester.tap(find.byTooltip('رجوع'));
     await settle(tester);
-    expect(find.text('04 / 03 / 1995'), findsOneWidget);
+    await tester.tap(find.byTooltip('رجوع'));
+    await settle(tester);
+    expect(find.text('منى أحمد علي'), findsOneWidget);
+    expect(find.text(shown), findsOneWidget);
   });
 
   testWidgets('a taken email after the last step shows on the contact step', (tester) async {
     repo.signUpResult = Left(BackendFailure(BackendError.emailTaken));
     final cubit = di<SignUpCubit>()
-      ..firstNameChanged('منى')
-      ..lastNameChanged('علي')
+      ..fullNameChanged('منى علي')
       ..emailChanged('mona@example.com')
       ..phoneChanged('1001234567')
       ..birthDateChanged('04 / 03 / 1995', DateTime(1995, 3, 4))
@@ -158,7 +167,7 @@ void main() {
   });
 
   testWidgets('a new account ends on the welcome', (tester) async {
-    final cubit = di<SignUpCubit>()..firstNameChanged('منى');
+    final cubit = di<SignUpCubit>()..fullNameChanged('منى علي');
     cubit.emit(cubit.state.copyWith(step: SignUpStep.welcome));
     await pumpScreen(tester, BlocProvider.value(value: cubit, child: const SignUpPage()));
     expect(find.text('أهلًا يا منى!'), findsOneWidget);

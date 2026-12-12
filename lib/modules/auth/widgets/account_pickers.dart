@@ -199,7 +199,6 @@ class _BirthDatePickerDialogState extends State<BirthDatePickerDialog> {
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
-    final styles = AppTextStyles.of(context);
     final months = loc.months.split(',');
     return _PickerDialog(
       title: loc.birthday_picker_title,
@@ -252,8 +251,6 @@ class _BirthDatePickerDialogState extends State<BirthDatePickerDialog> {
                 ],
               ),
             ),
-            SizedBox(height: AppDimens.space12),
-            Text(loc.birthday_picker_hint, style: styles.caption.copyWith(color: AppColors.textSecondary)),
             SizedBox(height: AppDimens.space16),
             Row(
               children: [

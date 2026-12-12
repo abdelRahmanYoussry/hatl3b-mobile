@@ -9,11 +9,11 @@ import '../../../core/repos/account_repo.dart';
 import '../../../core/utils/states/generic_state.dart';
 import 'account_cubit.dart';
 
-/// The sign-up screens (Figma A1–A5): name, contact, birthday, password,
-/// then the welcome.
-enum SignUpStep { name, contact, birthday, password, welcome }
+/// The sign-up screens (Figma A1–A5, three steps since 2026-12-12): the full
+/// name with the birthday, the contact, the password, then the welcome.
+enum SignUpStep { name, contact, password, welcome }
 
-enum SignUpField { firstName, lastName, email, phone, birthDate, password, confirm }
+enum SignUpField { fullName, email, phone, birthDate, password, confirm }
 
 /// Why a field can't be sent, for the text under it.
 enum SignUpProblem {
@@ -30,8 +30,7 @@ enum SignUpProblem {
 class SignUpState extends Equatable {
   const SignUpState({
     this.step = SignUpStep.name,
-    this.firstName = '',
-    this.lastName = '',
+    this.fullName = '',
     this.email = '',
     this.countryCode = defaultCountryCode,
     this.phone = '',
@@ -51,8 +50,10 @@ class SignUpState extends Equatable {
   static const String defaultCountryCode = '+20';
 
   final SignUpStep step;
-  final String firstName;
-  final String lastName;
+
+  /// One field: the first word is the first name, the rest the family name
+  /// (the server keeps both, each 1–50 letters).
+  final String fullName;
   final String email;
   final String countryCode;
   final String phone;
@@ -79,13 +80,22 @@ class SignUpState extends Equatable {
   /// Creating the account.
   final GenericState submit;
 
-  /// The step number shown in the progress bar (1–4).
+  /// The step number shown in the progress bar (1–[stepCount]).
   int get stepNumber => step.index + 1;
+
+  /// The steps with a progress bar (the welcome has none).
+  static const int stepCount = 3;
+
+  List<String> get _nameParts => fullName.trim().split(RegExp(r'\s+'));
+
+  String get firstName => _nameParts.first;
+
+  String get lastName => _nameParts.skip(1).join(' ');
 
   /// Every problem of [field], shown or not.
   SignUpProblem? problemOf(SignUpField field) => switch (field) {
-    SignUpField.firstName => AccountRules.isValidName(firstName) ? null : SignUpProblem.invalidName,
-    SignUpField.lastName => AccountRules.isValidName(lastName) ? null : SignUpProblem.invalidName,
+    SignUpField.fullName =>
+      AccountRules.isValidName(firstName) && AccountRules.isValidName(lastName) ? null : SignUpProblem.invalidName,
     SignUpField.email =>
       !AccountRules.isValidEmail(email)
           ? SignUpProblem.invalidEmail
@@ -114,8 +124,7 @@ class SignUpState extends Equatable {
   }
 
   bool _isEmpty(SignUpField field) => switch (field) {
-    SignUpField.firstName => firstName.trim().isEmpty,
-    SignUpField.lastName => lastName.trim().isEmpty,
+    SignUpField.fullName => fullName.trim().isEmpty,
     SignUpField.email => email.trim().isEmpty,
     SignUpField.phone => phone.trim().isEmpty,
     SignUpField.birthDate => !birthDateTyped,
@@ -124,9 +133,8 @@ class SignUpState extends Equatable {
   };
 
   static const Map<SignUpStep, List<SignUpField>> fieldsOf = {
-    SignUpStep.name: [SignUpField.firstName, SignUpField.lastName],
+    SignUpStep.name: [SignUpField.fullName, SignUpField.birthDate],
     SignUpStep.contact: [SignUpField.email, SignUpField.phone],
-    SignUpStep.birthday: [SignUpField.birthDate],
     SignUpStep.password: [SignUpField.password, SignUpField.confirm],
     SignUpStep.welcome: [],
   };
@@ -141,8 +149,8 @@ class SignUpState extends Equatable {
   String get _phoneKey => '${AccountRules.normalizeCountryCode(countryCode)} ${AccountRules.normalizePhone(phone)}';
 
   SignUpRequest toRequest() => SignUpRequest(
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
+    firstName: firstName,
+    lastName: lastName,
     email: email.trim(),
     password: password,
     countryCode: AccountRules.normalizeCountryCode(countryCode),
@@ -153,8 +161,7 @@ class SignUpState extends Equatable {
 
   SignUpState copyWith({
     SignUpStep? step,
-    String? firstName,
-    String? lastName,
+    String? fullName,
     String? email,
     String? countryCode,
     String? phone,
@@ -170,8 +177,7 @@ class SignUpState extends Equatable {
     GenericState? submit,
   }) => SignUpState(
     step: step ?? this.step,
-    firstName: firstName ?? this.firstName,
-    lastName: lastName ?? this.lastName,
+    fullName: fullName ?? this.fullName,
     email: email ?? this.email,
     countryCode: countryCode ?? this.countryCode,
     phone: phone ?? this.phone,
@@ -190,8 +196,7 @@ class SignUpState extends Equatable {
   @override
   List<Object?> get props => [
     step,
-    firstName,
-    lastName,
+    fullName,
     email,
     countryCode,
     phone,
@@ -216,8 +221,7 @@ class SignUpCubit extends Cubit<SignUpState> {
   final AccountRepo accountRepo;
   final AccountCubit account;
 
-  void firstNameChanged(String value) => emit(state.copyWith(firstName: value));
-  void lastNameChanged(String value) => emit(state.copyWith(lastName: value));
+  void fullNameChanged(String value) => emit(state.copyWith(fullName: value));
   void emailChanged(String value) => emit(state.copyWith(email: value));
   void countryChanged(String code) => emit(state.copyWith(countryCode: code));
   void phoneChanged(String value) => emit(state.copyWith(phone: value));
@@ -249,8 +253,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       case SignUpStep.welcome:
         return false;
       case SignUpStep.name:
-      case SignUpStep.birthday:
-        emit(state.copyWith(step: SignUpStep.values[state.step.index + 1]));
+        emit(state.copyWith(step: SignUpStep.contact));
         return true;
     }
   }
@@ -279,7 +282,7 @@ class SignUpCubit extends Cubit<SignUpState> {
           emit(state.copyWith(phoneCheck: const GenericState(), takenPhone: () => state._phoneKey));
           return false;
         }
-        emit(state.copyWith(phoneCheck: const GenericState(success: true), step: SignUpStep.birthday));
+        emit(state.copyWith(phoneCheck: const GenericState(success: true), step: SignUpStep.password));
         return true;
       },
     );

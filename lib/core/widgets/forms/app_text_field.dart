@@ -33,6 +33,7 @@ class AppTextField extends StatelessWidget {
     this.textDirection,
     this.belowAction,
     this.onFocusLost,
+    this.onTap,
   });
 
   final String label;
@@ -73,6 +74,10 @@ class AppTextField extends StatelessWidget {
   /// The user left the field (forms show its problem from then on).
   final VoidCallback? onFocusLost;
 
+  /// Makes the field a button (no keyboard): the whole field calls this, e.g.
+  /// to open a picker.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final styles = AppTextStyles.of(context);
@@ -103,6 +108,10 @@ class AppTextField extends StatelessWidget {
             // Left-to-right text (email, phone) still sits by the icon.
             textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
             enabled: enabled,
+            readOnly: onTap != null,
+            showCursor: onTap == null,
+            onTap: onTap,
+            mouseCursor: onTap == null ? null : SystemMouseCursors.click,
             obscureText: obscureText,
             keyboardType: keyboardType,
             textInputAction: textInputAction,

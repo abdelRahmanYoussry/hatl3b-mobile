@@ -39,7 +39,6 @@ class SignUpPage extends StatelessWidget {
         final (title, body, mascot) = switch (state.step) {
           SignUpStep.name => (loc.signup_name_title, loc.signup_name_body, Icon3d.profileOrange),
           SignUpStep.contact => (loc.signup_contact_title, loc.signup_contact_body, Icon3d.chat),
-          SignUpStep.birthday => (loc.signup_birthday_title, loc.signup_birthday_body, Icon3d.celebration),
           _ => (loc.signup_password_title, loc.password_rule, Icon3d.key),
         };
         return PopScope(
@@ -51,7 +50,7 @@ class SignUpPage extends StatelessWidget {
             title: title,
             body: body,
             mascot: mascot,
-            decor: state.step == SignUpStep.birthday ? BannerDecor.sparks : BannerDecor.plain,
+            decor: BannerDecor.plain,
             onBack: () => _back(context),
             card: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
@@ -60,12 +59,11 @@ class SignUpPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    StepProgress(step: state.stepNumber),
+                    StepProgress(step: state.stepNumber, total: SignUpState.stepCount),
                     SizedBox(height: AppDimens.space12),
                     switch (state.step) {
                       SignUpStep.name => const _NameStep(),
                       SignUpStep.contact => const _ContactStep(),
-                      SignUpStep.birthday => const _BirthdayStep(),
                       _ => const _PasswordStep(),
                     },
                   ],
@@ -190,8 +188,9 @@ String problemText(Loc loc, SignUpProblem problem) => switch (problem) {
   SignUpProblem.mismatch => loc.password_mismatch,
 };
 
-// ---------------------------------------------------------------- A1 name
+// ---------------------------------------------------------------- A1 name + birthday
 
+/// The full name and the birthday on one step (the old A1 and A3).
 class _NameStep extends StatelessWidget {
   const _NameStep();
 
@@ -199,30 +198,22 @@ class _NameStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
     final cubit = context.read<SignUpCubit>();
-    final s = cubit.state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Field(
-          field: SignUpField.firstName,
-          label: loc.first_name,
-          initial: s.firstName,
+          field: SignUpField.fullName,
+          label: loc.full_name,
+          hint: loc.full_name_hint,
+          initial: cubit.state.fullName,
           icon: Icon3d.profile,
           keyboardType: TextInputType.name,
-          autofill: AutofillHints.givenName,
-          onChanged: cubit.firstNameChanged,
+          autofill: AutofillHints.name,
+          last: true,
+          onChanged: cubit.fullNameChanged,
         ),
         SizedBox(height: AppDimens.space12),
-        _Field(
-          field: SignUpField.lastName,
-          label: loc.last_name,
-          initial: s.lastName,
-          icon: Icon3d.profile,
-          keyboardType: TextInputType.name,
-          autofill: AutofillHints.familyName,
-          last: true,
-          onChanged: cubit.lastNameChanged,
-        ),
+        const _BirthdayField(),
         SizedBox(height: AppDimens.space16),
         const _NextButton(),
       ],
@@ -326,20 +317,21 @@ class _CountryButton extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- A3 birthday
-
-class _BirthdayStep extends StatefulWidget {
-  const _BirthdayStep();
+/// The birthday, picked only (no typing): the whole field opens the day,
+/// month and year wheels (Figma A3 date picker).
+class _BirthdayField extends StatefulWidget {
+  const _BirthdayField();
 
   @override
-  State<_BirthdayStep> createState() => _BirthdayStepState();
+  State<_BirthdayField> createState() => _BirthdayFieldState();
 }
 
-class _BirthdayStepState extends State<_BirthdayStep> {
+class _BirthdayFieldState extends State<_BirthdayField> {
   late final _controller = TextEditingController(
-    text: context.read<SignUpCubit>().state.birthDate == null
-        ? ''
-        : BirthDateText.of(context.read<SignUpCubit>().state.birthDate!),
+    text: switch (context.read<SignUpCubit>().state.birthDate) {
+      final date? => BirthDateText.of(date),
+      null => '',
+    },
   );
 
   @override
@@ -348,14 +340,13 @@ class _BirthdayStepState extends State<_BirthdayStep> {
     super.dispose();
   }
 
-  void _typed(String text) => context.read<SignUpCubit>().birthDateChanged(text, BirthDateText.parse(text));
-
   Future<void> _pick() async {
     final cubit = context.read<SignUpCubit>();
+    FocusScope.of(context).unfocus();
     final date = await Nav.birthDatePicker.dialog<DateTime>(context, args: cubit.state.birthDate);
     if (date == null) return;
     final text = BirthDateText.of(date);
-    _controller.text = text;
+    setState(() => _controller.text = text);
     cubit
       ..birthDateChanged(text, date)
       ..touch(SignUpField.birthDate);
@@ -364,56 +355,19 @@ class _BirthdayStepState extends State<_BirthdayStep> {
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
-    final cubit = context.read<SignUpCubit>();
     final problem = context.select((SignUpCubit c) => c.state.errorOf(SignUpField.birthDate));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppTextField(
-          label: loc.birthday,
-          controller: _controller,
-          hint: 'DD / MM / YYYY',
-          helper: loc.signup_birthday_body,
-          error: problem == null ? null : problemText(loc, problem),
-          keyboardType: TextInputType.number,
-          textDirection: TextDirection.ltr,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.birthday],
-          inputFormatters: [_BirthDateFormatter()],
-          leading: Semantics(
-            button: true,
-            label: loc.birthday_open_picker,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _pick,
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(start: AppDimens.space16, end: AppDimens.space12),
-                child: Icon3D(Icon3d.calendar, size: AppDimens.icon24),
-              ),
-            ),
-          ),
-          onChanged: _typed,
-          onFocusLost: () => cubit.touch(SignUpField.birthDate),
-          onSubmitted: (_) => cubit.next(),
-        ),
-        SizedBox(height: AppDimens.space16),
-        const _NextButton(),
-      ],
-    );
-  }
-}
-
-/// Keeps the birthday text as `DD / MM / YYYY` while typing.
-class _BirthDateFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    // Deleting a separator deletes the digit before it.
-    final removing = newValue.text.length < oldValue.text.length;
-    var text = BirthDateText.format(newValue.text);
-    if (removing && text == oldValue.text) text = BirthDateText.format(text.substring(0, text.length - 1));
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
+    return Semantics(
+      button: true,
+      label: loc.birthday_open_picker,
+      child: AppTextField(
+        label: loc.birthday,
+        controller: _controller,
+        hint: loc.birthday_pick_hint,
+        error: problem == null ? null : problemText(loc, problem),
+        textDirection: _controller.text.isEmpty ? null : TextDirection.ltr,
+        icon: Icon3d.calendar,
+        onTap: _pick,
+      ),
     );
   }
 }
