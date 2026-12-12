@@ -103,6 +103,9 @@ abstract final class AppColors {
   /// `bg/overlay`: dialog scrim (used with opacity).
   static const overlay = purple900;
 
+  /// Behind the status and navigation bars (white icons), the banner's edge.
+  static const systemBars = purple800;
+
   /// The home banner's purple glow (Figma `Home Banner`, center → edges).
   static const List<Color> homeBannerGradient = [purple400, Color(0xFF8C27D4), purple600, Color(0xFF570990), purple800];
   static const List<double> homeBannerGradientStops = [0, .225, .45, .725, 1];

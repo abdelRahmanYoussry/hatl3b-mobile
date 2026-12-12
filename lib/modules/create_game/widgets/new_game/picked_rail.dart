@@ -40,10 +40,17 @@ class PickedRail extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
+          // Each place takes its share of the height and shrinks on short
+          // screens instead of overflowing.
           for (var i = 0; i < slots; i++)
-            i < picked.length
-                ? _PickedSlot(category: picked[i], index: indexOf(picked[i]), onRemove: () => onRemove(picked[i]))
-                : const _EmptySlot(),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: i < picked.length
+                    ? _PickedSlot(category: picked[i], index: indexOf(picked[i]), onRemove: () => onRemove(picked[i]))
+                    : const _EmptySlot(),
+              ),
+            ),
         ],
       ),
     );

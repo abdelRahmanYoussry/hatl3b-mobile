@@ -103,9 +103,14 @@ class _Helpers extends StatelessWidget {
                   children: [
                     Icon3D(h.icon, size: AppDimens.balanceIcon),
                     SizedBox(width: AppDimens.space8),
-                    Text(h.name, style: styles.label.copyWith(color: AppColors.textPrimary)),
+                    // The name wraps on narrow phones instead of overflowing.
+                    Flexible(
+                      flex: 2,
+                      child: Text(h.name, style: styles.label.copyWith(color: AppColors.textPrimary)),
+                    ),
                     SizedBox(width: AppDimens.space8),
                     Expanded(
+                      flex: 3,
                       child: Text(h.what, style: styles.caption.copyWith(color: AppColors.textMuted)),
                     ),
                     SizedBox(width: AppDimens.space8),

@@ -44,55 +44,52 @@ class AccountStage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(AppDimens.space16),
-          child: HomeBanner(
-            decor: decor,
-            child: Stack(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppDimens.space16),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SpeechBubble(title: title, body: body),
-                                    SizedBox(height: AppDimens.space8),
-                                    Icon3D(mascot, size: AppDimens.accountMascot),
-                                  ],
-                                ),
+        child: HomeBanner(
+          decor: decor,
+          child: Stack(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppDimens.space16),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SpeechBubble(title: title, body: body),
+                                  SizedBox(height: AppDimens.space8),
+                                  Icon3D(mascot, size: AppDimens.accountMascot),
+                                ],
                               ),
                             ),
-                            ?guideFooter,
-                          ],
-                        ),
+                          ),
+                          ?guideFooter,
+                        ],
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(end: AppDimens.space24),
-                      child: _FormCard(child: card),
-                    ),
-                  ],
-                ),
-                PositionedDirectional(
-                  top: AppDimens.space16,
-                  start: AppDimens.space16,
-                  child: AppIconButton(
-                    icon: Icon3d.arrowOrange,
-                    tooltip: loc.back,
-                    variant: AppIconButtonVariant.onBrand,
-                    onPressed: onBack,
                   ),
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(end: AppDimens.space24),
+                    child: _FormCard(child: card),
+                  ),
+                ],
+              ),
+              PositionedDirectional(
+                top: AppDimens.space16,
+                start: AppDimens.space16,
+                child: AppIconButton(
+                  icon: Icon3d.arrowOrange,
+                  tooltip: loc.back,
+                  variant: AppIconButtonVariant.onBrand,
+                  onPressed: onBack,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

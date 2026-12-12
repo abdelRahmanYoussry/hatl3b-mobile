@@ -35,22 +35,19 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(AppDimens.space16),
-          child: AccountBuilder(
-            onChanged: (account) => context.read<HomeCubit>().loadBalance(signedIn: account.signedIn),
-            builder: (context, account) => HomeBanner(
-              child: Stack(
-                children: [
-                  _Body(onNewGame: onNewGame, onMyGames: onMyGames),
-                  PositionedDirectional(
-                    top: AppDimens.space16,
-                    start: AppDimens.space16,
-                    end: AppDimens.space16,
-                    child: _TopBar(account: account),
-                  ),
-                ],
-              ),
+        child: AccountBuilder(
+          onChanged: (account) => context.read<HomeCubit>().loadBalance(signedIn: account.signedIn),
+          builder: (context, account) => HomeBanner(
+            child: Stack(
+              children: [
+                _Body(onNewGame: onNewGame, onMyGames: onMyGames),
+                PositionedDirectional(
+                  top: AppDimens.space16,
+                  start: AppDimens.space16,
+                  end: AppDimens.space16,
+                  child: _TopBar(account: account),
+                ),
+              ],
             ),
           ),
         ),

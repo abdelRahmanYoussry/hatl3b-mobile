@@ -155,6 +155,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // The landscape keyboard takes about three quarters of the height.
+  double keyboard(WidgetTester tester) => tester.view.physicalSize.height * .74;
+
+  testWidgets('the landscape keyboard (most of the height) overflows nothing', (tester) async {
+    await pumpPage(tester);
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard(tester));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+
+    await pickSix(tester);
+    tester.view.resetViewInsets();
+    await settle(tester);
+    await tester.tap(find.text('التالي'));
+    await settle(tester);
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard(tester));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone shorter than the design (bars taken out) overflows nothing', (tester) async {
+    final cubit = await pumpPage(tester);
+    tester.view.physicalSize = const Size(844, 330);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+
+    cubit.fillRandomCategories();
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('التالي'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('back on step 2 returns to the categories', (tester) async {
     await pumpPage(tester);
     await pickSix(tester);

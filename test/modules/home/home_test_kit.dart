@@ -164,9 +164,13 @@ HomeCubit homeCubit({
       onlineGamesRepo: balance == null ? null : FakeBalanceRepo(balance),
     );
 
-/// Pumps [home] as the app does (844 x 390, routes from [Nav]).
+/// CI runs the screen tests twice: on the Figma frame, then on a small phone
+/// (`--dart-define=SMALL_PHONE=true`): 360 tall minus the system bars, 16:9.
+const smallPhone = bool.fromEnvironment('SMALL_PHONE');
+
+/// Pumps [home] as the app does (844 x 390, or the small phone; routes from [Nav]).
 Future<void> pumpScreen(WidgetTester tester, Widget home, {Locale locale = const Locale('ar'), HomeCubit? cubit}) async {
-  tester.view.physicalSize = const Size(844, 390);
+  tester.view.physicalSize = smallPhone ? const Size(640, 312) : const Size(844, 390);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

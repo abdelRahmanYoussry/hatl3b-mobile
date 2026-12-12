@@ -37,10 +37,7 @@ class _CreateGamePageState extends State<CreateGamePage> {
     if (!_seededDefaults) {
       _seededDefaults = true;
       final loc = Loc.of(context);
-      context.read<CreateGameCubit>().seedDefaultTeamNames(
-            teamA: loc.team_a_label,
-            teamB: loc.team_b_label,
-          );
+      context.read<CreateGameCubit>().seedDefaultTeamNames(teamA: loc.team_a_label, teamB: loc.team_b_label);
     }
   }
 
@@ -63,6 +60,8 @@ class _CreateGamePageState extends State<CreateGamePage> {
     final loc = Loc.of(context);
     final config = di<GameConfig>();
     final isTablet = context.isTablet;
+    // Read above the Scaffold, which hides the keyboard from its body.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       appBar: AppBar(title: Text(loc.create_game_title)),
@@ -73,10 +72,7 @@ class _CreateGamePageState extends State<CreateGamePage> {
             return Center(child: AppLoader(text: Loc.of(context).loading_categories));
           }
           if (state.content.failure != null) {
-            return FailureView(
-              failure: state.content.failure!,
-              onRetry: cubit.load,
-            );
+            return FailureView(failure: state.content.failure!, onRetry: cubit.load);
           }
 
           return Column(
@@ -84,16 +80,13 @@ class _CreateGamePageState extends State<CreateGamePage> {
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: isTablet
-                        ? AppDimens.tabletPagePaddingH
-                        : AppDimens.phonePagePaddingH,
+                    horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
                     vertical: AppDimens.spaceM,
                   ),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxWidth:
-                            isTablet ? AppDimens.tabletContentMaxWidth : double.infinity,
+                        maxWidth: isTablet ? AppDimens.tabletContentMaxWidth : double.infinity,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,42 +138,39 @@ class _CreateGamePageState extends State<CreateGamePage> {
                   ),
                 ),
               ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: AppDimens.borderThin),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: isTablet
-                          ? AppDimens.tabletPagePaddingH
-                          : AppDimens.phonePagePaddingH,
-                      vertical: AppDimens.spaceS,
+              // The landscape keyboard leaves no room for the start bar.
+              if (!typing)
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(
+                      top: BorderSide(color: AppColors.border, width: AppDimens.borderThin),
                     ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth:
-                              isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
-                        ),
-                        child: AppButton(
-                          label: loc.start_game_button,
-                          loading: state.createStatus.loading,
-                          variant: AppButtonVariant.alert,
-                          expand: true,
-                          onPressed: state.canStart(config)
-                              ? () => _onStartPressed(context, cubit)
-                              : null,
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.symmetric(
+                        horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
+                        vertical: AppDimens.spaceS,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
+                          ),
+                          child: AppButton(
+                            label: loc.start_game_button,
+                            loading: state.createStatus.loading,
+                            variant: AppButtonVariant.alert,
+                            expand: true,
+                            onPressed: state.canStart(config) ? () => _onStartPressed(context, cubit) : null,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
             ],
           );
         },

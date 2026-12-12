@@ -22,7 +22,7 @@ enum BannerDecor {
 }
 
 /// The purple home card (Figma `Home Banner`): radial glow, a slowly turning
-/// sunburst, waves and floating 3D decor, with a 3D edge. [child] goes on top.
+/// sunburst, waves and floating 3D decor, filling the screen. [child] goes on top.
 /// The account pages use it too, with less [decor].
 class HomeBanner extends StatefulWidget {
   const HomeBanner({super.key, required this.child, this.decor = BannerDecor.home});
@@ -58,43 +58,37 @@ class _HomeBannerState extends State<HomeBanner> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppDimens.radius24);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [BoxShadow(color: AppColors.actionSecondaryEdge, offset: Offset(0, AppDimens.edge3d))],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final size = box.biggest;
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  // Figma: centered at x 135 of 812 (behind the cards), an
-                  // ellipse 451 x 112 wide.
+    // Full bleed: the card fills the screen up to the system bars.
+    return ClipRect(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.biggest;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                // Figma: centered at x 135 of 812 (behind the cards), an
+                // ellipse 451 x 112 wide.
+                center: const AlignmentDirectional(.667, 0),
+                radius: 111.87 / HomeBanner.designSize.height,
+                colors: AppColors.homeBannerGradient,
+                stops: AppColors.homeBannerGradientStops,
+                transform: _StretchX(
                   center: const AlignmentDirectional(.667, 0),
-                  radius: 111.87 / HomeBanner.designSize.height,
-                  colors: AppColors.homeBannerGradient,
-                  stops: AppColors.homeBannerGradientStops,
-                  transform: _StretchX(
-                    center: const AlignmentDirectional(.667, 0),
-                    factor: (451.11 / HomeBanner.designSize.width * size.width) /
-                        (111.87 / HomeBanner.designSize.height * size.height),
-                  ),
+                  factor:
+                      (451.11 / HomeBanner.designSize.width * size.width) /
+                      (111.87 / HomeBanner.designSize.height * size.height),
                 ),
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _Decor(size: size, spin: _spin, decor: widget.decor),
-                  widget.child,
-                ],
-              ),
-            );
-          },
-        ),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _Decor(size: size, spin: _spin, decor: widget.decor),
+                widget.child,
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -132,13 +126,15 @@ class _Decor extends StatelessWidget {
     final k = size.height / HomeBanner.designSize.height;
 
     Widget at(double left, double top, double w, double h, Widget child) => Positioned(
-          left: rtl ? left * k : size.width - (left + w) * k,
-          top: top * k,
-          width: w * k,
-          height: h * k,
-          child: child,
-        );
-    Widget dot(Color color) => DecoratedBox(decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+      left: rtl ? left * k : size.width - (left + w) * k,
+      top: top * k,
+      width: w * k,
+      height: h * k,
+      child: child,
+    );
+    Widget dot(Color color) => DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
 
     return IgnorePointer(
       child: Stack(
@@ -218,9 +214,9 @@ class HomeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
-        angle: directionalAngle(context, 4),
-        child: Image.asset(AppImages.logo, width: width, fit: BoxFit.contain),
-      );
+    angle: directionalAngle(context, 4),
+    child: Image.asset(AppImages.logo, width: width, fit: BoxFit.contain),
+  );
 }
 
 /// Turns a Figma (Arabic) angle in degrees for the current direction.

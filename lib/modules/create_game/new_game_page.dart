@@ -124,16 +124,22 @@ class _NewGamePageState extends State<NewGamePage> {
       for (final (i, category) in [for (final s in loaded.sections.data) ...s.categories].indexed) category.id: i,
     };
     int indexOf(CatalogCategory category) => indexes[category.id] ?? 0;
+    // The landscape keyboard leaves no room for the header and the rail: the
+    // fields get it.
+    // Read above the Scaffold, which hides the keyboard from its body.
+    final typing = MediaQuery.viewInsetsOf(this.context).bottom > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Header(
-          step: _step,
-          onBack: () => _step == 0 ? Navigator.of(context).maybePop() : setState(() => _step = 0),
-          onNext: () => setState(() => _step = 1),
-        ),
-        SizedBox(height: AppDimens.space16),
+        if (!typing) ...[
+          _Header(
+            step: _step,
+            onBack: () => _step == 0 ? Navigator.of(context).maybePop() : setState(() => _step = 0),
+            onNext: () => setState(() => _step = 1),
+          ),
+          SizedBox(height: AppDimens.space16),
+        ],
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,19 +147,21 @@ class _NewGamePageState extends State<NewGamePage> {
               Expanded(
                 child: _step == 0 ? CategoriesStep(indexOf: indexOf) : TeamsStep(onStart: _start),
               ),
-              SizedBox(width: AppDimens.space16),
-              Padding(
-                padding: EdgeInsets.only(bottom: AppDimens.space16),
-                child: BlocBuilder<NewGameCubit, NewGameState>(
-                  buildWhen: (a, b) => a.selectedCategoryIds != b.selectedCategoryIds,
-                  builder: (context, state) => PickedRail(
-                    picked: state.selectedCategories,
-                    slots: state.config!.categoriesPerGame,
-                    indexOf: indexOf,
-                    onRemove: (category) => context.read<NewGameCubit>().toggleCategory(category.id),
+              if (!typing) ...[
+                SizedBox(width: AppDimens.space16),
+                Padding(
+                  padding: EdgeInsets.only(bottom: AppDimens.space16),
+                  child: BlocBuilder<NewGameCubit, NewGameState>(
+                    buildWhen: (a, b) => a.selectedCategoryIds != b.selectedCategoryIds,
+                    builder: (context, state) => PickedRail(
+                      picked: state.selectedCategories,
+                      slots: state.config!.categoriesPerGame,
+                      indexOf: indexOf,
+                      onRemove: (category) => context.read<NewGameCubit>().toggleCategory(category.id),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

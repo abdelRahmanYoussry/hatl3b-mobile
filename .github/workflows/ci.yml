@@ -45,3 +45,5 @@ jobs:
       - run: flutter analyze
 
       - run: flutter test --exclude-tags supabase
+      # Again on a small phone (640 x 312 after the system bars): no overflow.
+      - run: flutter test --exclude-tags supabase --dart-define=SMALL_PHONE=true test/modules

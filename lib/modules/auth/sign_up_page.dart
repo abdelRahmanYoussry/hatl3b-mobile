@@ -510,55 +510,52 @@ class _Welcome extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(AppDimens.space16),
-            child: HomeBanner(
-              decor: BannerDecor.sparks,
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    top: -AppDimens.space8,
-                    end: -AppDimens.space8,
-                    child: Transform.flip(
-                      flipX: !rtl,
-                      child: Icon3D(Icon3d.celebration, size: AppDimens.icon72),
+          child: HomeBanner(
+            decor: BannerDecor.sparks,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  top: -AppDimens.space8,
+                  end: -AppDimens.space8,
+                  child: Transform.flip(
+                    flipX: !rtl,
+                    child: Icon3D(Icon3d.celebration, size: AppDimens.icon72),
+                  ),
+                ),
+                Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(AppDimens.space16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon3D(Icon3d.celebration, size: AppDimens.welcomeIcon),
+                        SizedBox(height: AppDimens.space8),
+                        Text(
+                          loc.welcome_title(name),
+                          textAlign: TextAlign.center,
+                          style: styles.display.copyWith(color: AppColors.textOnBrand),
+                        ),
+                        SizedBox(height: AppDimens.space12),
+                        Text(
+                          loc.welcome_body,
+                          textAlign: TextAlign.center,
+                          style: styles.body.copyWith(color: AppColors.textOnBrandSoft),
+                        ),
+                        SizedBox(height: AppDimens.space24),
+                        SizedBox(
+                          width: AppDimens.welcomeButtonWidth,
+                          child: AppButton(
+                            label: loc.welcome_action,
+                            icon: Icon3d.newGame,
+                            expand: true,
+                            onPressed: () => Navigator.of(context).pop(true),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.all(AppDimens.space16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon3D(Icon3d.celebration, size: AppDimens.welcomeIcon),
-                          SizedBox(height: AppDimens.space8),
-                          Text(
-                            loc.welcome_title(name),
-                            textAlign: TextAlign.center,
-                            style: styles.display.copyWith(color: AppColors.textOnBrand),
-                          ),
-                          SizedBox(height: AppDimens.space12),
-                          Text(
-                            loc.welcome_body,
-                            textAlign: TextAlign.center,
-                            style: styles.body.copyWith(color: AppColors.textOnBrandSoft),
-                          ),
-                          SizedBox(height: AppDimens.space24),
-                          SizedBox(
-                            width: AppDimens.welcomeButtonWidth,
-                            child: AppButton(
-                              label: loc.welcome_action,
-                              icon: Icon3d.newGame,
-                              expand: true,
-                              onPressed: () => Navigator.of(context).pop(true),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

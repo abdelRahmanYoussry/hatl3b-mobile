@@ -42,7 +42,9 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 - Where the whole project stands (design, mobile, backend, stores, client questions):
   `../hatl3ab-BackEnd/STATUS.md`, section "إحنا فين دلوقتي". Read it first; update it after each task.
 - CI (`.github/workflows/ci.yml`) on every PR and push to `main`: gen-l10n is up to date, every
-  key has Franco, `flutter analyze` with zero issues (infos fail too), `flutter test --exclude-tags supabase`.
+  key has Franco, `flutter analyze` with zero issues (infos fail too), `flutter test --exclude-tags supabase`, then the
+  screen tests again on a small phone (`--dart-define=SMALL_PHONE=true`: 640 x 312, the height left after the
+  system bars; `pumpScreen` in `test/modules/home/home_test_kit.dart`), so no screen overflows on short phones.
   Work on a branch, open a PR; the user merges.
 - Android package `com.hatl3ab.hatl3ab` is final (Google Play locks it with the first upload).
   Release builds sign with the upload key from `android/key.properties` (git-ignored; see

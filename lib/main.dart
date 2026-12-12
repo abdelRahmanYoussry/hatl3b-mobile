@@ -16,12 +16,16 @@ import 'core/remote/supabase_config.dart';
 import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
+import 'core/theme/tokens/app_colors.dart';
 import 'core/utils/events.dart';
 import 'modules/games_store/repo/game_media_repo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(AppBreakpoints.orientations);
+  // The bars stay visible, drawn over the app (white icons on the purple the
+  // app paints behind them, see `builder`).
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(url: SupabaseConfig.url, publishableKey: SupabaseConfig.publishableKey);
   }
@@ -71,9 +75,23 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
             FrancoFallbackDelegate(GlobalCupertinoLocalizations.delegate),
           ],
           builder: (context, child) {
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-              child: child!,
+            // Purple under the status bar, the navigation bar and the camera
+            // notch; the pages get the space in between with no padding.
+            final media = MediaQuery.of(context);
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _systemBars,
+              child: ColoredBox(
+                color: AppColors.systemBars,
+                child: Padding(
+                  padding: media.padding,
+                  child: MediaQuery(
+                    data: media
+                        .removePadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
+                        .copyWith(textScaler: TextScaler.noScaling),
+                    child: child!,
+                  ),
+                ),
+              ),
             );
           },
           initialRoute: Nav.splash.name,
@@ -83,3 +101,14 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
     );
   }
 }
+
+/// Transparent status and navigation bars with white icons.
+const _systemBars = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarDividerColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarContrastEnforced: false,
+);
