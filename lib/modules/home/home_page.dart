@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../auth/account_flow.dart';
+import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
@@ -12,6 +13,7 @@ import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../auth/widgets/account_builder.dart';
 import '../game/board_page.dart';
+import '../games_store/bloc/my_games_cubit.dart';
 import '../games_store/models/game_balance.dart';
 import '../settings/settings_page.dart';
 import '../shop/widgets/balance_pill.dart';
@@ -75,7 +77,7 @@ class _TopBar extends StatelessWidget {
         ),
         const Spacer(),
         if (account.signedIn && balance != null) ...[
-          BalancePill(label: BalancePill.labelFor(loc, balance)),
+          BalancePill(label: BalancePill.labelFor(loc, balance), onPressed: () => _openBalance(context)),
           SizedBox(width: AppDimens.space8),
         ],
         AppIconButton(
@@ -87,6 +89,11 @@ class _TopBar extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  static Future<void> _openBalance(BuildContext context) async {
+    await Nav.balance.push<void>(context);
+    if (context.mounted) await context.read<HomeCubit>().loadBalance(signedIn: AccountBuilder.current.signedIn);
   }
 
   static Future<void> _openSettings(BuildContext context, GameBalance? balance) async {
@@ -116,7 +123,7 @@ class _Body extends StatelessWidget {
               hasGame: state.lastGame != null,
               onPlay: () => _play(context),
               onNewGame: () => _newGame(context),
-              onMyGames: onMyGames ?? () => context.showMessage(Loc.of(context).coming_soon),
+              onMyGames: onMyGames ?? () => _myGames(context),
             ),
           ),
           Expanded(
@@ -145,6 +152,13 @@ class _Body extends StatelessWidget {
     if (context.mounted && context.read<HomeCubit>().state.lastGame != null) {
       context.showMessage(Loc.of(context).game_saved, tone: ToastTone.success);
     }
+  }
+
+  /// «ألعابي» on the server; without it (no env file) it is not ready yet.
+  Future<void> _myGames(BuildContext context) async {
+    if (!di.isRegistered<MyGamesCubit>()) return context.showMessage(Loc.of(context).coming_soon);
+    await Nav.myGames.push<void>(context);
+    if (context.mounted) await context.read<HomeCubit>().loadLastGame();
   }
 
   Future<void> _newGame(BuildContext context) async {

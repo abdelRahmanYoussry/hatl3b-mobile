@@ -25,6 +25,8 @@ class AppAlertDialog extends StatelessWidget {
     this.confirmLabel,
     this.cancelLabel,
     this.destructive = false,
+    this.primary = false,
+    this.confirmIcon,
     this.content,
     this.onConfirm,
   });
@@ -39,6 +41,12 @@ class AppAlertDialog extends StatelessWidget {
   /// Defaults to «إلغاء». An empty string makes it an info dialog.
   final String? cancelLabel;
   final bool destructive;
+
+  /// A yellow confirm button (e.g. «حاول تاني» after a failed payment).
+  final bool primary;
+
+  /// Shown on the confirm button.
+  final Icon3d? confirmIcon;
 
   /// Extra content under the message (e.g. a password field).
   final Widget? content;
@@ -58,8 +66,9 @@ class AppAlertDialog extends StatelessWidget {
     final confirm = AppButton(
       label: confirmLabel ?? (isInfo ? loc.ok : loc.confirm),
       size: AppButtonSize.medium,
+      icon: confirmIcon,
       expand: true,
-      variant: isInfo
+      variant: isInfo || primary
           ? AppButtonVariant.primary
           : destructive
               ? AppButtonVariant.alert

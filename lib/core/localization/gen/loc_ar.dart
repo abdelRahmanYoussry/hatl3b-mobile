@@ -1104,6 +1104,129 @@ class LocAr extends Loc {
 
   @override
   String get home => 'الرئيسية';
+
+  @override
+  String get balance_title => 'رصيدي';
+
+  @override
+  String get balance_yours => 'رصيدك';
+
+  @override
+  String get balance_history => 'سجل المشتريات';
+
+  @override
+  String get balance_history_empty => 'لسه ماشتريتش جيمات';
+
+  @override
+  String get purchase_done => 'تم';
+
+  @override
+  String get purchase_refunded => 'اترجع';
+
+  @override
+  String get balance_free_available => 'الجيم المجاني: متاح';
+
+  @override
+  String get balance_free_used => 'الجيم المجاني: اتلعب';
+
+  @override
+  String balance_owed(String games) {
+    return 'عليك $games. هيتخصم من الشراء الجاي';
+  }
+
+  @override
+  String get buy_games => 'اشتري جيمات';
+
+  @override
+  String get packages_subtitle => 'اختار الباقة اللي تناسبك';
+
+  @override
+  String get packages_best => 'أوفر';
+
+  @override
+  String get packages_empty => 'مفيش باقات دلوقتي';
+
+  @override
+  String get packages_note =>
+      'الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول';
+
+  @override
+  String price_egp(String amount) {
+    return '$amount جنيه';
+  }
+
+  @override
+  String price_per_game(String price) {
+    return '$price للجيم';
+  }
+
+  @override
+  String get out_of_games_title => 'رصيدك خلص!';
+
+  @override
+  String get out_of_games_subtitle => 'اختار باقة وكمّل على الجيم ده';
+
+  @override
+  String get pay_success_title => 'الدفع تمّ بنجاح!';
+
+  @override
+  String pay_success_body(String added, String total) {
+    return '$added اتضافوا لرصيدك. رصيدك دلوقتي $total.';
+  }
+
+  @override
+  String pay_success_in_game_body(String added) {
+    return '$added اتضافوا لرصيدك. والجيم ده هيتخصم منهم.';
+  }
+
+  @override
+  String get pay_failed_title => 'أوبس! الدفع ماتمّش';
+
+  @override
+  String get pay_failed_body =>
+      'مفيش جيمات اتضافت لرصيدك. جرّب تاني، أو راجع طريقة الدفع في المتجر.';
+
+  @override
+  String get pay_try_again => 'حاول تاني';
+
+  @override
+  String get pay_pending_title => 'بنأكد الدفع مع المتجر';
+
+  @override
+  String get pay_pending_body =>
+      'الدفع وصل وبنتأكد منه. لو النت فصل، الجيمات هتتضاف لوحدها أول ما يرجع، وفلوسك مش هتضيع.';
+
+  @override
+  String get game_status_active => 'شغالة';
+
+  @override
+  String get game_status_finished => 'خلصت';
+
+  @override
+  String get my_games_continue => 'كمّل';
+
+  @override
+  String my_games_question(int number, int total) {
+    return 'سؤال $number من $total';
+  }
+
+  @override
+  String my_games_winner(String name) {
+    return 'الفايز: $name';
+  }
+
+  @override
+  String get my_games_draw => 'تعادل';
+
+  @override
+  String get my_games_empty_title => 'لسه ملعبتش أي جيم';
+
+  @override
+  String get my_games_empty_body =>
+      'أول جيم تلعبه هيتحفظ هنا، وتقدر تكمّله في أي وقت.';
+
+  @override
+  String get my_games_offline => 'مفيش نت: دي الجيمات اللي على الموبايل بس';
 }
 
 /// The translations for Arabic, using the Latin script (`ar_Latn`).
@@ -2222,4 +2345,127 @@ class LocArLatn extends LocAr {
 
   @override
   String get home => 'El ra2eseya';
+
+  @override
+  String get balance_title => 'Raseedy';
+
+  @override
+  String get balance_yours => 'Raseedak';
+
+  @override
+  String get balance_history => 'Segel el moshtarayat';
+
+  @override
+  String get balance_history_empty => 'Lessa mashtareetsh gemat';
+
+  @override
+  String get purchase_done => 'Tam';
+
+  @override
+  String get purchase_refunded => 'Etraga3';
+
+  @override
+  String get balance_free_available => 'El game el magany: mota7';
+
+  @override
+  String get balance_free_used => 'El game el magany: etle3eb';
+
+  @override
+  String balance_owed(String games) {
+    return '3aleek $games. Hayetkhesem men el shera el gay';
+  }
+
+  @override
+  String get buy_games => 'Eshtery gemat';
+
+  @override
+  String get packages_subtitle => 'Ekhtar el ba2a elly tenasbak';
+
+  @override
+  String get packages_best => 'Awfar';
+
+  @override
+  String get packages_empty => 'Mafeesh ba2at delwa2ty';
+
+  @override
+  String get packages_note =>
+      'El daf3 3an taree2 App Store aw Google Play, wel gemat betetdaf le raseedak 3ala tool';
+
+  @override
+  String price_egp(String amount) {
+    return '$amount geneh';
+  }
+
+  @override
+  String price_per_game(String price) {
+    return '$price lel game';
+  }
+
+  @override
+  String get out_of_games_title => 'Raseedak 5eles!';
+
+  @override
+  String get out_of_games_subtitle => 'Ekhtar ba2a w kammel 3al game da';
+
+  @override
+  String get pay_success_title => 'El daf3 tam benag7!';
+
+  @override
+  String pay_success_body(String added, String total) {
+    return '$added etdafo le raseedak. Raseedak delwa2ty $total.';
+  }
+
+  @override
+  String pay_success_in_game_body(String added) {
+    return '$added etdafo le raseedak. Wel game da hayetkhesem menhom.';
+  }
+
+  @override
+  String get pay_failed_title => 'Oops! El daf3 matammsh';
+
+  @override
+  String get pay_failed_body =>
+      'Mafeesh gemat etdafet le raseedak. Garrab tany, aw rage3 taree2et el daf3 fel matgar.';
+
+  @override
+  String get pay_try_again => '7awel tany';
+
+  @override
+  String get pay_pending_title => 'Bene2akked el daf3 ma3 el matgar';
+
+  @override
+  String get pay_pending_body =>
+      'El daf3 wesel w bene2akked meno. Law el net fesel, el gemat hatetdaf lewa7daha awel ma yerga3, w felosak mesh hatdee3.';
+
+  @override
+  String get game_status_active => 'Shaghala';
+
+  @override
+  String get game_status_finished => 'Kheleset';
+
+  @override
+  String get my_games_continue => 'Kammel';
+
+  @override
+  String my_games_question(int number, int total) {
+    return 'So2al $number men $total';
+  }
+
+  @override
+  String my_games_winner(String name) {
+    return 'El fayez: $name';
+  }
+
+  @override
+  String get my_games_draw => 'Ta3adol';
+
+  @override
+  String get my_games_empty_title => 'Lessa matl3abtesh ay game';
+
+  @override
+  String get my_games_empty_body =>
+      'Awel game tel3abo hayet7efez hena, w te2dar tekammelo fe ay wa2t.';
+
+  @override
+  String get my_games_offline => 'Mafeesh net: dy el gemat elly 3al mobile bas';
 }

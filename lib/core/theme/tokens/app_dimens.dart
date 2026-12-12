@@ -156,6 +156,15 @@ abstract final class AppDimens {
   static double get balanceIcon => 28.s;
   static double get balanceGap => 6.s;
 
+  // Shop (Figma P1–P9) and My games (S07).
+  static double get packageCardWidth => 232.s;
+  static double get packageIcon => 64.s;
+  static double get packageBadgeRise => 16.s;
+  static double get balanceCardWidth => 280.s;
+  static double get skeletonBarWidth => 96.s;
+  static double get skeletonBarHeight => 12.s;
+  static double get gameThumb => 32.s;
+
   // 3D icon sizes (Rules 6): 16 inside a 32 circle, 24 in buttons / inputs /
   // icon buttons / timer, 32 in banners, 40+ in tiles, 72 in dialogs.
   static double get icon16 => 16.s;

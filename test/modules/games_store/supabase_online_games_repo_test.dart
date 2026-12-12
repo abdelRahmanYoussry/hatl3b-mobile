@@ -208,6 +208,33 @@ void main() {
       expect(games.last.status, GameStatus.finished);
     });
 
+    test('reads the board categories in order and the questions played', () async {
+      gateway.tables['games'] = [
+        {
+          'id': 'g1',
+          'user_id': 'u1',
+          'name': 'جيم',
+          'status': 'active',
+          'game_categories': [
+            {'position': 1, 'categories': {'image_path': 'b.webp'}},
+            {'position': 0, 'categories': {'image_path': 'a.webp'}},
+            {'position': 2, 'categories': {'image_path': null}},
+          ],
+          'game_questions': [
+            {'played_at': '2026-12-01T00:00:00Z'},
+            {'played_at': null},
+            {'played_at': null},
+          ],
+        },
+      ];
+      final game = valueOf(await repo.listMyGames()).single;
+      expect(game.categoryImages, hasLength(3));
+      expect(game.categoryImages[0], endsWith('a.webp'));
+      expect(game.categoryImages[1], endsWith('b.webp'));
+      expect(game.categoryImages[2], '');
+      expect((game.playedCount, game.cellCount), (1, 3));
+    });
+
     test('needs a signed-in user', () async {
       gateway.userId = null;
       expect((await repo.listMyGames()).fold((f) => f, (_) => null), isA<UnauthorizedFailure>());

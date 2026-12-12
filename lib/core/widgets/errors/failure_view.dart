@@ -24,38 +24,45 @@ class FailureView extends StatelessWidget {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
     final offline = failure is NetworkFailure;
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(AppDimens.space24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon3D(offline ? Icon3d.noInternet : Icon3d.error, size: AppDimens.stateIcon),
-            SizedBox(height: AppDimens.space16),
-            Text(offline ? loc.no_internet_title : loc.error_title, style: styles.h1, textAlign: TextAlign.center),
-            SizedBox(height: AppDimens.balanceGap),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: AppDimens.stateTextWidth),
-              child: Text(
-                offline ? loc.no_internet_body : failure.localized(context),
-                textAlign: TextAlign.center,
-                style: styles.body.copyWith(color: AppColors.textSecondary),
-              ),
-            ),
-            if (onRetry != null) ...[
+    // Shrinks to fit short phones (and small cards) instead of scrolling,
+    // so «جرّب تاني» always shows whole.
+    return Padding(
+      padding: EdgeInsets.all(AppDimens.space24),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon3D(offline ? Icon3d.noInternet : Icon3d.error, size: AppDimens.stateIcon),
               SizedBox(height: AppDimens.space16),
-              SizedBox(
-                width: AppDimens.stateButtonWidth,
-                child: AppButton(
-                  label: loc.retry,
-                  icon: Icon3d.refresh,
-                  size: AppButtonSize.medium,
-                  expand: true,
-                  onPressed: onRetry,
+              Text(offline ? loc.no_internet_title : loc.error_title, style: styles.h1, textAlign: TextAlign.center),
+              SizedBox(height: AppDimens.balanceGap),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: AppDimens.stateTextWidth),
+                child: Text(
+                  offline ? loc.no_internet_body : failure.localized(context),
+                  textAlign: TextAlign.center,
+                  style: styles.body.copyWith(color: AppColors.textSecondary),
                 ),
               ),
+              if (onRetry != null) ...[
+                SizedBox(height: AppDimens.space16),
+                SizedBox(
+                  width: AppDimens.stateButtonWidth,
+                  child: AppButton(
+                    label: loc.retry,
+                    icon: Icon3d.refresh,
+                    size: AppButtonSize.medium,
+                    expand: true,
+                    onPressed: onRetry,
+                  ),
+                ),
+                // The button's 3D edge.
+                SizedBox(height: AppDimens.edge3d),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

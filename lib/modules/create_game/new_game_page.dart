@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
 import '../../core/remote/backend_error.dart';
@@ -17,6 +18,7 @@ import '../../core/widgets/loading/app_loader.dart';
 import '../auth/account_flow.dart';
 import '../content/models/catalog_category.dart';
 import '../game/board_page.dart';
+import '../shop/bloc/shop_cubit.dart';
 import 'bloc/new_game_cubit.dart';
 import 'widgets/new_game/categories_step.dart';
 import 'widgets/new_game/picked_rail.dart';
@@ -70,7 +72,13 @@ class _NewGamePageState extends State<NewGamePage> {
     await Nav.board.replace(context, args: BoardPageParams(gameId: game.id));
   }
 
+  /// «رصيدك خلص!» with the packages; after a purchase the game starts.
   Future<void> _noBalance() async {
+    if (di.isRegistered<ShopCubit>()) {
+      final bought = await Nav.outOfGames.dialog<bool>(context);
+      if (bought == true && mounted) return _start();
+      return;
+    }
     final loc = Loc.of(context);
     await Nav.alert(
       context,

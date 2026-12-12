@@ -2029,6 +2029,216 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'الرئيسية'**
   String get home;
+
+  /// No description provided for @balance_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدي'**
+  String get balance_title;
+
+  /// No description provided for @balance_yours.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك'**
+  String get balance_yours;
+
+  /// No description provided for @balance_history.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل المشتريات'**
+  String get balance_history;
+
+  /// No description provided for @balance_history_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماشتريتش جيمات'**
+  String get balance_history_empty;
+
+  /// No description provided for @purchase_done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get purchase_done;
+
+  /// No description provided for @purchase_refunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترجع'**
+  String get purchase_refunded;
+
+  /// No description provided for @balance_free_available.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم المجاني: متاح'**
+  String get balance_free_available;
+
+  /// No description provided for @balance_free_used.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم المجاني: اتلعب'**
+  String get balance_free_used;
+
+  /// No description provided for @balance_owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك {games}. هيتخصم من الشراء الجاي'**
+  String balance_owed(String games);
+
+  /// No description provided for @buy_games.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتري جيمات'**
+  String get buy_games;
+
+  /// No description provided for @packages_subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الباقة اللي تناسبك'**
+  String get packages_subtitle;
+
+  /// No description provided for @packages_best.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفر'**
+  String get packages_best;
+
+  /// No description provided for @packages_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش باقات دلوقتي'**
+  String get packages_empty;
+
+  /// No description provided for @packages_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول'**
+  String get packages_note;
+
+  /// No description provided for @price_egp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} جنيه'**
+  String price_egp(String amount);
+
+  /// No description provided for @price_per_game.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} للجيم'**
+  String price_per_game(String price);
+
+  /// No description provided for @out_of_games_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك خلص!'**
+  String get out_of_games_title;
+
+  /// No description provided for @out_of_games_subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار باقة وكمّل على الجيم ده'**
+  String get out_of_games_subtitle;
+
+  /// No description provided for @pay_success_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع تمّ بنجاح!'**
+  String get pay_success_title;
+
+  /// No description provided for @pay_success_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{added} اتضافوا لرصيدك. رصيدك دلوقتي {total}.'**
+  String pay_success_body(String added, String total);
+
+  /// No description provided for @pay_success_in_game_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{added} اتضافوا لرصيدك. والجيم ده هيتخصم منهم.'**
+  String pay_success_in_game_body(String added);
+
+  /// No description provided for @pay_failed_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوبس! الدفع ماتمّش'**
+  String get pay_failed_title;
+
+  /// No description provided for @pay_failed_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جيمات اتضافت لرصيدك. جرّب تاني، أو راجع طريقة الدفع في المتجر.'**
+  String get pay_failed_body;
+
+  /// No description provided for @pay_try_again.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get pay_try_again;
+
+  /// No description provided for @pay_pending_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنأكد الدفع مع المتجر'**
+  String get pay_pending_title;
+
+  /// No description provided for @pay_pending_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع وصل وبنتأكد منه. لو النت فصل، الجيمات هتتضاف لوحدها أول ما يرجع، وفلوسك مش هتضيع.'**
+  String get pay_pending_body;
+
+  /// No description provided for @game_status_active.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغالة'**
+  String get game_status_active;
+
+  /// No description provided for @game_status_finished.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get game_status_finished;
+
+  /// No description provided for @my_games_continue.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get my_games_continue;
+
+  /// No description provided for @my_games_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال {number} من {total}'**
+  String my_games_question(int number, int total);
+
+  /// No description provided for @my_games_winner.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفايز: {name}'**
+  String my_games_winner(String name);
+
+  /// No description provided for @my_games_draw.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعادل'**
+  String get my_games_draw;
+
+  /// No description provided for @my_games_empty_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ملعبتش أي جيم'**
+  String get my_games_empty_title;
+
+  /// No description provided for @my_games_empty_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول جيم تلعبه هيتحفظ هنا، وتقدر تكمّله في أي وقت.'**
+  String get my_games_empty_body;
+
+  /// No description provided for @my_games_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت: دي الجيمات اللي على الموبايل بس'**
+  String get my_games_offline;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {

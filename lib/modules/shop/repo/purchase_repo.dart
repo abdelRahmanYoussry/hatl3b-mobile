@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../core/remote/failure.dart';
 import '../../content/models/game_package.dart';
 import '../models/purchase_outcome.dart';
+import '../models/purchase_record.dart';
 import '../models/shop_package.dart';
 
 /// Buying game packages from the App Store / Google Play.
@@ -26,4 +27,7 @@ abstract interface class PurchaseRepo {
 
   /// One event per finished purchase.
   Stream<PurchaseOutcome> get outcomes;
+
+  /// The player's verified purchases, newest first («سجل المشتريات»).
+  Future<Either<Failure, List<PurchaseRecord>>> getHistory();
 }

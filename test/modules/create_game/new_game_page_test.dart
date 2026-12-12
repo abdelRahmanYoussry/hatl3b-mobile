@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/di/di.dart';
+import 'package:hatl3ab/core/widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
 import 'package:hatl3ab/modules/auth/bloc/account_cubit.dart';
 import 'package:hatl3ab/modules/auth/free_game_gate_page.dart';
 import 'package:hatl3ab/modules/create_game/bloc/new_game_cubit.dart';
@@ -16,11 +17,14 @@ import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
 import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
+import 'package:hatl3ab/modules/shop/bloc/shop_cubit.dart';
+import 'package:hatl3ab/modules/shop/models/purchase_outcome.dart';
 
 import '../auth/account_pages_test.dart' show settle;
 import '../auth/account_test_kit.dart';
-import '../home/home_test_kit.dart' show pumpScreen;
+import '../home/home_test_kit.dart' show pumpScreen, smallPhone;
 import '../game/game_test_kit.dart' show registerGameCubit;
+import '../shop/shop_cubit_test.dart' as shop show FakeCatalogRepo, FakePurchaseRepo;
 import 'new_game_cubit_test.dart' show FakeCatalogRepo, FakeOnlineGamesRepo;
 
 void main() {
@@ -156,20 +160,30 @@ void main() {
   });
 
   // The landscape keyboard takes about three quarters of the height.
-  double keyboard(WidgetTester tester) => tester.view.physicalSize.height * .74;
+  /// The landscape keyboard: most of the height, covering the navigation bar
+  /// (its padding drops to 0 while the keyboard is up, as on a phone).
+  void showKeyboard(WidgetTester tester) {
+    tester.view.viewInsets = FakeViewPadding(bottom: tester.view.physicalSize.height * .74);
+    tester.view.padding = FakeViewPadding(top: tester.view.padding.top);
+  }
+
+  void hideKeyboard(WidgetTester tester) {
+    tester.view.resetViewInsets();
+    if (smallPhone) tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+  }
 
   testWidgets('the landscape keyboard (most of the height) overflows nothing', (tester) async {
     await pumpPage(tester);
-    tester.view.viewInsets = FakeViewPadding(bottom: keyboard(tester));
+    showKeyboard(tester);
     await settle(tester);
     expect(tester.takeException(), isNull);
 
     await pickSix(tester);
-    tester.view.resetViewInsets();
+    hideKeyboard(tester);
     await settle(tester);
     await tester.tap(find.text('التالي'));
     await settle(tester);
-    tester.view.viewInsets = FakeViewPadding(bottom: keyboard(tester));
+    showKeyboard(tester);
     await settle(tester);
     expect(tester.takeException(), isNull);
   });
@@ -220,6 +234,36 @@ void main() {
     await settle(tester);
     expect(find.text('رصيدك خلص'), findsOneWidget);
     expect(onlineRepo.started, isNull);
+  });
+
+  testWidgets('no games with the shop: buy in the popup, then the game starts', (tester) async {
+    final purchases = shop.FakePurchaseRepo();
+    di.registerFactory(
+      () => ShopCubit(catalogRepo: shop.FakeCatalogRepo(), purchaseRepo: purchases, onlineGamesRepo: onlineRepo),
+    );
+    await di<AccountCubit>().signIn(email: 'mona@example.com', password: 'secret123');
+    onlineRepo.balance = const Right(GameBalance(paidGames: 0, freeGames: 0));
+    await pumpPage(tester);
+    await pickSix(tester);
+    await tester.tap(find.text('التالي'));
+    await settle(tester);
+    await tester.tap(find.text('ابدأ اللعب'));
+    await settle(tester);
+    expect(find.text('رصيدك خلص!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('50 جنيه'));
+    await settle(tester);
+    onlineRepo.balance = const Right(GameBalance(paidGames: 1, freeGames: 0));
+    purchases.outcomesController.add(
+      const PurchaseOutcome(status: PurchaseOutcomeStatus.credited, productId: 'android.p1', gamesAdded: 1, balance: 1),
+    );
+    await settle(tester);
+    expect(onlineRepo.started, isNull);
+    await tester.tap(find.descendant(of: find.byType(AppAlertDialog), matching: find.text('ابدأ اللعب')));
+    await settle(tester);
+    expect(onlineRepo.started, isNotNull);
+    expect(find.byType(BoardPage), findsOneWidget);
   });
 
   testWidgets('signed in with games: starts on the server and opens the board', (tester) async {

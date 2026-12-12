@@ -16,6 +16,8 @@ import '../../modules/create_game/new_game_page.dart';
 import '../../modules/create_game/widgets/new_game/split_teams_dialog.dart';
 import '../../modules/create_game/widgets/new_game/trial_question_dialog.dart';
 import '../../modules/game/bloc/game_cubit.dart';
+import '../../modules/games_store/bloc/my_games_cubit.dart';
+import '../../modules/games_store/my_games_page.dart';
 import '../../modules/game/board_page.dart';
 import '../../modules/game/widgets/helper_reveal.dart';
 import '../../modules/game/widgets/question_media.dart';
@@ -24,6 +26,9 @@ import '../../modules/home/home_page.dart';
 import '../../modules/how_to_play/how_to_play_page.dart';
 import '../../modules/legal/legal_page.dart';
 import '../../modules/settings/settings_page.dart';
+import '../../modules/shop/balance_page.dart';
+import '../../modules/shop/bloc/shop_cubit.dart';
+import '../../modules/shop/packages_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
@@ -61,6 +66,10 @@ enum Nav {
   howToPlay,
   terms,
   privacy,
+  balance,
+  packages,
+  outOfGames,
+  myGames,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -76,6 +85,9 @@ enum Nav {
     String? confirmLabel,
     String? cancelLabel,
     bool destructive = false,
+    bool primary = false,
+    Icon3d? confirmIcon,
+    bool barrierDismissible = true,
   }) async {
     final result = await Nav.alertDialog.dialog<bool>(
       context,
@@ -86,7 +98,10 @@ enum Nav {
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
         destructive: destructive,
+        primary: primary,
+        confirmIcon: confirmIcon,
       ),
+      barrierDismissible: barrierDismissible,
     );
     return result == true;
   }
@@ -100,6 +115,8 @@ class AlertDialogParams {
     this.confirmLabel,
     this.cancelLabel,
     this.destructive = false,
+    this.primary = false,
+    this.confirmIcon,
   });
 
   final String title;
@@ -108,6 +125,8 @@ class AlertDialogParams {
   final String? confirmLabel;
   final String? cancelLabel;
   final bool destructive;
+  final bool primary;
+  final Icon3d? confirmIcon;
 }
 
 extension NavX on Nav {
@@ -173,6 +192,19 @@ extension NavX on Nav {
         return const LegalPage(doc: LegalDoc.terms);
       case Nav.privacy:
         return const LegalPage(doc: LegalDoc.privacy);
+      case Nav.balance:
+        return BlocProvider(
+          create: (_) => di<ShopCubit>()
+            ..refreshBalance()
+            ..loadHistory(),
+          child: const BalancePage(),
+        );
+      case Nav.packages:
+        return BlocProvider(create: (_) => di<ShopCubit>()..load(), child: const PackagesPage());
+      case Nav.outOfGames:
+        return BlocProvider(create: (_) => di<ShopCubit>()..load(), child: const OutOfGamesDialog());
+      case Nav.myGames:
+        return BlocProvider(create: (_) => di<MyGamesCubit>()..load(), child: const MyGamesPage());
       case Nav.createGame:
         // The new design runs on the server catalog; the old page is the
         // offline fallback (no env file).
@@ -226,6 +258,8 @@ extension NavX on Nav {
             confirmLabel: args.confirmLabel,
             cancelLabel: args.cancelLabel,
             destructive: args.destructive,
+            primary: args.primary,
+            confirmIcon: args.confirmIcon,
           );
         }
     }

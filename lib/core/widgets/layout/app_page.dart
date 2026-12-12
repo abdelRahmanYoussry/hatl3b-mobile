@@ -10,10 +10,16 @@ import '../icons/icon_3d.dart';
 /// A plain inner page (Settings, How to play, Terms): a back button and the
 /// title on top (Figma `Header`), then [body] filling the rest.
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, required this.title, required this.body});
+  const AppPage({super.key, required this.title, required this.body, this.subtitle, this.trailing});
 
   final String title;
   final Widget body;
+
+  /// A caption under the title (e.g. «اختار الباقة اللي تناسبك»).
+  final String? subtitle;
+
+  /// At the end of the header (e.g. the balance pill).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +37,10 @@ class AppPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: AppDimens.buttonM,
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: AppDimens.buttonM),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     AppIconButton(
                       icon: Icon3d.arrow,
@@ -43,7 +50,23 @@ class AppPage extends StatelessWidget {
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                     SizedBox(width: AppDimens.space12),
-                    Expanded(child: Text(title, style: styles.h2, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(title, style: styles.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              style: styles.caption.copyWith(color: AppColors.textMuted),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (trailing != null) ...[SizedBox(width: AppDimens.space12), trailing!],
                   ],
                 ),
               ),
