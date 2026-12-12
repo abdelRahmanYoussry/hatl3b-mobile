@@ -260,7 +260,6 @@ class _GuestCard extends StatelessWidget {
                 label: loc.sign_in,
                 icon: Icon3d.profile,
                 expand: true,
-                // TODO(phase 3): the account entry (A0).
                 onPressed: () => AccountFlow.signIn(context),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../sound/sound_player.dart';
 import '../../theme/tokens/app_dimens.dart';
 
 /// The design's "soft 3D" surface: a [face] with a hard [edge] of
@@ -42,6 +43,11 @@ class _Pressable3DState extends State<Pressable3D> {
     if (_pressed != value) setState(() => _pressed = value);
   }
 
+  void _tap() {
+    SoundPlayer.playEffect(SoundEffect.tap);
+    widget.onPressed!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
@@ -55,7 +61,7 @@ class _Pressable3DState extends State<Pressable3D> {
       onTapDown: enabled ? (_) => _setPressed(true) : null,
       onTapUp: enabled ? (_) => _setPressed(false) : null,
       onTapCancel: enabled ? () => _setPressed(false) : null,
-      onTap: widget.onPressed,
+      onTap: enabled ? _tap : null,
       child: Padding(
         padding: EdgeInsets.only(bottom: edge),
         child: AnimatedContainer(

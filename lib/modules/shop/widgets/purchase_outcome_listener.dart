@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/localization/gen/loc.dart';
 import '../../../core/navigation/nav.dart';
+import '../../../core/sound/sound_player.dart';
 import '../../../core/widgets/feedback/app_snack_bar.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../../games_store/models/game_balance.dart';
@@ -46,6 +47,7 @@ class PurchaseOutcomeListener extends StatelessWidget {
       case PurchaseOutcomeStatus.canceled:
         return;
       case PurchaseOutcomeStatus.credited:
+        SoundPlayer.playEffect(SoundEffect.success);
         final added = loc.home_games_count(outcome.gamesAdded);
         final total = GameBalance(
           paidGames: outcome.balance ?? balance?.paidGames ?? outcome.gamesAdded,

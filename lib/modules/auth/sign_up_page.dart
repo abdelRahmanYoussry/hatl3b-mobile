@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
+import '../../core/sound/sound_player.dart';
 import '../../core/theme/extensions/app_text_styles.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
@@ -27,8 +28,12 @@ class SignUpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SignUpCubit, SignUpState>(
-      listenWhen: (a, b) => a.submit.failure != b.submit.failure || a.phoneCheck.failure != b.phoneCheck.failure,
+      listenWhen: (a, b) =>
+          a.submit.failure != b.submit.failure ||
+          a.phoneCheck.failure != b.phoneCheck.failure ||
+          (a.step != b.step && b.step == SignUpStep.welcome),
       listener: (context, state) {
+        if (state.step == SignUpStep.welcome) return SoundPlayer.playEffect(SoundEffect.success);
         final failure = state.submit.failure ?? state.phoneCheck.failure;
         if (failure != null) context.showFailure(failure);
       },

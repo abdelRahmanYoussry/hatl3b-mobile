@@ -52,10 +52,13 @@ class QuestionView extends StatelessWidget {
 /// «00:42» (Figma `Timer`): counts up, paused while the friend is called and
 /// before the actor has seen the word.
 class _TimerPill extends StatelessWidget {
-  const _TimerPill({required this.seconds, required this.paused});
+  const _TimerPill({required this.seconds, required this.paused, required this.overTime});
 
   final int seconds;
   final bool paused;
+
+  /// Past `questionWarnSeconds`: the time shows in red (it never closes).
+  final bool overTime;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +69,7 @@ class _TimerPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppDimens.radiusFull),
-        border: Border.all(color: AppColors.borderBrandSoft),
+        border: Border.all(color: overTime ? AppColors.error : AppColors.borderBrandSoft),
         boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
       ),
       child: Row(
@@ -76,7 +79,7 @@ class _TimerPill extends StatelessWidget {
           Text(
             CallFriendCard.clock(seconds),
             textDirection: TextDirection.ltr,
-            style: styles.score.copyWith(color: AppColors.textPrimary),
+            style: styles.score.copyWith(color: overTime ? AppColors.error : AppColors.textPrimary),
           ),
           SizedBox(width: AppDimens.space8),
           Icon3D(paused ? Icon3d.pause : Icon3d.timer, size: AppDimens.icon24),
@@ -105,7 +108,11 @@ class _QuestionSide extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Center(
-          child: _TimerPill(seconds: active.elapsedSeconds, paused: active.isTimerPaused || waitingActor),
+          child: _TimerPill(
+            seconds: active.elapsedSeconds,
+            paused: active.isTimerPaused || waitingActor,
+            overTime: context.read<GameCubit>().engine.config.isQuestionOverTime(active.elapsedSeconds),
+          ),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

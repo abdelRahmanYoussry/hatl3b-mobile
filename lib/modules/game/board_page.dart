@@ -10,8 +10,10 @@ import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
 import 'bloc/game_cubit.dart';
 import 'widgets/board_grid.dart';
+import 'widgets/game_sounds.dart';
 import 'widgets/game_top_bar.dart';
 import 'widgets/question_view.dart';
+import 'widgets/result_confetti.dart';
 import 'widgets/result_view.dart';
 
 /// Route arguments for [BoardPage].
@@ -61,6 +63,10 @@ class BoardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return GameSounds(child: _board());
+  }
+
+  Widget _board() {
     return BlocBuilder<GameCubit, GameState>(
       buildWhen: (a, b) =>
           a.isLoaded != b.isLoaded ||
@@ -82,10 +88,12 @@ class BoardPage extends StatelessWidget {
                 child: FailureView(failure: state.game.failure!, onRetry: context.read<GameCubit>().retry),
               ),
               _ when !state.isLoaded => const Center(child: AppLoader()),
-              _ when finished => ResultView(
-                round: state.round!,
-                onHome: () => Nav.home.replaceAll<void>(context),
-                onPlayAgain: () => Nav.createGame.replace<void>(context),
+              _ when finished => ResultConfetti(
+                child: ResultView(
+                  round: state.round!,
+                  onHome: () => Nav.home.replaceAll<void>(context),
+                  onPlayAgain: () => Nav.createGame.replace<void>(context),
+                ),
               ),
               _ => SafeArea(
                 child: Padding(

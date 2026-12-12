@@ -1,9 +1,12 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/di/di.dart';
+import 'package:hatl3ab/core/sound/sound_player.dart';
+import 'package:hatl3ab/core/theme/tokens/app_colors.dart';
 import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
 import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
@@ -169,6 +172,50 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('الفايز'), findsOneWidget);
     expect(find.text('كسبوا بـ 600 نقطة، والفرق 400 نقطة'), findsOneWidget);
+    expect(find.byType(ConfettiWidget), findsOneWidget);
+  });
+
+  testWidgets('the game sounds: a cell, a helper, the points, nobody, the red timer and the win', (tester) async {
+    final sounds = SilentSoundPlayer();
+    di.registerSingleton<SoundPlayer>(sounds);
+    final cubit = await pumpBoard(tester);
+    expect(sounds.musicMutes, 1, reason: 'no music on the board');
+
+    await openCell(tester, cubit, 'c0', 200);
+    cubit.useHelper(HelperId.twoAnswers);
+    await settle(tester);
+    cubit.award(const AwardToTeam(TeamSide.a));
+    await settle(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    cubit.award(const NoWinner());
+    await settle(tester);
+    expect(
+      sounds.played,
+      containsAllInOrder([
+        SoundEffect.cellOpen,
+        SoundEffect.helper,
+        SoundEffect.correct,
+        SoundEffect.cellOpen,
+        SoundEffect.wrong,
+      ]),
+    );
+
+    // The timer passes the warning time: red, with one sound.
+    await openCell(tester, cubit, 'c2', 200);
+    sounds.played.clear();
+    for (var i = 0; i < GameConfig().questionWarnSeconds; i++) {
+      cubit.tick();
+    }
+    await tester.pump();
+    expect(sounds.played.where((e) => e == SoundEffect.timeWarning), hasLength(1));
+    final seconds = cubit.state.active!.elapsedSeconds;
+    expect(seconds, greaterThanOrEqualTo(GameConfig().questionWarnSeconds));
+    final time = tester.widget<Text>(find.text(CallFriendCard.clock(seconds)));
+    expect(time.style?.color, AppColors.error);
+
+    cubit.endGame();
+    await settle(tester);
+    expect(sounds.played.last, SoundEffect.win, reason: 'the first team has 200');
   });
 
   testWidgets('Franco: the board and a question lay out', (tester) async {

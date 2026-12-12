@@ -72,7 +72,6 @@ class _TopBar extends StatelessWidget {
         ProfileChip(
           label: account.signedIn && account.firstName.isNotEmpty ? account.firstName : loc.home_sign_in,
           signedIn: account.signedIn,
-          // TODO(phase 3): guests open the account entry, players their profile.
           onPressed: () => account.signedIn ? _openSettings(context, balance) : AccountFlow.signIn(context),
         ),
         const Spacer(),

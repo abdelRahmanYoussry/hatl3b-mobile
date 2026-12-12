@@ -186,6 +186,9 @@ abstract final class AppColors {
   static const error = red500;
   static const errorSoft = red100;
 
+  /// The confetti on the winner / draw screen (brand colors).
+  static const confetti = [yellow500, orange500, purple400, purple200, neutral0];
+
   /// The question timer after `questionWarnSeconds` (no Figma token yet).
   static const warning = orange500;
   static const onState = neutral0;

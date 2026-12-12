@@ -46,6 +46,8 @@ import '../repos/account_repo.dart';
 import '../repos/auth_repo.dart';
 import '../repos/lang_repo.dart';
 import '../repos/sound_repo.dart';
+import '../sound/audio_sound_player.dart';
+import '../sound/sound_player.dart';
 import '../repos/mock_auth_repo.dart';
 import '../repos/supabase_account_repo.dart';
 
@@ -64,6 +66,7 @@ Future<void> initDI() async {
   di.registerSingleton(NavObs());
   di.registerSingleton(LangRepo(cacheHelper: di())..load());
   di.registerSingleton(SoundRepo(cacheHelper: di())..load());
+  di.registerLazySingleton<SoundPlayer>(() => AudioSoundPlayer(settings: di()), dispose: (p) => p.dispose());
   di.registerLazySingleton<AuthRepo>(() => MockAuthRepo(cacheHelper: di()));
   final appBloc = AppBloc(authRepo: di());
   await appBloc.restoreSession();
