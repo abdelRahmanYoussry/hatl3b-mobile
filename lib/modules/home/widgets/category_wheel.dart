@@ -134,6 +134,16 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
                   size: const Size.square(37.95),
                   child: const Icon3D(Icon3d.star, size: 37.95),
                 ),
+                // In the same box as the star and the cards (Figma: the banner's
+                // (365.48, 35) less the showcase's (12, 19)), so the two keep
+                // their gap on every screen.
+                _place(
+                  rtl,
+                  left: 353.48,
+                  top: 16,
+                  size: const Size.square(72.73),
+                  child: const Icon3D(Icon3d.question, size: 72.73),
+                ),
               ],
             );
           },
@@ -317,7 +327,10 @@ class ShowcaseCard extends StatelessWidget {
           BoxShadow(color: edge, offset: const Offset(0, 6.36)),
         ],
       ),
+      // The art fills the card's width (Figma: 8 around it), whatever the
+      // icon's size.
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: ClipRRect(

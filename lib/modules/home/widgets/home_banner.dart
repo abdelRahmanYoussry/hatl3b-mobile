@@ -11,7 +11,8 @@ import '../../../core/widgets/icons/icon_3d.dart';
 
 /// How much decor a [HomeBanner] shows.
 enum BannerDecor {
-  /// The home: 3D question and crown, sparks and dots.
+  /// The home: the 3D crown, sparks and dots (the question sits with the
+  /// category wheel).
   home,
 
   /// The account pages: only a white spark and two dots (Figma `Stage`).
@@ -143,10 +144,7 @@ class _Decor extends StatelessWidget {
           at(150, -340, 900, 900, RotationTransition(turns: spin, child: SvgPicture.asset(AppImages.homeSunburst))),
           at(-240, 276, 1300, 260, SvgPicture.asset(AppImages.homeWave, fit: BoxFit.fill)),
           at(-300, 288, 900, 200, SvgPicture.asset(AppImages.homeWaveLight, fit: BoxFit.fill)),
-          if (decor == BannerDecor.home) ...[
-            at(365.48, 35, 72.73, 72.73, Icon3D(Icon3d.question, size: 72.73 * k)),
-            at(-3.64, 260, 66.42, 66.42, Icon3D(Icon3d.crown, size: 66.42 * k)),
-          ],
+          if (decor == BannerDecor.home) ...[at(-3.64, 260, 66.42, 66.42, Icon3D(Icon3d.crown, size: 66.42 * k))],
           if (decor != BannerDecor.plain) at(150, 39, 18, 18, SvgPicture.asset(AppImages.sparkYellow)),
           at(520, 288, 14, 14, SvgPicture.asset(AppImages.sparkWhite)),
           if (decor != BannerDecor.plain) at(250, 308, 12, 12, SvgPicture.asset(AppImages.sparkYellow)),

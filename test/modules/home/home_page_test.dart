@@ -29,6 +29,12 @@ void main() {
     expect(find.byType(ShowcaseCard), findsNWidgets(5));
     expect(find.text('كمّل الجيم'), findsNothing);
 
+    // Figma `Showcase Card`: the art fills the card with 8 (of 132) around it.
+    final card = find.byType(ShowcaseCard).first;
+    final cardWidth = tester.getSize(card).width;
+    final art = tester.getSize(find.descendant(of: card, matching: find.byType(ClipRRect)).first).width;
+    expect(art / cardWidth, moreOrLessEquals(116 / 132, epsilon: 0.01));
+
     await tester.tap(find.text('يلا نلعب!'));
     await tester.tap(find.text('ألعابي'));
     await tester.pump(const Duration(milliseconds: 200));
