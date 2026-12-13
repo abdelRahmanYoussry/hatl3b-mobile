@@ -32,6 +32,7 @@ import '../../modules/shop/packages_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
+import '../widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import '../widgets/icons/icon_3d.dart';
 import 'nav_obs.dart';
 
@@ -88,6 +89,7 @@ enum Nav {
     bool primary = false,
     Icon3d? confirmIcon,
     bool barrierDismissible = true,
+    Rect? flyFrom,
   }) async {
     final result = await Nav.alertDialog.dialog<bool>(
       context,
@@ -100,8 +102,10 @@ enum Nav {
         destructive: destructive,
         primary: primary,
         confirmIcon: confirmIcon,
+        flyFrom: flyFrom,
       ),
       barrierDismissible: barrierDismissible,
+      ownMotion: flyFrom != null && icon != null,
     );
     return result == true;
   }
@@ -117,6 +121,7 @@ class AlertDialogParams {
     this.destructive = false,
     this.primary = false,
     this.confirmIcon,
+    this.flyFrom,
   });
 
   final String title;
@@ -127,6 +132,9 @@ class AlertDialogParams {
   final bool destructive;
   final bool primary;
   final Icon3d? confirmIcon;
+
+  /// The tapped button: its icon flies into the dialog (Figma `Popup icon motion`).
+  final Rect? flyFrom;
 }
 
 extension NavX on Nav {
@@ -268,7 +276,7 @@ extension NavX on Nav {
         if (args is MediaItem) return MediaFullscreenPage(item: args);
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
-          return AppAlertDialog(
+          Widget dialog({GlobalKey? iconKey, bool hideIcon = false}) => AppAlertDialog(
             title: args.title,
             message: args.message,
             icon: args.icon,
@@ -277,6 +285,16 @@ extension NavX on Nav {
             destructive: args.destructive,
             primary: args.primary,
             confirmIcon: args.confirmIcon,
+            iconKey: iconKey,
+            hideIcon: hideIcon,
+          );
+          final from = args.flyFrom;
+          final icon = args.icon;
+          if (from == null || icon == null) return dialog();
+          return PopupIconMotion(
+            from: from,
+            icon: icon,
+            builder: (iconKey, hideIcon) => dialog(iconKey: iconKey, hideIcon: hideIcon),
           );
         }
     }

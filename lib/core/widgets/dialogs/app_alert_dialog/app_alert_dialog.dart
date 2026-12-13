@@ -29,6 +29,8 @@ class AppAlertDialog extends StatelessWidget {
     this.confirmIcon,
     this.content,
     this.onConfirm,
+    this.iconKey,
+    this.hideIcon = false,
   });
 
   final String title;
@@ -53,6 +55,11 @@ class AppAlertDialog extends StatelessWidget {
 
   /// Replaces closing with `true` on confirm (e.g. to check a field first).
   final VoidCallback? onConfirm;
+
+  /// For [PopupIconMotion]: finds where the icon lands, and keeps its place
+  /// empty while the flying icon is on its way.
+  final GlobalKey? iconKey;
+  final bool hideIcon;
 
   /// The 60% overlay behind every dialog.
   static Color get barrierColor => AppColors.overlay.withValues(alpha: .6);
@@ -92,7 +99,11 @@ class AppAlertDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon3D(icon!, size: AppDimens.icon72),
+                Opacity(
+                  key: iconKey,
+                  opacity: hideIcon ? 0 : 1,
+                  child: Icon3D(icon!, size: AppDimens.icon72),
+                ),
                 SizedBox(height: AppDimens.space16),
               ],
               Text(title, style: theme.titleStyle, textAlign: TextAlign.center),

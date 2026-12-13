@@ -2,6 +2,8 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
+import 'package:hatl3ab/core/widgets/icons/icon_3d.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/di/di.dart';
@@ -153,6 +155,10 @@ void main() {
   testWidgets('X ends the game after the confirm and shows the result', (tester) async {
     await pumpBoard(tester);
     await tester.tap(find.byTooltip('أنهي الجيم'));
+    await tester.pump(const Duration(milliseconds: 300));
+    // Figma `Popup icon motion`: the X's icon flies in while the dialog pops.
+    expect(find.byType(PopupIconMotion), findsOneWidget);
+    expect(find.byType(Icon3D), findsWidgets);
     await settle(tester);
     expect(find.text('تنهي الجيم؟'), findsOneWidget);
     await tester.tap(find.widgetWithText(AppButton, 'أنهي الجيم'));

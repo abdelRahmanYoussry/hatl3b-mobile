@@ -6,6 +6,7 @@ import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_icon_button.dart';
+import '../../../core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
@@ -16,19 +17,34 @@ import 'helper_reveal.dart';
 class GameTopBar extends StatelessWidget {
   const GameTopBar({super.key, required this.onExit, required this.onEnd});
 
-  final VoidCallback onExit;
-  final VoidCallback onEnd;
+  /// Get the tapped button (its icon flies into the confirm).
+  final ValueChanged<Rect?> onExit;
+  final ValueChanged<Rect?> onEnd;
 
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
     return Row(
       children: [
-        AppIconButton(icon: Icon3d.exit, tooltip: loc.game_exit, small: true, onPressed: onExit),
+        Builder(
+          builder: (button) => AppIconButton(
+            icon: Icon3d.exit,
+            tooltip: loc.game_exit,
+            small: true,
+            onPressed: () => onExit(PopupIconMotion.rectOf(button, iconSize: AppDimens.icon24)),
+          ),
+        ),
         SizedBox(width: AppDimens.space8),
         const Expanded(child: _Scoreboard()),
         SizedBox(width: AppDimens.space8),
-        AppIconButton(icon: Icon3d.close, tooltip: loc.game_end, small: true, onPressed: onEnd),
+        Builder(
+          builder: (button) => AppIconButton(
+            icon: Icon3d.close,
+            tooltip: loc.game_end,
+            small: true,
+            onPressed: () => onEnd(PopupIconMotion.rectOf(button, iconSize: AppDimens.icon24)),
+          ),
+        ),
       ],
     );
   }

@@ -112,7 +112,7 @@ class _Preferences extends StatelessWidget {
                       icon: Icon3d.exit,
                       label: loc.log_out,
                       danger: true,
-                      onPressed: () => _logOut(context),
+                      onPressedFrom: (from) => _logOut(context, from: from),
                       control: Transform.flip(flipX: true, child: Icon3D(Icon3d.arrow, size: AppDimens.icon24)),
                     ),
                   ],
@@ -127,7 +127,7 @@ class _Preferences extends StatelessWidget {
     );
   }
 
-  Future<void> _logOut(BuildContext context) async {
+  Future<void> _logOut(BuildContext context, {Rect? from}) async {
     final loc = Loc.of(context);
     final yes = await Nav.alert(
       context,
@@ -136,6 +136,7 @@ class _Preferences extends StatelessWidget {
       icon: Icon3d.exit,
       confirmLabel: loc.logout_confirm_action,
       destructive: true,
+      flyFrom: from,
     );
     if (yes) await AccountBuilder.signOut();
   }
