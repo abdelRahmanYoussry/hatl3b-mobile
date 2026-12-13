@@ -9,8 +9,10 @@ import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/buttons/app_button.dart';
 import '../../core/widgets/buttons/app_icon_button.dart';
+import '../../core/widgets/errors/failure_view.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
+import '../../core/widgets/loading/app_loader.dart';
 import '../auth/widgets/account_builder.dart';
 import '../content/models/home_category.dart';
 import '../create_game/new_game_page.dart';
@@ -43,7 +45,8 @@ class HomePage extends StatelessWidget {
       body: SafeArea(
         child: AccountBuilder(
           onChanged: (account) => context.read<HomeCubit>().loadBalance(signedIn: account.signedIn),
-          builder: (context, account) => HomeBanner(
+          builder: (context, account) => _States(
+            child: HomeBanner(
             child: Stack(
               children: [
                 _Body(onNewGame: onNewGame, onMyGames: onMyGames, onCategory: onCategory),
@@ -56,9 +59,29 @@ class HomePage extends StatelessWidget {
               ],
             ),
           ),
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Figma `SYS · Loading categories` until the first cards (saved or from
+/// the server) arrive, and `SYS · No internet` when the server can't be reached.
+class _States extends StatelessWidget {
+  const _States({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = context.select((HomeCubit c) => c.state.categories);
+    final failure = categories.failure;
+    if (failure != null) return FailureView(failure: failure, onRetry: context.read<HomeCubit>().load);
+    if (categories.loading && categories.data.isEmpty) {
+      return Center(child: AppLoader(text: Loc.of(context).loading_categories));
+    }
+    return child;
   }
 }
 

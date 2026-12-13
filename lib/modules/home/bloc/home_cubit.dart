@@ -77,22 +77,28 @@ class HomeCubit extends Cubit<HomeState> {
     await Future.wait([loadCategories(), loadLastGame()]);
   }
 
-  /// The carousel only (the free-game gate shows it too).
+  /// The carousel only (the free-game gate shows it too). The last cards
+  /// from the server show while the server answers; it is asked every time,
+  /// so new categories appear. Without internet the home shows «النت فصل!».
   Future<void> loadCategories() async {
     final saved = _savedCategories();
     if (saved.isNotEmpty && state.categories.data.isEmpty && !isClosed) {
-      emit(state.copyWith(categories: GenericListState(data: saved)));
+      emit(state.copyWith(categories: GenericListState(data: saved, loading: true)));
     }
-    final online = await catalogRepo?.getHomeCategories();
-    final fromServer = online?.getOrElse(() => const []) ?? const <HomeCategory>[];
-    if (fromServer.isNotEmpty) {
-      if (!isClosed) emit(state.copyWith(categories: GenericListState(data: fromServer)));
-      await cacheHelper?.put(CacheKeys.homeCategories, [for (final c in fromServer) c.toJson()]);
-      return;
+    final repo = catalogRepo;
+    if (repo != null) {
+      final online = await repo.getHomeCategories();
+      if (isClosed) return;
+      final failure = online.fold((f) => f, (_) => null);
+      if (failure != null) return emit(state.copyWith(categories: state.categories.asFailed(failure)));
+      final fromServer = online.getOrElse(() => const []);
+      if (fromServer.isNotEmpty) {
+        emit(state.copyWith(categories: GenericListState(data: fromServer)));
+        await cacheHelper?.put(CacheKeys.homeCategories, [for (final c in fromServer) c.toJson()]);
+        return;
+      }
     }
-    // No internet: the last cards from the server stay.
-    if (saved.isNotEmpty) return;
-    // No server (or no internet): the device's own categories.
+    // No server (or nothing published yet): the device's own categories.
     final local = await contentRepo.loadContent();
     if (isClosed) return;
     local.fold(

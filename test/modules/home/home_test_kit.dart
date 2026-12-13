@@ -104,7 +104,10 @@ class FakeCatalogRepo implements CatalogRepo {
   /// Answers when [result] completes (a slow connection).
   FakeCatalogRepo.later(Future<Either<Failure, List<HomeCategory>>> result) : _later = result;
 
-  final Future<Either<Failure, List<HomeCategory>>> _later;
+  Future<Either<Failure, List<HomeCategory>>> _later;
+
+  /// What the next calls answer (the internet came back).
+  set answer(Either<Failure, List<HomeCategory>> result) => _later = Future.value(result);
 
   @override
   Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => _later;

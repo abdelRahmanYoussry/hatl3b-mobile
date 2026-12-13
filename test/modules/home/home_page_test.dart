@@ -1,9 +1,12 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/app/app_bloc.dart';
 import 'package:hatl3ab/core/di/di.dart';
+import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/repos/auth_repo.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
+import 'package:hatl3ab/modules/home/bloc/home_cubit.dart';
 import 'package:hatl3ab/modules/home/home_page.dart';
 import 'package:hatl3ab/modules/home/widgets/category_wheel.dart';
 import 'package:hatl3ab/modules/settings/settings_page.dart';
@@ -40,6 +43,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(newGame, 1);
     expect(myGames, 1);
+  });
+
+  testWidgets('without internet the home shows «النت فصل!» and «جرّب تاني» loads again', (tester) async {
+    final catalog = FakeCatalogRepo(const Left(NetworkFailure()));
+    final cubit = HomeCubit(contentRepo: FakeContentRepo(), gamesRepo: FakeGamesRepo(), catalogRepo: catalog);
+    await pumpScreen(tester, const HomePage(), cubit: cubit..load());
+    await tester.pump();
+    expect(find.text('النت فصل!'), findsOneWidget);
+    expect(find.byType(CategoryWheel), findsNothing);
+
+    catalog.answer = Right(homeCards());
+    await tester.tap(find.text('جرّب تاني'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('النت فصل!'), findsNothing);
+    expect(find.byType(ShowcaseCard), findsNWidgets(5));
   });
 
   testWidgets('an unfinished game turns the main button into «كمّل الجيم»', (tester) async {
