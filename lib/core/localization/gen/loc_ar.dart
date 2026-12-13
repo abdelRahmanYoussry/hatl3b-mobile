@@ -217,6 +217,10 @@ class LocAr extends Loc {
   String get game_saved => 'اتحفظ الجيم، كمّلوه وقت ما تحبوا';
 
   @override
+  String get board_offline =>
+      'النت فصل. كمّلوا لعب عادي، والجيم بيتحفظ على الموبايل';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -1452,6 +1456,10 @@ class LocArLatn extends LocAr {
 
   @override
   String get game_saved => 'Et7afaz el game, kammelo wa2t ma t7ebbo';
+
+  @override
+  String get board_offline =>
+      'El net fasal. Kammelo le3b 3ady, wel game bayet7efez 3al mobile';
 
   @override
   String get cancel => 'Elgha2';

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/remote/failure.dart';
@@ -214,8 +215,15 @@ class GameCubit extends Cubit<GameState> {
       return false;
     }
     _set(next);
-    saver.save(next);
+    saver.save(next).then(_saved);
     return true;
+  }
+
+  /// Right(false): an online game is waiting to reach the server.
+  void _saved(Either<Failure, bool> result) {
+    if (isClosed) return;
+    final offline = !result.getOrElse(() => true);
+    if (offline != state.offline) emit(state.copyWith(offline: offline));
   }
 
   void _set(Game game) => emit(state.copyWith(game: state.game.asSuccess(game)));

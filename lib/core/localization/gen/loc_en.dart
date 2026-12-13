@@ -217,6 +217,10 @@ class LocEn extends Loc {
   String get game_saved => 'اتحفظ الجيم، كمّلوه وقت ما تحبوا';
 
   @override
+  String get board_offline =>
+      'النت فصل. كمّلوا لعب عادي، والجيم بيتحفظ على الموبايل';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

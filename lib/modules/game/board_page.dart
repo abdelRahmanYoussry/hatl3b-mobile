@@ -6,6 +6,7 @@ import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/errors/failure_view.dart';
+import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
 import 'bloc/game_cubit.dart';
@@ -63,7 +64,14 @@ class BoardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GameSounds(child: _board());
+    return GameSounds(
+      child: BlocListener<GameCubit, GameState>(
+        // Figma `SYS · Board — Offline toast`: once when the server is lost.
+        listenWhen: (previous, current) => !previous.offline && current.offline,
+        listener: (context, _) => context.showMessage(Loc.of(context).board_offline, tone: ToastTone.error),
+        child: _board(),
+      ),
+    );
   }
 
   Widget _board() {

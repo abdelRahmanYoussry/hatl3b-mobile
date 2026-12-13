@@ -114,7 +114,10 @@ class FakeOnlineGamesRepo implements OnlineGamesRepo {
   Future<Either<Failure, OnlineGame>> getGame(String gameId) async => startResult;
 
   @override
-  Future<Either<Failure, DateTime>> saveProgress(GameProgress progress) => throw UnimplementedError();
+  Future<Either<Failure, DateTime>> saveProgress(GameProgress progress) async => saveResult;
+
+  /// What saving a step answers (the board's offline message).
+  Either<Failure, DateTime> saveResult = Right(DateTime.utc(2026, 12, 13));
 
   @override
   Future<Either<Failure, List<GameSummary>>> listMyGames() => throw UnimplementedError();
