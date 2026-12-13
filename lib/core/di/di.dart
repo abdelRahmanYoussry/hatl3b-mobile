@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -146,6 +148,9 @@ Future<void> initDI() async {
         onSignedOut: () => di<PurchaseRepo>().stop(),
       )..start(),
     );
+    // The player stays signed in: Supabase keeps the session on the device,
+    // read it at start (not awaited, the splash runs meanwhile).
+    unawaited(di<AccountCubit>().restore());
     di.registerFactory(() => ShopCubit(catalogRepo: di(), purchaseRepo: di(), onlineGamesRepo: di()));
   }
   if (di.isRegistered<OnlineGamesRepo>()) {
