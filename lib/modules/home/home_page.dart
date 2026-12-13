@@ -18,6 +18,7 @@ import '../game/board_page.dart';
 import '../games_store/bloc/my_games_cubit.dart';
 import '../games_store/models/game_balance.dart';
 import '../settings/settings_page.dart';
+import '../shop/bloc/shop_cubit.dart';
 import '../shop/widgets/balance_pill.dart';
 import 'bloc/home_cubit.dart';
 import 'widgets/category_wheel.dart';
@@ -137,7 +138,7 @@ class _Body extends StatelessWidget {
                   child: CategoryWheel(
                     categories: state.categories.data,
                     showNewBadge: state.hasNewCategories,
-                    onOpen: onCategory ?? (category) => _newGame(context, categoryId: category.id),
+                    onOpen: (category) => _openCategory(context, category),
                   ),
                 ),
               ),
@@ -166,6 +167,22 @@ class _Body extends StatelessWidget {
     if (!di.isRegistered<MyGamesCubit>()) return context.showMessage(Loc.of(context).coming_soon);
     await Nav.myGames.push<void>(context);
     if (context.mounted) await context.read<HomeCubit>().loadLastGame();
+  }
+
+  /// A card: a new game with its category picked. With no games left the
+  /// player goes to the packages first, and the game opens after a purchase.
+  /// A guest goes straight in (the free game is asked for at «ابدأ اللعب»).
+  Future<void> _openCategory(BuildContext context, HomeCategory category) async {
+    final balance = context.read<HomeCubit>().state.balance.data;
+    if (balance != null && !balance.canStartGame) {
+      if (!di.isRegistered<ShopCubit>()) return context.showMessage(Loc.of(context).no_balance_title);
+      final bought = await Nav.outOfGames.dialog<bool>(context);
+      if (!context.mounted) return;
+      await context.read<HomeCubit>().loadBalance(signedIn: AccountBuilder.current.signedIn);
+      if (bought != true || !context.mounted) return;
+    }
+    if (onCategory != null) return onCategory!(category);
+    await _newGame(context, categoryId: category.id);
   }
 
   /// A new game; [categoryId] (a home card) starts picked.

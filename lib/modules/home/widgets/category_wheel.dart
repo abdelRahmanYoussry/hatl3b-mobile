@@ -16,8 +16,8 @@ import 'category_art.dart';
 /// The home stage (Figma `Showcase A` + `Category Wheel`): a light beam, a
 /// round stage and five fanned category cards.
 ///
-/// Drag sideways to turn the wheel; tap a side card to bring it to the front,
-/// and the front card to play it ([onOpen]).
+/// Drag sideways to turn the wheel. Tapping a card plays it ([onOpen]); with
+/// no [onOpen] a side card comes to the front.
 /// Laid out on the 420 x 320 Figma box; the parent scales it to fit.
 class CategoryWheel extends StatefulWidget {
   const CategoryWheel({super.key, required this.categories, this.showNewBadge = false, this.ribbon, this.onOpen});
@@ -32,7 +32,7 @@ class CategoryWheel extends StatefulWidget {
   /// Another text for the ribbon (the free-game gate: «أول جيم مجاني»).
   final String? ribbon;
 
-  /// The front card was tapped (the home starts a new game with it).
+  /// A card was tapped (the home starts a new game with it).
   final ValueChanged<HomeCategory>? onOpen;
 
   @override
@@ -214,7 +214,7 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
           child: Transform.scale(
             scale: slot.scale,
             child: GestureDetector(
-              onTap: steps != 0 ? () => _turn(steps) : (onOpen == null ? null : () => onOpen(category)),
+              onTap: onOpen != null ? () => onOpen(category) : (steps == 0 ? null : () => _turn(steps)),
               child: ShowcaseCard(category: category, index: index),
             ),
           ),

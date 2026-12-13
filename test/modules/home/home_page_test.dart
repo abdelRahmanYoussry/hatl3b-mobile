@@ -57,23 +57,7 @@ void main() {
     expect(find.text('3 جيمات'), findsOneWidget);
   });
 
-  testWidgets('tapping a side card brings it to the front', (tester) async {
-    await pumpScreen(tester, const HomePage(), cubit: homeCubit(cards: homeCards())..load());
-
-    // The rect on screen includes the wheel's scale.
-    double drawnWidth(String name) =>
-        tester.getRect(find.ancestor(of: find.text(name), matching: find.byType(ShowcaseCard))).width;
-
-    expect(drawnWidth('أغاني'), greaterThan(drawnWidth('جغرافيا')));
-    // Its outer edge shows from behind the front card.
-    final side = tester.getRect(find.ancestor(of: find.text('جغرافيا'), matching: find.byType(ShowcaseCard)));
-    await tester.tapAt(Offset(side.left + 12, side.center.dy));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(drawnWidth('جغرافيا'), greaterThan(drawnWidth('أغاني')));
-  });
-
-  testWidgets('tapping the front card starts a new game with that category', (tester) async {
+  testWidgets('tapping any card starts a new game with its category', (tester) async {
     final opened = <String>[];
     await pumpScreen(
       tester,
@@ -83,13 +67,27 @@ void main() {
 
     await tester.tap(find.text('أغاني'));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(opened, ['c0']);
-
-    // A side card only turns the wheel.
+    // A side card: its outer edge shows from behind the front card.
     final side = tester.getRect(find.ancestor(of: find.text('جغرافيا'), matching: find.byType(ShowcaseCard)));
     await tester.tapAt(Offset(side.left + 12, side.center.dy));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(opened, ['c0']);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(opened, ['c0', 'c1']);
+  });
+
+  testWidgets('with no games left a card does not open a game', (tester) async {
+    await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'أحمد');
+    final opened = <String>[];
+    await pumpScreen(
+      tester,
+      HomePage(onCategory: (category) => opened.add(category.id)),
+      cubit: homeCubit(cards: homeCards(), balance: const GameBalance(paidGames: 0, freeGames: 0))..load(),
+    );
+
+    await tester.tap(find.text('أغاني'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(opened, isEmpty);
+    expect(find.text('رصيدك خلص'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('settings and how to play open from the home', (tester) async {
