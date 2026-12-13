@@ -112,6 +112,7 @@ Future<void> initDI() async {
       gamesRepo: di(),
       catalogRepo: di.isRegistered<CatalogRepo>() ? di<CatalogRepo>() : null,
       onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
+      cacheHelper: di(),
     ),
   );
   di.registerFactory(

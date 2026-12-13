@@ -99,12 +99,15 @@ class FakeContentRepo implements ContentRepo {
 }
 
 class FakeCatalogRepo implements CatalogRepo {
-  FakeCatalogRepo(this.result);
+  FakeCatalogRepo(Either<Failure, List<HomeCategory>> result) : _later = Future.value(result);
 
-  final Either<Failure, List<HomeCategory>> result;
+  /// Answers when [result] completes (a slow connection).
+  FakeCatalogRepo.later(Future<Either<Failure, List<HomeCategory>>> result) : _later = result;
+
+  final Future<Either<Failure, List<HomeCategory>>> _later;
 
   @override
-  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() async => result;
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => _later;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());

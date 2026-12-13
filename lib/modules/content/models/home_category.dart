@@ -33,6 +33,22 @@ class HomeCategory extends Equatable {
     );
   }
 
+  /// A card saved on the device by [toJson] (the home shows the last cards
+  /// at once, before the server answers).
+  factory HomeCategory.fromCache(Map<String, dynamic> json) =>
+      HomeCategory.fromJson(json, imageUrl: validateString(json['image_url']));
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'section_id': sectionId,
+    'name_ar': name.ar,
+    'name_franco': name.franco,
+    'image_url': imageUrl,
+    'mode': mode.name,
+    'home_sort': homeSort,
+    'is_new': isNew,
+  };
+
   final String id;
   final String sectionId;
   final LocalizedText name;

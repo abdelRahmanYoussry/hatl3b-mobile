@@ -6,4 +6,5 @@ abstract class CacheKeys {
   static const games = 'games';
   static const usedQuestions = 'used_questions';
   static const unsyncedGames = 'unsynced_games';
+  static const homeCategories = 'home_categories';
 }

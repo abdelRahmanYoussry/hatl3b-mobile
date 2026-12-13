@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/home/bloc/home_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'home_test_kit.dart';
 
@@ -28,6 +33,32 @@ void main() {
     final noServer = homeCubit();
     await noServer.load();
     expect(noServer.state.categories.data, hasLength(HomeCubit.fallbackCount));
+  });
+
+  test('keeps the last server cards and shows them at once, also without internet', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = CacheHelper(await SharedPreferences.getInstance());
+    final online = HomeCubit(
+      contentRepo: FakeContentRepo(),
+      gamesRepo: FakeGamesRepo(),
+      catalogRepo: FakeCatalogRepo(Right(homeCards())),
+      cacheHelper: cache,
+    );
+    await online.load();
+
+    final slow = Completer<Either<Failure, List<HomeCategory>>>();
+    final next = HomeCubit(
+      contentRepo: FakeContentRepo(),
+      gamesRepo: FakeGamesRepo(),
+      catalogRepo: FakeCatalogRepo.later(slow.future),
+      cacheHelper: cache,
+    );
+    final loading = next.load();
+    await pumpEventQueue();
+    expect(next.state.categories.data, homeCards(), reason: 'the saved cards show before the server answers');
+    slow.complete(const Left(NetworkFailure()));
+    await loading;
+    expect(next.state.categories.data, homeCards(), reason: 'no internet keeps the saved cards');
   });
 
   test('finds the newest unfinished game', () async {
