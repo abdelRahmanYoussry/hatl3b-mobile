@@ -51,6 +51,8 @@ void main() {
     await settle(tester);
     expect(find.byType(FreeGameGatePage), findsOneWidget);
     expect(find.text('أول جيم مجاني'), findsOneWidget);
+    // Figma A0: the logo, the gift and the buttons fit without a scroll.
+    expect(find.descendant(of: find.byType(FreeGameGatePage), matching: find.byType(Scrollable)), findsNothing);
 
     await tester.tap(find.text('عندي حساب'));
     await settle(tester);

@@ -50,10 +50,14 @@ class FreeGameGatePage extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: AppDimens.homeActionsWidth,
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.symmetric(vertical: AppDimens.space16),
-                          child: Column(
+                      // Shrinks on short phones instead of scrolling.
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: AppDimens.space16),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: AppDimens.homeActionsWidth,
+                            child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               HomeLogo(width: AppDimens.gateLogoWidth),
@@ -85,6 +89,7 @@ class FreeGameGatePage extends StatelessWidget {
                                 onPressed: () => open(Nav.signIn),
                               ),
                             ],
+                          ),
                           ),
                         ),
                       ),
