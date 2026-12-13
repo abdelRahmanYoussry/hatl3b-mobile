@@ -13,6 +13,7 @@ import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
 import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/board_page.dart';
+import 'package:hatl3ab/modules/game/widgets/celebration_loop.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/question_view.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
@@ -179,6 +180,11 @@ void main() {
     expect(find.text('الفايز'), findsOneWidget);
     expect(find.text('كسبوا بـ 600 نقطة، والفرق 400 نقطة'), findsOneWidget);
     expect(find.byType(ConfettiWidget), findsOneWidget);
+    // Figma loop A: the scene keeps moving (rain, fireworks, swaying icons).
+    expect(find.byType(CelebrationEffects), findsOneWidget);
+    expect(find.byType(CelebrationSway), findsNWidgets(6));
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the game sounds: a cell, a helper, the points, nobody, the red timer and the win', (tester) async {

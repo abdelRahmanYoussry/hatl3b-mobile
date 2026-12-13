@@ -207,6 +207,12 @@ abstract final class AppColors {
   static const resultBackground = Color(0xFF1A0038);
   static const resultShade = Color(0xF2140033);
   static const resultGlow = Color(0x99FFCC26);
+
+  /// The celebration loop (Figma S06 motion): confetti rain and firework sparks.
+  static const celebrationBlue = Color(0xFF6BD9FF);
+  static const celebrationRocket = Color(0xFFFFF2B3);
+  static const celebrationTrail = Color(0xE6FFE580);
+  static const celebrationPieces = [yellow500, orange500, purple400, neutral0, celebrationBlue];
   static const mediaBackground = Color(0xFF0E0020);
   static const mediaTrack = Color(0x33FFFFFF);
 
