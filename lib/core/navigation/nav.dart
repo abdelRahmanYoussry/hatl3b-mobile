@@ -167,7 +167,20 @@ extension NavX on Nav {
     );
   }
 
-  Future<T?> dialog<T>(BuildContext context, {Object? args, bool barrierDismissible = true}) {
+  /// [ownMotion]: the page draws its own scrim and entrance (the Figma
+  /// motions), so the route adds neither.
+  Future<T?> dialog<T>(BuildContext context, {Object? args, bool barrierDismissible = true, bool ownMotion = false}) {
+    if (ownMotion) {
+      return showGeneralDialog<T>(
+        context: context,
+        barrierDismissible: barrierDismissible,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.transparent,
+        transitionDuration: Duration.zero,
+        routeSettings: RouteSettings(name: name, arguments: args),
+        pageBuilder: (context, _, _) => getWidget(context),
+      );
+    }
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,

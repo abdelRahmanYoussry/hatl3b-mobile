@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,6 +12,7 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
+import 'lifeline_reveal_motion.dart';
 
 class HelperRevealParams {
   const HelperRevealParams({required this.side, required this.teamName, required this.helper});
@@ -38,6 +37,7 @@ Future<void> showHelperReveal(BuildContext context, {required TeamSide side, req
   return Nav.helperReveal.dialog<void>(
     context,
     args: HelperRevealParams(side: side, teamName: name, helper: helper),
+    ownMotion: true,
   );
 }
 
@@ -45,7 +45,7 @@ Future<void> showHelperReveal(BuildContext context, {required TeamSide side, req
 /// itself when the countdown is over.
 Future<void> showCallFriend(BuildContext context) async {
   final cubit = context.read<GameCubit>();
-  await Nav.callFriend.dialog<void>(context, args: cubit, barrierDismissible: false);
+  await Nav.callFriend.dialog<void>(context, args: cubit, barrierDismissible: false, ownMotion: true);
   cubit.endCallFriend();
 }
 
@@ -115,7 +115,8 @@ class _RevealCard extends StatelessWidget {
 class HelperRevealCard extends StatefulWidget {
   const HelperRevealCard({super.key, required this.params});
 
-  static const stay = Duration(seconds: 2);
+  /// The whole Figma motion, exit included.
+  static const stay = LifelineRevealMotion.duration;
 
   final HelperRevealParams params;
 
@@ -124,23 +125,12 @@ class HelperRevealCard extends StatefulWidget {
 }
 
 class _HelperRevealCardState extends State<HelperRevealCard> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer(HelperRevealCard.stay, _close);
-  }
+  bool _closed = false;
 
   void _close() {
-    _timer?.cancel();
-    if (mounted) Navigator.of(context).maybePop();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+    if (_closed || !mounted) return;
+    _closed = true;
+    Navigator.of(context).maybePop();
   }
 
   @override
@@ -151,11 +141,8 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _close,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.6, end: 1),
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutBack,
-        builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: LifelineRevealMotion(
+        onDone: _close,
         child: _RevealCard(
           side: p.side,
           teamName: p.teamName,
@@ -196,7 +183,9 @@ class CallFriendCard extends StatelessWidget {
         final left = state.active?.callFriendRemainingSeconds ?? 0;
         final running = state.callFriendRunning;
         final cubit = context.read<GameCubit>();
-        return _RevealCard(
+        return LifelineRevealMotion(
+          exits: false,
+          child: _RevealCard(
           side: state.turn ?? TeamSide.a,
           teamName: state.round!.team(state.turn ?? TeamSide.a).name,
           child: Column(
@@ -234,6 +223,7 @@ class CallFriendCard extends StatelessWidget {
                 onPressed: running ? () => Navigator.of(context).maybePop() : cubit.startCallFriend,
               ),
             ],
+          ),
           ),
         );
       },

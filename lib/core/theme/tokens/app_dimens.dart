@@ -144,6 +144,8 @@ abstract final class AppDimens {
   static double get actingMasks => 112.s;
   static double get revealCardWidth => 240.s;
   static double get revealIcon => 96.s;
+  static double get revealGlow => 440.s;
+  static double get revealRays => 300.s;
   static double get callFriendRing => 112.s;
   static double get callFriendStroke => 8.s;
   static double get mediaPlay => 64.s;
