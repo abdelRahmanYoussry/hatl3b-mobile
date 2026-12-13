@@ -74,3 +74,6 @@ const SampledCurve figmaPopSpringSoft = SampledCurve([
   1.0269, 1.0224, 1.0182, 1.0144, 1.011, 1.008, 1.0055, 1.0034, 1.0018, 1.0005, 0.9995, 0.9988, 0.9983, //
   0.998, 0.9979, 0.9979, 0.998, 0.9981, 0.9983, 0.9985, 0.9987, 0.9989, 0.9991, 0.9993, 0.9995,
 ]);
+
+/// CSS `cubic-bezier(0.45, 1.45, 0.8, 1)`: a small overshoot (the dice shake).
+const Curve figmaOvershoot = Cubic(0.45, 1.45, 0.8, 1);

@@ -259,8 +259,19 @@ extension NavX on Nav {
           );
         }
       case Nav.splitTeams:
-        if (args is NewGameCubit) {
-          return BlocProvider.value(value: args, child: const SplitTeamsDialog());
+        if (args is SplitTeamsParams) {
+          Widget dialog({GlobalKey? iconKey, bool hideIcon = false}) => BlocProvider.value(
+            value: args.cubit,
+            child: SplitTeamsDialog(iconKey: iconKey, hideIcon: hideIcon),
+          );
+          final from = args.flyFrom;
+          if (from == null) return dialog();
+          return PopupIconMotion(
+            from: from,
+            icon: Icon3d.shuffleTeams,
+            script: FlyScript.dice,
+            builder: (iconKey, hideIcon) => dialog(iconKey: iconKey, hideIcon: hideIcon),
+          );
         }
       case Nav.board:
         if (args is BoardPageParams) {

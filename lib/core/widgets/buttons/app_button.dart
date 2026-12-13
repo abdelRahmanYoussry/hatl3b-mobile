@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../motion/icon_shake.dart';
 import '../../theme/extensions/app_text_styles.dart';
 import '../../theme/tokens/app_colors.dart';
 import '../../theme/tokens/app_dimens.dart';
@@ -47,6 +48,8 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.loading = false,
     this.expand = false,
+    this.iconKey,
+    this.iconShake,
   });
 
   final String label;
@@ -60,6 +63,12 @@ class AppButton extends StatelessWidget {
 
   /// Takes the full width of its parent.
   final bool expand;
+
+  /// Finds the icon on the screen (it flies into a dialog).
+  final GlobalKey? iconKey;
+
+  /// The icon shakes each time this changes (the split-teams dice).
+  final int? iconShake;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +88,15 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Opacity(opacity: enabled ? 1 : .4, child: Icon3D(icon!, size: AppDimens.icon24)),
+                KeyedSubtree(
+                  key: iconKey,
+                  child: Opacity(
+                    opacity: enabled ? 1 : .4,
+                    child: iconShake == null
+                        ? Icon3D(icon!, size: AppDimens.icon24)
+                        : IconShake(token: iconShake!, child: Icon3D(icon!, size: AppDimens.icon24)),
+                  ),
+                ),
                 SizedBox(width: AppDimens.space8),
               ],
               Flexible(
