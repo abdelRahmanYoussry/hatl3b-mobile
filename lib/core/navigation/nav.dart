@@ -1,14 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../modules/auth/bloc/password_reset_cubit.dart';
+import '../../modules/auth/bloc/sign_up_cubit.dart';
+import '../../modules/auth/forgot_password_page.dart';
+import '../../modules/auth/free_game_gate_page.dart';
 import '../../modules/auth/mock_login_sheet.dart';
+import '../../modules/auth/sign_in_page.dart';
+import '../../modules/auth/sign_up_page.dart';
+import '../../modules/auth/widgets/account_pickers.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/create_game_page.dart';
+import '../../modules/create_game/bloc/new_game_cubit.dart';
+import '../../modules/create_game/new_game_page.dart';
+import '../../modules/create_game/widgets/new_game/split_teams_dialog.dart';
+import '../../modules/create_game/widgets/new_game/trial_question_dialog.dart';
+import '../../modules/game/bloc/game_cubit.dart';
+import '../../modules/games_store/bloc/my_games_cubit.dart';
+import '../../modules/games_store/my_games_page.dart';
 import '../../modules/game/board_page.dart';
+import '../../modules/game/widgets/helper_reveal.dart';
+import '../../modules/game/widgets/question_media.dart';
+import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/home/home_page.dart';
+import '../../modules/how_to_play/how_to_play_page.dart';
+import '../../modules/legal/legal_page.dart';
+import '../../modules/settings/settings_page.dart';
+import '../../modules/shop/balance_page.dart';
+import '../../modules/shop/bloc/shop_cubit.dart';
+import '../../modules/shop/packages_page.dart';
 import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
+import '../widgets/icons/icon_3d.dart';
 import 'nav_obs.dart';
 
 /// Every page, sheet and dialog in the app is a value of this enum.
@@ -25,37 +49,102 @@ enum Nav {
   home,
   createGame,
   mockLogin,
+  freeGameGate,
+  signUp,
+  signIn,
+  forgotPassword,
+  countryPicker,
+  birthDatePicker,
+  trialQuestion,
+  splitTeams,
   board,
+  helperReveal,
+  callFriend,
+  benchPicker,
+  mediaFullscreen,
+  settings,
+  howToPlay,
+  terms,
+  privacy,
+  balance,
+  packages,
+  outOfGames,
+  myGames,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
 
   /// Shortcut for a confirm dialog that always returns a bool.
-  static Future<bool> alert(BuildContext context, {required String title, String? message}) async {
+  ///
+  /// Pass `cancelLabel: ''` for an info dialog with one «تمام» button.
+  static Future<bool> alert(
+    BuildContext context, {
+    required String title,
+    String? message,
+    Icon3d? icon,
+    String? confirmLabel,
+    String? cancelLabel,
+    bool destructive = false,
+    bool primary = false,
+    Icon3d? confirmIcon,
+    bool barrierDismissible = true,
+  }) async {
     final result = await Nav.alertDialog.dialog<bool>(
       context,
-      args: AlertDialogParams(title: title, message: message),
+      args: AlertDialogParams(
+        title: title,
+        message: message,
+        icon: icon,
+        confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel,
+        destructive: destructive,
+        primary: primary,
+        confirmIcon: confirmIcon,
+      ),
+      barrierDismissible: barrierDismissible,
     );
     return result == true;
   }
 }
 
 class AlertDialogParams {
-  const AlertDialogParams({required this.title, this.message});
+  const AlertDialogParams({
+    required this.title,
+    this.message,
+    this.icon,
+    this.confirmLabel,
+    this.cancelLabel,
+    this.destructive = false,
+    this.primary = false,
+    this.confirmIcon,
+  });
 
   final String title;
   final String? message;
+  final Icon3d? icon;
+  final String? confirmLabel;
+  final String? cancelLabel;
+  final bool destructive;
+  final bool primary;
+  final Icon3d? confirmIcon;
 }
 
 extension NavX on Nav {
+  /// Opens the page and returns what it pops with, when that is a [T].
+  ///
+  /// The routes come from a plain `routes` map (dynamic results), so the
+  /// route is pushed untyped and the result checked here: a typed
+  /// `pushNamed<bool>` would fail its cast.
   Future<T?> push<T>(BuildContext context, {Object? args}) async {
     if (di<NavObs>().isLast(this)) return null;
-    return Navigator.of(context).pushNamed<T>(name, arguments: args);
+    final result = await Navigator.of(context).pushNamed<Object?>(name, arguments: args);
+    return result is T ? result : null;
   }
 
   Future<T?> replace<T>(BuildContext context, {Object? args}) async {
     if (di<NavObs>().isLast(this)) return null;
-    return Navigator.of(context).pushReplacementNamed<T, dynamic>(name, arguments: args);
+    final result = await Navigator.of(context).pushReplacementNamed<Object?, Object?>(name, arguments: args);
+    return result is T ? result : null;
   }
 
   Future<T?> replaceAll<T>(BuildContext context, {Object? args}) {
@@ -82,6 +171,7 @@ extension NavX on Nav {
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
+      barrierColor: AppAlertDialog.barrierColor,
       routeSettings: RouteSettings(name: name, arguments: args),
       builder: getWidget,
     );
@@ -93,21 +183,88 @@ extension NavX on Nav {
       case Nav.splash:
         return const SplashPage();
       case Nav.home:
-        return HomePage(onNewGame: () => Nav.createGame.push(context));
-      case Nav.createGame:
+        return BlocProvider(create: (_) => di<HomeCubit>()..load(), child: const HomePage());
+      case Nav.settings:
+        return SettingsPage(balance: args is SettingsPageParams ? args.balance : null);
+      case Nav.howToPlay:
+        return const HowToPlayPage();
+      case Nav.terms:
+        return const LegalPage(doc: LegalDoc.terms);
+      case Nav.privacy:
+        return const LegalPage(doc: LegalDoc.privacy);
+      case Nav.balance:
         return BlocProvider(
-          create: (_) => di<CreateGameCubit>()..load(),
-          child: const CreateGamePage(),
+          create: (_) => di<ShopCubit>()
+            ..refreshBalance()
+            ..loadHistory(),
+          child: const BalancePage(),
         );
+      case Nav.packages:
+        return BlocProvider(create: (_) => di<ShopCubit>()..load(), child: const PackagesPage());
+      case Nav.outOfGames:
+        return BlocProvider(create: (_) => di<ShopCubit>()..load(), child: const OutOfGamesDialog());
+      case Nav.myGames:
+        return BlocProvider(create: (_) => di<MyGamesCubit>()..load(), child: const MyGamesPage());
+      case Nav.createGame:
+        // The new design runs on the server catalog; the old page is the
+        // offline fallback (no env file).
+        if (di.isRegistered<NewGameCubit>()) {
+          final pick = args is NewGamePageParams ? args.categoryId : null;
+          return BlocProvider(
+            create: (_) => di<NewGameCubit>()..load(pick: pick),
+            child: const NewGamePage(),
+          );
+        }
+        return BlocProvider(create: (_) => di<CreateGameCubit>()..load(), child: const CreateGamePage());
       case Nav.mockLogin:
         return const MockLoginSheet();
+      case Nav.freeGameGate:
+        return BlocProvider(create: (_) => di<HomeCubit>()..loadCategories(), child: const FreeGameGatePage());
+      case Nav.signUp:
+        return BlocProvider(create: (_) => di<SignUpCubit>(), child: const SignUpPage());
+      case Nav.signIn:
+        return SignInPage(email: args is SignInPageParams ? args.email : null);
+      case Nav.forgotPassword:
+        return BlocProvider(create: (_) => di<PasswordResetCubit>(), child: const ForgotPasswordPage());
+      case Nav.countryPicker:
+        return CountryPickerDialog(selected: args is String ? args : SignUpState.defaultCountryCode);
+      case Nav.birthDatePicker:
+        return BirthDatePickerDialog(initial: args is DateTime ? args : null);
+      case Nav.trialQuestion:
+        if (args is TrialQuestionParams) {
+          return BlocProvider.value(
+            value: args.cubit,
+            child: TrialQuestionDialog(category: args.category, index: args.index),
+          );
+        }
+      case Nav.splitTeams:
+        if (args is NewGameCubit) {
+          return BlocProvider.value(value: args, child: const SplitTeamsDialog());
+        }
       case Nav.board:
         if (args is BoardPageParams) {
-          return BoardPage(gameId: args.gameId);
+          return BlocProvider(create: (_) => di<GameCubit>()..load(args.gameId), child: const BoardPage());
         }
+      case Nav.helperReveal:
+        if (args is HelperRevealParams) return HelperRevealCard(params: args);
+      case Nav.callFriend:
+        if (args is GameCubit) return BlocProvider.value(value: args, child: const CallFriendCard());
+      case Nav.benchPicker:
+        if (args is BenchPickerParams) return BenchPickerDialog(params: args);
+      case Nav.mediaFullscreen:
+        if (args is MediaItem) return MediaFullscreenPage(item: args);
       case Nav.alertDialog:
         if (args is AlertDialogParams) {
-          return AppAlertDialog(title: args.title, message: args.message);
+          return AppAlertDialog(
+            title: args.title,
+            message: args.message,
+            icon: args.icon,
+            confirmLabel: args.confirmLabel,
+            cancelLabel: args.cancelLabel,
+            destructive: args.destructive,
+            primary: args.primary,
+            confirmIcon: args.confirmIcon,
+          );
         }
     }
     return _UnknownRoute(nav: this);
@@ -122,7 +279,7 @@ class _UnknownRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text('Invalid args for route: ${nav.name}')),
-      );
+    appBar: AppBar(),
+    body: Center(child: Text('Invalid args for route: ${nav.name}')),
+  );
 }

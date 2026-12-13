@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Responsive breakpoints for phone vs tablet layouts.
+/// Layout breakpoints and the app's orientation.
 ///
-/// Phones (`shortestSide < 600`) are locked to portrait.
-/// Tablets (`shortestSide >= 600`) use the tablet layout and may rotate freely.
+/// The whole app is landscape on every device (decided 2026-12-01; the design
+/// frames are 844x390). Tablets (`shortestSide >= 600`) get the tablet layout.
 abstract final class AppBreakpoints {
   /// Minimum logical `shortestSide` (dp) considered a tablet.
   static const double tabletShortestSide = 600;
@@ -12,22 +12,11 @@ abstract final class AppBreakpoints {
   /// Returns true when [size] meets the tablet breakpoint.
   static bool isTabletSize(Size size) => size.shortestSide >= tabletShortestSide;
 
-  /// Orientations allowed for phones (portrait only).
-  static const List<DeviceOrientation> phoneOrientations = [
-    DeviceOrientation.portraitUp,
-  ];
-
-  /// Orientations allowed for tablets (all orientations).
-  static const List<DeviceOrientation> tabletOrientations = [
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
+  /// Orientations allowed on every device: landscape only.
+  static const List<DeviceOrientation> orientations = [
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ];
-
-  /// Returns the allowed device orientations for [size].
-  static List<DeviceOrientation> preferredOrientationsFor(Size size) =>
-      isTabletSize(size) ? tabletOrientations : phoneOrientations;
 }
 
 /// Convenience breakpoint getters on [BuildContext].

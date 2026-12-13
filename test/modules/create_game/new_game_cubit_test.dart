@@ -8,6 +8,7 @@ import 'package:hatl3ab/modules/content/models/catalog_category.dart';
 import 'package:hatl3ab/modules/content/models/catalog_section.dart';
 import 'package:hatl3ab/modules/content/models/game_package.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/content/models/localized_text.dart';
 import 'package:hatl3ab/modules/content/models/media_set.dart';
 import 'package:hatl3ab/modules/content/models/preview_question.dart';
@@ -71,6 +72,9 @@ class FakeCatalogRepo implements CatalogRepo {
   }
 
   @override
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => throw UnimplementedError();
+
+  @override
   Future<Either<Failure, Map<String, int>>> getRemainingPlays() async {
     calls.add('getRemainingPlays');
     return remaining;
@@ -107,7 +111,7 @@ class FakeOnlineGamesRepo implements OnlineGamesRepo {
   Future<Either<Failure, GameBalance>> getBalance() async => balance;
 
   @override
-  Future<Either<Failure, OnlineGame>> getGame(String gameId) => throw UnimplementedError();
+  Future<Either<Failure, OnlineGame>> getGame(String gameId) async => startResult;
 
   @override
   Future<Either<Failure, DateTime>> saveProgress(GameProgress progress) => throw UnimplementedError();
@@ -185,6 +189,18 @@ void main() {
       expect(cubit.state.isLoaded, isTrue);
       expect(cubit.state.balance.failure, const NetworkFailure());
       expect(cubit.state.hasGameToPlay, isTrue);
+    });
+
+    test('a home card starts picked, only while it has games left', () async {
+      await cubit.load(pick: 'c3');
+      expect(cubit.state.selectedCategoryIds, ['c3']);
+
+      final other = NewGameCubit(catalogRepo: catalogRepo, onlineGamesRepo: onlineRepo, gamesRepo: gamesRepo);
+      addTearDown(other.close);
+      await other.load(pick: 'c7'); // no games left
+      expect(other.state.selectedCategoryIds, isEmpty);
+      await other.load(pick: 'unknown');
+      expect(other.state.selectedCategoryIds, isEmpty);
     });
 
     test('pull to refresh skips the cache and drops picks with no games left', () async {

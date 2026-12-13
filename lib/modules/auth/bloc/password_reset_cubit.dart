@@ -10,16 +10,18 @@ import '../../../core/repos/account_repo.dart';
 import '../../../core/utils/periodic_timer.dart';
 import '../../../core/utils/states/generic_state.dart';
 
-/// Forgot password: the email, then the 6-digit code and the new password.
-enum PasswordResetStep { email, code, done }
+/// Forgot password: the email, the 6-digit code, then the new password.
+enum PasswordResetStep { email, code, password, done }
 
 class PasswordResetState extends Equatable {
   const PasswordResetState({
     this.step = PasswordResetStep.email,
     this.email = '',
     this.send = const GenericState(),
-    this.reset = const GenericState(),
+    this.verify = const GenericState(),
+    this.save = const GenericState(),
     this.resendIn = Duration.zero,
+    this.codeExpired = false,
   });
 
   final PasswordResetStep step;
@@ -28,11 +30,19 @@ class PasswordResetState extends Equatable {
   /// Sending (or re-sending) the code.
   final GenericState send;
 
-  /// Checking the code and setting the new password.
-  final GenericState reset;
+  /// Checking the code.
+  final GenericState verify;
+
+  /// Saving the new password.
+  final GenericState save;
 
   /// Time left before the code can be sent again.
   final Duration resendIn;
+
+  /// The last code is older than [PasswordResetCubit.codeLifetime]: the
+  /// server answers the same for a wrong and an expired code, so the app
+  /// tells them apart by time.
+  final bool codeExpired;
 
   bool get canResend => step == PasswordResetStep.code && resendIn == Duration.zero && !send.loading;
 
@@ -40,40 +50,54 @@ class PasswordResetState extends Equatable {
     PasswordResetStep? step,
     String? email,
     GenericState? send,
-    GenericState? reset,
+    GenericState? verify,
+    GenericState? save,
     Duration? resendIn,
-  }) =>
-      PasswordResetState(
-        step: step ?? this.step,
-        email: email ?? this.email,
-        send: send ?? this.send,
-        reset: reset ?? this.reset,
-        resendIn: resendIn ?? this.resendIn,
-      );
+    bool? codeExpired,
+  }) => PasswordResetState(
+    step: step ?? this.step,
+    email: email ?? this.email,
+    send: send ?? this.send,
+    verify: verify ?? this.verify,
+    save: save ?? this.save,
+    resendIn: resendIn ?? this.resendIn,
+    codeExpired: codeExpired ?? this.codeExpired,
+  );
 
   @override
-  List<Object?> get props => [step, email, send, reset, resendIn];
+  List<Object?> get props => [step, email, send, verify, save, resendIn, codeExpired];
 }
 
 /// Runs the forgot-password screens (a fresh cubit each time they open).
-/// After the reset the user is signed in, so [onSignedIn] refreshes the
-/// account (`AccountCubit.restore` in the app).
+/// The right code signs the user in, so [onSignedIn] refreshes the account
+/// (`AccountCubit.restore` in the app).
 class PasswordResetCubit extends Cubit<PasswordResetState> {
   PasswordResetCubit({
     required this.accountRepo,
     required this.onSignedIn,
     this.resendAfter = const Duration(seconds: 60),
+    this.codeLifetime = const Duration(hours: 1),
     PeriodicTimerFactory? periodic,
-  })  : _periodic = periodic ?? Timer.periodic,
-        super(const PasswordResetState());
+    DateTime Function()? now,
+  }) : _periodic = periodic ?? Timer.periodic,
+       _now = now ?? DateTime.now,
+       super(const PasswordResetState());
+
+  /// Digits in the emailed code.
+  static const int codeLength = 6;
 
   final AccountRepo accountRepo;
   final Future<void> Function() onSignedIn;
 
   /// The server refuses a new code sooner than this (Supabase: 60 s).
   final Duration resendAfter;
+
+  /// How long a code works (Supabase `otp_expiry`: 1 hour).
+  final Duration codeLifetime;
   final PeriodicTimerFactory _periodic;
+  final DateTime Function() _now;
   Timer? _countdown;
+  DateTime? _sentAt;
 
   /// Step 1: emails the code, then moves to the code step.
   Future<bool> sendCode(String email) async {
@@ -94,28 +118,65 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
   /// Back to the email step (wrong address).
   void changeEmail() {
     _countdown?.cancel();
+    _sentAt = null;
     emit(const PasswordResetState());
   }
 
-  /// Step 2: checks [code] and sets [newPassword]; signs the user in.
-  Future<bool> reset({required String code, required String newPassword}) async {
-    if (!AccountRules.isValidPassword(newPassword)) {
-      emit(state.copyWith(reset: GenericState(failure: BackendFailure(BackendError.weakPassword))));
+  /// The user is editing the code: clears the last error.
+  void codeChanged() {
+    if (state.verify.failure != null) emit(state.copyWith(verify: const GenericState()));
+  }
+
+  /// Step 2: checks [code]; the right one signs the user in.
+  Future<bool> verifyCode(String code) async {
+    final clean = code.trim();
+    if (clean.length != codeLength || state.verify.loading) return false;
+    final failure = BackendFailure(BackendError.invalidResetCode);
+    final sentAt = _sentAt;
+    if (sentAt != null && _now().difference(sentAt) > codeLifetime) {
+      emit(state.copyWith(verify: GenericState(failure: failure), codeExpired: true));
       return false;
     }
-    emit(state.copyWith(reset: const GenericState(loading: true)));
-    final result = await accountRepo.resetPassword(email: state.email, code: code.trim(), newPassword: newPassword);
+    emit(state.copyWith(verify: const GenericState(loading: true)));
+    final result = await accountRepo.verifyResetCode(email: state.email, code: clean);
     if (isClosed) return false;
-    final failure = result.fold<Failure?>((f) => f, (_) => null);
-    if (failure != null) {
-      emit(state.copyWith(reset: GenericState(failure: failure)));
+    final error = result.fold<Failure?>((f) => f, (_) => null);
+    if (error != null) {
+      emit(state.copyWith(verify: GenericState(failure: error)));
       return false;
     }
     _countdown?.cancel();
     await onSignedIn();
     if (isClosed) return true;
-    emit(state.copyWith(step: PasswordResetStep.done, reset: const GenericState(success: true), resendIn: Duration.zero));
+    emit(
+      state.copyWith(
+        step: PasswordResetStep.password,
+        verify: const GenericState(success: true),
+        resendIn: Duration.zero,
+      ),
+    );
     return true;
+  }
+
+  /// Step 3: the new password.
+  Future<bool> savePassword(String newPassword) async {
+    if (!AccountRules.isValidPassword(newPassword)) {
+      emit(state.copyWith(save: GenericState(failure: BackendFailure(BackendError.weakPassword))));
+      return false;
+    }
+    emit(state.copyWith(save: const GenericState(loading: true)));
+    final result = await accountRepo.setNewPassword(newPassword);
+    if (isClosed) return false;
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(save: GenericState(failure: failure)));
+        return false;
+      },
+      (_) {
+        emit(state.copyWith(step: PasswordResetStep.done, save: const GenericState(success: true)));
+        return true;
+      },
+    );
   }
 
   Future<bool> _send(String email) async {
@@ -128,12 +189,16 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
         return false;
       },
       (_) {
-        emit(state.copyWith(
-          step: PasswordResetStep.code,
-          send: const GenericState(success: true),
-          reset: const GenericState(),
-          resendIn: resendAfter,
-        ));
+        _sentAt = _now();
+        emit(
+          state.copyWith(
+            step: PasswordResetStep.code,
+            send: const GenericState(success: true),
+            verify: const GenericState(),
+            resendIn: resendAfter,
+            codeExpired: false,
+          ),
+        );
         _startCountdown();
         return true;
       },

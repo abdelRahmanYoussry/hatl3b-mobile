@@ -13,6 +13,9 @@ class LocAr extends Loc {
   String get app_name => 'هتلعب';
 
   @override
+  String get splash_loading => 'بنجهّز الملعب…';
+
+  @override
   String get home_tagline => 'تحدّي المعلومات مع صحابك';
 
   @override
@@ -26,6 +29,152 @@ class LocAr extends Loc {
 
   @override
   String get my_games => 'ألعابي';
+
+  @override
+  String get home_play => 'يلا نلعب!';
+
+  @override
+  String get home_continue => 'كمّل الجيم';
+
+  @override
+  String get home_sign_in => 'سجّل دخول';
+
+  @override
+  String get home_new_categories => 'فئات جديدة';
+
+  @override
+  String get home_free_game => 'جيم مجاني';
+
+  @override
+  String home_games_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم',
+      few: '$count جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get how_to_play => 'إزاي تلعب';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_sounds => 'الأصوات';
+
+  @override
+  String get settings_music => 'الموسيقى';
+
+  @override
+  String settings_version(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get privacy_policy => 'سياسة الخصوصية';
+
+  @override
+  String get terms => 'الشروط والأحكام';
+
+  @override
+  String get guest_title => 'مش مسجل دخول';
+
+  @override
+  String get guest_body => 'سجّل عشان جيماتك ورصيدك يتحفظوا على حسابك';
+
+  @override
+  String get delete_account => 'مسح الحساب';
+
+  @override
+  String get logout_confirm_title => 'تسجيل الخروج؟';
+
+  @override
+  String get logout_confirm_body =>
+      'جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.';
+
+  @override
+  String get logout_confirm_action => 'اخرج';
+
+  @override
+  String get delete_confirm_title => 'تمسح حسابك؟';
+
+  @override
+  String delete_confirm_body(String balance) {
+    return 'رصيدك ($balance) وكل ألعابك هيتمسحوا ومش هيرجعوا، والجيم المجاني مش هيتجدد لو عملت حساب تاني.';
+  }
+
+  @override
+  String get delete_confirm_password => 'اكتب كلمة السر عشان تأكد';
+
+  @override
+  String get delete_confirm_action => 'امسح حسابي';
+
+  @override
+  String get account_deleted => 'حسابك اتمسح. نورتنا، ونستناك تاني!';
+
+  @override
+  String get htp_helpers_title => 'وسائل المساعدة (كل فريق بيختار 3)';
+
+  @override
+  String get htp_steps_title => 'خطوات اللعب';
+
+  @override
+  String get htp_after_question => 'بعد ما تشوف السؤال';
+
+  @override
+  String get htp_before_pick => 'قبل ما تختار السؤال';
+
+  @override
+  String get htp_call_friend => 'كلّم حد يساعدك لمدة دقيقة';
+
+  @override
+  String get htp_ambush => 'لو جاوبت صح، التاني يتخصم منه نفس النقط';
+
+  @override
+  String get htp_two_answers => 'قول إجابتين بدل واحدة';
+
+  @override
+  String get htp_bench => 'اختار لاعب من التاني يقعد برة السؤال';
+
+  @override
+  String get htp_bounce_back => 'للتاني، ولو غلط يتخصم منه';
+
+  @override
+  String get htp_step_1 => 'اختاروا 6 فئات';
+
+  @override
+  String get htp_step_2 => 'سمّوا الفريقين واختاروا المساعدات';
+
+  @override
+  String get htp_step_3 => 'الفريق اللي عليه الدور يختار سؤال ويجاوب بالكلام';
+
+  @override
+  String get htp_step_4 => 'المقدم يكشف الإجابة ويدي النقط للي جاوب صح';
+
+  @override
+  String get htp_step_5 => 'الدور بيبدّل، واللي يجمع نقط أكتر يكسب';
+
+  @override
+  String get legal_updated => 'آخر تحديث: 6 ديسمبر 2026';
+
+  @override
+  String get terms_body =>
+      '1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.';
+
+  @override
+  String get privacy_body =>
+      '1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.';
 
   @override
   String get account => 'الحساب';
@@ -49,10 +198,29 @@ class LocAr extends Loc {
   String get no_categories => 'مفيش فئات لسه';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'جرّب تاني';
+
+  @override
+  String get error_title => 'حصلت مشكلة';
+
+  @override
+  String get no_internet_title => 'النت فصل!';
+
+  @override
+  String get no_internet_body =>
+      'اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.';
+
+  @override
+  String get loading_categories => 'بنحضّر الفئات...';
+
+  @override
+  String get game_saved => 'اتحفظ الجيم، كمّلوه وقت ما تحبوا';
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get ok => 'تمام';
 
   @override
   String get confirm => 'تأكيد';
@@ -300,7 +468,7 @@ class LocAr extends Loc {
   String get team_a_label => 'الفريق الأول';
 
   @override
-  String get team_b_label => 'الفريق الثاني';
+  String get team_b_label => 'الفريق التاني';
 
   @override
   String get required_field => 'مطلوب';
@@ -392,6 +560,682 @@ class LocAr extends Loc {
 
   @override
   String get board_placeholder_title => 'لوحة اللعبة';
+
+  @override
+  String get gate_ribbon => 'أول جيم مجاني';
+
+  @override
+  String get gate_title => 'جيمك الأول عليه هدية!';
+
+  @override
+  String get gate_body => 'سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.';
+
+  @override
+  String get gate_sign_up => 'يلا نسجّل';
+
+  @override
+  String get gate_have_account => 'عندي حساب';
+
+  @override
+  String get close => 'اقفل';
+
+  @override
+  String signup_step(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get signup_name_title => 'اسمك إيه يا بطل؟';
+
+  @override
+  String get signup_name_body => 'عشان نناديك باسمك في اللعب';
+
+  @override
+  String get first_name => 'الاسم الأول';
+
+  @override
+  String get last_name => 'اسم العائلة';
+
+  @override
+  String get name_invalid => 'اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get signup_contact_title => 'إزاي نوصلك؟';
+
+  @override
+  String get signup_contact_body => 'عشان نرجّعلك حسابك لو نسيته';
+
+  @override
+  String get email => 'الإيميل';
+
+  @override
+  String get phone => 'رقم التليفون';
+
+  @override
+  String get email_invalid => 'اكتب الإيميل كامل، زي name@email.com';
+
+  @override
+  String get email_taken => 'الإيميل ده عليه حساب';
+
+  @override
+  String get email_taken_sign_in => 'ادخل بالإيميل ده';
+
+  @override
+  String get phone_invalid => 'الرقم ناقص، اتأكد منه';
+
+  @override
+  String get country_title => 'اختار البلد';
+
+  @override
+  String get country_search => 'دوّر على بلد...';
+
+  @override
+  String get country_pick => 'اختار كود البلد';
+
+  @override
+  String get signup_birthday_title => 'عيد ميلادك امتى؟ عشان نحتفل معاك';
+
+  @override
+  String get signup_birthday_body => 'اكتبه بإيدك أو دوس على الكالندر';
+
+  @override
+  String get birthday => 'تاريخ الميلاد';
+
+  @override
+  String get birthday_invalid => 'التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة';
+
+  @override
+  String get birthday_picker_title => 'تاريخ ميلادك';
+
+  @override
+  String get birthday_picker_hint => 'أو اكتب التاريخ بإيدك في الخانة';
+
+  @override
+  String get birthday_open_picker => 'افتح الكالندر';
+
+  @override
+  String get months =>
+      'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر';
+
+  @override
+  String get signup_password_title => 'آخر خطوة! اختار كلمة سر';
+
+  @override
+  String get password_rule => '8 حروف على الأقل، وفيها حروف وأرقام';
+
+  @override
+  String get password => 'كلمة السر';
+
+  @override
+  String get password_confirm => 'تأكيد كلمة السر';
+
+  @override
+  String get password_confirm_hint => 'أكّد كلمة السر';
+
+  @override
+  String get password_mismatch => 'كلمتين السر مش زي بعض';
+
+  @override
+  String get password_show => 'اظهر كلمة السر';
+
+  @override
+  String get password_hide => 'اخفي كلمة السر';
+
+  @override
+  String get terms_agree => 'موافق على';
+
+  @override
+  String get signup_submit => 'افتح جيمي المجاني';
+
+  @override
+  String welcome_title(String name) {
+    return 'أهلًا يا $name!';
+  }
+
+  @override
+  String get welcome_body => 'جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!';
+
+  @override
+  String get welcome_action => 'يلا على الملعب';
+
+  @override
+  String get signin_title => 'رجعت يا بطل!';
+
+  @override
+  String get signin_body => 'ادخل وكمّل جيماتك من مكان ما وقفت';
+
+  @override
+  String get signin_wrong_title => 'جرّب تاني يا بطل!';
+
+  @override
+  String get signin_wrong_body => 'اتأكد من الإيميل وكلمة السر';
+
+  @override
+  String get signin_wrong => 'إجابة غلط! الإيميل أو كلمة السر مش مظبوطين';
+
+  @override
+  String get forgot_password => 'نسيت كلمة السر؟';
+
+  @override
+  String get signin_action => 'ادخل الملعب';
+
+  @override
+  String get no_account => 'معندكش حساب؟';
+
+  @override
+  String get sign_up => 'سجّل';
+
+  @override
+  String get reset_email_title => 'نسيت كلمة السر؟ ولا يهمك';
+
+  @override
+  String get reset_email_body => 'هنبعتلك كود على إيميلك';
+
+  @override
+  String get reset_email_hint =>
+      'اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.';
+
+  @override
+  String get reset_send => 'ابعت الكود';
+
+  @override
+  String get code_title => 'شوف إيميلك!';
+
+  @override
+  String get code_body => 'لو الإيميل متسجل، هيوصلك كود من 6 أرقام';
+
+  @override
+  String code_hint(String email) {
+    return 'اكتب الكود اللي وصلك على $email';
+  }
+
+  @override
+  String code_digit(int index) {
+    return 'رقم $index من الكود';
+  }
+
+  @override
+  String get code_wrong => 'الكود ده غلط، صلّحه وجرّب تاني';
+
+  @override
+  String get code_expired_title => 'الكود خلص وقته';
+
+  @override
+  String get code_expired_body => 'الكود بيفضل شغال ساعة بس';
+
+  @override
+  String get code_expired => 'الكود ده انتهى، اطلب كود جديد';
+
+  @override
+  String get code_not_arrived => 'الكود مش واصل؟';
+
+  @override
+  String get code_resend => 'ابعت كود جديد';
+
+  @override
+  String code_resend_in(String time) {
+    return 'ابعت كود جديد بعد $time';
+  }
+
+  @override
+  String code_sent(String email) {
+    return 'بعتنا كود جديد على $email';
+  }
+
+  @override
+  String get new_password_title => 'كلمة سر جديدة، وارجع للعب';
+
+  @override
+  String get new_password => 'كلمة السر الجديدة';
+
+  @override
+  String get new_password_save => 'احفظ وادخل الملعب';
+
+  @override
+  String cg_pick_title(int count) {
+    return 'اختار $count فئات';
+  }
+
+  @override
+  String cg_step(int step, int total) {
+    return '$step من $total';
+  }
+
+  @override
+  String get cg_search => 'دوّر على فئة...';
+
+  @override
+  String cg_section_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فئة',
+      few: '$count فئات',
+      two: 'فئتين',
+      one: 'فئة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cg_left(int count) {
+    return 'باقي $count';
+  }
+
+  @override
+  String get cg_try => 'جرّب';
+
+  @override
+  String get cg_slot_empty => 'مكان فاضي';
+
+  @override
+  String cg_remove(String name) {
+    return 'شيل $name';
+  }
+
+  @override
+  String get cg_collapse => 'اقفل القسم';
+
+  @override
+  String get cg_expand => 'افتح القسم';
+
+  @override
+  String get trial_chip => 'سؤال تجريبي';
+
+  @override
+  String get trial_note => 'السؤال ده عشان تشوف الفئة بس، ومش بيتحسب من الجيم';
+
+  @override
+  String get trial_reveal => 'اظهر الإجابة';
+
+  @override
+  String get trial_answer => 'الإجابة:';
+
+  @override
+  String get trial_pick => 'اختار الفئة دي';
+
+  @override
+  String get trial_unpick => 'شيل الفئة دي';
+
+  @override
+  String get cg_teams_title => 'الفرق والمساعدات';
+
+  @override
+  String get cg_game_name => 'اسم الجيم';
+
+  @override
+  String cg_game_default(String day) {
+    return 'جيم $day';
+  }
+
+  @override
+  String get weekdays => 'الاتنين,التلات,الأربع,الخميس,الجمعة,السبت,الحد';
+
+  @override
+  String cg_helpers_count(int count, int total) {
+    return 'اختار $count من $total';
+  }
+
+  @override
+  String get cg_start => 'ابدأ اللعب';
+
+  @override
+  String get split_body => 'اكتب أسامي اللاعبين ونقسّمهم عشوائي';
+
+  @override
+  String get split_names => 'أسامي اللاعبين';
+
+  @override
+  String split_player(int number) {
+    return 'لاعب $number';
+  }
+
+  @override
+  String get split_action => 'قسّم الفرق';
+
+  @override
+  String get split_agree => 'اتفقنا';
+
+  @override
+  String get split_again => 'قسّم تاني';
+
+  @override
+  String get decrease => 'قلّل';
+
+  @override
+  String get increase => 'زوّد';
+
+  @override
+  String get no_balance_title => 'رصيدك خلص';
+
+  @override
+  String get no_balance_body => 'اشحن رصيدك من الباقات وارجع كمّل الجيم';
+
+  @override
+  String get game_end => 'أنهي الجيم';
+
+  @override
+  String get game_end_title => 'تنهي الجيم؟';
+
+  @override
+  String get game_end_body => 'هنحسب النتيجة دلوقتي ونعلن الفايز.';
+
+  @override
+  String get game_exit => 'اخرج';
+
+  @override
+  String get game_exit_title => 'تخرج من الجيم؟';
+
+  @override
+  String get game_exit_body =>
+      'الجيم هيتحفظ زي ما هو، وتقدر تكمّله من الرئيسية في أي وقت.';
+
+  @override
+  String get game_keep_playing => 'كمّل اللعب';
+
+  @override
+  String get game_vs => 'VS';
+
+  @override
+  String game_score_minus(String team) {
+    return 'نقّص نقط $team';
+  }
+
+  @override
+  String game_score_plus(String team) {
+    return 'زوّد نقط $team';
+  }
+
+  @override
+  String game_score(String team, int score) {
+    return '$team: $score';
+  }
+
+  @override
+  String game_helper_used(String name) {
+    return '$name، اتستخدمت';
+  }
+
+  @override
+  String get game_ambush_arm => 'فعّل الكمين';
+
+  @override
+  String game_cell(String category, int points) {
+    return '$category $points';
+  }
+
+  @override
+  String game_helpers_of(String team) {
+    return 'مساعدات $team';
+  }
+
+  @override
+  String get game_answer => 'الإجابة';
+
+  @override
+  String game_bench_named(String name, String team) {
+    return '$name من $team قاعد على جنب في السؤال ده';
+  }
+
+  @override
+  String game_bench_any(String team) {
+    return 'لاعب من $team يقعد على جنب في السؤال ده';
+  }
+
+  @override
+  String game_bounce_banner(String team) {
+    return '«ردّها عليهم»: $team بيجاوب';
+  }
+
+  @override
+  String game_ambush_banner(String team, String other, int points) {
+    return 'الكمين: لو $team جاوب صح، $other يخسر $points';
+  }
+
+  @override
+  String game_two_answers_banner(String team) {
+    return 'إجابتين: $team يقدر يجاوب مرتين';
+  }
+
+  @override
+  String get acting_chip => 'تمثيل';
+
+  @override
+  String get acting_title => 'تعالى يا ممثل!';
+
+  @override
+  String get acting_body => 'امسح الكود بموبايلك، والكلمة هتظهر لك لوحدك';
+
+  @override
+  String get acting_ready => 'الممثل شاف الكلمة';
+
+  @override
+  String get acting_go_title => 'الممثل شاف الكلمة. يلا!';
+
+  @override
+  String get acting_go_body => 'من غير كلام ولا كتابة... إشارات وبس';
+
+  @override
+  String get media_play => 'شغّل';
+
+  @override
+  String get media_pause => 'وقّف';
+
+  @override
+  String get media_fullscreen => 'ملء الشاشة';
+
+  @override
+  String get media_failed => 'الميديا مش راضية تشتغل';
+
+  @override
+  String get who_gets_points => 'مين ياخد النقط؟';
+
+  @override
+  String get nobody_answered => 'محدش جاوب صح';
+
+  @override
+  String get back_to_question => 'ارجع للسؤال';
+
+  @override
+  String bounce_question(String team) {
+    return '$team جاوب صح؟';
+  }
+
+  @override
+  String bounce_yes(int points, String team) {
+    return 'أيوه، +$points ل$team';
+  }
+
+  @override
+  String bounce_no(int points, String team) {
+    return 'لأ، −$points من $team';
+  }
+
+  @override
+  String get call_friend_ready => 'اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»';
+
+  @override
+  String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
+
+  @override
+  String get call_friend_start => 'ابدأ';
+
+  @override
+  String get call_friend_end => 'إنهاء';
+
+  @override
+  String bench_pick_title(String team) {
+    return 'مين من $team يقعد على جنب؟';
+  }
+
+  @override
+  String get bench_pick_body => 'اللاعب ده مش هيشارك في السؤال ده بس';
+
+  @override
+  String get result_winner => 'الفايز';
+
+  @override
+  String get result_draw_label => 'النتيجة';
+
+  @override
+  String get result_draw_title => 'تعادل!';
+
+  @override
+  String result_win_body(int score, int diff) {
+    return 'كسبوا بـ $score نقطة، والفرق $diff نقطة';
+  }
+
+  @override
+  String result_draw_body(int score) {
+    return 'الفريقين جابوا $score نقطة';
+  }
+
+  @override
+  String get result_both => 'الفريقين';
+
+  @override
+  String get points_unit => 'نقطة';
+
+  @override
+  String get play_again => 'العب تاني';
+
+  @override
+  String get home => 'الرئيسية';
+
+  @override
+  String get balance_title => 'رصيدي';
+
+  @override
+  String get balance_yours => 'رصيدك';
+
+  @override
+  String get balance_history => 'سجل المشتريات';
+
+  @override
+  String get balance_history_empty => 'لسه ماشتريتش جيمات';
+
+  @override
+  String get purchase_done => 'تم';
+
+  @override
+  String get purchase_refunded => 'اترجع';
+
+  @override
+  String get balance_free_available => 'الجيم المجاني: متاح';
+
+  @override
+  String get balance_free_used => 'الجيم المجاني: اتلعب';
+
+  @override
+  String balance_owed(String games) {
+    return 'عليك $games. هيتخصم من الشراء الجاي';
+  }
+
+  @override
+  String get buy_games => 'اشتري جيمات';
+
+  @override
+  String get packages_subtitle => 'اختار الباقة اللي تناسبك';
+
+  @override
+  String get packages_best => 'أوفر';
+
+  @override
+  String get packages_empty => 'مفيش باقات دلوقتي';
+
+  @override
+  String get packages_note =>
+      'الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول';
+
+  @override
+  String price_egp(String amount) {
+    return '$amount جنيه';
+  }
+
+  @override
+  String price_per_game(String price) {
+    return '$price للجيم';
+  }
+
+  @override
+  String get out_of_games_title => 'رصيدك خلص!';
+
+  @override
+  String get out_of_games_subtitle => 'اختار باقة وكمّل على الجيم ده';
+
+  @override
+  String get pay_success_title => 'الدفع تمّ بنجاح!';
+
+  @override
+  String pay_success_body(String added, String total) {
+    return '$added اتضافوا لرصيدك. رصيدك دلوقتي $total.';
+  }
+
+  @override
+  String pay_success_in_game_body(String added) {
+    return '$added اتضافوا لرصيدك. والجيم ده هيتخصم منهم.';
+  }
+
+  @override
+  String get pay_failed_title => 'أوبس! الدفع ماتمّش';
+
+  @override
+  String get pay_failed_body =>
+      'مفيش جيمات اتضافت لرصيدك. جرّب تاني، أو راجع طريقة الدفع في المتجر.';
+
+  @override
+  String get pay_try_again => 'حاول تاني';
+
+  @override
+  String get pay_pending_title => 'بنأكد الدفع مع المتجر';
+
+  @override
+  String get pay_pending_body =>
+      'الدفع وصل وبنتأكد منه. لو النت فصل، الجيمات هتتضاف لوحدها أول ما يرجع، وفلوسك مش هتضيع.';
+
+  @override
+  String get game_status_active => 'شغالة';
+
+  @override
+  String get game_status_finished => 'خلصت';
+
+  @override
+  String get my_games_continue => 'كمّل';
+
+  @override
+  String my_games_question(int number, int total) {
+    return 'سؤال $number من $total';
+  }
+
+  @override
+  String my_games_winner(String name) {
+    return 'الفايز: $name';
+  }
+
+  @override
+  String get my_games_draw => 'تعادل';
+
+  @override
+  String get my_games_empty_title => 'لسه ملعبتش أي جيم';
+
+  @override
+  String get my_games_empty_body =>
+      'أول جيم تلعبه هيتحفظ هنا، وتقدر تكمّله في أي وقت.';
+
+  @override
+  String get my_games_offline => 'مفيش نت: دي الجيمات اللي على الموبايل بس';
+
+  @override
+  String get full_name => 'الاسم بالكامل';
+
+  @override
+  String get full_name_hint => 'اسمك واسم العيلة';
+
+  @override
+  String get birthday_pick_hint => 'دوس واختار اليوم والشهر والسنة';
 }
 
 /// The translations for Arabic, using the Latin script (`ar_Latn`).
@@ -400,6 +1244,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get app_name => 'Hatl3ab';
+
+  @override
+  String get splash_loading => 'Bengahhez el mal3ab…';
 
   @override
   String get home_tagline => 'Ta7adda el ma3lomat ma3 s7abak';
@@ -415,6 +1262,156 @@ class LocArLatn extends LocAr {
 
   @override
   String get my_games => 'Al3aby';
+
+  @override
+  String get home_play => 'Yalla nel3ab!';
+
+  @override
+  String get home_continue => 'Kammel el game';
+
+  @override
+  String get home_sign_in => 'Sagel dokhool';
+
+  @override
+  String get home_new_categories => 'Fe2at gedida';
+
+  @override
+  String get home_free_game => 'Game magani';
+
+  @override
+  String home_games_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      two: 'gameen',
+      one: 'game wa7ed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'El e3dadat';
+
+  @override
+  String get how_to_play => 'Ezay tel3ab';
+
+  @override
+  String get back => 'Rogoo3';
+
+  @override
+  String get settings_language => 'El logha';
+
+  @override
+  String get settings_sounds => 'El aswat';
+
+  @override
+  String get settings_music => 'El mazzika';
+
+  @override
+  String settings_version(String version) {
+    return 'El esdar $version';
+  }
+
+  @override
+  String get privacy_policy => 'Seyaset el khososeya';
+
+  @override
+  String get terms => 'El shorot wel a7kam';
+
+  @override
+  String get guest_title => 'Mesh mesagel dokhool';
+
+  @override
+  String get guest_body =>
+      'Sagel 3ashan gamatak we rasidak yet7fazo 3ala 7sabak';
+
+  @override
+  String get delete_account => 'Mas7 el 7esab';
+
+  @override
+  String get logout_confirm_title => 'Tesgeel el khorog?';
+
+  @override
+  String get logout_confirm_body =>
+      'Gamatak we rasidak ma7fouzeen 3ala 7sabak, we terga3laha lama tesagel tany.';
+
+  @override
+  String get logout_confirm_action => 'Okhrog';
+
+  @override
+  String get delete_confirm_title => 'Temsa7 7sabak?';
+
+  @override
+  String delete_confirm_body(String balance) {
+    return 'Rasidak ($balance) we kol al3abak hayetmes7o we mesh hayerga3o, wel game el magani mesh hayetgadded law 3amalt 7esab tany.';
+  }
+
+  @override
+  String get delete_confirm_password => 'Ekteb kelmet el ser 3ashan t2akked';
+
+  @override
+  String get delete_confirm_action => 'Emsa7 7sabi';
+
+  @override
+  String get account_deleted => '7sabak etmasa7. Nawartena, we nestannak tany!';
+
+  @override
+  String get htp_helpers_title => 'Wasa2el el mosa3da (kol fari2 beyekhtar 3)';
+
+  @override
+  String get htp_steps_title => 'Khatawat el le3b';
+
+  @override
+  String get htp_after_question => 'Ba3d ma teshoof el so2al';
+
+  @override
+  String get htp_before_pick => '2abl ma tekhtar el so2al';
+
+  @override
+  String get htp_call_friend => 'Kallem 7ad yesa3dak lemoddet de2i2a';
+
+  @override
+  String get htp_ambush =>
+      'Law gawebt sa7, el tany yetkhesem meno nafs el no2at';
+
+  @override
+  String get htp_two_answers => '2ool egabteen badal wa7da';
+
+  @override
+  String get htp_bench => 'Ekhtar la3eb men el tany yo23od barra el so2al';
+
+  @override
+  String get htp_bounce_back => 'Lel tany, we law ghelet yetkhesem meno';
+
+  @override
+  String get htp_step_1 => 'Ekhtaro 6 fe2at';
+
+  @override
+  String get htp_step_2 => 'Sammo el fari2een we ekhtaro el mosa3dat';
+
+  @override
+  String get htp_step_3 =>
+      'El fari2 elly 3aleeh el door yekhtar so2al we yegaweb bel kalam';
+
+  @override
+  String get htp_step_4 =>
+      'El mo2addem yekshef el egaba we yeddy el no2at lelly gaweb sa7';
+
+  @override
+  String get htp_step_5 =>
+      'El door beyebaddel, welly yegma3 no2at aktar yeksab';
+
+  @override
+  String get legal_updated => 'A5er ta7dees: 6 December 2026';
+
+  @override
+  String get terms_body =>
+      '1. Mo2addema\nAhlan bik fe Hatl3ab. Estekhdamak lel app ma3nah enak mewafe2 3ala el shorot di, fe 2raha kwayes 2abl ma tebda2.\n\n2. El 7esab\nLazem el bayanat elly betsagel beha tkoon sa7ee7a. Enta mas2ool 3an kelmet el ser beta3tak we 3an ay 7aga bet7sal men 7sabak.\n\n3. El game el magani\nKol 7esab gedid leeh game magani wa7ed bas. 3amal aktar men 7esab 3ashan takhod games magania tanya mamnoo3, wel 7esabat di momken tet2efel.\n\n4. El shera2 wel rasid\nEl games betteshery 3an taree2 App Store aw Google Play, we betetdaf le rasidak ba3d ma el daf3 yet2akked. Kol game gedid beyetkhesem game men el rasid, we «Kammel el game» mesh beyetkhesem.\n\n5. El estergaa3\nEl estergaa3 beyetem 3an taree2 Apple aw Google we 7asab seyasathom. Law felous ba2a ragaa3et, el games beta3etha betetshal men rasidak.\n\n6. El mo7tawa\nEl as2ela wel sowar wel aswat wel videos elly fel le3ba melk Hatl3ab aw as7abha, we mamnoo3 naskhaha aw estekhdamha barra el app.\n\n7. El estekhdam el ma2bool\nMamnoo3 estekhdam el app fe ay 7aga mokhalfa lel 2anoon, aw mo7awlet el wosool le bayanat 7ad tany, aw el tala3ob bel rasid.\n\n8. El ta3deelat\nMomken n3adel el shorot di men wa2t lel tany, we hanballaghak gowwa el app law feeh taghyeer mohem.\n\n9. El tawasol\nLaw 3andak ay so2al, te2dar tkallemna 3ala support@hatl3ab.com.';
+
+  @override
+  String get privacy_body =>
+      '1. El bayanat elly bengma3ha\nEl esm, wel email, we ra2am el telephone, we tarikh el milad, we asamy el fera2 wel la3eba elly betektebha, we segel el games wel moshtarayat.\n\n2. Bnestakhdemha fe eh\n3ashan nshaghal 7sabak, we ne7faz rasidak we gamatak, we nemna3 tekrar el as2ela, we nab3atlak code «Neseet kelmet el ser».\n\n3. El daf3\nEl daf3 kollo beyetem 3an taree2 Apple we Google. E7na mesh bensoof wala bene7faz ay bayanat card.\n\n4. Mosharket el bayanat\nMesh bnbee3 bayanatak le ay 7ad. Bnestakhdem khadamat betsa3edna nshaghal el app (zay el server we ersal el emails), we beyeltezmo be 7emayet el bayanat.\n\n5. 7efz el bayanat\nBayanatak betfdal ma7foza tool ma 7sabak mawgood. Lama temsa7 7sabak, kol bayanatak betetmese7, ma 3ada segel el moshtarayat men gheer esmak, 3ashan el 2anoon wel matager beyetlobo.\n\n6. El atfal\nEl app lel 3eela kollaha, bas ensha2 el 7esab wel shera2 mas2oleyet el shakhs el kebeer elly 3amel el 7esab.\n\n7. 7o2ookak\nTe2dar t3adel bayanatak aw temsa7 7sabak fe ay wa2t men el e3dadat, aw totlob noskha men bayanatak.\n\n8. El tawasol\nLaw 3andak ay so2al 3an khososeytak, kallemna 3ala privacy@hatl3ab.com.';
 
   @override
   String get account => 'El 7esab';
@@ -438,10 +1435,29 @@ class LocArLatn extends LocAr {
   String get no_categories => 'Mafeesh fe2at lessa';
 
   @override
-  String get retry => '7awel tany';
+  String get retry => 'Garrab tany';
+
+  @override
+  String get error_title => '7asalet moshkela';
+
+  @override
+  String get no_internet_title => 'El net fasal!';
+
+  @override
+  String get no_internet_body =>
+      'Et2akked men el wifi aw el data we garrab tany. Law kan feeh game shaghal, mat7fooz 3ala mobilak.';
+
+  @override
+  String get loading_categories => 'Bne7adar el fe2at...';
+
+  @override
+  String get game_saved => 'Et7afaz el game, kammelo wa2t ma t7ebbo';
 
   @override
   String get cancel => 'Elgha2';
+
+  @override
+  String get ok => 'Tamam';
 
   @override
   String get confirm => 'Ta2keed';
@@ -792,4 +1808,683 @@ class LocArLatn extends LocAr {
 
   @override
   String get board_placeholder_title => 'Lo7et el le3ba';
+
+  @override
+  String get gate_ribbon => 'Awel game magany';
+
+  @override
+  String get gate_title => 'Gamak el awel 3aleh hedeya!';
+
+  @override
+  String get gate_body =>
+      'Saggel fe de2i2a, w ne7fazlak gamatak w rasidak 3ala ay mobile.';
+
+  @override
+  String get gate_sign_up => 'Yalla nsaggel';
+
+  @override
+  String get gate_have_account => '3andi 7sab';
+
+  @override
+  String get close => 'E2fel';
+
+  @override
+  String signup_step(int step, int total) {
+    return 'El khatwa $step men $total';
+  }
+
+  @override
+  String get signup_name_title => 'Esmak eh ya batal?';
+
+  @override
+  String get signup_name_body => '3ashan nnadik be esmak fel le3b';
+
+  @override
+  String get first_name => 'El esm el awel';
+
+  @override
+  String get last_name => 'Esm el 3eila';
+
+  @override
+  String get name_invalid =>
+      'Ekteb esmak w esm el 3eila, le7ad 50 7arf le kol wa7ed';
+
+  @override
+  String get next => 'Elly ba3do';
+
+  @override
+  String get signup_contact_title => 'Ezay nwsalak?';
+
+  @override
+  String get signup_contact_body => '3ashan nraga3lak 7sabak law nseito';
+
+  @override
+  String get email => 'El email';
+
+  @override
+  String get phone => 'Raqam el telephone';
+
+  @override
+  String get email_invalid => 'Ekteb el email kamel, zay name@email.com';
+
+  @override
+  String get email_taken => 'El email da 3aleh 7sab';
+
+  @override
+  String get email_taken_sign_in => 'Odkhol bel email da';
+
+  @override
+  String get phone_invalid => 'El raqam na2es, et2aked meno';
+
+  @override
+  String get country_title => 'Ekhtar el balad';
+
+  @override
+  String get country_search => 'Dawar 3ala balad...';
+
+  @override
+  String get country_pick => 'Ekhtar code el balad';
+
+  @override
+  String get signup_birthday_title => '3id miladak emta? 3ashan ne7tefel ma3ak';
+
+  @override
+  String get signup_birthday_body => 'Ektebo be 2idak aw dous 3al calendar';
+
+  @override
+  String get birthday => 'Tarikh el milad';
+
+  @override
+  String get birthday_invalid =>
+      'El tarikh da mesh mazbout, ektebo yom / shahr / sana';
+
+  @override
+  String get birthday_picker_title => 'Tarikh miladak';
+
+  @override
+  String get birthday_picker_hint => 'Aw ekteb el tarikh be 2idak fel khana';
+
+  @override
+  String get birthday_open_picker => 'Efta7 el calendar';
+
+  @override
+  String get months =>
+      'Yanayer,Febrayer,Mares,Abril,Mayo,Yonyo,Yolyo,Aghostos,September,October,November,December';
+
+  @override
+  String get signup_password_title => 'Akher khatwa! Ekhtar kelmet ser';
+
+  @override
+  String get password_rule => '8 7roof 3al a2al, w fiha 7roof w arqam';
+
+  @override
+  String get password => 'Kelmet el ser';
+
+  @override
+  String get password_confirm => 'Ta2kid kelmet el ser';
+
+  @override
+  String get password_confirm_hint => 'Akked kelmet el ser';
+
+  @override
+  String get password_mismatch => 'Kelmetein el ser mesh zay ba3d';
+
+  @override
+  String get password_show => 'Ezhar kelmet el ser';
+
+  @override
+  String get password_hide => 'Ekhfi kelmet el ser';
+
+  @override
+  String get terms_agree => 'Mowafe2 3ala';
+
+  @override
+  String get signup_submit => 'Efta7 gamy el magany';
+
+  @override
+  String welcome_title(String name) {
+    return 'Ahlan ya $name!';
+  }
+
+  @override
+  String get welcome_body =>
+      'Gamak el magany etfata7. Gamma3 el fari2ein w yalla nel3ab!';
+
+  @override
+  String get welcome_action => 'Yalla 3al mal3ab';
+
+  @override
+  String get signin_title => 'Rge3t ya batal!';
+
+  @override
+  String get signin_body => 'Odkhol w kammel gamatak men makan ma we2eft';
+
+  @override
+  String get signin_wrong_title => 'Garrab tany ya batal!';
+
+  @override
+  String get signin_wrong_body => 'Et2aked men el email w kelmet el ser';
+
+  @override
+  String get signin_wrong =>
+      'Egaba ghalat! El email aw kelmet el ser mesh mazboutin';
+
+  @override
+  String get forgot_password => 'Nseit kelmet el ser?';
+
+  @override
+  String get signin_action => 'Odkhol el mal3ab';
+
+  @override
+  String get no_account => 'Ma3andaksh 7sab?';
+
+  @override
+  String get sign_up => 'Saggel';
+
+  @override
+  String get reset_email_title => 'Nseit kelmet el ser? Wala yhemmak';
+
+  @override
+  String get reset_email_body => 'Hanba3tlak code 3ala emailak';
+
+  @override
+  String get reset_email_hint =>
+      'Ekteb emailak, w hanba3tlak code men 6 arqam teghayar beh kelmet el ser.';
+
+  @override
+  String get reset_send => 'Eb3at el code';
+
+  @override
+  String get code_title => 'Shouf emailak!';
+
+  @override
+  String get code_body => 'Law el email mtsaggel, hywsalak code men 6 arqam';
+
+  @override
+  String code_hint(String email) {
+    return 'Ekteb el code elly wsalak 3ala $email';
+  }
+
+  @override
+  String code_digit(int index) {
+    return 'Raqam $index men el code';
+  }
+
+  @override
+  String get code_wrong => 'El code da ghalat, salla7o w garrab tany';
+
+  @override
+  String get code_expired_title => 'El code khelés wa2to';
+
+  @override
+  String get code_expired_body => 'El code byfdal shaghal sa3a bas';
+
+  @override
+  String get code_expired => 'El code da entaha, otlob code gedid';
+
+  @override
+  String get code_not_arrived => 'El code mesh wasel?';
+
+  @override
+  String get code_resend => 'Eb3at code gedid';
+
+  @override
+  String code_resend_in(String time) {
+    return 'Eb3at code gedid ba3d $time';
+  }
+
+  @override
+  String code_sent(String email) {
+    return 'Ba3atna code gedid 3ala $email';
+  }
+
+  @override
+  String get new_password_title => 'Kelmet ser gedida, w erga3 lel le3b';
+
+  @override
+  String get new_password => 'Kelmet el ser el gedida';
+
+  @override
+  String get new_password_save => 'E7faz w odkhol el mal3ab';
+
+  @override
+  String cg_pick_title(int count) {
+    return 'Ekhtar $count fe2at';
+  }
+
+  @override
+  String cg_step(int step, int total) {
+    return '$step men $total';
+  }
+
+  @override
+  String get cg_search => 'Dawar 3ala fe2a...';
+
+  @override
+  String cg_section_count(int count) {
+    return '$count fe2at';
+  }
+
+  @override
+  String cg_left(int count) {
+    return 'Ba2y $count';
+  }
+
+  @override
+  String get cg_try => 'Garrab';
+
+  @override
+  String get cg_slot_empty => 'Makan fady';
+
+  @override
+  String cg_remove(String name) {
+    return 'Shil $name';
+  }
+
+  @override
+  String get cg_collapse => 'E2fel el 2esm';
+
+  @override
+  String get cg_expand => 'Efta7 el 2esm';
+
+  @override
+  String get trial_chip => 'So2al tagribi';
+
+  @override
+  String get trial_note =>
+      'El so2al da 3ashan tshouf el fe2a bas, w mesh byet7seb men el game';
+
+  @override
+  String get trial_reveal => 'Ezhar el egaba';
+
+  @override
+  String get trial_answer => 'El egaba:';
+
+  @override
+  String get trial_pick => 'Ekhtar el fe2a di';
+
+  @override
+  String get trial_unpick => 'Shil el fe2a di';
+
+  @override
+  String get cg_teams_title => 'El fera2 wel mosa3dat';
+
+  @override
+  String get cg_game_name => 'Esm el game';
+
+  @override
+  String cg_game_default(String day) {
+    return 'Game $day';
+  }
+
+  @override
+  String get weekdays =>
+      'El etnein,El talat,El arba3,El khamis,El gom3a,El sabt,El 7ad';
+
+  @override
+  String cg_helpers_count(int count, int total) {
+    return 'Ekhtar $count men $total';
+  }
+
+  @override
+  String get cg_start => 'Ebda2 el le3b';
+
+  @override
+  String get split_body => 'Ekteb asami el la3ebin w n2assemhom 3ashwa2y';
+
+  @override
+  String get split_names => 'Asami el la3ebin';
+
+  @override
+  String split_player(int number) {
+    return 'La3eb $number';
+  }
+
+  @override
+  String get split_action => '2assem el fera2';
+
+  @override
+  String get split_agree => 'Ettafa2na';
+
+  @override
+  String get split_again => '2assem tany';
+
+  @override
+  String get decrease => '2allel';
+
+  @override
+  String get increase => 'Zawwed';
+
+  @override
+  String get no_balance_title => 'Rasidak khelés';
+
+  @override
+  String get no_balance_body =>
+      'Eshhan rasidak men el ba2at w erga3 kammel el game';
+
+  @override
+  String get game_end => 'Anhy el game';
+
+  @override
+  String get game_end_title => 'Tenhy el game?';
+
+  @override
+  String get game_end_body => 'Hane7seb el natiga delwa2ty w ne3len el fayez.';
+
+  @override
+  String get game_exit => 'Okhrog';
+
+  @override
+  String get game_exit_title => 'Tokhrog men el game?';
+
+  @override
+  String get game_exit_body =>
+      'El game hayet7efez zay ma howa, w te2dar tekammelo men el ra2eseya f ay wa2t.';
+
+  @override
+  String get game_keep_playing => 'Kammel le3b';
+
+  @override
+  String get game_vs => 'VS';
+
+  @override
+  String game_score_minus(String team) {
+    return 'Na2a2s no2at $team';
+  }
+
+  @override
+  String game_score_plus(String team) {
+    return 'Zawwed no2at $team';
+  }
+
+  @override
+  String game_score(String team, int score) {
+    return '$team: $score';
+  }
+
+  @override
+  String game_helper_used(String name) {
+    return '$name, etstakhdemet';
+  }
+
+  @override
+  String get game_ambush_arm => 'Fa33al el kameen';
+
+  @override
+  String game_cell(String category, int points) {
+    return '$category $points';
+  }
+
+  @override
+  String game_helpers_of(String team) {
+    return 'Mosa3dat $team';
+  }
+
+  @override
+  String get game_answer => 'El egaba';
+
+  @override
+  String game_bench_named(String name, String team) {
+    return '$name men $team 2a3ed 3ala ganb fel so2al da';
+  }
+
+  @override
+  String game_bench_any(String team) {
+    return 'La3eb men $team yo23od 3ala ganb fel so2al da';
+  }
+
+  @override
+  String game_bounce_banner(String team) {
+    return '«Roddaha 3aleihom»: $team biygaweb';
+  }
+
+  @override
+  String game_ambush_banner(String team, String other, int points) {
+    return 'El kameen: law $team gaweb sa7, $other yekhsar $points';
+  }
+
+  @override
+  String game_two_answers_banner(String team) {
+    return 'Egabteen: $team ye2dar ygaweb marrteen';
+  }
+
+  @override
+  String get acting_chip => 'Tamseel';
+
+  @override
+  String get acting_title => 'Ta3ala ya momassel!';
+
+  @override
+  String get acting_body =>
+      'Emsa7 el code b mobilak, wel kelma hatezharlak lewa7dak';
+
+  @override
+  String get acting_ready => 'El momassel shaf el kelma';
+
+  @override
+  String get acting_go_title => 'El momassel shaf el kelma. Yalla!';
+
+  @override
+  String get acting_go_body => 'Men gheir kalam wala ketaba... esharat w bas';
+
+  @override
+  String get media_play => 'Shaghal';
+
+  @override
+  String get media_pause => 'Wa22af';
+
+  @override
+  String get media_fullscreen => 'Mel2 el shasha';
+
+  @override
+  String get media_failed => 'El media mesh radya teshtaghal';
+
+  @override
+  String get who_gets_points => 'Meen yakhod el no2at?';
+
+  @override
+  String get nobody_answered => 'Ma7adesh gaweb sa7';
+
+  @override
+  String get back_to_question => 'Erga3 lel so2al';
+
+  @override
+  String bounce_question(String team) {
+    return '$team gaweb sa7?';
+  }
+
+  @override
+  String bounce_yes(int points, String team) {
+    return 'Aywa, +$points le $team';
+  }
+
+  @override
+  String bounce_no(int points, String team) {
+    return 'La2, −$points men $team';
+  }
+
+  @override
+  String get call_friend_ready =>
+      'Ettesalo, w lama sa7bokom yerod doso «Ebda2»';
+
+  @override
+  String get call_friend_running =>
+      '3addad el so2al wa2ef le7ad ma el mokalma tekhlas';
+
+  @override
+  String get call_friend_start => 'Ebda2';
+
+  @override
+  String get call_friend_end => 'Enha2';
+
+  @override
+  String bench_pick_title(String team) {
+    return 'Meen men $team yo23od 3ala ganb?';
+  }
+
+  @override
+  String get bench_pick_body => 'El la3eb da mesh hayshar2 fel so2al da bas';
+
+  @override
+  String get result_winner => 'El fayez';
+
+  @override
+  String get result_draw_label => 'El natiga';
+
+  @override
+  String get result_draw_title => 'Ta3adol!';
+
+  @override
+  String result_win_body(int score, int diff) {
+    return 'Kesbo b $score no2ta, wel far2 $diff no2ta';
+  }
+
+  @override
+  String result_draw_body(int score) {
+    return 'El fari2een gabo $score no2ta';
+  }
+
+  @override
+  String get result_both => 'El fari2een';
+
+  @override
+  String get points_unit => 'No2ta';
+
+  @override
+  String get play_again => 'Ele3b tany';
+
+  @override
+  String get home => 'El ra2eseya';
+
+  @override
+  String get balance_title => 'Raseedy';
+
+  @override
+  String get balance_yours => 'Raseedak';
+
+  @override
+  String get balance_history => 'Segel el moshtarayat';
+
+  @override
+  String get balance_history_empty => 'Lessa mashtareetsh gemat';
+
+  @override
+  String get purchase_done => 'Tam';
+
+  @override
+  String get purchase_refunded => 'Etraga3';
+
+  @override
+  String get balance_free_available => 'El game el magany: mota7';
+
+  @override
+  String get balance_free_used => 'El game el magany: etle3eb';
+
+  @override
+  String balance_owed(String games) {
+    return '3aleek $games. Hayetkhesem men el shera el gay';
+  }
+
+  @override
+  String get buy_games => 'Eshtery gemat';
+
+  @override
+  String get packages_subtitle => 'Ekhtar el ba2a elly tenasbak';
+
+  @override
+  String get packages_best => 'Awfar';
+
+  @override
+  String get packages_empty => 'Mafeesh ba2at delwa2ty';
+
+  @override
+  String get packages_note =>
+      'El daf3 3an taree2 App Store aw Google Play, wel gemat betetdaf le raseedak 3ala tool';
+
+  @override
+  String price_egp(String amount) {
+    return '$amount geneh';
+  }
+
+  @override
+  String price_per_game(String price) {
+    return '$price lel game';
+  }
+
+  @override
+  String get out_of_games_title => 'Raseedak 5eles!';
+
+  @override
+  String get out_of_games_subtitle => 'Ekhtar ba2a w kammel 3al game da';
+
+  @override
+  String get pay_success_title => 'El daf3 tam benag7!';
+
+  @override
+  String pay_success_body(String added, String total) {
+    return '$added etdafo le raseedak. Raseedak delwa2ty $total.';
+  }
+
+  @override
+  String pay_success_in_game_body(String added) {
+    return '$added etdafo le raseedak. Wel game da hayetkhesem menhom.';
+  }
+
+  @override
+  String get pay_failed_title => 'Oops! El daf3 matammsh';
+
+  @override
+  String get pay_failed_body =>
+      'Mafeesh gemat etdafet le raseedak. Garrab tany, aw rage3 taree2et el daf3 fel matgar.';
+
+  @override
+  String get pay_try_again => '7awel tany';
+
+  @override
+  String get pay_pending_title => 'Bene2akked el daf3 ma3 el matgar';
+
+  @override
+  String get pay_pending_body =>
+      'El daf3 wesel w bene2akked meno. Law el net fesel, el gemat hatetdaf lewa7daha awel ma yerga3, w felosak mesh hatdee3.';
+
+  @override
+  String get game_status_active => 'Shaghala';
+
+  @override
+  String get game_status_finished => 'Kheleset';
+
+  @override
+  String get my_games_continue => 'Kammel';
+
+  @override
+  String my_games_question(int number, int total) {
+    return 'So2al $number men $total';
+  }
+
+  @override
+  String my_games_winner(String name) {
+    return 'El fayez: $name';
+  }
+
+  @override
+  String get my_games_draw => 'Ta3adol';
+
+  @override
+  String get my_games_empty_title => 'Lessa matl3abtesh ay game';
+
+  @override
+  String get my_games_empty_body =>
+      'Awel game tel3abo hayet7efez hena, w te2dar tekammelo fe ay wa2t.';
+
+  @override
+  String get my_games_offline => 'Mafeesh net: dy el gemat elly 3al mobile bas';
+
+  @override
+  String get full_name => 'El esm kamel';
+
+  @override
+  String get full_name_hint => 'Esmak w esm el 3eila';
+
+  @override
+  String get birthday_pick_hint => 'Dous w e5tar el yom wel shahr wel sana';
 }

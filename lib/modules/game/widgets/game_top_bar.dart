@@ -1,0 +1,302 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/localization/gen/loc.dart';
+import '../../../core/theme/extensions/app_text_styles.dart';
+import '../../../core/theme/tokens/app_colors.dart';
+import '../../../core/theme/tokens/app_dimens.dart';
+import '../../../core/widgets/buttons/app_icon_button.dart';
+import '../../../core/widgets/icons/icon_3d.dart';
+import '../bloc/game_cubit.dart';
+import 'helper_presentation.dart';
+import 'helper_reveal.dart';
+
+/// The game's top bar (Figma `Top Bar`): «خروج» (door), the scoreboard, and
+/// «أنهي الجيم» (X).
+class GameTopBar extends StatelessWidget {
+  const GameTopBar({super.key, required this.onExit, required this.onEnd});
+
+  final VoidCallback onExit;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    return Row(
+      children: [
+        AppIconButton(icon: Icon3d.exit, tooltip: loc.game_exit, small: true, onPressed: onExit),
+        SizedBox(width: AppDimens.space8),
+        const Expanded(child: _Scoreboard()),
+        SizedBox(width: AppDimens.space8),
+        AppIconButton(icon: Icon3d.close, tooltip: loc.game_end, small: true, onPressed: onEnd),
+      ],
+    );
+  }
+}
+
+class _Scoreboard extends StatelessWidget {
+  const _Scoreboard();
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = AppTextStyles.of(context);
+    return Container(
+      height: AppDimens.scoreboardHeight,
+      padding: EdgeInsets.all(AppDimens.space8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radius24),
+        border: Border.all(color: AppColors.borderBrandSoft),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softCardShadow,
+            offset: Offset(0, AppDimens.space8),
+            blurRadius: AppDimens.space12,
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Expanded(child: _TeamScore(side: TeamSide.a)),
+          SizedBox(width: AppDimens.space8),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon3D(Icon3d.star, size: AppDimens.icon32),
+              Text(Loc.of(context).game_vs, style: styles.label.copyWith(color: AppColors.textMuted)),
+            ],
+          ),
+          SizedBox(width: AppDimens.space8),
+          const Expanded(child: _TeamScore(side: TeamSide.b)),
+        ],
+      ),
+    );
+  }
+}
+
+/// One team on the scoreboard: avatar, − score +, and its helpers. The team
+/// whose turn it is gets its colour and the name tag on top.
+class _TeamScore extends StatelessWidget {
+  const _TeamScore({required this.side});
+
+  final TeamSide side;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    return BlocBuilder<GameCubit, GameState>(
+      builder: (context, state) {
+        final round = state.round!;
+        final team = round.team(side);
+        final isA = side == TeamSide.a;
+        final color = isA ? AppColors.teamA : AppColors.teamB;
+        final soft = isA ? AppColors.teamASoft : AppColors.teamBSoft;
+        final turn = round.currentTurn == side && !state.isFinished;
+        final cubit = context.read<GameCubit>();
+
+        final avatar = Container(
+          width: AppDimens.teamAvatar,
+          height: AppDimens.teamAvatar,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: soft,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.surface, width: AppDimens.teamAvatarBorder),
+            boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+          ),
+          child: Icon3D(isA ? Icon3d.team1Avatar : Icon3d.team2Avatar, size: AppDimens.icon32 - AppDimens.space4),
+        );
+        final stepper = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _RoundButton(
+              icon: isA ? Icon3d.plus : Icon3d.plusOrange,
+              tooltip: loc.game_score_plus(team.name),
+              onTap: state.isFinished ? null : () => cubit.adjustScore(side, 1),
+            ),
+            SizedBox(
+              width: AppDimens.scoreBoxWidth,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Semantics(
+                  label: loc.game_score(team.name, team.score),
+                  excludeSemantics: true,
+                  child: Text('${team.score}', style: styles.score.copyWith(color: AppColors.textPrimary)),
+                ),
+              ),
+            ),
+            _RoundButton(
+              icon: isA ? Icon3d.minus : Icon3d.minusOrange,
+              tooltip: loc.game_score_minus(team.name),
+              onTap: state.isFinished ? null : () => cubit.adjustScore(side, -1),
+            ),
+          ],
+        );
+        final chips = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, helper) in team.selectedHelpers.indexed) ...[
+              if (i > 0) SizedBox(width: AppDimens.space4),
+              _HelperChip(side: side, helper: helper, state: state),
+            ],
+          ],
+        );
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+              decoration: BoxDecoration(
+                color: turn ? soft : null,
+                borderRadius: BorderRadius.circular(AppDimens.radius16),
+                border: Border.all(color: turn ? color : Colors.transparent, width: AppDimens.cardBorder),
+              ),
+              child: Row(
+                children: isA
+                    ? [
+                        avatar,
+                        SizedBox(width: AppDimens.space8),
+                        stepper,
+                        const Spacer(),
+                        Flexible(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: chips),
+                        ),
+                      ]
+                    : [
+                        Flexible(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: chips),
+                        ),
+                        const Spacer(),
+                        stepper,
+                        SizedBox(width: AppDimens.space8),
+                        avatar,
+                      ],
+              ),
+            ),
+            if (turn)
+              PositionedDirectional(
+                top: -AppDimens.space12 - AppDimens.space4 / 2,
+                start: 0,
+                end: 0,
+                child: Center(
+                  child: Container(
+                    height: AppDimens.turnTagHeight,
+                    padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isA ? AppColors.actionSecondaryEdge : AppColors.actionAlertEdge,
+                          offset: Offset(0, AppDimens.edge3d),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      team.name,
+                      textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: styles.caption.copyWith(color: AppColors.onTeamA),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The white round − / + of the scoreboard.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.icon, required this.tooltip, this.onTap});
+
+  final Icon3d icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: AppDimens.lifelineChip,
+            height: AppDimens.lifelineChip,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+            ),
+            child: Icon3D(icon, size: AppDimens.icon16),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A team's helper on the scoreboard: faded once used, yellow while the
+/// ambush is armed. On the board, the team whose turn it is arms «الكمين»
+/// from here.
+class _HelperChip extends StatelessWidget {
+  const _HelperChip({required this.side, required this.helper, required this.state});
+
+  final TeamSide side;
+  final HelperId helper;
+  final GameState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final round = state.round!;
+    final used = round.team(side).usedHelpers.contains(helper);
+    final armed = helper == HelperId.ambush && round.pendingAmbush == side;
+    final canArm = helper == HelperId.ambush && round.currentTurn == side && state.canUse(helper);
+    final name = helper.localizedName(loc);
+
+    return Semantics(
+      button: canArm,
+      label: canArm ? loc.game_ambush_arm : (used ? loc.game_helper_used(name) : name),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: canArm
+            ? () {
+                if (context.read<GameCubit>().armAmbush()) showHelperReveal(context, side: side, helper: helper);
+              }
+            : null,
+        child: Opacity(
+          opacity: used && !armed ? 0.35 : 1,
+          child: Container(
+            width: AppDimens.lifelineChip,
+            height: AppDimens.lifelineChip,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: armed ? AppColors.accent : AppColors.surface,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: armed ? AppColors.actionPrimaryEdge : AppColors.cardEdge,
+                  offset: Offset(0, AppDimens.edge3d),
+                ),
+              ],
+            ),
+            child: Icon3D(helper.icon3d, size: AppDimens.icon16),
+          ),
+        ),
+      ),
+    );
+  }
+}

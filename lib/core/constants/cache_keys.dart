@@ -1,5 +1,7 @@
 abstract class CacheKeys {
   static const lang = 'lang';
+  static const sounds = 'sounds';
+  static const music = 'music';
   static const user = 'user';
   static const games = 'games';
   static const usedQuestions = 'used_questions';

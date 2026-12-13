@@ -46,7 +46,9 @@ class SupabaseOnlineGamesRepo implements OnlineGamesRepo {
       final userId = gateway.currentUserId;
       if (userId == null || userId.isEmpty) throw const UnauthorizedFailure();
       final rows = await gateway.select('games', columns: GameSummary.columns, eq: {'user_id': userId});
-      final games = rows.map(GameSummary.fromJson).toList()
+      String imageUrl(String path) =>
+          gateway.publicStorageUrl(SupabaseCatalogRepo.categoryImagesBucket, path);
+      final games = rows.map((row) => GameSummary.fromJson(row, imageUrl: imageUrl)).toList()
         ..sort((a, b) => (b.updatedAt ?? DateTime(0)).compareTo(a.updatedAt ?? DateTime(0)));
       return List.unmodifiable(games);
     });

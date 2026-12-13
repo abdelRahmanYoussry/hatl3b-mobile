@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/app/app_bloc.dart';
+import '../auth/account_flow.dart';
 import '../../core/config/game_config.dart';
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
@@ -12,7 +12,7 @@ import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/buttons/app_button.dart';
 import '../../core/widgets/errors/failure_view.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
-import '../../core/widgets/loading/loading_widget.dart';
+import '../../core/widgets/loading/app_loader.dart';
 import '../game/board_page.dart';
 import 'bloc/create_game_cubit.dart';
 import 'widgets/category_picker/category_picker_section.dart';
@@ -37,18 +37,12 @@ class _CreateGamePageState extends State<CreateGamePage> {
     if (!_seededDefaults) {
       _seededDefaults = true;
       final loc = Loc.of(context);
-      context.read<CreateGameCubit>().seedDefaultTeamNames(
-            teamA: loc.team_a_label,
-            teamB: loc.team_b_label,
-          );
+      context.read<CreateGameCubit>().seedDefaultTeamNames(teamA: loc.team_a_label, teamB: loc.team_b_label);
     }
   }
 
   Future<void> _onStartPressed(BuildContext context, CreateGameCubit cubit) async {
-    if (!di<AppBloc>().state.isLoggedIn) {
-      final signedIn = await Nav.mockLogin.sheet<bool>(context);
-      if (signedIn != true || !context.mounted) return;
-    }
+    if (!await AccountFlow.requireAccount(context) || !context.mounted) return;
 
     final game = await cubit.createAndSaveGame();
     if (!context.mounted) return;
@@ -64,9 +58,10 @@ class _CreateGamePageState extends State<CreateGamePage> {
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
-    final theme = Theme.of(context);
     final config = di<GameConfig>();
     final isTablet = context.isTablet;
+    // Read above the Scaffold, which hides the keyboard from its body.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       appBar: AppBar(title: Text(loc.create_game_title)),
@@ -74,13 +69,10 @@ class _CreateGamePageState extends State<CreateGamePage> {
         builder: (context, state) {
           final cubit = context.read<CreateGameCubit>();
           if (state.content.loading) {
-            return const Center(child: LoadingWidget());
+            return Center(child: AppLoader(text: Loc.of(context).loading_categories));
           }
           if (state.content.failure != null) {
-            return FailureView(
-              failure: state.content.failure!,
-              onRetry: cubit.load,
-            );
+            return FailureView(failure: state.content.failure!, onRetry: cubit.load);
           }
 
           return Column(
@@ -88,16 +80,13 @@ class _CreateGamePageState extends State<CreateGamePage> {
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: isTablet
-                        ? AppDimens.tabletPagePaddingH
-                        : AppDimens.phonePagePaddingH,
+                    horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
                     vertical: AppDimens.spaceM,
                   ),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxWidth:
-                            isTablet ? AppDimens.tabletContentMaxWidth : double.infinity,
+                        maxWidth: isTablet ? AppDimens.tabletContentMaxWidth : double.infinity,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,53 +138,39 @@ class _CreateGamePageState extends State<CreateGamePage> {
                   ),
                 ),
               ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: AppDimens.borderThin),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: isTablet
-                          ? AppDimens.tabletPagePaddingH
-                          : AppDimens.phonePagePaddingH,
-                      vertical: AppDimens.spaceS,
+              // The landscape keyboard leaves no room for the start bar.
+              if (!typing)
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(
+                      top: BorderSide(color: AppColors.border, width: AppDimens.borderThin),
                     ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth:
-                              isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
-                        ),
-                        child: AppButton(
-                          label: loc.start_game_button,
-                          loading: state.createStatus.loading,
-                          icon: Icon(Icons.play_arrow_rounded, size: AppDimens.iconM),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.action,
-                            foregroundColor: AppColors.onAction,
-                            minimumSize: Size(double.infinity, AppDimens.buttonHeightLarge),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppDimens.radiusM),
-                            ),
-                            textStyle: theme.textTheme.titleLarge?.copyWith(
-                              color: AppColors.onAction,
-                              fontWeight: FontWeight.w700,
-                            ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.symmetric(
+                        horizontal: isTablet ? AppDimens.tabletPagePaddingH : AppDimens.phonePagePaddingH,
+                        vertical: AppDimens.spaceS,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isTablet ? AppDimens.tabletActionMaxWidth : double.infinity,
                           ),
-                          onPressed: state.canStart(config)
-                              ? () => _onStartPressed(context, cubit)
-                              : null,
+                          child: AppButton(
+                            label: loc.start_game_button,
+                            loading: state.createStatus.loading,
+                            variant: AppButtonVariant.alert,
+                            expand: true,
+                            onPressed: state.canStart(config) ? () => _onStartPressed(context, cubit) : null,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
             ],
           );
         },

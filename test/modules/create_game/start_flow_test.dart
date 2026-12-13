@@ -31,6 +31,8 @@ import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:size_config/size_config.dart';
 
+import '../game/game_test_kit.dart' show registerGameCubit;
+
 class _FakeContentRepo implements ContentRepo {
   _FakeContentRepo(this.bundle);
   final ContentBundle bundle;
@@ -86,6 +88,7 @@ void main() {
     di.registerLazySingleton<AuthRepo>(() => authRepo);
     di.registerSingleton(AppBloc(authRepo: authRepo));
     di.registerLazySingleton<GamesRepo>(() => gamesRepo);
+    registerGameCubit(contentRepo: _FakeContentRepo(_bundle()), cacheHelper: cache);
 
     cubit = CreateGameCubit(
       contentRepo: _FakeContentRepo(_bundle()),

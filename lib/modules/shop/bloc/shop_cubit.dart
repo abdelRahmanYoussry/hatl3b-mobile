@@ -9,6 +9,7 @@ import '../../content/repo/catalog_repo.dart';
 import '../../games_store/models/game_balance.dart';
 import '../../games_store/repo/online_games_repo.dart';
 import '../models/purchase_outcome.dart';
+import '../models/purchase_record.dart';
 import '../models/shop_package.dart';
 import '../repo/purchase_repo.dart';
 import 'shop_state.dart';
@@ -47,6 +48,8 @@ class ShopCubit extends Cubit<ShopState> {
 
   Future<void> _loadPackages() async {
     final ours = await catalogRepo.getPackages();
+    if (isClosed) return;
+    ours.fold((_) {}, (list) => emit(state.copyWith(catalog: list)));
     final priced = await ours.fold(
       (failure) async => Left<Failure, List<ShopPackage>>(failure),
       purchaseRepo.loadShop,
@@ -62,6 +65,16 @@ class ShopCubit extends Cubit<ShopState> {
     if (isClosed) return;
     emit(state.copyWith(
       balance: result.fold(state.balance.asFailed, (b) => GenericDataState<GameBalance>(data: b)),
+    ));
+  }
+
+  /// Loads the purchase history.
+  Future<void> loadHistory() async {
+    emit(state.copyWith(history: state.history.asLoading()));
+    final result = await purchaseRepo.getHistory();
+    if (isClosed) return;
+    emit(state.copyWith(
+      history: result.fold(state.history.asFailed, (list) => GenericListState<PurchaseRecord>(data: list)),
     ));
   }
 
@@ -91,7 +104,10 @@ class ShopCubit extends Cubit<ShopState> {
     if (isClosed) return;
     // A purchase left open last time may finish here too: show it either way.
     emit(state.copyWith(outcome: outcome, clearBuying: outcome.productId == state.buying));
-    if (outcome.status == PurchaseOutcomeStatus.credited) refreshBalance();
+    if (outcome.status == PurchaseOutcomeStatus.credited) {
+      refreshBalance();
+      if (state.history.data.isNotEmpty || state.history.loading) loadHistory();
+    }
   }
 
   @override

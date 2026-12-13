@@ -26,6 +26,10 @@ class MyGame extends Equatable {
           isFree: false,
           createdAt: game.createdAt,
           updatedAt: game.updatedAt,
+          // No images on the device: the rows show the fallback icons.
+          categoryImages: [for (final _ in game.categoryIds) ''],
+          playedCount: game.currentRound.cells.where((c) => c.isClosed).length,
+          cellCount: game.currentRound.cells.length,
         ),
         onDevice: true,
         onServer: false,

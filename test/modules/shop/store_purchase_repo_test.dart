@@ -82,12 +82,40 @@ void main() {
       store.prices.addAll({'hatl3ab_games_1': 'EGP 50.00', 'hatl3ab_games_3': 'EGP 120.00'});
       final shop = valueOf(await repo.loadShop([pack(1), pack(2), pack(3)]));
       expect(shop.map((s) => (s.gamesCount, s.price)), [(1, 'EGP 50.00'), (3, 'EGP 120.00')]);
+      expect(shop.first.currency, 'EGP');
+      expect(shop.first.rawPrice, 1);
     });
 
     test('store not available on the device', () async {
       store.available = false;
       final result = await repo.loadShop([pack(1)]);
       expect(result.fold((f) => (f as BackendFailure).error, (_) => null), BackendError.storeNotAvailable);
+    });
+  });
+
+  group('getHistory', () {
+    setUp(() => setUpFor(StorePlatform.android));
+
+    test('own verified purchases, newest first, refunds marked', () async {
+      gateway.tables['purchases'] = [
+        {'id': 'a', 'user_id': 'user-1', 'games_count': 1, 'price_amount': '100.00', 'currency': 'EGP',
+         'status': 'verified', 'created_at': '2026-11-12T10:00:00Z'},
+        {'id': 'b', 'user_id': 'user-1', 'games_count': 2, 'price_amount': 150, 'currency': 'EGP',
+         'status': 'refunded', 'created_at': '2026-12-02T10:00:00Z'},
+        {'id': 'c', 'user_id': 'user-2', 'games_count': 3, 'price_amount': 200, 'currency': 'EGP',
+         'status': 'verified', 'created_at': '2026-12-03T10:00:00Z'},
+      ];
+      final history = valueOf(await repo.getHistory());
+      expect(history.map((r) => r.id), ['b', 'a']);
+      expect(history.first.refunded, isTrue);
+      expect(history.last.refunded, isFalse);
+      expect(history.last.priceAmount, 100);
+      expect(history.last.createdAt, DateTime.utc(2026, 11, 12, 10));
+    });
+
+    test('needs a signed-in player', () async {
+      gateway.userId = null;
+      expect((await repo.getHistory()).fold((f) => f, (_) => null), isA<UnauthorizedFailure>());
     });
   });
 

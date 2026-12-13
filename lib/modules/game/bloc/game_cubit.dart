@@ -1,0 +1,228 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/remote/failure.dart';
+import '../../../core/utils/states/generic_state.dart';
+import '../../content/repo/content_repo.dart';
+import '../../games_store/game_saver.dart';
+import '../../games_store/repo/games_repo.dart';
+import '../../games_store/repo/online_games_repo.dart';
+import '../engine/answer_resolution.dart';
+import '../engine/game_engine.dart';
+import '../engine/game_engine_exception.dart';
+import '../engine/helpers/helper_strategy.dart';
+import '../engine/online_game_mapper.dart';
+import '../models/game_content.dart';
+import '../models/game_models.dart';
+import 'game_state.dart';
+
+export '../models/game_content.dart';
+export '../models/game_models.dart';
+export 'game_state.dart';
+
+/// Runs one game for the board, question and answer screens over the
+/// [GameEngine]: every action goes through the engine, then the game is
+/// saved on the device (and on the server for online games, by [saver]).
+///
+/// Also the clock: the question timer counts up every second (paused while
+/// a friend is called, and in an acting category until the actor saw the
+/// word), and the «كلّم صاحبك» countdown once started.
+class GameCubit extends Cubit<GameState> {
+  GameCubit({
+    required this.gamesRepo,
+    required this.contentRepo,
+    required this.engine,
+    required this.saver,
+    this.onlineGamesRepo,
+    this.tickEvery = const Duration(seconds: 1),
+  }) : super(const GameState());
+
+  final GamesRepo gamesRepo;
+  final ContentRepo contentRepo;
+  final GameEngine engine;
+  final GameSaver saver;
+
+  /// `null` when the app runs without Supabase.
+  final OnlineGamesRepo? onlineGamesRepo;
+
+  final Duration tickEvery;
+  Timer? _ticker;
+  String? _gameId;
+
+  // ------------------------------------------------------------------ loading
+
+  /// The game from the device (or the server) and the questions it needs.
+  Future<void> load(String gameId) async {
+    _gameId = gameId;
+    emit(state.copyWith(game: state.game.asLoading()));
+
+    final local = await gamesRepo.loadGame(gameId);
+    if (isClosed) return;
+    var game = local.getOrElse(() => null);
+
+    GameContent? content;
+    Failure? failure;
+    final online = onlineGamesRepo;
+    if ((game == null || game.isOnline) && online != null) {
+      final result = await online.getGame(gameId);
+      if (isClosed) return;
+      result.fold((f) => failure = f, (server) {
+        game ??= OnlineGameMapper.toGame(server);
+        content = GameContent.fromOnline(server);
+      });
+    } else if (game != null) {
+      final bundle = await contentRepo.loadContent();
+      if (isClosed) return;
+      bundle.fold((f) => failure = f, (b) => content = GameContent.fromBundle(b, game!));
+    }
+
+    if (game == null || content == null) {
+      emit(state.copyWith(game: state.game.asFailed(failure ?? const UnknownFailure('game_not_found'))));
+      return;
+    }
+    emit(
+      GameState(
+        game: GenericDataState<Game>(data: game),
+        content: content,
+      ),
+    );
+    _syncTicker();
+  }
+
+  /// Tries again after a failed [load].
+  Future<void> retry() async {
+    final id = _gameId;
+    if (id != null) await load(id);
+  }
+
+  // -------------------------------------------------------------------- board
+
+  /// Opens a cell for the team whose turn it is.
+  void selectCell(String cellId) {
+    if (_apply((g) => engine.selectCell(g, cellId))) {
+      emit(state.copyWith(answerShown: false, callFriendRunning: false, actorReady: false));
+      _syncTicker();
+    }
+  }
+
+  /// Arms «الكمين» on the board for the team whose turn it is.
+  bool armAmbush() => useHelper(HelperId.ambush);
+
+  /// Manual − / + on the scoreboard ([steps] × the score step).
+  void adjustScore(TeamSide team, int steps) => _apply((g) => engine.adjustScore(g, team: team, steps: steps));
+
+  // ----------------------------------------------------------------- question
+
+  /// Uses [helper] for the team whose turn it is. «على جنب» takes the player
+  /// of the other team when the teams were split with names.
+  bool useHelper(HelperId helper, {String? benchedPlayer}) {
+    final turn = state.turn;
+    if (turn == null || !state.canUse(helper)) return false;
+    return _apply(
+      (g) => engine.activateHelper(
+        g,
+        actingTeam: turn,
+        helperId: helper,
+        input: HelperActivationInput(targetPlayerName: benchedPlayer),
+      ),
+    );
+  }
+
+  /// «ابدأ» on the «كلّم صاحبك» card.
+  void startCallFriend() {
+    if (state.active?.isCallFriendActive ?? false) emit(state.copyWith(callFriendRunning: true));
+  }
+
+  /// «إنهاء», «ارجع للسؤال», or the countdown ran out: the question timer
+  /// goes on.
+  void endCallFriend() {
+    if (!(state.active?.isCallFriendActive ?? false)) return;
+    _apply((g) => engine.updateActiveQuestionTimer(g, clearCallFriend: true, isTimerPaused: false));
+    emit(state.copyWith(callFriendRunning: false));
+  }
+
+  /// The actor scanned the word: the timer starts.
+  void actorReady() => emit(state.copyWith(actorReady: true));
+
+  void showAnswer() => emit(state.copyWith(answerShown: true));
+
+  void backToQuestion() => emit(state.copyWith(answerShown: false));
+
+  /// «مين ياخد النقط؟»: scores, closes the cell, passes the turn; the game
+  /// ends with the last cell.
+  void award(AnswerResolution resolution) {
+    if (_apply((g) => engine.resolveActiveQuestion(g, resolution))) {
+      emit(state.copyWith(answerShown: false, callFriendRunning: false, actorReady: false));
+      _syncTicker();
+    }
+  }
+
+  /// «أنهي الجيم»: the winner is the team ahead now.
+  void endGame() {
+    _apply(engine.finishGame);
+    _syncTicker();
+  }
+
+  /// Saves now (leaving the game keeps the timer where it is).
+  Future<void> save() async {
+    final game = state.game.data;
+    if (game != null) await saver.save(game);
+  }
+
+  // -------------------------------------------------------------------- clock
+
+  /// One second: the friend countdown when it runs, else the question timer.
+  void tick() {
+    final active = state.active;
+    if (active == null || state.isFinished) return;
+    if (active.isCallFriendActive) {
+      if (!state.callFriendRunning) return;
+      final left = (active.callFriendRemainingSeconds ?? 0) - 1;
+      if (left <= 0) {
+        endCallFriend();
+      } else {
+        _set(engine.updateActiveQuestionTimer(state.game.data!, callFriendRemainingSeconds: left));
+      }
+      return;
+    }
+    if (active.isTimerPaused || (state.isActing && !state.actorReady)) return;
+    _set(engine.updateActiveQuestionTimer(state.game.data!, elapsedSeconds: active.elapsedSeconds + 1));
+  }
+
+  void _syncTicker() {
+    final running = state.active != null && !state.isFinished;
+    if (running && _ticker == null) {
+      _ticker = Timer.periodic(tickEvery, (_) => tick());
+    } else if (!running) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+  }
+
+  // ------------------------------------------------------------------ helpers
+
+  /// Runs an engine step, shows it and saves it. `false` when the engine
+  /// refused it (the screens only offer allowed steps).
+  bool _apply(Game Function(Game) step) {
+    final game = state.game.data;
+    if (game == null) return false;
+    final Game next;
+    try {
+      next = step(game);
+    } on GameEngineException {
+      return false;
+    }
+    _set(next);
+    saver.save(next);
+    return true;
+  }
+
+  void _set(Game game) => emit(state.copyWith(game: state.game.asSuccess(game)));
+
+  @override
+  Future<void> close() {
+    _ticker?.cancel();
+    return super.close();
+  }
+}

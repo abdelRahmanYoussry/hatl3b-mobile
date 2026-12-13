@@ -10,6 +10,7 @@ import '../../../core/remote/supabase_gateway.dart';
 import '../../../core/utils/data_utils.dart';
 import '../../content/models/game_package.dart';
 import '../models/purchase_outcome.dart';
+import '../models/purchase_record.dart';
 import '../models/shop_package.dart';
 import 'purchase_repo.dart';
 
@@ -55,12 +56,30 @@ class StorePurchaseRepo implements PurchaseRepo {
           if (_productIdOf(package).isNotEmpty) _productIdOf(package): package,
       };
       final products = await store.loadProducts(byProduct.keys.toSet());
-      final prices = {for (final p in products) p.id: p.price};
+      final byId = {for (final p in products) p.id: p};
       return List.unmodifiable([
         for (final entry in byProduct.entries)
-          if (prices.containsKey(entry.key))
-            ShopPackage(package: entry.value, productId: entry.key, price: prices[entry.key]!),
+          if (byId[entry.key] case final product?)
+            ShopPackage(
+              package: entry.value,
+              productId: entry.key,
+              price: product.price,
+              rawPrice: product.rawPrice,
+              currency: product.currencyCode,
+            ),
       ]);
+    });
+  }
+
+  @override
+  Future<Either<Failure, List<PurchaseRecord>>> getHistory() {
+    return supabaseCall(() async {
+      final userId = gateway.currentUserId;
+      if (userId == null || userId.isEmpty) throw const UnauthorizedFailure();
+      final rows = await gateway.select('purchases', columns: PurchaseRecord.columns, eq: {'user_id': userId});
+      final list = rows.map(PurchaseRecord.fromJson).toList()
+        ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+      return List.unmodifiable(list);
     });
   }
 

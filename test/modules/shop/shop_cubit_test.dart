@@ -6,12 +6,14 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/modules/content/models/catalog_section.dart';
 import 'package:hatl3ab/modules/content/models/game_package.dart';
 import 'package:hatl3ab/modules/content/models/game_settings.dart';
+import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/content/models/preview_question.dart';
 import 'package:hatl3ab/modules/content/repo/catalog_repo.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/games_store/repo/online_games_repo.dart';
 import 'package:hatl3ab/modules/shop/bloc/shop_cubit.dart';
 import 'package:hatl3ab/modules/shop/models/purchase_outcome.dart';
+import 'package:hatl3ab/modules/shop/models/purchase_record.dart';
 import 'package:hatl3ab/modules/shop/models/shop_package.dart';
 import 'package:hatl3ab/modules/shop/repo/purchase_repo.dart';
 
@@ -26,7 +28,13 @@ GamePackage pkg(String id, int games) => GamePackage(
     );
 
 final ours = [pkg('p1', 1), pkg('p5', 5)];
-ShopPackage shop(GamePackage p) => ShopPackage(package: p, productId: p.androidProductId, price: 'EGP ${p.priceAmount}');
+ShopPackage shop(GamePackage p) => ShopPackage(
+      package: p,
+      productId: p.androidProductId,
+      price: 'EGP ${p.priceAmount}',
+      rawPrice: p.priceAmount,
+      currency: 'EGP',
+    );
 
 class FakeCatalogRepo implements CatalogRepo {
   Either<Failure, List<GamePackage>> packages = Right(ours);
@@ -41,6 +49,9 @@ class FakeCatalogRepo implements CatalogRepo {
   Future<Either<Failure, Map<String, int>>> getRemainingPlays() => throw UnimplementedError();
 
   @override
+  Future<Either<Failure, List<HomeCategory>>> getHomeCategories() => throw UnimplementedError();
+
+  @override
   Future<Either<Failure, PreviewQuestion>> getPreview(String categoryId) => throw UnimplementedError();
 
   @override
@@ -52,6 +63,10 @@ class FakePurchaseRepo implements PurchaseRepo {
   final bought = <String>[];
   Either<Failure, void> buyResult = const Right(null);
   Either<Failure, List<ShopPackage>>? shopResult;
+  Either<Failure, List<PurchaseRecord>> history = const Right([]);
+
+  /// When set, the store's prices wait for it (the loading cards).
+  Completer<void>? pricesGate;
 
   @override
   void start() {}
@@ -60,8 +75,13 @@ class FakePurchaseRepo implements PurchaseRepo {
   Future<void> stop() async {}
 
   @override
-  Future<Either<Failure, List<ShopPackage>>> loadShop(List<GamePackage> packages) async =>
-      shopResult ?? Right(packages.map(shop).toList());
+  Future<Either<Failure, List<ShopPackage>>> loadShop(List<GamePackage> packages) async {
+    await pricesGate?.future;
+    return shopResult ?? Right(packages.map(shop).toList());
+  }
+
+  @override
+  Future<Either<Failure, List<PurchaseRecord>>> getHistory() async => history;
 
   @override
   Future<Either<Failure, void>> buy(ShopPackage package) async {
@@ -172,6 +192,47 @@ void main() {
     expect(await cubit.buy(shop(ours[0])), isFalse);
     expect(cubit.state.isBuying, isFalse);
     expect(cubit.state.buy.failure, const ServerFailure('store_unavailable'));
+  });
+
+  test('our packages show before the store prices them', () async {
+    purchases.pricesGate = Completer<void>();
+    final loading = cubit.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.catalog, ours);
+    expect(cubit.state.packages.loading, isTrue);
+    purchases.pricesGate!.complete();
+    await loading;
+    expect(cubit.state.packages.data, hasLength(2));
+  });
+
+  test('loads the purchase history, or its failure', () async {
+    final record = PurchaseRecord(
+      id: 'r1',
+      gamesCount: 3,
+      priceAmount: 200,
+      currency: 'EGP',
+      refunded: false,
+      createdAt: DateTime.utc(2026, 11, 30),
+    );
+    purchases.history = Right([record]);
+    await cubit.loadHistory();
+    expect(cubit.state.history.data, [record]);
+
+    purchases.history = const Left(NetworkFailure());
+    await cubit.loadHistory();
+    expect(cubit.state.history.failure, const NetworkFailure());
+  });
+
+  test('«أوفر» is the lowest price per game; none when they are equal', () {
+    ShopPackage priced(int games, double price) =>
+        ShopPackage(package: pkg('p$games', games), productId: 'p$games', price: '', rawPrice: price, currency: 'EGP');
+    final one = priced(1, 100), two = priced(2, 150), three = priced(3, 200);
+    expect(ShopPackage.bestValue([one, two, three]), three);
+    expect(three.perGame.round(), 67);
+    expect(ShopPackage.bestValue([priced(1, 100), priced(2, 200)]), isNull);
+    expect(ShopPackage.bestValue([one]), isNull);
+    final unpriced = ShopPackage(package: ours[1], productId: 'x', price: 'EGP 250');
+    expect(ShopPackage.bestValue([shop(ours[0]), unpriced]), isNull, reason: 'no store number, no badge');
   });
 
   test('closing stops listening', () async {

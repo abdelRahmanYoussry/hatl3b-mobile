@@ -1,11 +1,70 @@
 {
   "@@locale": "ar",
   "app_name": "هتلعب",
+  "splash_loading": "بنجهّز الملعب…",
   "home_tagline": "تحدّي المعلومات مع صحابك",
   "language": "Franco",
   "start_playing": "يلا نلعب",
   "new_game": "لعبة جديدة",
   "my_games": "ألعابي",
+  "home_play": "يلا نلعب!",
+  "home_continue": "كمّل الجيم",
+  "home_sign_in": "سجّل دخول",
+  "home_new_categories": "فئات جديدة",
+  "home_free_game": "جيم مجاني",
+  "home_games_count": "{count, plural, =1{جيم واحد} =2{جيمين} few{{count} جيمات} other{{count} جيم}}",
+  "@home_games_count": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settings": "الإعدادات",
+  "how_to_play": "إزاي تلعب",
+  "back": "رجوع",
+  "settings_language": "اللغة",
+  "settings_sounds": "الأصوات",
+  "settings_music": "الموسيقى",
+  "settings_version": "الإصدار {version}",
+  "@settings_version": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "privacy_policy": "سياسة الخصوصية",
+  "terms": "الشروط والأحكام",
+  "guest_title": "مش مسجل دخول",
+  "guest_body": "سجّل عشان جيماتك ورصيدك يتحفظوا على حسابك",
+  "delete_account": "مسح الحساب",
+  "logout_confirm_title": "تسجيل الخروج؟",
+  "logout_confirm_body": "جيماتك ورصيدك محفوظين على حسابك، وترجعلهم لما تسجّل تاني.",
+  "logout_confirm_action": "اخرج",
+  "delete_confirm_title": "تمسح حسابك؟",
+  "delete_confirm_body": "رصيدك ({balance}) وكل ألعابك هيتمسحوا ومش هيرجعوا، والجيم المجاني مش هيتجدد لو عملت حساب تاني.",
+  "@delete_confirm_body": {
+    "placeholders": {
+      "balance": { "type": "String" }
+    }
+  },
+  "delete_confirm_password": "اكتب كلمة السر عشان تأكد",
+  "delete_confirm_action": "امسح حسابي",
+  "account_deleted": "حسابك اتمسح. نورتنا، ونستناك تاني!",
+  "htp_helpers_title": "وسائل المساعدة (كل فريق بيختار 3)",
+  "htp_steps_title": "خطوات اللعب",
+  "htp_after_question": "بعد ما تشوف السؤال",
+  "htp_before_pick": "قبل ما تختار السؤال",
+  "htp_call_friend": "كلّم حد يساعدك لمدة دقيقة",
+  "htp_ambush": "لو جاوبت صح، التاني يتخصم منه نفس النقط",
+  "htp_two_answers": "قول إجابتين بدل واحدة",
+  "htp_bench": "اختار لاعب من التاني يقعد برة السؤال",
+  "htp_bounce_back": "للتاني، ولو غلط يتخصم منه",
+  "htp_step_1": "اختاروا 6 فئات",
+  "htp_step_2": "سمّوا الفريقين واختاروا المساعدات",
+  "htp_step_3": "الفريق اللي عليه الدور يختار سؤال ويجاوب بالكلام",
+  "htp_step_4": "المقدم يكشف الإجابة ويدي النقط للي جاوب صح",
+  "htp_step_5": "الدور بيبدّل، واللي يجمع نقط أكتر يكسب",
+  "legal_updated": "آخر تحديث: 6 ديسمبر 2026",
+  "terms_body": "1. مقدمة\nأهلًا بيك في هتلعب. استخدامك للتطبيق معناه إنك موافق على الشروط دي، فاقراها كويس قبل ما تبدأ.\n\n2. الحساب\nلازم تكون البيانات اللي بتسجل بيها صحيحة. انت مسؤول عن كلمة السر بتاعتك وعن أي حاجة بتحصل من حسابك.\n\n3. الجيم المجاني\nكل حساب جديد ليه جيم مجاني واحد بس. عمل أكتر من حساب عشان تاخد جيمات مجانية تانية ممنوع، والحسابات دي ممكن تتقفل.\n\n4. الشراء والرصيد\nالجيمات بتتشري عن طريق App Store أو Google Play، وبتتضاف لرصيدك بعد ما الدفع يتأكد. كل جيم جديد بيتخصم جيم من الرصيد، و«كمّل الجيم» مش بيتخصم.\n\n5. الاسترجاع\nالاسترجاع بيتم عن طريق Apple أو Google وحسب سياساتهم. لو فلوس باقة رجعت، الجيمات بتاعتها بتتشال من رصيدك.\n\n6. المحتوى\nالأسئلة والصور والأصوات والفيديوهات اللي في اللعبة ملك هتلعب أو أصحابها، وممنوع نسخها أو استخدامها بره التطبيق.\n\n7. الاستخدام المقبول\nممنوع استخدام التطبيق في أي حاجة مخالفة للقانون، أو محاولة الوصول لبيانات حد تاني، أو التلاعب بالرصيد.\n\n8. التعديلات\nممكن نعدّل الشروط دي من وقت للتاني، وهنبلّغك جوه التطبيق لو فيه تغيير مهم.\n\n9. التواصل\nلو عندك أي سؤال، تقدر تكلمنا على support@hatl3ab.com.",
+  "privacy_body": "1. البيانات اللي بنجمعها\nالاسم، والإيميل، ورقم التليفون، وتاريخ الميلاد، وأسامي الفرق واللاعبين اللي بتكتبها، وسجل الجيمات والمشتريات.\n\n2. بنستخدمها في إيه\nعشان نشغّل حسابك، ونحفظ رصيدك وجيماتك، ونمنع تكرار الأسئلة، ونبعتلك كود «نسيت كلمة السر».\n\n3. الدفع\nالدفع كله بيتم عن طريق Apple وGoogle. إحنا مش بنشوف ولا بنحفظ أي بيانات كارت.\n\n4. مشاركة البيانات\nمش بنبيع بياناتك لأي حد. بنستخدم خدمات بتساعدنا نشغّل التطبيق (زي السيرفر وإرسال الإيميلات)، وبيلتزموا بحماية البيانات.\n\n5. حفظ البيانات\nبياناتك بتفضل محفوظة طول ما حسابك موجود. لما تمسح حسابك، كل بياناتك بتتمسح، ما عدا سجل المشتريات من غير اسمك، عشان القانون والمتاجر بيطلبوه.\n\n6. الأطفال\nالتطبيق للعيلة كلها، بس إنشاء الحساب والشراء مسؤولية الشخص الكبير اللي عامل الحساب.\n\n7. حقوقك\nتقدر تعدّل بياناتك أو تمسح حسابك في أي وقت من الإعدادات، أو تطلب نسخة من بياناتك.\n\n8. التواصل\nلو عندك أي سؤال عن خصوصيتك، كلمنا على privacy@hatl3ab.com.",
   "account": "الحساب",
   "sign_in": "تسجيل الدخول",
   "log_out": "تسجيل الخروج",
@@ -13,8 +72,14 @@
   "coming_soon": "قريباً",
   "categories": "الفئات",
   "no_categories": "مفيش فئات لسه",
-  "retry": "حاول تاني",
+  "retry": "جرّب تاني",
+  "error_title": "حصلت مشكلة",
+  "no_internet_title": "النت فصل!",
+  "no_internet_body": "اتأكد من الواي فاي أو الداتا وجرّب تاني. لو كان فيه جيم شغال، متحفظ على موبايلك.",
+  "loading_categories": "بنحضّر الفئات...",
+  "game_saved": "اتحفظ الجيم، كمّلوه وقت ما تحبوا",
   "cancel": "إلغاء",
+  "ok": "تمام",
   "confirm": "تأكيد",
   "error_network": "اتأكد من الإنترنت وحاول تاني",
   "error_server": "حصلت مشكلة عندنا، حاول تاني",
@@ -104,7 +169,7 @@
   "game_name_label": "اسم اللعبة",
   "game_name_hint": "مثلاً: سهرة الخميس",
   "team_a_label": "الفريق الأول",
-  "team_b_label": "الفريق الثاني",
+  "team_b_label": "الفريق التاني",
   "required_field": "مطلوب",
   "helpers_section_title": "وسائل المساعدة",
   "helpers_pick_hint": "اختار {count} من {total} لكل فريق",
@@ -147,5 +212,409 @@
   "login_google": "المتابعة باستخدام Google",
   "login_apple": "المتابعة باستخدام Apple",
   "login_continue_guest": "متابعة",
-  "board_placeholder_title": "لوحة اللعبة"
+  "board_placeholder_title": "لوحة اللعبة",
+  "gate_ribbon": "أول جيم مجاني",
+  "gate_title": "جيمك الأول عليه هدية!",
+  "gate_body": "سجّل في دقيقة، ونحفظلك جيماتك ورصيدك على أي موبايل.",
+  "gate_sign_up": "يلا نسجّل",
+  "gate_have_account": "عندي حساب",
+  "close": "اقفل",
+  "signup_step": "الخطوة {step} من {total}",
+  "@signup_step": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "signup_name_title": "اسمك إيه يا بطل؟",
+  "signup_name_body": "عشان نناديك باسمك في اللعب",
+  "first_name": "الاسم الأول",
+  "last_name": "اسم العائلة",
+  "name_invalid": "اكتب اسمك واسم العيلة، لحد 50 حرف لكل واحد",
+  "next": "التالي",
+  "signup_contact_title": "إزاي نوصلك؟",
+  "signup_contact_body": "عشان نرجّعلك حسابك لو نسيته",
+  "email": "الإيميل",
+  "phone": "رقم التليفون",
+  "email_invalid": "اكتب الإيميل كامل، زي name@email.com",
+  "email_taken": "الإيميل ده عليه حساب",
+  "email_taken_sign_in": "ادخل بالإيميل ده",
+  "phone_invalid": "الرقم ناقص، اتأكد منه",
+  "country_title": "اختار البلد",
+  "country_search": "دوّر على بلد...",
+  "country_pick": "اختار كود البلد",
+  "signup_birthday_title": "عيد ميلادك امتى؟ عشان نحتفل معاك",
+  "signup_birthday_body": "اكتبه بإيدك أو دوس على الكالندر",
+  "birthday": "تاريخ الميلاد",
+  "birthday_invalid": "التاريخ ده مش مظبوط، اكتبه يوم / شهر / سنة",
+  "birthday_picker_title": "تاريخ ميلادك",
+  "birthday_picker_hint": "أو اكتب التاريخ بإيدك في الخانة",
+  "birthday_open_picker": "افتح الكالندر",
+  "months": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر",
+  "@months": {
+    "description": "12 month names, comma separated, January first"
+  },
+  "signup_password_title": "آخر خطوة! اختار كلمة سر",
+  "password_rule": "8 حروف على الأقل، وفيها حروف وأرقام",
+  "password": "كلمة السر",
+  "password_confirm": "تأكيد كلمة السر",
+  "password_confirm_hint": "أكّد كلمة السر",
+  "password_mismatch": "كلمتين السر مش زي بعض",
+  "password_show": "اظهر كلمة السر",
+  "password_hide": "اخفي كلمة السر",
+  "terms_agree": "موافق على",
+  "signup_submit": "افتح جيمي المجاني",
+  "welcome_title": "أهلًا يا {name}!",
+  "@welcome_title": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "welcome_body": "جيمك المجاني اتفتح. جمّع الفريقين ويلا نلعب!",
+  "welcome_action": "يلا على الملعب",
+  "signin_title": "رجعت يا بطل!",
+  "signin_body": "ادخل وكمّل جيماتك من مكان ما وقفت",
+  "signin_wrong_title": "جرّب تاني يا بطل!",
+  "signin_wrong_body": "اتأكد من الإيميل وكلمة السر",
+  "signin_wrong": "إجابة غلط! الإيميل أو كلمة السر مش مظبوطين",
+  "forgot_password": "نسيت كلمة السر؟",
+  "signin_action": "ادخل الملعب",
+  "no_account": "معندكش حساب؟",
+  "sign_up": "سجّل",
+  "reset_email_title": "نسيت كلمة السر؟ ولا يهمك",
+  "reset_email_body": "هنبعتلك كود على إيميلك",
+  "reset_email_hint": "اكتب إيميلك، وهنبعتلك كود من 6 أرقام تغيّر بيه كلمة السر.",
+  "reset_send": "ابعت الكود",
+  "code_title": "شوف إيميلك!",
+  "code_body": "لو الإيميل متسجل، هيوصلك كود من 6 أرقام",
+  "code_hint": "اكتب الكود اللي وصلك على {email}",
+  "@code_hint": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "code_digit": "رقم {index} من الكود",
+  "@code_digit": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "code_wrong": "الكود ده غلط، صلّحه وجرّب تاني",
+  "code_expired_title": "الكود خلص وقته",
+  "code_expired_body": "الكود بيفضل شغال ساعة بس",
+  "code_expired": "الكود ده انتهى، اطلب كود جديد",
+  "code_not_arrived": "الكود مش واصل؟",
+  "code_resend": "ابعت كود جديد",
+  "code_resend_in": "ابعت كود جديد بعد {time}",
+  "@code_resend_in": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "code_sent": "بعتنا كود جديد على {email}",
+  "@code_sent": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "new_password_title": "كلمة سر جديدة، وارجع للعب",
+  "new_password": "كلمة السر الجديدة",
+  "new_password_save": "احفظ وادخل الملعب",
+  "cg_pick_title": "اختار {count} فئات",
+  "@cg_pick_title": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_step": "{step} من {total}",
+  "@cg_step": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "cg_search": "دوّر على فئة...",
+  "cg_section_count": "{count, plural, =1{فئة واحدة} =2{فئتين} few{{count} فئات} other{{count} فئة}}",
+  "@cg_section_count": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_left": "باقي {count}",
+  "@cg_left": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cg_try": "جرّب",
+  "cg_slot_empty": "مكان فاضي",
+  "cg_remove": "شيل {name}",
+  "@cg_remove": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "cg_collapse": "اقفل القسم",
+  "cg_expand": "افتح القسم",
+  "trial_chip": "سؤال تجريبي",
+  "trial_note": "السؤال ده عشان تشوف الفئة بس، ومش بيتحسب من الجيم",
+  "trial_reveal": "اظهر الإجابة",
+  "trial_answer": "الإجابة:",
+  "trial_pick": "اختار الفئة دي",
+  "trial_unpick": "شيل الفئة دي",
+  "cg_teams_title": "الفرق والمساعدات",
+  "cg_game_name": "اسم الجيم",
+  "cg_game_default": "جيم {day}",
+  "@cg_game_default": {
+    "placeholders": {
+      "day": { "type": "String" }
+    }
+  },
+  "weekdays": "الاتنين,التلات,الأربع,الخميس,الجمعة,السبت,الحد",
+  "@weekdays": {
+    "description": "7 day names, comma separated, Monday first"
+  },
+  "cg_helpers_count": "اختار {count} من {total}",
+  "@cg_helpers_count": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "cg_start": "ابدأ اللعب",
+  "split_body": "اكتب أسامي اللاعبين ونقسّمهم عشوائي",
+  "split_names": "أسامي اللاعبين",
+  "split_player": "لاعب {number}",
+  "@split_player": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "split_action": "قسّم الفرق",
+  "split_agree": "اتفقنا",
+  "split_again": "قسّم تاني",
+  "decrease": "قلّل",
+  "increase": "زوّد",
+  "no_balance_title": "رصيدك خلص",
+  "no_balance_body": "اشحن رصيدك من الباقات وارجع كمّل الجيم",
+  "game_end": "أنهي الجيم",
+  "game_end_title": "تنهي الجيم؟",
+  "game_end_body": "هنحسب النتيجة دلوقتي ونعلن الفايز.",
+  "game_exit": "اخرج",
+  "game_exit_title": "تخرج من الجيم؟",
+  "game_exit_body": "الجيم هيتحفظ زي ما هو، وتقدر تكمّله من الرئيسية في أي وقت.",
+  "game_keep_playing": "كمّل اللعب",
+  "game_vs": "VS",
+  "game_score_minus": "نقّص نقط {team}",
+  "@game_score_minus": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_score_plus": "زوّد نقط {team}",
+  "@game_score_plus": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_score": "{team}: {score}",
+  "@game_score": {
+    "placeholders": {
+      "team": { "type": "String" },
+      "score": { "type": "int" }
+    }
+  },
+  "game_helper_used": "{name}، اتستخدمت",
+  "@game_helper_used": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "game_ambush_arm": "فعّل الكمين",
+  "game_cell": "{category} {points}",
+  "@game_cell": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "game_helpers_of": "مساعدات {team}",
+  "@game_helpers_of": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_answer": "الإجابة",
+  "game_bench_named": "{name} من {team} قاعد على جنب في السؤال ده",
+  "@game_bench_named": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "team": { "type": "String" }
+    }
+  },
+  "game_bench_any": "لاعب من {team} يقعد على جنب في السؤال ده",
+  "@game_bench_any": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_bounce_banner": "«ردّها عليهم»: {team} بيجاوب",
+  "@game_bounce_banner": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "game_ambush_banner": "الكمين: لو {team} جاوب صح، {other} يخسر {points}",
+  "@game_ambush_banner": {
+    "placeholders": {
+      "team": { "type": "String" },
+      "other": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "game_two_answers_banner": "إجابتين: {team} يقدر يجاوب مرتين",
+  "@game_two_answers_banner": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "acting_chip": "تمثيل",
+  "acting_title": "تعالى يا ممثل!",
+  "acting_body": "امسح الكود بموبايلك، والكلمة هتظهر لك لوحدك",
+  "acting_ready": "الممثل شاف الكلمة",
+  "acting_go_title": "الممثل شاف الكلمة. يلا!",
+  "acting_go_body": "من غير كلام ولا كتابة... إشارات وبس",
+  "media_play": "شغّل",
+  "media_pause": "وقّف",
+  "media_fullscreen": "ملء الشاشة",
+  "media_failed": "الميديا مش راضية تشتغل",
+  "who_gets_points": "مين ياخد النقط؟",
+  "nobody_answered": "محدش جاوب صح",
+  "back_to_question": "ارجع للسؤال",
+  "bounce_question": "{team} جاوب صح؟",
+  "@bounce_question": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "bounce_yes": "أيوه، +{points} ل{team}",
+  "@bounce_yes": {
+    "placeholders": {
+      "points": { "type": "int" },
+      "team": { "type": "String" }
+    }
+  },
+  "bounce_no": "لأ، −{points} من {team}",
+  "@bounce_no": {
+    "placeholders": {
+      "points": { "type": "int" },
+      "team": { "type": "String" }
+    }
+  },
+  "call_friend_ready": "اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»",
+  "call_friend_running": "عداد السؤال واقف لحد ما المكالمة تخلص",
+  "call_friend_start": "ابدأ",
+  "call_friend_end": "إنهاء",
+  "bench_pick_title": "مين من {team} يقعد على جنب؟",
+  "@bench_pick_title": {
+    "placeholders": {
+      "team": { "type": "String" }
+    }
+  },
+  "bench_pick_body": "اللاعب ده مش هيشارك في السؤال ده بس",
+  "result_winner": "الفايز",
+  "result_draw_label": "النتيجة",
+  "result_draw_title": "تعادل!",
+  "result_win_body": "كسبوا بـ {score} نقطة، والفرق {diff} نقطة",
+  "@result_win_body": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "diff": { "type": "int" }
+    }
+  },
+  "result_draw_body": "الفريقين جابوا {score} نقطة",
+  "@result_draw_body": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "result_both": "الفريقين",
+  "points_unit": "نقطة",
+  "play_again": "العب تاني",
+  "home": "الرئيسية",
+  "balance_title": "رصيدي",
+  "balance_yours": "رصيدك",
+  "balance_history": "سجل المشتريات",
+  "balance_history_empty": "لسه ماشتريتش جيمات",
+  "purchase_done": "تم",
+  "purchase_refunded": "اترجع",
+  "balance_free_available": "الجيم المجاني: متاح",
+  "balance_free_used": "الجيم المجاني: اتلعب",
+  "balance_owed": "عليك {games}. هيتخصم من الشراء الجاي",
+  "@balance_owed": {
+    "placeholders": {
+      "games": { "type": "String" }
+    }
+  },
+  "buy_games": "اشتري جيمات",
+  "packages_subtitle": "اختار الباقة اللي تناسبك",
+  "packages_best": "أوفر",
+  "packages_empty": "مفيش باقات دلوقتي",
+  "packages_note": "الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول",
+  "price_egp": "{amount} جنيه",
+  "@price_egp": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "price_per_game": "{price} للجيم",
+  "@price_per_game": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "out_of_games_title": "رصيدك خلص!",
+  "out_of_games_subtitle": "اختار باقة وكمّل على الجيم ده",
+  "pay_success_title": "الدفع تمّ بنجاح!",
+  "pay_success_body": "{added} اتضافوا لرصيدك. رصيدك دلوقتي {total}.",
+  "@pay_success_body": {
+    "placeholders": {
+      "added": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "pay_success_in_game_body": "{added} اتضافوا لرصيدك. والجيم ده هيتخصم منهم.",
+  "@pay_success_in_game_body": {
+    "placeholders": {
+      "added": { "type": "String" }
+    }
+  },
+  "pay_failed_title": "أوبس! الدفع ماتمّش",
+  "pay_failed_body": "مفيش جيمات اتضافت لرصيدك. جرّب تاني، أو راجع طريقة الدفع في المتجر.",
+  "pay_try_again": "حاول تاني",
+  "pay_pending_title": "بنأكد الدفع مع المتجر",
+  "pay_pending_body": "الدفع وصل وبنتأكد منه. لو النت فصل، الجيمات هتتضاف لوحدها أول ما يرجع، وفلوسك مش هتضيع.",
+  "game_status_active": "شغالة",
+  "game_status_finished": "خلصت",
+  "my_games_continue": "كمّل",
+  "my_games_question": "سؤال {number} من {total}",
+  "@my_games_question": {
+    "placeholders": {
+      "number": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "my_games_winner": "الفايز: {name}",
+  "@my_games_winner": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "my_games_draw": "تعادل",
+  "my_games_empty_title": "لسه ملعبتش أي جيم",
+  "my_games_empty_body": "أول جيم تلعبه هيتحفظ هنا، وتقدر تكمّله في أي وقت.",
+  "my_games_offline": "مفيش نت: دي الجيمات اللي على الموبايل بس",
+  "full_name": "الاسم بالكامل",
+  "full_name_hint": "اسمك واسم العيلة",
+  "birthday_pick_hint": "دوس واختار اليوم والشهر والسنة"
 }

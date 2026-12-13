@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/config/game_config.dart';
 import '../../../core/localization/gen/loc.dart';
+import '../../../core/widgets/icons/icon_3d.dart';
 
 /// UI presentation (icon, localized name, short description) for each [HelperId].
 ///
@@ -13,6 +14,15 @@ extension HelperPresentation on HelperId {
         HelperId.twoAnswers => Icons.looks_two_rounded,
         HelperId.benchPlayer => Icons.event_seat_rounded,
         HelperId.bounceBack => Icons.swap_horiz_rounded,
+      };
+
+  /// The 3D icon (Figma helper tiles).
+  Icon3d get icon3d => switch (this) {
+        HelperId.callFriend => Icon3d.callFriend,
+        HelperId.ambush => Icon3d.ambush,
+        HelperId.twoAnswers => Icon3d.twoAnswers,
+        HelperId.benchPlayer => Icon3d.bench,
+        HelperId.bounceBack => Icon3d.bounceBack,
       };
 
   String localizedName(Loc loc) => switch (this) {
