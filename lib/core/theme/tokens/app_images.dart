@@ -24,6 +24,10 @@ abstract final class AppImages {
   // Result (Figma S06).
   static const String resultRays = 'assets/images/result/rays.svg';
 
+  // Lifeline reveal (Figma `Lifeline reveal`): the yellow glow and rays.
+  static const String revealGlow = 'assets/images/reveal/glow.svg';
+  static const String revealRays = 'assets/images/reveal/rays.svg';
+
   // Acting question doodles (Figma `Decor / Acting · Wide`).
   static const String actingClapper = 'assets/images/acting/clapper.svg';
   static const String actingPopcorn = 'assets/images/acting/popcorn.svg';

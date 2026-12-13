@@ -8,10 +8,12 @@ import '../../../../core/theme/tokens/app_colors.dart';
 import '../../../../core/theme/tokens/app_dimens.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/forms/app_text_field.dart';
+import '../../../../core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import '../../../../core/widgets/icons/icon_3d.dart';
 import '../../../game/models/game_models.dart';
 import '../../../game/widgets/helper_presentation.dart';
 import '../../bloc/new_game_cubit.dart';
+import 'split_teams_dialog.dart';
 
 /// Step 2 (Figma S02 `Teams & lifelines`): the game name, «قسّملي الفرق»,
 /// each team's name and helpers, and «ابدأ اللعب».
@@ -25,6 +27,9 @@ class TeamsStep extends StatefulWidget {
 }
 
 class _TeamsStepState extends State<TeamsStep> {
+  /// The «قسّم الفرق» dice (it flies into the split popup).
+  final _dice = GlobalKey();
+
   late final TextEditingController _game;
   late final TextEditingController _teamA;
   late final TextEditingController _teamB;
@@ -77,7 +82,16 @@ class _TeamsStepState extends State<TeamsStep> {
                   icon: Icon3d.shuffleTeams,
                   variant: AppButtonVariant.soft,
                   size: AppButtonSize.small,
-                  onPressed: () => Nav.splitTeams.dialog<bool>(context, args: cubit),
+                  iconKey: _dice,
+                  onPressed: () {
+                    final dice = _dice.currentContext;
+                    final from = dice == null ? null : PopupIconMotion.rectOf(dice);
+                    Nav.splitTeams.dialog<bool>(
+                      context,
+                      args: SplitTeamsParams(cubit: cubit, flyFrom: from),
+                      ownMotion: from != null,
+                    );
+                  },
                 ),
               ],
             ),

@@ -17,6 +17,7 @@ class PickedRail extends StatelessWidget {
     required this.slots,
     required this.indexOf,
     required this.onRemove,
+    this.slotKey,
   });
 
   final List<CatalogCategory> picked;
@@ -25,6 +26,9 @@ class PickedRail extends StatelessWidget {
   /// The category's place in the grid (keeps the same fallback icon).
   final int Function(CatalogCategory) indexOf;
   final ValueChanged<CatalogCategory> onRemove;
+
+  /// Marks each picked picture, where a picked card's picture flies to.
+  final GlobalKey Function(String categoryId)? slotKey;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +51,12 @@ class PickedRail extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: i < picked.length
-                    ? _PickedSlot(category: picked[i], index: indexOf(picked[i]), onRemove: () => onRemove(picked[i]))
+                    ? _PickedSlot(
+                        category: picked[i],
+                        index: indexOf(picked[i]),
+                        onRemove: () => onRemove(picked[i]),
+                        artKey: slotKey?.call(picked[i].id),
+                      )
                     : const _EmptySlot(),
               ),
             ),
@@ -76,7 +85,9 @@ class _EmptySlot extends StatelessWidget {
 }
 
 class _PickedSlot extends StatelessWidget {
-  const _PickedSlot({required this.category, required this.index, required this.onRemove});
+  const _PickedSlot({required this.category, required this.index, required this.onRemove, this.artKey});
+
+  final GlobalKey? artKey;
 
   final CatalogCategory category;
   final int index;
@@ -111,7 +122,10 @@ class _PickedSlot extends StatelessWidget {
                     color: AppColors.brandSoft,
                     borderRadius: BorderRadius.circular(AppDimens.radius12),
                   ),
-                  child: CategoryArt(imageUrl: category.imageUrl, index: index, size: AppDimens.icon32),
+                  child: KeyedSubtree(
+                    key: artKey,
+                    child: CategoryArt(imageUrl: category.imageUrl, index: index, size: AppDimens.icon32),
+                  ),
                 ),
               ),
               PositionedDirectional(

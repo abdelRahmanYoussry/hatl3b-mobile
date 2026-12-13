@@ -476,6 +476,12 @@ abstract class Loc {
   /// **'اتحفظ الجيم، كمّلوه وقت ما تحبوا'**
   String get game_saved;
 
+  /// No description provided for @board_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت فصل. كمّلوا لعب عادي، والجيم بيتحفظ على الموبايل'**
+  String get board_offline;
+
   /// No description provided for @cancel.
   ///
   /// In ar, this message translates to:

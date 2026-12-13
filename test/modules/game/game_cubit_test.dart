@@ -1,6 +1,8 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
+import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/engine/game_engine.dart';
@@ -63,6 +65,24 @@ void main() {
     expect(cubit.state.isLoaded, isTrue);
     expect(cubit.state.game.data!.id, id);
     expect(cubit.state.content!.categories, isNotEmpty);
+  });
+
+  test('an online step that misses the server marks the board offline until one gets through', () async {
+    final online = FakeOnlineGamesRepo()..saveResult = const Left(NetworkFailure());
+    await cubit.close();
+    cubit = build(online: online);
+    await cubit.load(OnlineGame.fromJson(serverPayload()).id);
+    expect(cubit.state.offline, isFalse);
+    cubit.selectCell(cubit.state.round!.cells.firstWhere((c) => !c.isClosed).id);
+    expect(cubit.state.active, isNotNull);
+    expect(cubit.state.game.data!.isOnline, isTrue);
+    await pumpEventQueue();
+    expect(cubit.state.offline, isTrue);
+    online.saveResult = Right(DateTime.utc(2026, 12, 13));
+    cubit.showAnswer();
+    cubit.award(const NoWinner());
+    await pumpEventQueue();
+    expect(cubit.state.offline, isFalse);
   });
 
   test('a question counts up, shows the answer, awards the points and passes the turn', () async {

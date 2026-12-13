@@ -6,6 +6,7 @@ import '../../core/navigation/nav.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/errors/failure_view.dart';
+import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
 import 'bloc/game_cubit.dart';
@@ -29,7 +30,7 @@ class BoardPage extends StatelessWidget {
   const BoardPage({super.key});
 
   /// The door: saves and goes back home, where «كمّل الجيم» picks it up.
-  static Future<void> exit(BuildContext context) async {
+  static Future<void> exit(BuildContext context, {Rect? from}) async {
     final loc = Loc.of(context);
     final cubit = context.read<GameCubit>();
     final ok = await Nav.alert(
@@ -39,6 +40,7 @@ class BoardPage extends StatelessWidget {
       icon: Icon3d.exit,
       confirmLabel: loc.game_exit,
       cancelLabel: loc.game_keep_playing,
+      flyFrom: from,
     );
     if (!ok || !context.mounted) return;
     await cubit.save();
@@ -46,7 +48,7 @@ class BoardPage extends StatelessWidget {
   }
 
   /// X: ends the game now and shows the winner.
-  static Future<void> end(BuildContext context) async {
+  static Future<void> end(BuildContext context, {Rect? from}) async {
     final loc = Loc.of(context);
     final cubit = context.read<GameCubit>();
     final ok = await Nav.alert(
@@ -57,13 +59,21 @@ class BoardPage extends StatelessWidget {
       confirmLabel: loc.game_end,
       cancelLabel: loc.cancel,
       destructive: true,
+      flyFrom: from,
     );
     if (ok) cubit.endGame();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GameSounds(child: _board());
+    return GameSounds(
+      child: BlocListener<GameCubit, GameState>(
+        // Figma `SYS · Board — Offline toast`: once when the server is lost.
+        listenWhen: (previous, current) => !previous.offline && current.offline,
+        listener: (context, _) => context.showMessage(Loc.of(context).board_offline, tone: ToastTone.error),
+        child: _board(),
+      ),
+    );
   }
 
   Widget _board() {
@@ -105,7 +115,10 @@ class BoardPage extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      GameTopBar(onExit: () => exit(context), onEnd: () => end(context)),
+                      GameTopBar(
+                        onExit: (from) => exit(context, from: from),
+                        onEnd: (from) => end(context, from: from),
+                      ),
                       SizedBox(height: AppDimens.space12),
                       Expanded(child: state.active == null ? const BoardGrid() : const QuestionView()),
                     ],

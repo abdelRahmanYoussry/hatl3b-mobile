@@ -9,6 +9,7 @@ import '../../../core/theme/tokens/app_images.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
+import 'celebration_loop.dart';
 
 /// The end of the game (Figma S06 `Winner` / `Draw`): rays on the dark
 /// stage, the winner's card, and «الرئيسية» / «العب تاني».
@@ -75,115 +76,167 @@ class ResultView extends StatelessWidget {
       ),
     );
 
-    return ColoredBox(
-      color: AppColors.resultBackground,
-      child: SafeArea(
-        child: FittedBox(
-          child: SizedBox.fromSize(
-            size: frame,
-            child: Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                Positioned(
-                  left: -400,
-                  top: -435,
-                  width: 1300,
-                  height: 1300,
-                  child: SvgPicture.asset(AppImages.resultRays),
-                ),
-                // The glow behind the card.
-                PositionedDirectional(
-                  end: -5,
-                  top: -40,
-                  width: 500,
-                  height: 500,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [AppColors.resultGlow, AppColors.resultGlow.withValues(alpha: 0)],
-                        stops: const [0, 0.8],
-                      ),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return CelebrationClock(
+      builder: (context, clock) => ColoredBox(
+        color: AppColors.resultBackground,
+        child: SafeArea(
+          child: FittedBox(
+            child: SizedBox.fromSize(
+              size: frame,
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  Positioned(
+                    left: -400,
+                    top: -435,
+                    width: 1300,
+                    height: 1300,
+                    child: CelebrationSway(
+                      clock: clock,
+                      turn: CelebrationTracks.rays,
+                      child: SvgPicture.asset(AppImages.resultRays),
                     ),
                   ),
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 470,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: AlignmentDirectional.centerStart,
-                        end: AlignmentDirectional.centerEnd,
-                        colors: [AppColors.resultShade, AppColors.resultShade.withValues(alpha: 0)],
-                      ),
-                    ),
-                  ),
-                ),
-                // The card side (the end side, as in the Figma RTL frame).
-                PositionedDirectional(
-                  end: 45,
-                  top: 0,
-                  bottom: 0,
-                  width: 400,
-                  child: Center(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.topCenter,
-                      children: [
-                        Padding(padding: const EdgeInsets.only(top: 48), child: card),
-                        Icon3D(draw ? Icon3d.draw : Icon3d.crown, size: 96),
-                        const PositionedDirectional(start: -36, bottom: -40, child: Icon3D(Icon3d.trophy, size: 88)),
-                        const PositionedDirectional(end: -60, top: -20, child: Icon3D(Icon3d.star, size: 28)),
-                        const PositionedDirectional(start: -40, top: -64, child: Icon3D(Icon3d.celebration, size: 64)),
-                      ],
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 40,
-                  top: 92,
-                  width: 470,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(draw ? loc.result_draw_label : loc.result_winner, style: styles.h3.copyWith(color: onDark)),
-                      Text(
-                        draw ? loc.result_draw_title : winner.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: styles.display.copyWith(
-                          color: AppColors.accent,
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
+                  // The glow behind the card.
+                  PositionedDirectional(
+                    end: -5,
+                    top: -40,
+                    width: 500,
+                    height: 500,
+                    child: CelebrationSway(
+                      clock: clock,
+                      scale: CelebrationTracks.glow,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            colors: [AppColors.resultGlow, AppColors.resultGlow.withValues(alpha: 0)],
+                            stops: const [0, 0.8],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        draw
-                            ? loc.result_draw_body(a.score)
-                            : loc.result_win_body(winner.score, winner.score - loser.score),
-                        style: styles.bodyL.copyWith(color: onDark),
+                    ),
+                  ),
+                  // Figma `FX · Fireworks` and `FX · Rain`, under the shade.
+                  Positioned.fill(
+                    child: CelebrationEffects(clock: clock, mirrored: !rtl),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 470,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [AppColors.resultShade, AppColors.resultShade.withValues(alpha: 0)],
+                        ),
                       ),
-                      const SizedBox(height: 32),
-                      Row(
+                    ),
+                  ),
+                  // The card side (the end side, as in the Figma RTL frame).
+                  PositionedDirectional(
+                    end: 45,
+                    top: 0,
+                    bottom: 0,
+                    width: 400,
+                    child: Center(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.topCenter,
                         children: [
-                          AppButton(label: loc.home, icon: Icon3d.home, size: AppButtonSize.medium, onPressed: onHome),
-                          SizedBox(width: AppDimens.space12),
-                          AppButton(
-                            label: loc.play_again,
-                            icon: Icon3d.playAgain,
-                            variant: AppButtonVariant.soft,
-                            size: AppButtonSize.medium,
-                            onPressed: onPlayAgain,
+                          Padding(padding: const EdgeInsets.only(top: 48), child: card),
+                          CelebrationSway(
+                            clock: clock,
+                            turn: CelebrationTracks.crownTurn,
+                            rise: CelebrationTracks.crownRise,
+                            child: Icon3D(draw ? Icon3d.draw : Icon3d.crown, size: 96),
+                          ),
+                          PositionedDirectional(
+                            start: -36,
+                            bottom: -40,
+                            child: CelebrationSway(
+                              clock: clock,
+                              turn: CelebrationTracks.trophy,
+                              child: const Icon3D(Icon3d.trophy, size: 88),
+                            ),
+                          ),
+                          PositionedDirectional(
+                            end: -60,
+                            top: -20,
+                            child: CelebrationSway(
+                              clock: clock,
+                              scale: CelebrationTracks.star,
+                              child: const Icon3D(Icon3d.star, size: 28),
+                            ),
+                          ),
+                          PositionedDirectional(
+                            start: -40,
+                            top: -64,
+                            child: CelebrationSway(
+                              clock: clock,
+                              turn: CelebrationTracks.popper,
+                              child: const Icon3D(Icon3d.celebration, size: 64),
+                            ),
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  PositionedDirectional(
+                    start: 40,
+                    top: 92,
+                    width: 470,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          draw ? loc.result_draw_label : loc.result_winner,
+                          style: styles.h3.copyWith(color: onDark),
+                        ),
+                        Text(
+                          draw ? loc.result_draw_title : winner.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: styles.display.copyWith(
+                            color: AppColors.accent,
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          draw
+                              ? loc.result_draw_body(a.score)
+                              : loc.result_win_body(winner.score, winner.score - loser.score),
+                          style: styles.bodyL.copyWith(color: onDark),
+                        ),
+                        const SizedBox(height: 32),
+                        Row(
+                          children: [
+                            AppButton(
+                              label: loc.home,
+                              icon: Icon3d.home,
+                              size: AppButtonSize.medium,
+                              onPressed: onHome,
+                            ),
+                            SizedBox(width: AppDimens.space12),
+                            AppButton(
+                              label: loc.play_again,
+                              icon: Icon3d.playAgain,
+                              variant: AppButtonVariant.soft,
+                              size: AppButtonSize.medium,
+                              onPressed: onPlayAgain,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

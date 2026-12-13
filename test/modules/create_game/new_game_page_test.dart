@@ -12,6 +12,8 @@ import 'package:hatl3ab/modules/create_game/bloc/new_game_cubit.dart';
 import 'package:hatl3ab/modules/create_game/new_game_page.dart';
 import 'package:hatl3ab/modules/create_game/widgets/new_game/catalog_category_card.dart';
 import 'package:hatl3ab/modules/create_game/widgets/new_game/split_teams_dialog.dart';
+import 'package:hatl3ab/core/motion/icon_shake.dart';
+import 'package:hatl3ab/core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import 'package:hatl3ab/modules/create_game/widgets/new_game/trial_question_dialog.dart';
 import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
@@ -65,7 +67,13 @@ void main() {
     expect(find.text('رياضة'), findsOneWidget);
 
     await tester.tap(find.text('كورة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    // Figma `Category fly`: its picture flies to the side list, then goes.
+    final flight = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Flight');
+    expect(flight, findsOneWidget);
     await settle(tester);
+    expect(flight, findsNothing);
     expect(cubit.state.selectedCategoryIds, ['c0']);
     expect(find.bySemanticsLabel('شيل كورة'), findsOneWidget);
 
@@ -142,6 +150,9 @@ void main() {
     expect(cubit.state.isFormComplete, isFalse);
 
     await tester.tap(find.text('قسّملي الفرق'));
+    await tester.pump(const Duration(milliseconds: 500));
+    // Figma `Dice roll` 1: the dice flies into the popup's header.
+    expect(find.byType(PopupIconMotion), findsOneWidget);
     await settle(tester);
     expect(find.byType(SplitTeamsDialog), findsOneWidget);
     final fields = find.descendant(of: find.byType(SplitTeamsDialog), matching: find.byType(TextField));
@@ -152,6 +163,11 @@ void main() {
     await tester.tap(find.text('قسّم الفرق'));
     await settle(tester);
     expect(find.text('اتفقنا'), findsOneWidget);
+    // «قسّم تاني» rolls its dice on every split.
+    expect(find.byType(IconShake), findsOneWidget);
+    await tester.tap(find.text('قسّم تاني'));
+    await settle(tester);
+    expect(cubit.state.teamAPlayers.length + cubit.state.teamBPlayers.length, 4);
     expect(cubit.state.teamAPlayers.length + cubit.state.teamBPlayers.length, 4);
     await tester.tap(find.text('اتفقنا'));
     await settle(tester);

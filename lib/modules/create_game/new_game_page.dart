@@ -20,6 +20,7 @@ import '../content/models/catalog_category.dart';
 import '../game/board_page.dart';
 import '../shop/bloc/shop_cubit.dart';
 import 'bloc/new_game_cubit.dart';
+import 'widgets/new_game/category_fly.dart';
 import 'widgets/new_game/categories_step.dart';
 import 'widgets/new_game/picked_rail.dart';
 import 'widgets/new_game/teams_step.dart';
@@ -48,6 +49,9 @@ class NewGamePage extends StatefulWidget {
 class _NewGamePageState extends State<NewGamePage> {
   int _step = 0;
   bool _seeded = false;
+
+  /// Picked cards fly to the rail (Figma `Category fly`).
+  final _fly = CategoryFly();
 
   @override
   void didChangeDependencies() {
@@ -161,7 +165,9 @@ class _NewGamePageState extends State<NewGamePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _step == 0 ? CategoriesStep(indexOf: indexOf) : TeamsStep(onStart: _start),
+                child: _step == 0
+                    ? RepositoryProvider.value(value: _fly, child: CategoriesStep(indexOf: indexOf))
+                    : TeamsStep(onStart: _start),
               ),
               if (!typing) ...[
                 SizedBox(width: AppDimens.space16),
@@ -174,6 +180,7 @@ class _NewGamePageState extends State<NewGamePage> {
                       slots: state.config!.categoriesPerGame,
                       indexOf: indexOf,
                       onRemove: (category) => context.read<NewGameCubit>().toggleCategory(category.id),
+                      slotKey: _fly.slotKey,
                     ),
                   ),
                 ),

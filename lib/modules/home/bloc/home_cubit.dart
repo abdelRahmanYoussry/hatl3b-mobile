@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/cache/cache_helper.dart';
+import '../../../core/constants/cache_keys.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../content/models/home_category.dart';
 import '../../content/models/localized_text.dart';
@@ -52,7 +54,12 @@ class HomeCubit extends Cubit<HomeState> {
     required this.gamesRepo,
     this.catalogRepo,
     this.onlineGamesRepo,
+    this.cacheHelper,
   }) : super(const HomeState());
+
+  /// Keeps the last cards from the server, shown at once on the next start
+  /// so a slow connection never leaves the carousel empty.
+  final CacheHelper? cacheHelper;
 
   /// The local content, used for the cards when the server is not reachable.
   final ContentRepo contentRepo;
@@ -70,15 +77,28 @@ class HomeCubit extends Cubit<HomeState> {
     await Future.wait([loadCategories(), loadLastGame()]);
   }
 
-  /// The carousel only (the free-game gate shows it too).
+  /// The carousel only (the free-game gate shows it too). The last cards
+  /// from the server show while the server answers; it is asked every time,
+  /// so new categories appear. Without internet the home shows «النت فصل!».
   Future<void> loadCategories() async {
-    final online = await catalogRepo?.getHomeCategories();
-    final fromServer = online?.getOrElse(() => const []) ?? const <HomeCategory>[];
-    if (fromServer.isNotEmpty) {
-      if (!isClosed) emit(state.copyWith(categories: GenericListState(data: fromServer)));
-      return;
+    final saved = _savedCategories();
+    if (saved.isNotEmpty && state.categories.data.isEmpty && !isClosed) {
+      emit(state.copyWith(categories: GenericListState(data: saved, loading: true)));
     }
-    // No server (or no internet): the device's own categories.
+    final repo = catalogRepo;
+    if (repo != null) {
+      final online = await repo.getHomeCategories();
+      if (isClosed) return;
+      final failure = online.fold((f) => f, (_) => null);
+      if (failure != null) return emit(state.copyWith(categories: state.categories.asFailed(failure)));
+      final fromServer = online.getOrElse(() => const []);
+      if (fromServer.isNotEmpty) {
+        emit(state.copyWith(categories: GenericListState(data: fromServer)));
+        await cacheHelper?.put(CacheKeys.homeCategories, [for (final c in fromServer) c.toJson()]);
+        return;
+      }
+    }
+    // No server (or nothing published yet): the device's own categories.
     final local = await contentRepo.loadContent();
     if (isClosed) return;
     local.fold(
@@ -90,6 +110,12 @@ class HomeCubit extends Cubit<HomeState> {
         ]),
       )),
     );
+  }
+
+  List<HomeCategory> _savedCategories() {
+    final raw = cacheHelper?.get(CacheKeys.homeCategories);
+    if (raw is! List) return const [];
+    return [for (final e in raw.whereType<Map>()) HomeCategory.fromCache(Map<String, dynamic>.from(e))];
   }
 
   /// Reloads the unfinished game (after coming back from a game).

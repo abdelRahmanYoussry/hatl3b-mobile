@@ -12,11 +12,25 @@ import '../../../../core/widgets/icons/icon_3d.dart';
 import '../../../game/models/game_models.dart';
 import '../../bloc/new_game_cubit.dart';
 
+class SplitTeamsParams {
+  const SplitTeamsParams({required this.cubit, this.flyFrom});
+
+  final NewGameCubit cubit;
+
+  /// The «قسّم الفرق» dice: it flies into the header (Figma `Dice roll`).
+  final Rect? flyFrom;
+}
+
 /// «قسّملي الفرق» (Figma S02 `Split teams`): the number of players and their
 /// names, then the random split with «اتفقنا» or «قسّم تاني». Pops `true`
 /// when the players agree.
 class SplitTeamsDialog extends StatefulWidget {
-  const SplitTeamsDialog({super.key});
+  const SplitTeamsDialog({super.key, this.iconKey, this.hideIcon = false});
+
+  /// For the dice flying in: where it lands, and the header dice hidden
+  /// until it does.
+  final GlobalKey? iconKey;
+  final bool hideIcon;
 
   @override
   State<SplitTeamsDialog> createState() => _SplitTeamsDialogState();
@@ -25,6 +39,9 @@ class SplitTeamsDialog extends StatefulWidget {
 class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
   final _names = <TextEditingController>[];
   bool _split = false;
+
+  /// Every split rolls the dice on «قسّم تاني» (Figma `Dice roll` 3, 4).
+  int _rolls = 0;
 
   @override
   void initState() {
@@ -52,7 +69,10 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
 
   void _splitNow() {
     context.read<NewGameCubit>().splitTeams();
-    setState(() => _split = true);
+    setState(() {
+      _split = true;
+      _rolls++;
+    });
   }
 
   @override
@@ -82,7 +102,11 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
                     height: AppDimens.splitAvatar,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(color: AppColors.brandSoft, shape: BoxShape.circle),
-                    child: Icon3D(Icon3d.shuffleTeams, size: AppDimens.icon32),
+                    child: Opacity(
+                      key: widget.iconKey,
+                      opacity: widget.hideIcon ? 0 : 1,
+                      child: Icon3D(Icon3d.shuffleTeams, size: AppDimens.icon32),
+                    ),
                   ),
                   SizedBox(width: AppDimens.space12),
                   Expanded(
@@ -255,7 +279,8 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
                 variant: AppButtonVariant.soft,
                 size: AppButtonSize.medium,
                 expand: true,
-                onPressed: context.read<NewGameCubit>().splitTeams,
+                iconShake: _rolls,
+                onPressed: _splitNow,
               ),
             ),
           ],

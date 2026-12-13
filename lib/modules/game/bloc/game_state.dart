@@ -14,6 +14,7 @@ class GameState extends Equatable {
     this.answerShown = false,
     this.callFriendRunning = false,
     this.actorReady = false,
+    this.offline = false,
   });
 
   final GenericDataState<Game> game;
@@ -27,6 +28,10 @@ class GameState extends Equatable {
 
   /// In an acting category, the actor saw the word: the timer runs.
   final bool actorReady;
+
+  /// The last step of an online game did not reach the server (no internet):
+  /// it is saved on the device and sent later (Figma `SYS · Board — Offline toast`).
+  final bool offline;
 
   bool get isLoaded => game.data != null && content != null;
 
@@ -57,14 +62,16 @@ class GameState extends Equatable {
     bool? answerShown,
     bool? callFriendRunning,
     bool? actorReady,
+    bool? offline,
   }) => GameState(
     game: game ?? this.game,
     content: content ?? this.content,
     answerShown: answerShown ?? this.answerShown,
     callFriendRunning: callFriendRunning ?? this.callFriendRunning,
     actorReady: actorReady ?? this.actorReady,
+    offline: offline ?? this.offline,
   );
 
   @override
-  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady];
+  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady, offline];
 }
