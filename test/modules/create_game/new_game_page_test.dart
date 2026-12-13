@@ -67,7 +67,13 @@ void main() {
     expect(find.text('رياضة'), findsOneWidget);
 
     await tester.tap(find.text('كورة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    // Figma `Category fly`: its picture flies to the side list, then goes.
+    final flight = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Flight');
+    expect(flight, findsOneWidget);
     await settle(tester);
+    expect(flight, findsNothing);
     expect(cubit.state.selectedCategoryIds, ['c0']);
     expect(find.bySemanticsLabel('شيل كورة'), findsOneWidget);
 

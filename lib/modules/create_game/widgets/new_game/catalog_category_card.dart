@@ -23,7 +23,11 @@ class CatalogCategoryCard extends StatelessWidget {
     required this.selected,
     this.onTap,
     this.onTry,
+    this.artKey,
   });
+
+  /// Marks the picture (it flies to the rail when picked).
+  final GlobalKey? artKey;
 
   final CatalogCategory category;
 
@@ -113,7 +117,10 @@ class CatalogCategoryCard extends StatelessWidget {
                 child: Center(
                   child: _done
                       ? Icon3D(Icon3d.locked, size: image)
-                      : CategoryArt(imageUrl: category.imageUrl, index: index, size: image),
+                      : KeyedSubtree(
+                          key: artKey,
+                          child: CategoryArt(imageUrl: category.imageUrl, index: index, size: image),
+                        ),
                 ),
               ),
             ],

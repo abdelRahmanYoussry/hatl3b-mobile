@@ -13,7 +13,9 @@ import '../../../../core/widgets/icons/icon_3d.dart';
 import '../../../content/models/catalog_category.dart';
 import '../../../content/models/catalog_section.dart';
 import '../../bloc/new_game_cubit.dart';
+import '../../../home/widgets/category_art.dart';
 import 'catalog_category_card.dart';
+import 'category_fly.dart';
 import 'trial_question_dialog.dart';
 
 /// Step 1 (Figma S02 `Picking`): search, «عشوائي», and the sections of
@@ -31,6 +33,44 @@ class CategoriesStep extends StatelessWidget {
       args: TrialQuestionParams(cubit: cubit, category: category, index: index),
     );
   }
+
+  /// The page's [CategoryFly], when there is one.
+  static CategoryFly? flyOf(BuildContext context) {
+    try {
+      return context.read<CategoryFly>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// A card tapped: picks or drops it; a pick flies its picture to the rail.
+  static void toggle(BuildContext context, CatalogCategory category, int index) {
+    final cubit = context.read<NewGameCubit>();
+    final fly = flyOf(context);
+    final before = cubit.state.selectedCategoryIds.contains(category.id);
+    final from = fly?.from(category.id);
+    cubit.toggleCategory(category.id);
+    if (fly == null || before || !cubit.state.selectedCategoryIds.contains(category.id)) return;
+    fly.pick(context, categoryId: category.id, from: from, art: _art(category, index, from));
+  }
+
+  /// «عشوائي»: every picked card's picture flies to the rail.
+  void _fillRandom(BuildContext context) {
+    final cubit = context.read<NewGameCubit>();
+    final fly = flyOf(context);
+    final before = cubit.state.selectedCategoryIds.toSet();
+    final shown = [for (final s in cubit.state.filteredSections) ...s.categories];
+    final from = {for (final c in shown) c.id: fly?.from(c.id)};
+    cubit.fillRandomCategories();
+    if (fly == null) return;
+    for (final c in shown) {
+      if (before.contains(c.id) || !cubit.state.selectedCategoryIds.contains(c.id)) continue;
+      fly.pick(context, categoryId: c.id, from: from[c.id], art: _art(c, indexOf(c), from[c.id]));
+    }
+  }
+
+  static Widget _art(CatalogCategory category, int index, Rect? from) =>
+      CategoryArt(imageUrl: category.imageUrl, index: index, size: from?.width ?? 0);
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +99,7 @@ class CategoriesStep extends StatelessWidget {
                 icon: Icon3d.randomPick,
                 variant: AppButtonVariant.soft,
                 size: AppButtonSize.small,
-                onPressed: hasRoom ? cubit.fillRandomCategories : null,
+                onPressed: hasRoom ? () => _fillRandom(context) : null,
               ),
             ),
           ],
@@ -110,7 +150,7 @@ class _SectionBoxState extends State<_SectionBox> {
     final franco = Localizations.localeOf(context).isFranco;
     final section = widget.section;
     final state = widget.state;
-    final cubit = context.read<NewGameCubit>();
+    final fly = CategoriesStep.flyOf(context);
 
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -169,7 +209,8 @@ class _SectionBoxState extends State<_SectionBox> {
                     index: widget.indexOf(category),
                     gamesLeft: state.gamesLeft(category.id),
                     selected: state.selectedCategoryIds.contains(category.id),
-                    onTap: () => cubit.toggleCategory(category.id),
+                    artKey: fly?.artKey(category.id),
+                    onTap: () => CategoriesStep.toggle(context, category, widget.indexOf(category)),
                     onTry: () => CategoriesStep.openTrial(context, category, widget.indexOf(category)),
                   ),
               ],
