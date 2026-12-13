@@ -209,7 +209,11 @@ extension NavX on Nav {
         // The new design runs on the server catalog; the old page is the
         // offline fallback (no env file).
         if (di.isRegistered<NewGameCubit>()) {
-          return BlocProvider(create: (_) => di<NewGameCubit>()..load(), child: const NewGamePage());
+          final pick = args is NewGamePageParams ? args.categoryId : null;
+          return BlocProvider(
+            create: (_) => di<NewGameCubit>()..load(pick: pick),
+            child: const NewGamePage(),
+          );
         }
         return BlocProvider(create: (_) => di<CreateGameCubit>()..load(), child: const CreateGamePage());
       case Nav.mockLogin:

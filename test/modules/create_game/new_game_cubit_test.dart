@@ -191,6 +191,18 @@ void main() {
       expect(cubit.state.hasGameToPlay, isTrue);
     });
 
+    test('a home card starts picked, only while it has games left', () async {
+      await cubit.load(pick: 'c3');
+      expect(cubit.state.selectedCategoryIds, ['c3']);
+
+      final other = NewGameCubit(catalogRepo: catalogRepo, onlineGamesRepo: onlineRepo, gamesRepo: gamesRepo);
+      addTearDown(other.close);
+      await other.load(pick: 'c7'); // no games left
+      expect(other.state.selectedCategoryIds, isEmpty);
+      await other.load(pick: 'unknown');
+      expect(other.state.selectedCategoryIds, isEmpty);
+    });
+
     test('pull to refresh skips the cache and drops picks with no games left', () async {
       await cubit.load();
       cubit.toggleCategory('c0');

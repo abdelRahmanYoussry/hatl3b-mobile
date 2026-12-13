@@ -12,6 +12,8 @@ import '../../core/widgets/buttons/app_icon_button.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../auth/widgets/account_builder.dart';
+import '../content/models/home_category.dart';
+import '../create_game/new_game_page.dart';
 import '../game/board_page.dart';
 import '../games_store/bloc/my_games_cubit.dart';
 import '../games_store/models/game_balance.dart';
@@ -26,11 +28,12 @@ import 'widgets/home_banner.dart';
 ///
 /// Needs a [HomeCubit] above it (`Nav.home` provides one).
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, this.onNewGame, this.onMyGames});
+  const HomePage({super.key, this.onNewGame, this.onMyGames, this.onCategory});
 
   /// Overrides for tests; by default they open the screens.
   final VoidCallback? onNewGame;
   final VoidCallback? onMyGames;
+  final ValueChanged<HomeCategory>? onCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,7 @@ class HomePage extends StatelessWidget {
           builder: (context, account) => HomeBanner(
             child: Stack(
               children: [
-                _Body(onNewGame: onNewGame, onMyGames: onMyGames),
+                _Body(onNewGame: onNewGame, onMyGames: onMyGames, onCategory: onCategory),
                 PositionedDirectional(
                   top: AppDimens.space16,
                   start: AppDimens.space16,
@@ -104,10 +107,11 @@ class _TopBar extends StatelessWidget {
 
 /// The logo and buttons (start side) and the category wheel (end side).
 class _Body extends StatelessWidget {
-  const _Body({this.onNewGame, this.onMyGames});
+  const _Body({this.onNewGame, this.onMyGames, this.onCategory});
 
   final VoidCallback? onNewGame;
   final VoidCallback? onMyGames;
+  final ValueChanged<HomeCategory>? onCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +134,11 @@ class _Body extends StatelessWidget {
               child: SizedBox(
                 height: AppDimens.homeStageHeight,
                 child: FittedBox(
-                  child: CategoryWheel(categories: state.categories.data, showNewBadge: state.hasNewCategories),
+                  child: CategoryWheel(
+                    categories: state.categories.data,
+                    showNewBadge: state.hasNewCategories,
+                    onOpen: onCategory ?? (category) => _newGame(context, categoryId: category.id),
+                  ),
                 ),
               ),
             ),
@@ -160,9 +168,10 @@ class _Body extends StatelessWidget {
     if (context.mounted) await context.read<HomeCubit>().loadLastGame();
   }
 
-  Future<void> _newGame(BuildContext context) async {
-    if (onNewGame != null) return onNewGame!();
-    await Nav.createGame.push(context);
+  /// A new game; [categoryId] (a home card) starts picked.
+  Future<void> _newGame(BuildContext context, {String? categoryId}) async {
+    if (onNewGame != null && categoryId == null) return onNewGame!();
+    await Nav.createGame.push(context, args: categoryId == null ? null : NewGamePageParams(categoryId: categoryId));
     if (context.mounted) await context.read<HomeCubit>().loadLastGame();
   }
 }

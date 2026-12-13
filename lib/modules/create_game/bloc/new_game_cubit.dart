@@ -46,8 +46,9 @@ class NewGameCubit extends Cubit<NewGameState> {
   // ------------------------------------------------------------------ loading
 
   /// Loads everything the screen needs at once. [forceRefresh] skips the
-  /// in-memory catalog cache (pull to refresh).
-  Future<void> load({bool forceRefresh = false}) async {
+  /// in-memory catalog cache (pull to refresh). [pick] starts with that
+  /// category picked (a card tapped on the home) when it still has games left.
+  Future<void> load({bool forceRefresh = false, String? pick}) async {
     emit(
       state.copyWith(
         sections: const GenericListState<CatalogSection>(loading: true),
@@ -82,14 +83,21 @@ class NewGameCubit extends Cubit<NewGameState> {
     final config = settings.getOrElse(() => throw StateError('unreachable')).toGameConfig(baseConfig);
     final playsLeft = plays.getOrElse(() => const {});
     final first = state.config == null;
+    // Keep only picks that can still be played.
+    final picked = state.selectedCategoryIds.where((id) => (playsLeft[id] ?? 0) > 0).toList();
+    if (pick != null &&
+        !picked.contains(pick) &&
+        (playsLeft[pick] ?? 0) > 0 &&
+        picked.length < config.categoriesPerGame) {
+      picked.add(pick);
+    }
     emit(
       state.copyWith(
         sections: GenericListState<CatalogSection>(data: sections.getOrElse(() => const [])),
         config: config,
         playsLeft: playsLeft,
         balance: balanceState,
-        // Keep only picks that can still be played.
-        selectedCategoryIds: state.selectedCategoryIds.where((id) => (playsLeft[id] ?? 0) > 0).toList(),
+        selectedCategoryIds: picked,
         teamAHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
         teamBHelpers: first ? config.availableHelpers.take(config.helpersPerTeam).toList() : null,
         splitPlayerCount: first ? config.defaultSplitPlayers : null,

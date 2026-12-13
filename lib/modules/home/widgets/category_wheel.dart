@@ -16,10 +16,11 @@ import 'category_art.dart';
 /// The home stage (Figma `Showcase A` + `Category Wheel`): a light beam, a
 /// round stage and five fanned category cards.
 ///
-/// Drag sideways to turn the wheel; tap a side card to bring it to the front.
+/// Drag sideways to turn the wheel; tap a side card to bring it to the front,
+/// and the front card to play it ([onOpen]).
 /// Laid out on the 420 x 320 Figma box; the parent scales it to fit.
 class CategoryWheel extends StatefulWidget {
-  const CategoryWheel({super.key, required this.categories, this.showNewBadge = false, this.ribbon});
+  const CategoryWheel({super.key, required this.categories, this.showNewBadge = false, this.ribbon, this.onOpen});
 
   static const Size designSize = Size(420, 320);
 
@@ -30,6 +31,9 @@ class CategoryWheel extends StatefulWidget {
 
   /// Another text for the ribbon (the free-game gate: «أول جيم مجاني»).
   final String? ribbon;
+
+  /// The front card was tapped (the home starts a new game with it).
+  final ValueChanged<HomeCategory>? onOpen;
 
   @override
   State<CategoryWheel> createState() => _CategoryWheelState();
@@ -196,6 +200,8 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
     final degrees = rtl ? slot.degrees : -slot.degrees;
     const size = ShowcaseCard.designSize;
     final steps = r.round();
+    final category = widget.categories[index];
+    final onOpen = widget.onOpen;
     return Positioned(
       left: x - size.width / 2,
       top: slot.center.dy - size.height / 2 + bob,
@@ -208,8 +214,8 @@ class _CategoryWheelState extends State<CategoryWheel> with TickerProviderStateM
           child: Transform.scale(
             scale: slot.scale,
             child: GestureDetector(
-              onTap: steps == 0 ? null : () => _turn(steps),
-              child: ShowcaseCard(category: widget.categories[index], index: index),
+              onTap: steps != 0 ? () => _turn(steps) : (onOpen == null ? null : () => onOpen(category)),
+              child: ShowcaseCard(category: category, index: index),
             ),
           ),
         ),

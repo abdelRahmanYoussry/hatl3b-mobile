@@ -73,6 +73,25 @@ void main() {
     expect(drawnWidth('جغرافيا'), greaterThan(drawnWidth('أغاني')));
   });
 
+  testWidgets('tapping the front card starts a new game with that category', (tester) async {
+    final opened = <String>[];
+    await pumpScreen(
+      tester,
+      HomePage(onCategory: (category) => opened.add(category.id)),
+      cubit: homeCubit(cards: homeCards())..load(),
+    );
+
+    await tester.tap(find.text('أغاني'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(opened, ['c0']);
+
+    // A side card only turns the wheel.
+    final side = tester.getRect(find.ancestor(of: find.text('جغرافيا'), matching: find.byType(ShowcaseCard)));
+    await tester.tapAt(Offset(side.left + 12, side.center.dy));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(opened, ['c0']);
+  });
+
   testWidgets('settings and how to play open from the home', (tester) async {
     await pumpScreen(tester, const HomePage(), cubit: homeCubit(cards: homeCards())..load());
 

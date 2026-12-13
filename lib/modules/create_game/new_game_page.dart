@@ -24,6 +24,14 @@ import 'widgets/new_game/categories_step.dart';
 import 'widgets/new_game/picked_rail.dart';
 import 'widgets/new_game/teams_step.dart';
 
+/// Route arguments for [Nav.createGame]: [categoryId] starts picked (a card
+/// tapped on the home).
+class NewGamePageParams {
+  const NewGamePageParams({this.categoryId});
+
+  final String? categoryId;
+}
+
 /// The new game (Figma S02): step 1 picks the categories, step 2 names the
 /// game and the teams and picks their helpers. The picked categories stay
 /// down the side on both steps.
