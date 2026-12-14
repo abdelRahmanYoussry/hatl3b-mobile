@@ -16,6 +16,7 @@ import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/game/widgets/celebration_loop.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/question_view.dart';
+import 'package:hatl3ab/modules/game/widgets/result_view.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
 import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 
@@ -185,6 +186,34 @@ void main() {
     expect(find.byType(CelebrationSway), findsNWidgets(6));
     await tester.pump(const Duration(seconds: 3));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the winner scene reaches every edge on 16:9 and tablet screens', (tester) async {
+    final cubit = await pumpBoard(tester);
+    cubit
+      ..adjustScore(TeamSide.a, 6)
+      ..endGame();
+    await settle(tester);
+    // The shade on the start side (the right in Arabic) is the scene's edge.
+    final shade = find.descendant(
+      of: find.byType(ResultView),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).gradient is LinearGradient,
+      ),
+    );
+    for (final size in const [Size(1600, 900), Size(1200, 900)]) {
+      tester.view.physicalSize = size;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      final rect = tester.getRect(shade);
+      expect(rect.top, lessThanOrEqualTo(0));
+      expect(rect.bottom, greaterThanOrEqualTo(size.height));
+      expect(rect.right, greaterThanOrEqualTo(size.width));
+      expect(find.text('الفايز'), findsOneWidget);
+    }
   });
 
   testWidgets('the game sounds: a cell, a helper, the points, nobody, the red timer and the win', (tester) async {

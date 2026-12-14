@@ -110,17 +110,19 @@ class CelebrationSway extends StatelessWidget {
 }
 
 /// The confetti rain and the two fireworks, on the whole frame. [mirrored]
-/// flips them (the Figma frame is the Arabic one).
+/// flips them (the Figma frame is the Arabic one). [bleed] is how far the
+/// screen reaches past the frame: the rain starts above it and falls past it.
 class CelebrationEffects extends StatelessWidget {
-  const CelebrationEffects({super.key, required this.clock, required this.mirrored});
+  const CelebrationEffects({super.key, required this.clock, required this.mirrored, this.bleed = EdgeInsets.zero});
 
   final Animation<double> clock;
   final bool mirrored;
+  final EdgeInsets bleed;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: CustomPaint(size: _frame, painter: _EffectsPainter(clock, mirrored)),
+      child: CustomPaint(size: _frame, painter: _EffectsPainter(clock, mirrored, bleed)),
     );
   }
 }
@@ -214,10 +216,11 @@ const _sparks = [
 ];
 
 class _EffectsPainter extends CustomPainter {
-  _EffectsPainter(this.clock, this.mirrored) : super(repaint: clock);
+  _EffectsPainter(this.clock, this.mirrored, this.bleed) : super(repaint: clock);
 
   final Animation<double> clock;
   final bool mirrored;
+  final EdgeInsets bleed;
 
   static const _pieces = AppColors.celebrationPieces;
 
@@ -238,6 +241,8 @@ class _EffectsPainter extends CustomPainter {
   void _rain(Canvas canvas, double ms) {
     final paint = Paint();
     final loop = CelebrationClock.loop.inMilliseconds;
+    // On a taller screen the pieces fall the whole height, a bit faster.
+    final stretch = (_Drop.wrap + bleed.vertical) / _Drop.wrap;
     for (var i = 0; i < _drops.length; i++) {
       final drop = _drops[i];
       final big = _bigDrops.contains(i);
@@ -245,7 +250,7 @@ class _EffectsPainter extends CustomPainter {
       final sway = _sways[i].at(ms);
       // Drops 1, 3, 5... turn a full turn back, the others a turn and a half on.
       final turn = (i.isEven ? -360 : 540) * ms / loop;
-      final center = Offset(drop.left + 5 + sway, _Drop.top + 8 + fallen);
+      final center = Offset(drop.left + 5 + sway, _Drop.top - bleed.top + 8 + fallen * stretch);
       paint.color = _pieces[i % _pieces.length].withValues(alpha: 0.9);
       canvas
         ..save()
@@ -307,5 +312,5 @@ class _EffectsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EffectsPainter old) => old.mirrored != mirrored;
+  bool shouldRepaint(_EffectsPainter old) => old.mirrored != mirrored || old.bleed != bleed;
 }
