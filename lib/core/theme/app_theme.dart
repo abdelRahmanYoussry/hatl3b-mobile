@@ -58,6 +58,14 @@ ThemeData buildAppTheme({Locale locale = const Locale('ar')}) {
     scaffoldBackgroundColor: AppColors.background,
     fontFamily: bodyFont,
     textTheme: textTheme,
+    // Brand thumb on scrolling pages (always shown where a page asks for it).
+    scrollbarTheme: ScrollbarThemeData(
+      thumbColor: WidgetStatePropertyAll(AppColors.actionSecondary),
+      thickness: WidgetStatePropertyAll(AppDimens.space4),
+      radius: Radius.circular(AppDimens.radiusFull),
+      crossAxisMargin: AppDimens.space4,
+      mainAxisMargin: AppDimens.space12,
+    ),
     appBarTheme: AppBarTheme(
       centerTitle: true,
       elevation: 0,

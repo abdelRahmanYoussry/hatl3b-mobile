@@ -1157,6 +1157,10 @@ class LocEn extends Loc {
   String get packages_empty => 'مفيش باقات دلوقتي';
 
   @override
+  String get packages_demo_note =>
+      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
+
+  @override
   String get packages_note =>
       'الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول';
 

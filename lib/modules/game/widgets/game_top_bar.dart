@@ -163,7 +163,12 @@ class _TeamScore extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+              // Room above and below so the avatar and its 3D edge stay inside
+              // the turn border.
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDimens.space8,
+                vertical: AppDimens.space4 + AppDimens.edge3d,
+              ),
               decoration: BoxDecoration(
                 color: turn ? soft : null,
                 borderRadius: BorderRadius.circular(AppDimens.radius16),
@@ -193,12 +198,14 @@ class _TeamScore extends StatelessWidget {
             ),
             if (turn)
               PositionedDirectional(
-                top: -AppDimens.space12 - AppDimens.space4 / 2,
+                // Centred on the top border line.
+                top: -AppDimens.turnTagHeight / 2,
                 start: 0,
                 end: 0,
                 child: Center(
                   child: Container(
                     height: AppDimens.turnTagHeight,
+                    alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
                     decoration: BoxDecoration(
                       color: color,
@@ -212,7 +219,10 @@ class _TeamScore extends StatelessWidget {
                     ),
                     child: Text(
                       team.name,
-                      textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false),
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: styles.caption.copyWith(color: AppColors.onTeamA),

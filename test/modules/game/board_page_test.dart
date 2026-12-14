@@ -117,6 +117,19 @@ void main() {
     expect(cubit.state.active!.isCallFriendActive, isFalse);
   });
 
+  testWidgets('call friend: the X closes the card and the helper stays used', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    await tester.tap(onSide('كلّم صاحبك'));
+    await settle(tester);
+    expect(find.byType(CallFriendCard), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(CallFriendCard), matching: find.byTooltip('اقفل')));
+    await settle(tester);
+    expect(find.byType(CallFriendCard), findsNothing);
+    expect(cubit.state.active!.isCallFriendActive, isFalse);
+    expect(cubit.state.canUse(HelperId.callFriend), isFalse);
+  });
+
   testWidgets('bench player: the other team picks who sits out', (tester) async {
     final cubit = await pumpBoard(
       tester,

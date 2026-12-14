@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/localization/failure_message.dart';
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
+import '../../core/remote/store_config.dart';
 import '../../core/theme/extensions/app_text_styles.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_dimens.dart';
@@ -37,7 +38,7 @@ class PackagesPage extends StatelessWidget {
             const Expanded(child: _Packages()),
             SizedBox(height: AppDimens.space8),
             Text(
-              loc.packages_note,
+              StoreConfig.demoPurchases ? loc.packages_demo_note : loc.packages_note,
               style: AppTextStyles.of(context).caption.copyWith(color: AppColors.textMuted),
               textAlign: TextAlign.center,
               maxLines: 2,
@@ -84,7 +85,7 @@ class OutOfGamesDialog extends StatelessWidget {
                       children: [
                         Text(loc.out_of_games_title, style: styles.h2, maxLines: 1),
                         Text(
-                          loc.out_of_games_subtitle,
+                          StoreConfig.demoPurchases ? loc.packages_demo_note : loc.out_of_games_subtitle,
                           style: styles.caption.copyWith(color: AppColors.textMuted),
                           maxLines: 1,
                         ),
@@ -120,8 +121,7 @@ class _Packages extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
     return BlocBuilder<ShopCubit, ShopState>(
-      buildWhen: (a, b) =>
-          a.packages != b.packages || a.catalog != b.catalog || a.buying != b.buying,
+      buildWhen: (a, b) => a.packages != b.packages || a.catalog != b.catalog || a.buying != b.buying,
       builder: (context, state) {
         final cubit = context.read<ShopCubit>();
         final packages = state.packages;
@@ -140,7 +140,9 @@ class _Packages extends StatelessWidget {
             child: Text(loc.packages_empty, style: AppTextStyles.of(context).body, textAlign: TextAlign.center),
           );
         }
-        return Center(child: PackageCards(state: state, onBuy: cubit.buy));
+        return Center(
+          child: PackageCards(state: state, onBuy: cubit.buy),
+        );
       },
     );
   }

@@ -2114,6 +2114,12 @@ abstract class Loc {
   /// **'مفيش باقات دلوقتي'**
   String get packages_empty;
 
+  /// No description provided for @packages_demo_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير'**
+  String get packages_demo_note;
+
   /// No description provided for @packages_note.
   ///
   /// In ar, this message translates to:
