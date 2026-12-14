@@ -16,7 +16,6 @@ import 'core/remote/supabase_config.dart';
 import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
-import 'core/theme/tokens/app_colors.dart';
 import 'core/utils/events.dart';
 import 'modules/games_store/repo/game_media_repo.dart';
 
@@ -91,22 +90,17 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
             FrancoFallbackDelegate(GlobalCupertinoLocalizations.delegate),
           ],
           builder: (context, child) {
-            // The bars are hidden, so the only padding left is a camera notch:
-            // painted in the page colour, the pages get the rest with no padding.
+            // Full screen: the pages draw edge to edge, under a camera notch
+            // too, with no padding (the bars are hidden).
             final media = MediaQuery.of(context);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: _systemBars,
-              child: ColoredBox(
-                color: AppColors.background,
-                child: Padding(
-                  padding: media.padding,
-                  child: MediaQuery(
-                    data: media
-                        .removePadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
-                        .copyWith(textScaler: TextScaler.noScaling),
-                    child: child!,
-                  ),
-                ),
+              child: MediaQuery(
+                data: media
+                    .removePadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
+                    .removeViewPadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
+                    .copyWith(textScaler: TextScaler.noScaling),
+                child: child!,
               ),
             );
           },
