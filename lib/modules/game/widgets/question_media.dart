@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -17,8 +19,24 @@ enum MediaKind { image, video, audio }
 class MediaItem {
   const MediaItem({required this.url, required this.kind});
 
+  /// A web address, or a file path once the game's media is downloaded.
   final String url;
   final MediaKind kind;
+
+  bool get isLocal => !url.startsWith('http://') && !url.startsWith('https://');
+
+  /// A player for the video or audio, from the web or the device.
+  VideoPlayerController player() =>
+      isLocal ? VideoPlayerController.file(File(url)) : VideoPlayerController.networkUrl(Uri.parse(url));
+
+  /// The image, from the web or the device.
+  Widget image({BoxFit fit = BoxFit.contain, Widget Function(BuildContext)? onError}) => isLocal
+      ? Image.file(File(url), fit: fit, errorBuilder: onError == null ? null : (context, _, _) => onError(context))
+      : CachedNetworkImage(
+          imageUrl: url,
+          fit: fit,
+          errorWidget: onError == null ? null : (context, _, _) => onError(context),
+        );
 
   /// The media of [set] (video first, then audio, then the image).
   static MediaItem? of(MediaSet set) {
@@ -30,7 +48,7 @@ class MediaItem {
 }
 
 /// The media box on the question card (Figma `Question — Media`): the image,
-/// or a dark player with ▶ for video and audio. A tap opens it full screen
+/// a frame of the video with ▶, or a dark box with ▶ for audio. A tap opens it full screen
 /// (Figma P09).
 class QuestionMedia extends StatelessWidget {
   const QuestionMedia({super.key, required this.item});
@@ -57,16 +75,20 @@ class QuestionMedia extends StatelessWidget {
               if (item.kind == MediaKind.image)
                 ColoredBox(
                   color: AppColors.brandSoft,
-                  child: CachedNetworkImage(
-                    imageUrl: item.url,
-                    fit: BoxFit.contain,
-                    errorWidget: (_, _, _) => Center(child: Icon3D(Icon3d.mediaImage, size: AppDimens.mediaPlay)),
+                  child: item.image(
+                    onError: (_) => Center(child: Icon3D(Icon3d.mediaImage, size: AppDimens.mediaPlay)),
                   ),
                 )
               else
                 ColoredBox(
                   color: AppColors.dark,
-                  child: Center(child: Icon3D(Icon3d.mediaPlay, size: AppDimens.mediaPlay)),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (item.kind == MediaKind.video) _VideoThumbnail(item: item),
+                      Center(child: Icon3D(Icon3d.mediaPlay, size: AppDimens.mediaPlay)),
+                    ],
+                  ),
                 ),
               if (item.kind != MediaKind.image)
                 PositionedDirectional(
@@ -85,6 +107,65 @@ class QuestionMedia extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A still frame of the video, filling the box (shown on the dark box once
+/// it loads; the dark box stays if the video cannot be read).
+class _VideoThumbnail extends StatefulWidget {
+  const _VideoThumbnail({required this.item});
+
+  final MediaItem item;
+
+  /// The first frame is often black, so show a frame a little later.
+  static const frameAt = Duration(milliseconds: 500);
+
+  @override
+  State<_VideoThumbnail> createState() => _VideoThumbnailState();
+}
+
+class _VideoThumbnailState extends State<_VideoThumbnail> {
+  VideoPlayerController? _player;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final player = widget.item.player();
+    _player = player;
+    try {
+      await player.initialize();
+      await player.setVolume(0);
+      final duration = player.value.duration;
+      await player.seekTo(duration > _VideoThumbnail.frameAt ? _VideoThumbnail.frameAt : Duration.zero);
+      if (mounted) setState(() => _ready = true);
+    } catch (_) {
+      // No frame: the dark box with ▶ stays.
+    }
+  }
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final player = _player;
+    final size = player?.value.size ?? Size.zero;
+    if (!_ready || player == null || size.isEmpty) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(width: size.width, height: size.height, child: VideoPlayer(player)),
       ),
     );
   }
@@ -109,7 +190,7 @@ class _MediaFullscreenPageState extends State<MediaFullscreenPage> {
   void initState() {
     super.initState();
     if (widget.item.kind != MediaKind.image) {
-      final player = VideoPlayerController.networkUrl(Uri.parse(widget.item.url));
+      final player = widget.item.player();
       _player = player;
       player.addListener(_changed);
       player.initialize().then(
@@ -145,12 +226,7 @@ class _MediaFullscreenPageState extends State<MediaFullscreenPage> {
 
     Widget body;
     if (widget.item.kind == MediaKind.image) {
-      body = InteractiveViewer(
-        maxScale: 4,
-        child: Center(
-          child: CachedNetworkImage(imageUrl: widget.item.url, fit: BoxFit.contain),
-        ),
-      );
+      body = InteractiveViewer(maxScale: 4, child: Center(child: widget.item.image()));
     } else if (_failed) {
       body = Center(
         child: Text(loc.media_failed, style: styles.bodyL.copyWith(color: AppColors.textOnBrand)),
