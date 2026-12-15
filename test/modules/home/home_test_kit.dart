@@ -31,6 +31,7 @@ import 'package:hatl3ab/modules/content/repo/catalog_repo.dart';
 import 'package:hatl3ab/modules/content/repo/content_repo.dart';
 import 'package:hatl3ab/modules/game/engine/game_engine.dart';
 import 'package:hatl3ab/modules/game/models/game_models.dart';
+import 'package:hatl3ab/modules/games_store/models/game_summary.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
 import 'package:hatl3ab/modules/games_store/repo/online_games_repo.dart';
@@ -127,6 +128,10 @@ class FakeBalanceRepo implements OnlineGamesRepo {
     calls++;
     return Right(balance);
   }
+
+  /// No unfinished game on the account.
+  @override
+  Future<Either<Failure, List<GameSummary>>> listMyGames() async => const Right([]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());

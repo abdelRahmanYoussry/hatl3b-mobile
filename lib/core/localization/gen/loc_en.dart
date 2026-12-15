@@ -1071,6 +1071,9 @@ class LocEn extends Loc {
   String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
 
   @override
+  String get helper_use => 'استخدمها';
+
+  @override
   String get call_friend_start => 'ابدأ';
 
   @override

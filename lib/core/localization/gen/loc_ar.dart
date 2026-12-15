@@ -1065,6 +1065,9 @@ class LocAr extends Loc {
   String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
 
   @override
+  String get helper_use => 'استخدمها';
+
+  @override
   String get call_friend_start => 'ابدأ';
 
   @override
@@ -2322,6 +2325,9 @@ class LocArLatn extends LocAr {
   @override
   String get call_friend_running =>
       '3addad el so2al wa2ef le7ad ma el mokalma tekhlas';
+
+  @override
+  String get helper_use => 'Estakhdemha';
 
   @override
   String get call_friend_start => 'Ebda2';

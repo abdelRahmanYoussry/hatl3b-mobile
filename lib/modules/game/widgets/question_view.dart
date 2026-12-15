@@ -168,7 +168,7 @@ class _HelperTile extends StatelessWidget {
     final cubit = context.read<GameCubit>();
     final side = cubit.state.turn!;
     if (helper == HelperId.callFriend) {
-      if (cubit.useHelper(helper)) await showCallFriend(context);
+      if (cubit.state.canUse(helper)) await showCallFriend(context);
       return;
     }
     String? benched;
@@ -186,7 +186,9 @@ class _HelperTile extends StatelessWidget {
         if (benched == null) return;
       }
     }
-    if (cubit.useHelper(helper, benchedPlayer: benched) && context.mounted) {
+    // Picking the benched player is the players' choice; the others ask first.
+    if (benched == null && !(context.mounted && await confirmHelper(context, side: side, helper: helper))) return;
+    if (cubit.useHelper(helper, benchedPlayer: benched) && benched != null && context.mounted) {
       await showHelperReveal(context, side: side, helper: helper);
     }
   }

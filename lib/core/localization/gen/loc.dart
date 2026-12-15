@@ -1958,6 +1958,12 @@ abstract class Loc {
   /// **'عداد السؤال واقف لحد ما المكالمة تخلص'**
   String get call_friend_running;
 
+  /// No description provided for @helper_use.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمها'**
+  String get helper_use;
+
   /// No description provided for @call_friend_start.
   ///
   /// In ar, this message translates to:

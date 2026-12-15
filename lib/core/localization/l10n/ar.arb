@@ -514,6 +514,7 @@
   },
   "call_friend_ready": "اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»",
   "call_friend_running": "عداد السؤال واقف لحد ما المكالمة تخلص",
+  "helper_use": "استخدمها",
   "call_friend_start": "ابدأ",
   "call_friend_end": "إنهاء",
   "bench_pick_title": "مين من {team} يقعد على جنب؟",

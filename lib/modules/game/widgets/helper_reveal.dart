@@ -16,11 +16,15 @@ import 'helper_presentation.dart';
 import 'lifeline_reveal_motion.dart';
 
 class HelperRevealParams {
-  const HelperRevealParams({required this.side, required this.teamName, required this.helper});
+  const HelperRevealParams({required this.side, required this.teamName, required this.helper, this.confirm = false});
 
   final TeamSide side;
   final String teamName;
   final HelperId helper;
+
+  /// Asks first: «استخدمها» pops true, X or a tap outside pops false. The
+  /// card stays until the players choose.
+  final bool confirm;
 }
 
 class BenchPickerParams {
@@ -42,9 +46,21 @@ Future<void> showHelperReveal(BuildContext context, {required TeamSide side, req
   );
 }
 
+/// The helper's card with «استخدمها» and X, before it is used. True when
+/// the players chose to use it; the helper counts as used only then.
+Future<bool> confirmHelper(BuildContext context, {required TeamSide side, required HelperId helper}) async {
+  final name = context.read<GameCubit>().state.round!.team(side).name;
+  final used = await Nav.helperReveal.dialog<bool>(
+    context,
+    args: HelperRevealParams(side: side, teamName: name, helper: helper, confirm: true),
+    ownMotion: true,
+  );
+  return used ?? false;
+}
+
 /// «كلّم صاحبك»: the card with the countdown, «ابدأ» then «إنهاء». Closes by
-/// itself when the countdown is over, or with its X or a tap outside it (the
-/// helper stays used).
+/// itself when the countdown is over, or with its X or a tap outside it. The
+/// helper counts as used only once «ابدأ» is pressed.
 Future<void> showCallFriend(BuildContext context) async {
   final cubit = context.read<GameCubit>();
   await Nav.callFriend.dialog<void>(context, args: cubit, barrierDismissible: false, ownMotion: true);
@@ -164,10 +180,10 @@ class HelperRevealCard extends StatefulWidget {
 class _HelperRevealCardState extends State<HelperRevealCard> {
   bool _closed = false;
 
-  void _close() {
+  void _close([bool used = false]) {
     if (_closed || !mounted) return;
     _closed = true;
-    Navigator.of(context).maybePop();
+    Navigator.of(context).maybePop(used);
   }
 
   @override
@@ -179,12 +195,14 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
       behavior: HitTestBehavior.opaque,
       onTap: _close,
       child: LifelineRevealMotion(
-        onDone: _close,
+        exits: !p.confirm,
+        onDone: p.confirm ? null : _close,
         child: _RevealCard(
           side: p.side,
           teamName: p.teamName,
           icon: p.helper.icon3d,
           onClose: _close,
+          absorbTaps: p.confirm,
           child: Column(
             children: [
               Text(p.helper.localizedName(loc), style: styles.h2),
@@ -194,6 +212,16 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
                 textAlign: TextAlign.center,
                 style: styles.caption.copyWith(color: AppColors.textSecondary),
               ),
+              if (p.confirm) ...[
+                SizedBox(height: AppDimens.space16),
+                AppButton(
+                  label: loc.helper_use,
+                  icon: p.helper.icon3d,
+                  size: AppButtonSize.medium,
+                  expand: true,
+                  onPressed: () => _close(true),
+                ),
+              ],
             ],
           ),
         ),
@@ -218,7 +246,8 @@ class CallFriendCard extends StatelessWidget {
       listenWhen: (a, b) => (a.active?.isCallFriendActive ?? false) && !(b.active?.isCallFriendActive ?? false),
       listener: (context, _) => Navigator.of(context).maybePop(),
       builder: (context, state) {
-        final left = state.active?.callFriendRemainingSeconds ?? 0;
+        // Before «ابدأ» the helper is not used yet: the full countdown shows.
+        final left = state.active?.callFriendRemainingSeconds ?? total;
         final running = state.callFriendRunning;
         final cubit = context.read<GameCubit>();
         void close() => Navigator.of(context).maybePop();
@@ -265,7 +294,11 @@ class CallFriendCard extends StatelessWidget {
                     variant: running ? AppButtonVariant.soft : AppButtonVariant.primary,
                     size: AppButtonSize.medium,
                     expand: true,
-                    onPressed: running ? close : cubit.startCallFriend,
+                    onPressed: running
+                        ? close
+                        : () {
+                            if (cubit.useHelper(HelperId.callFriend)) cubit.startCallFriend();
+                          },
                   ),
                 ],
               ),

@@ -205,7 +205,6 @@ class _TeamScore extends StatelessWidget {
                 child: Center(
                   child: Container(
                     height: AppDimens.turnTagHeight,
-                    alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
                     decoration: BoxDecoration(
                       color: color,
@@ -217,15 +216,20 @@ class _TeamScore extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Text(
-                      team.name,
-                      textHeightBehavior: const TextHeightBehavior(
-                        applyHeightToFirstAscent: false,
-                        applyHeightToLastDescent: false,
+                    // Centres the name vertically and keeps the tag as wide as
+                    // the name (an aligned Container would take the full width).
+                    child: Align(
+                      widthFactor: 1,
+                      child: Text(
+                        team.name,
+                        textHeightBehavior: const TextHeightBehavior(
+                          applyHeightToFirstAscent: false,
+                          applyHeightToLastDescent: false,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.caption.copyWith(color: AppColors.onTeamA),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.caption.copyWith(color: AppColors.onTeamA),
                     ),
                   ),
                 ),
@@ -299,8 +303,9 @@ class _HelperChip extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: canArm
-            ? () {
-                if (context.read<GameCubit>().armAmbush()) showHelperReveal(context, side: side, helper: helper);
+            ? () async {
+                final cubit = context.read<GameCubit>();
+                if (await confirmHelper(context, side: side, helper: helper)) cubit.armAmbush();
               }
             : null,
         child: Opacity(
