@@ -144,10 +144,21 @@ void main() {
     expect(cubit.state.teamBName, 'الفريق التاني');
     // Three helpers each by default: dropping one frees a place.
     expect(cubit.state.isFormComplete, isTrue);
+    // Three picked: the other two are disabled.
+    expect(cubit.state.teamAHelpers, isNot(contains(HelperId.benchPlayer)));
+    await tester.tap(find.bySemanticsLabel('اقعد على جنب').first, warnIfMissed: false);
+    await settle(tester);
+    expect(cubit.state.teamAHelpers, isNot(contains(HelperId.benchPlayer)), reason: 'disabled at 3');
     await tester.tap(find.bySemanticsLabel('كلّم صاحبك').first);
     await settle(tester);
     expect(cubit.state.teamAHelpers, isNot(contains(HelperId.callFriend)));
     expect(cubit.state.isFormComplete, isFalse);
+    // One unpicked: the others are active again.
+    await tester.tap(find.bySemanticsLabel('اقعد على جنب').first);
+    await settle(tester);
+    expect(cubit.state.teamAHelpers, contains(HelperId.benchPlayer));
+    await tester.tap(find.bySemanticsLabel('اقعد على جنب').first);
+    await settle(tester);
 
     await tester.tap(find.text('قسّملي الفرق'));
     await tester.pump(const Duration(milliseconds: 500));

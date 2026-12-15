@@ -106,6 +106,13 @@ class _Preferences extends StatelessWidget {
                     onPressed: () => sound.setMusic(!sound.music),
                     control: AppToggle(value: sound.music, onChanged: sound.setMusic),
                   ),
+                  SizedBox(height: AppDimens.space12),
+                  SettingsRow(
+                    icon: Icon3d.music,
+                    label: loc.settings_music_loop,
+                    onPressed: () => sound.setMusicLoop(!sound.musicLoop),
+                    control: AppToggle(value: sound.musicLoop, onChanged: sound.setMusicLoop),
+                  ),
                   if (account.signedIn) ...[
                     SizedBox(height: AppDimens.space12),
                     SettingsRow(

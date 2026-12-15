@@ -139,7 +139,9 @@ class _TeamsStepState extends State<TeamsStep> {
   }
 }
 
-/// One team (Figma `Team card`): its tag, the name field and its helpers.
+/// One team (Figma `Team · …`): its label beside the name field, then its
+/// five helpers. Each team picks 3: all five are active until 3 are picked,
+/// then the other two are disabled until one is unpicked.
 class _TeamPanel extends StatelessWidget {
   const _TeamPanel({
     required this.team,
@@ -159,51 +161,40 @@ class _TeamPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
     final config = state.config;
-    final color = team == TeamSide.a ? AppColors.teamA : AppColors.teamB;
+    final isA = team == TeamSide.a;
     final helpers = config?.availableHelpers ?? const <HelperId>[];
     final full = picked.length >= (config?.helpersPerTeam ?? 0);
 
     return Container(
-      padding: EdgeInsets.all(AppDimens.space12),
+      padding: EdgeInsets.all(AppDimens.teamCardPadding),
       decoration: BoxDecoration(
-        color: team == TeamSide.a ? AppColors.teamASoft : AppColors.teamBSoft,
-        borderRadius: BorderRadius.circular(AppDimens.radius24),
+        color: isA ? AppColors.teamASoft : AppColors.teamBSoft,
+        borderRadius: BorderRadius.circular(AppDimens.radius20),
+        boxShadow: [
+          BoxShadow(color: isA ? AppColors.cardEdge : AppColors.orange100, offset: Offset(0, AppDimens.edge3d)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: AppDimens.space8, vertical: AppDimens.space4 / 2),
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppDimens.radius8)),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.button.copyWith(color: AppColors.onTeamA),
-                  ),
-                ),
-              ),
-              SizedBox(width: AppDimens.space8),
+              Text(label, style: styles.label.copyWith(color: AppColors.textPrimary)),
+              SizedBox(width: AppDimens.space12),
               Expanded(
-                child: Text(
-                  loc.cg_helpers_count(config?.helpersPerTeam ?? 0, helpers.length),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: styles.caption.copyWith(color: AppColors.textMuted),
+                child: AppTextField(
+                  label: '',
+                  icon: Icon3d.edit,
+                  small: true,
+                  controller: controller,
+                  onChanged: onName,
                 ),
               ),
             ],
           ),
-          SizedBox(height: AppDimens.space12),
-          AppTextField(label: '', icon: Icon3d.edit, small: true, controller: controller, onChanged: onName),
-          SizedBox(height: AppDimens.space12),
+          SizedBox(height: AppDimens.teamCardGap),
           Row(
             children: [
               for (final (i, helper) in helpers.indexed) ...[
@@ -211,8 +202,8 @@ class _TeamPanel extends StatelessWidget {
                 Expanded(
                   child: _HelperTile(
                     helper: helper,
+                    team: team,
                     selected: picked.contains(helper),
-                    color: color,
                     onTap: !picked.contains(helper) && full
                         ? null
                         : () => context.read<NewGameCubit>().toggleHelper(team, helper),
@@ -227,53 +218,84 @@ class _TeamPanel extends StatelessWidget {
   }
 }
 
-/// A helper to pick (Figma `Lifeline`): its 3D icon and name; picked ones
-/// get the team colour.
+/// A helper to pick (Figma `Lifeline Tile`): its 3D icon in the team's
+/// colour and its name. Picked = a ring and a check in the team's colour;
+/// disabled (the team already has 3) = faded.
 class _HelperTile extends StatelessWidget {
-  const _HelperTile({required this.helper, required this.selected, required this.color, this.onTap});
+  const _HelperTile({required this.helper, required this.team, required this.selected, this.onTap});
 
   final HelperId helper;
+  final TeamSide team;
   final bool selected;
-  final Color color;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final styles = AppTextStyles.of(context);
-    final name = helper.localizedName(Loc.of(context));
+    final loc = Loc.of(context);
+    final isA = team == TeamSide.a;
+    final color = isA ? AppColors.teamA : AppColors.teamB;
+    final soft = isA ? AppColors.borderBrandSoft : AppColors.orange100;
+    final disabled = onTap == null;
     return Semantics(
       button: true,
       selected: selected,
-      label: name,
+      enabled: !disabled,
+      label: helper.localizedName(loc),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: AppDimens.helperTileHeight,
-          padding: EdgeInsets.all(AppDimens.space4),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppDimens.radius16),
-            border: Border.all(
-              color: selected ? color : AppColors.border,
-              width: selected ? AppDimens.cardBorder : AppDimens.borderMedium,
-            ),
-            boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d / 2))],
-          ),
-          child: Opacity(
-            opacity: selected ? 1 : 0.45,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon3D(helper.icon3d, size: AppDimens.icon32),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(name, maxLines: 1, style: styles.caption.copyWith(color: AppColors.textPrimary)),
+        child: Opacity(
+          opacity: disabled ? 0.45 : 1,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: AppDimens.helperTileHeight,
+                padding: EdgeInsets.symmetric(horizontal: AppDimens.space4 / 2, vertical: AppDimens.space4),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppDimens.helperTileRadius),
+                  border: Border.all(
+                    color: selected ? color : soft,
+                    width: selected ? AppDimens.cardBorder : AppDimens.borderMedium,
+                  ),
+                  boxShadow: [BoxShadow(color: soft, offset: Offset(0, AppDimens.edge3d))],
                 ),
-              ],
-            ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon3D(helper.icon3dFor(team), size: AppDimens.icon32),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        helper.tileName(loc),
+                        maxLines: 1,
+                        style: styles.caption.copyWith(color: AppColors.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected)
+                PositionedDirectional(
+                  top: -AppDimens.space4,
+                  end: -AppDimens.space4,
+                  child: Container(
+                    width: AppDimens.helperCheck,
+                    height: AppDimens.helperCheck,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: color, width: AppDimens.borderMedium),
+                    ),
+                    child: Icon3D(isA ? Icon3d.check : Icon3d.checkOrange, size: AppDimens.icon16 - AppDimens.space4),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

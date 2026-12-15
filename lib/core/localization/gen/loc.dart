@@ -212,6 +212,12 @@ abstract class Loc {
   /// **'الموسيقى'**
   String get settings_music;
 
+  /// No description provided for @settings_music_loop.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الموسيقى'**
+  String get settings_music_loop;
+
   /// No description provided for @settings_version.
   ///
   /// In ar, this message translates to:
@@ -991,6 +997,12 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'اقعد على جنب'**
   String get helper_bench_player_name;
+
+  /// No description provided for @helper_bench_player_tile.
+  ///
+  /// In ar, this message translates to:
+  /// **'على جنب'**
+  String get helper_bench_player_tile;
 
   /// No description provided for @helper_bench_player_desc.
   ///

@@ -77,6 +77,9 @@ class LocAr extends Loc {
   String get settings_music => 'الموسيقى';
 
   @override
+  String get settings_music_loop => 'تكرار الموسيقى';
+
+  @override
   String settings_version(String version) {
     return 'الإصدار $version';
   }
@@ -508,6 +511,9 @@ class LocAr extends Loc {
 
   @override
   String get helper_bench_player_name => 'اقعد على جنب';
+
+  @override
+  String get helper_bench_player_tile => 'على جنب';
 
   @override
   String get helper_bench_player_desc =>
@@ -1323,6 +1329,9 @@ class LocArLatn extends LocAr {
   String get settings_music => 'El mazzika';
 
   @override
+  String get settings_music_loop => 'Karrar el mazzika';
+
+  @override
   String settings_version(String version) {
     return 'El esdar $version';
   }
@@ -1768,6 +1777,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get helper_bench_player_name => 'O23od 3ala ganb';
+
+  @override
+  String get helper_bench_player_tile => '3ala ganb';
 
   @override
   String get helper_bench_player_desc =>

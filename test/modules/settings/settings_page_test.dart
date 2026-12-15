@@ -56,6 +56,8 @@ void main() {
     expect(find.text('أحمد محمد'), findsOneWidget);
     expect(find.text('جيمين'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('تسجيل الخروج'));
+    await tester.pump();
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -65,6 +67,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(di<AppBloc>().state.isLoggedIn, isTrue);
 
+    await tester.ensureVisible(find.text('تسجيل الخروج'));
+    await tester.pump();
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

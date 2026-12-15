@@ -56,7 +56,8 @@ class BoardPage extends StatelessWidget {
       context,
       title: loc.game_end_title,
       message: loc.game_end_body,
-      icon: Icon3d.endGame,
+      // The X that was tapped (it flies into the confirm).
+      icon: Icon3d.close,
       confirmLabel: loc.game_end,
       cancelLabel: loc.cancel,
       destructive: true,

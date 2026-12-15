@@ -13,6 +13,10 @@ class GameSounds extends StatefulWidget {
 
   final Widget child;
 
+  /// How long before the red the timer sound starts (the length of
+  /// `time_warning.mp3`).
+  static const int timeWarningLeadSeconds = 7;
+
   /// The sound for going from [before] to [after], if any.
   static SoundEffect? effectFor(GameState before, GameState after, {required int warnSeconds}) {
     if (!before.isLoaded || !after.isLoaded) return null;
@@ -30,7 +34,10 @@ class GameSounds extends StatefulWidget {
     if (_usedHelpers(after) > _usedHelpers(before)) return SoundEffect.helper;
     if (!before.answerShown && after.answerShown) return SoundEffect.answerReveal;
     if (before.callFriendRunning && !after.callFriendRunning) return SoundEffect.callEnd;
-    if (was != null && now != null && was.elapsedSeconds < warnSeconds && now.elapsedSeconds >= warnSeconds) {
+    // The warning sound lasts about 7 seconds: it starts that much before
+    // the timer turns red, so it ends as the red comes.
+    final soundAt = warnSeconds - timeWarningLeadSeconds;
+    if (was != null && now != null && was.elapsedSeconds < soundAt && now.elapsedSeconds >= soundAt) {
       return SoundEffect.timeWarning;
     }
     return null;

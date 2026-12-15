@@ -125,6 +125,15 @@ abstract final class AppDimens {
   static double get categoryCardBorder => 3.5.s;
   static double get categoryTryIcon => 15.s;
   static double get helperTileHeight => 64.s;
+
+  /// Setup step 2 (Figma `Team` cards): the card padding and corner, the
+  /// helper tile corner, and the gap between the name row and the tiles.
+  static double get teamCardPadding => 14.s;
+  static double get helperTileRadius => 14.s;
+  static double get teamCardGap => 24.s;
+
+  /// The check on a picked helper tile.
+  static double get helperCheck => 18.s;
   static double get trialDialogWidth => 636.s;
   static double get trialCategoryWidth => 148.s;
   static double get splitDialogWidth => 476.s;

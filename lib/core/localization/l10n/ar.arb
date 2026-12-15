@@ -24,6 +24,7 @@
   "settings_language": "اللغة",
   "settings_sounds": "الأصوات",
   "settings_music": "الموسيقى",
+  "settings_music_loop": "تكرار الموسيقى",
   "settings_version": "الإصدار {version}",
   "@settings_version": {
     "placeholders": {
@@ -192,6 +193,7 @@
   "helper_two_answers_name": "إجابتين",
   "helper_two_answers_desc": "الفريق يحاول إجابتين على نفس السؤال",
   "helper_bench_player_name": "اقعد على جنب",
+  "helper_bench_player_tile": "على جنب",
   "helper_bench_player_desc": "استبعاد لاعب من الفريق التاني في السؤال ده",
   "helper_bounce_back_name": "ردّها عليهم",
   "helper_bounce_back_desc": "حوّل السؤال للفريق التاني (يكسب أو يخسر النقط)",

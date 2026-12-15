@@ -77,6 +77,9 @@ class LocEn extends Loc {
   String get settings_music => 'الموسيقى';
 
   @override
+  String get settings_music_loop => 'تكرار الموسيقى';
+
+  @override
   String settings_version(String version) {
     return 'الإصدار $version';
   }
@@ -513,6 +516,9 @@ class LocEn extends Loc {
 
   @override
   String get helper_bench_player_name => 'Bench a player';
+
+  @override
+  String get helper_bench_player_tile => 'على جنب';
 
   @override
   String get helper_bench_player_desc =>
