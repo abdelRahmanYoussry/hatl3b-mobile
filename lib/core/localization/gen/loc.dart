@@ -2129,7 +2129,7 @@ abstract class Loc {
   /// No description provided for @packages_demo_note.
   ///
   /// In ar, this message translates to:
-  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير'**
+  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك'**
   String get packages_demo_note;
 
   /// No description provided for @packages_note.

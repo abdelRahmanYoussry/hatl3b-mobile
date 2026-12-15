@@ -1158,7 +1158,7 @@ class LocAr extends Loc {
 
   @override
   String get packages_demo_note =>
-      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
+      'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك';
 
   @override
   String get packages_note =>
@@ -2424,7 +2424,7 @@ class LocArLatn extends LocAr {
 
   @override
   String get packages_demo_note =>
-      'Wad3 tagreeby: mafeesh flous betetdefe3, wel raseed mesh beyetghayar';
+      'Wad3 tagreeby: mafeesh flous betetdefe3, wel games betetdaf 3ala raseedak';
 
   @override
   String get packages_note =>

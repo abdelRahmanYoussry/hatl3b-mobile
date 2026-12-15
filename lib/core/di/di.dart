@@ -105,7 +105,7 @@ Future<void> initDI() async {
     di.registerLazySingleton<StoreGateway>(() => InAppPurchaseStoreGateway());
     // The demo shop for the closed test, until the store products exist.
     di.registerLazySingleton<PurchaseRepo>(
-      () => StoreConfig.demoPurchases ? DemoPurchaseRepo() : StorePurchaseRepo(store: di(), gateway: di()),
+      () => StoreConfig.demoPurchases ? DemoPurchaseRepo(gateway: di()) : StorePurchaseRepo(store: di(), gateway: di()),
     );
   }
 

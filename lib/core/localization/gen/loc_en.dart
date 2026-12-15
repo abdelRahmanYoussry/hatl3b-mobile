@@ -1164,7 +1164,7 @@ class LocEn extends Loc {
 
   @override
   String get packages_demo_note =>
-      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
+      'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك';
 
   @override
   String get packages_note =>

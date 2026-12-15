@@ -563,7 +563,7 @@
   "packages_subtitle": "اختار الباقة اللي تناسبك",
   "packages_best": "أوفر",
   "packages_empty": "مفيش باقات دلوقتي",
-  "packages_demo_note": "وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير",
+  "packages_demo_note": "وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك",
   "packages_note": "الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول",
   "price_egp": "{amount} جنيه",
   "@price_egp": {
