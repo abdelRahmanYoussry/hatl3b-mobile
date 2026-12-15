@@ -212,7 +212,7 @@ class NewGameCubit extends Cubit<NewGameState> {
   /// Splits the typed names at random between the two teams.
   void splitTeams() {
     if (!state.canSplit) return;
-    final names = state.splitPlayerNames.map((n) => n.trim()).where((n) => n.isNotEmpty).toList()..shuffle(_random);
+    final names = state.splitPlayerNames.map((n) => n.trim()).toList()..shuffle(_random);
     final mid = (names.length / 2).ceil();
     emit(
       state.copyWith(

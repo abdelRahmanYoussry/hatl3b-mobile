@@ -203,7 +203,11 @@ class _AccountCard extends StatelessWidget {
               ],
               if (balance != null) ...[
                 SizedBox(height: AppDimens.balanceGap),
-                BalancePill(label: BalancePill.labelFor(loc, balance!)),
+                // Opens the balance page, as on home.
+                BalancePill(
+                  label: BalancePill.labelFor(loc, balance!),
+                  onPressed: () => Nav.balance.push<void>(context),
+                ),
               ],
               // Deleting needs the server account (and its password).
               if (account.online) ...[

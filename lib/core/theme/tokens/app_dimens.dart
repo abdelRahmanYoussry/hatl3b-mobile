@@ -78,6 +78,9 @@ abstract final class AppDimens {
   /// The step number circle in How to play.
   static double get howToPlayBadge => 28.s;
 
+  /// «إزاي تلعب»: the steps card, wide enough for every step on one line.
+  static double get howToPlayStepsWidth => 340.s;
+
   // Home (Figma `Home Banner`).
   /// The column with the logo and the home buttons.
   static double get homeActionsWidth => 320.s;
@@ -128,7 +131,9 @@ abstract final class AppDimens {
   static double get splitAvatar => 48.s;
 
   // Gameplay (Figma S03–S06).
-  static double get scoreboardHeight => 88.s;
+  /// 8 + the team box (72: the 24 turn tag sits on its top border, then 8,
+  /// the 32 helpers, and the same below) + 8, and the 1 border each side.
+  static double get scoreboardHeight => 90.s;
   static double get teamAvatar => 40.s;
   static double get teamAvatarBorder => 3.s;
   static double get scoreBoxWidth => 64.s;
@@ -165,7 +170,8 @@ abstract final class AppDimens {
   static double get balanceCardWidth => 280.s;
   static double get skeletonBarWidth => 96.s;
   static double get skeletonBarHeight => 12.s;
-  static double get gameThumb => 32.s;
+  /// A category on a «ألعابي» row (the art inside is [icon32]).
+  static double get gameThumb => 44.s;
 
   // 3D icon sizes (Rules 6): 16 inside a 32 circle, 24 in buttons / inputs /
   // icon buttons / timer, 32 in banners, 40+ in tiles, 72 in dialogs.

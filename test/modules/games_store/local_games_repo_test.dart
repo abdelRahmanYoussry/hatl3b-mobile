@@ -66,6 +66,37 @@ void main() {
       expect(listAfterDelete.map((g) => g.id).toList(), ['g1']);
     });
 
+    test('two accounts on one device: each sees only its own online games', () async {
+      String? user = 'u1';
+      final accounts = LocalGamesRepo(cacheHelper: cacheHelper, currentUserId: () => user);
+      Game online(String id) => Game.fromJson({..._sampleGame(id, DateTime.utc(2026, 12, 1)).toJson(), 'isOnline': true});
+
+      await accounts.saveGame(online('mine'));
+      await accounts.saveGame(_sampleGame('offline', DateTime.utc(2026, 12, 2)));
+      expect((await accounts.loadGame('mine')).getOrElse(() => null)?.ownerId, 'u1', reason: 'stamped on save');
+
+      user = 'u2';
+      expect((await accounts.listGames()).getOrElse(() => []).map((g) => g.id), ['offline']);
+      expect((await accounts.loadGame('mine')).getOrElse(() => null), isNull, reason: "another account's game");
+
+      user = null;
+      expect((await accounts.listGames()).getOrElse(() => []).map((g) => g.id), ['offline'], reason: 'signed out');
+
+      user = 'u1';
+      expect((await accounts.listGames()).getOrElse(() => []).map((g) => g.id), ['offline', 'mine']);
+    });
+
+    test('an online game saved before owners existed: loads by id but is not listed', () async {
+      final old = Game.fromJson({..._sampleGame('old', DateTime.utc(2026, 12, 1)).toJson(), 'isOnline': true});
+      await repo.saveGame(old);
+      final accounts = LocalGamesRepo(cacheHelper: cacheHelper, currentUserId: () => 'u1');
+      expect((await accounts.listGames()).getOrElse(() => []), isEmpty, reason: 'only when the server lists it');
+      final loaded = (await accounts.loadGame('old')).getOrElse(() => null);
+      expect(loaded, isNotNull);
+      await accounts.saveGame(loaded!);
+      expect((await accounts.listGames()).getOrElse(() => []).single.ownerId, 'u1', reason: 'stamped once saved');
+    });
+
     test('records and loads used question history with updated timestamps', () async {
       final t1 = DateTime.utc(2026, 11, 20, 10, 0);
       final t2 = DateTime.utc(2026, 11, 25, 10, 0);

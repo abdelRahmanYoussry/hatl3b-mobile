@@ -81,7 +81,13 @@ Future<void> initDI() async {
 
   // ---------- repos ----------
   di.registerLazySingleton<ContentRepo>(() => AssetContentRepo(loadAssetString: rootBundle.loadString));
-  di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di()));
+  di.registerLazySingleton<GamesRepo>(
+    () => LocalGamesRepo(
+      cacheHelper: di(),
+      // Online games belong to the signed-in account (none in an offline build).
+      currentUserId: () => di.isRegistered<SupabaseGateway>() ? di<SupabaseGateway>().currentUserId : null,
+    ),
+  );
   di.registerLazySingleton<GameMediaRepo>(
     () => LocalGameMediaRepo(
       mediaRoot: () async => (await getApplicationSupportDirectory()).path,

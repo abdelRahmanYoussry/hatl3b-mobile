@@ -1052,6 +1052,12 @@ abstract class Loc {
   /// **'اكتب اسمين على الأقل عشان نقسّم الفرق'**
   String get split_need_more_players;
 
+  /// No description provided for @split_need_all_names.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أسامي كل اللاعبين، أو قلّل العدد'**
+  String get split_need_all_names;
+
   /// No description provided for @start_game_button.
   ///
   /// In ar, this message translates to:

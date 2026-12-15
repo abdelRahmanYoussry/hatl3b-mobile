@@ -117,10 +117,12 @@ class NewGameState extends Equatable {
 
   bool get canStart => isFormComplete && hasGameToPlay;
 
+  /// Every player is named (spaces are not a name), and there are enough of
+  /// them: an empty box would leave a team short.
   bool get canSplit {
     final c = config;
     if (c == null) return false;
-    return splitPlayerNames.where((n) => n.trim().isNotEmpty).length >= c.splitPlayersMin;
+    return splitPlayerNames.length >= c.splitPlayersMin && splitPlayerNames.every((n) => n.trim().isNotEmpty);
   }
 
   NewGameState copyWith({

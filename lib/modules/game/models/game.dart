@@ -18,6 +18,7 @@ class Game extends Equatable {
     required this.currentRound,
     this.replayOf,
     this.isOnline = false,
+    this.ownerId,
   }) : categoryIds = List.unmodifiable(categoryIds);
 
   factory Game.fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,7 @@ class Game extends Equatable {
       currentRound: Round.fromJson(validateMap(json['currentRound'])),
       replayOf: validString(json['replayOf']) ? json['replayOf'].toString() : null,
       isOnline: validateBool(json['isOnline']),
+      ownerId: validString(json['ownerId']) ? json['ownerId'].toString() : null,
     );
   }
 
@@ -53,6 +55,11 @@ class Game extends Equatable {
   /// progress is synced with `save_game_progress`. Offline games stay local.
   final bool isOnline;
 
+  /// The account that started an online game (stamped when it is saved on
+  /// the device), so a shared device shows each account only its own games.
+  /// `null` for offline games and online games saved before this existed.
+  final String? ownerId;
+
   GameStatus get status => currentRound.status;
 
   Game copyWith({
@@ -60,6 +67,7 @@ class Game extends Equatable {
     List<String>? categoryIds,
     DateTime? updatedAt,
     Round? currentRound,
+    String? ownerId,
   }) {
     return Game(
       id: id,
@@ -70,6 +78,7 @@ class Game extends Equatable {
       currentRound: currentRound ?? this.currentRound,
       replayOf: replayOf,
       isOnline: isOnline,
+      ownerId: ownerId ?? this.ownerId,
     );
   }
 
@@ -82,8 +91,9 @@ class Game extends Equatable {
         'currentRound': currentRound.toJson(),
         'replayOf': replayOf,
         'isOnline': isOnline,
+        'ownerId': ownerId,
       };
 
   @override
-  List<Object?> get props => [id, name, categoryIds, createdAt, updatedAt, currentRound, replayOf, isOnline];
+  List<Object?> get props => [id, name, categoryIds, createdAt, updatedAt, currentRound, replayOf, isOnline, ownerId];
 }

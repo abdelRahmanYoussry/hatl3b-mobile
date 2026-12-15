@@ -30,6 +30,7 @@ class BoardPage extends StatelessWidget {
   const BoardPage({super.key});
 
   /// The door: saves and goes back home, where «كمّل الجيم» picks it up.
+  /// Pops `true`, so home can tell the game is saved.
   static Future<void> exit(BuildContext context, {Rect? from}) async {
     final loc = Loc.of(context);
     final cubit = context.read<GameCubit>();
@@ -44,7 +45,7 @@ class BoardPage extends StatelessWidget {
     );
     if (!ok || !context.mounted) return;
     await cubit.save();
-    if (context.mounted) Navigator.of(context).pop();
+    if (context.mounted) Navigator.of(context).pop(true);
   }
 
   /// X: ends the game now and shows the winner.
@@ -95,7 +96,11 @@ class BoardPage extends StatelessWidget {
             backgroundColor: finished ? AppColors.resultBackground : AppColors.background,
             body: switch (state) {
               _ when state.game.failure != null => SafeArea(
-                child: FailureView(failure: state.game.failure!, onRetry: context.read<GameCubit>().retry),
+                child: FailureView(
+                  failure: state.game.failure!,
+                  onRetry: context.read<GameCubit>().retry,
+                  onHome: () => Navigator.of(context).pop(),
+                ),
               ),
               _ when !state.isLoaded => const Center(child: AppLoader()),
               _ when finished => ResultConfetti(

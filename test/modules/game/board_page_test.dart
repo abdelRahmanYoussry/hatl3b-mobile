@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import 'package:hatl3ab/core/widgets/icons/icon_3d.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
+import 'package:hatl3ab/core/theme/tokens/app_dimens.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/di/di.dart';
 import 'package:hatl3ab/core/sound/sound_player.dart';
@@ -117,6 +118,37 @@ void main() {
     expect(find.byType(HelperRevealCard), findsNothing);
     expect(find.textContaining('إجابتين:'), findsOneWidget);
     expect(cubit.state.canUse(HelperId.twoAnswers), isFalse);
+  });
+
+  testWidgets('the ambush on the scoreboard: a tap asks, «استخدمها» arms it for the next cell', (tester) async {
+    final cubit = await pumpBoard(tester);
+    final chip = find.bySemanticsLabel('فعّل الكمين');
+    expect(chip, findsOneWidget, reason: 'their turn: the ambush can be armed');
+    await tester.tap(chip);
+    await tester.pump();
+    expect(find.byType(HelperRevealCard), findsOneWidget);
+    await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, 'استخدمها'));
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsNothing);
+    expect(cubit.state.round!.pendingAmbush, TeamSide.a);
+    expect(find.bySemanticsLabel('فعّل الكمين'), findsNothing, reason: 'armed: no second tap');
+  });
+
+  testWidgets('the scoreboard: team boxes 8 from its edge, full-size helpers', (tester) async {
+    await pumpBoard(tester);
+    final board = tester.getRect(
+      find.descendant(
+        of: find.byType(GameTopBar),
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.constraints?.maxHeight == AppDimens.scoreboardHeight,
+        ),
+      ),
+    );
+    final helper = tester.getSize(find.bySemanticsLabel('فعّل الكمين'));
+    expect(helper.width, closeTo(AppDimens.lifelineChip, 0.5), reason: 'the helpers do not shrink');
+    expect(board.height, closeTo(AppDimens.scoreboardHeight, 0.5));
   });
 
   testWidgets('call friend: «ابدأ» runs the countdown and «إنهاء» goes back', (tester) async {

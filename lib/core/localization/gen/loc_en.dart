@@ -550,6 +550,9 @@ class LocEn extends Loc {
   String get split_need_more_players => 'Enter at least 2 names to split';
 
   @override
+  String get split_need_all_names => 'اكتب أسامي كل اللاعبين، أو قلّل العدد';
+
+  @override
   String get start_game_button => 'Start game';
 
   @override

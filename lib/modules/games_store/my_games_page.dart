@@ -159,7 +159,7 @@ class MyGameRow extends StatelessWidget {
                 color: AppColors.brandSoft,
                 borderRadius: BorderRadius.circular(AppDimens.radius8),
               ),
-              child: CategoryArt(imageUrl: image, index: i, size: AppDimens.icon16),
+              child: CategoryArt(imageUrl: image, index: i, size: AppDimens.icon32),
             ),
           ],
           SizedBox(width: AppDimens.space16),
@@ -185,9 +185,7 @@ class MyGameRow extends StatelessWidget {
           ? loc.my_games_draw
           : loc.my_games_winner(s.team1Score > s.team2Score ? s.team1Name : s.team2Name);
     } else {
-      middle = s.cellCount > 0
-          ? loc.my_games_question((s.playedCount + 1).clamp(1, s.cellCount), s.cellCount)
-          : '';
+      middle = s.cellCount > 0 ? loc.my_games_question((s.playedCount + 1).clamp(1, s.cellCount), s.cellCount) : '';
     }
     return [if (date != null) dateLabel(loc, date), if (middle.isNotEmpty) middle, scores].join(' · ');
   }
@@ -230,9 +228,9 @@ class _StatusTag extends StatelessWidget {
       ),
       child: Text(
         finished ? loc.game_status_finished : loc.game_status_active,
-        style: AppTextStyles.of(context)
-            .caption
-            .copyWith(color: finished ? AppColors.textBrand : AppColors.textOnYellow),
+        // White on the purple of «شغالة» (dark text did not show on it).
+        style: AppTextStyles.of(context).caption
+            .copyWith(color: finished ? AppColors.textBrand : AppColors.textOnBrand, fontWeight: FontWeight.w700),
       ),
     );
   }

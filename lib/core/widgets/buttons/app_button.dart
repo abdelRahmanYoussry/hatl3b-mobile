@@ -50,6 +50,7 @@ class AppButton extends StatelessWidget {
     this.expand = false,
     this.iconKey,
     this.iconShake,
+    this.keepFaceWhenDisabled = false,
   });
 
   final String label;
@@ -69,6 +70,10 @@ class AppButton extends StatelessWidget {
 
   /// The icon shakes each time this changes (the split-teams dice).
   final int? iconShake;
+
+  /// Disabled, it keeps the [variant]'s face and only the label and icon fade
+  /// (instead of the grey disabled colors).
+  final bool keepFaceWhenDisabled;
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +115,9 @@ class AppButton extends StatelessWidget {
       enabled: enabled && !loading,
       child: Pressable3D(
         onPressed: loading ? null : onPressed,
-        face: enabled ? variant.face : AppColors.actionDisabled,
-        edge: enabled ? variant.edge : AppColors.actionDisabledEdge,
-        border: enabled ? variant.border : null,
+        face: enabled || keepFaceWhenDisabled ? variant.face : AppColors.actionDisabled,
+        edge: enabled || keepFaceWhenDisabled ? variant.edge : AppColors.actionDisabledEdge,
+        border: enabled || keepFaceWhenDisabled ? variant.border : null,
         radius: AppDimens.radius16,
         showDisabledEdge: true,
         child: SizedBox(

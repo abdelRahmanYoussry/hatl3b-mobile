@@ -545,6 +545,9 @@ class LocAr extends Loc {
   String get split_need_more_players => 'اكتب اسمين على الأقل عشان نقسّم الفرق';
 
   @override
+  String get split_need_all_names => 'اكتب أسامي كل اللاعبين، أو قلّل العدد';
+
+  @override
   String get start_game_button => 'ابدأ اللعبة';
 
   @override
@@ -1801,6 +1804,10 @@ class LocArLatn extends LocAr {
   @override
   String get split_need_more_players =>
       'Ekteb esmeen 3ala el a2al 3ashan n2assem el fera2';
+
+  @override
+  String get split_need_all_names =>
+      'Ekteb asamy kol el la3eeba, aw a2allel el 3adad';
 
   @override
   String get start_game_button => 'Ebda2 el le3ba';

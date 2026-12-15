@@ -207,6 +207,7 @@
   "split_now_button": "قسّم",
   "split_result_title": "توزيعة الفرق",
   "split_need_more_players": "اكتب اسمين على الأقل عشان نقسّم الفرق",
+  "split_need_all_names": "اكتب أسامي كل اللاعبين، أو قلّل العدد",
   "start_game_button": "ابدأ اللعبة",
   "login_sheet_title": "سجّل دخول عشان تبدأ",
   "login_sheet_subtitle": "تسجيل سريع أوفلاين لحفظ ألعابك على جهازك",

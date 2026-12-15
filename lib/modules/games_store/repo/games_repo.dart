@@ -11,10 +11,12 @@ abstract interface class GamesRepo {
   /// Inserts or updates [game] by its `id`.
   Future<Either<Failure, void>> saveGame(Game game);
 
-  /// Loads a single saved game by [gameId], or `null` if not found.
+  /// Loads a single saved game by [gameId], or `null` if not found (or it is
+  /// another account's online game).
   Future<Either<Failure, Game?>> loadGame(String gameId);
 
-  /// Lists all saved games, newest first (`updatedAt` descending).
+  /// Lists the saved games of the current account (and the offline ones),
+  /// newest first (`updatedAt` descending).
   Future<Either<Failure, List<Game>>> listGames();
 
   /// Deletes a saved game by [gameId].

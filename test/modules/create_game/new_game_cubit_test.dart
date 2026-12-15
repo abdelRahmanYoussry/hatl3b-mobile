@@ -288,6 +288,23 @@ void main() {
       expect(all.toSet(), {for (var i = 0; i < min; i++) 'لاعب $i'});
       expect(cubit.state.teamAPlayers.length - cubit.state.teamBPlayers.length, inInclusiveRange(0, 1));
     });
+
+    test('splits only when every player is named (spaces are not a name)', () {
+      cubit.setSplitPlayerCount(8);
+      for (var i = 0; i < 7; i++) {
+        cubit.setSplitPlayerName(i, 'لاعب $i');
+      }
+      expect(cubit.state.canSplit, isFalse, reason: '7 names for 8 players');
+      cubit.setSplitPlayerName(7, '   ');
+      expect(cubit.state.canSplit, isFalse);
+      cubit.splitTeams();
+      expect(cubit.state.teamAPlayers, isEmpty);
+      cubit.setSplitPlayerName(7, 'لاعب 7');
+      expect(cubit.state.canSplit, isTrue);
+      cubit.splitTeams();
+      expect(cubit.state.teamAPlayers, hasLength(4));
+      expect(cubit.state.teamBPlayers, hasLength(4));
+    });
   });
 
   group('start', () {

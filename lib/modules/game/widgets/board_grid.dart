@@ -171,9 +171,10 @@ class _Cell extends StatelessWidget {
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
+            // 16 (the heading font of the buttons): 20 crowded the 40 cell.
             child: Text(
               '${cell.points}',
-              style: styles.h3.copyWith(
+              style: styles.button.copyWith(
                 color: open ? AppColors.textBrand : AppColors.textMuted.withValues(alpha: 0.6),
                 fontWeight: FontWeight.w800,
               ),
