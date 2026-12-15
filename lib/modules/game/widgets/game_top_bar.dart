@@ -163,7 +163,12 @@ class _TeamScore extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+              // Room above and below so the avatar and its 3D edge stay inside
+              // the turn border.
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDimens.space8,
+                vertical: AppDimens.space4 + AppDimens.edge3d,
+              ),
               decoration: BoxDecoration(
                 color: turn ? soft : null,
                 borderRadius: BorderRadius.circular(AppDimens.radius16),
@@ -193,7 +198,8 @@ class _TeamScore extends StatelessWidget {
             ),
             if (turn)
               PositionedDirectional(
-                top: -AppDimens.space12 - AppDimens.space4 / 2,
+                // Centred on the top border line.
+                top: -AppDimens.turnTagHeight / 2,
                 start: 0,
                 end: 0,
                 child: Center(
@@ -210,12 +216,20 @@ class _TeamScore extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Text(
-                      team.name,
-                      textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.caption.copyWith(color: AppColors.onTeamA),
+                    // Centres the name vertically and keeps the tag as wide as
+                    // the name (an aligned Container would take the full width).
+                    child: Align(
+                      widthFactor: 1,
+                      child: Text(
+                        team.name,
+                        textHeightBehavior: const TextHeightBehavior(
+                          applyHeightToFirstAscent: false,
+                          applyHeightToLastDescent: false,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.caption.copyWith(color: AppColors.onTeamA),
+                      ),
                     ),
                   ),
                 ),
@@ -289,8 +303,9 @@ class _HelperChip extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: canArm
-            ? () {
-                if (context.read<GameCubit>().armAmbush()) showHelperReveal(context, side: side, helper: helper);
+            ? () async {
+                final cubit = context.read<GameCubit>();
+                if (await confirmHelper(context, side: side, helper: helper)) cubit.armAmbush();
               }
             : null,
         child: Opacity(

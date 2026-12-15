@@ -14,6 +14,7 @@ import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/game/widgets/celebration_loop.dart';
+import 'package:hatl3ab/modules/game/widgets/game_top_bar.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/question_view.dart';
 import 'package:hatl3ab/modules/game/widgets/result_view.dart';
@@ -90,13 +91,28 @@ void main() {
     expect(find.text('الصقور'), findsOneWidget, reason: 'their turn now');
   });
 
-  testWidgets('a helper shows its card, then its banner on the question', (tester) async {
+  testWidgets('the turn tag hugs the team name, centred on the team box border', (tester) async {
+    final cubit = await pumpBoard(tester);
+    final name = cubit.state.round!.team(cubit.state.round!.currentTurn).name;
+    final label = find.descendant(of: find.byType(GameTopBar), matching: find.text(name));
+    final tag = tester.getRect(find.ancestor(of: label, matching: find.byType(Container)).first);
+    final bar = tester.getRect(find.byType(GameTopBar));
+    expect(tag.width, lessThan(bar.width / 4), reason: 'a small tag, not the whole team box');
+    final text = tester.getRect(label);
+    expect((text.center.dy - tag.center.dy).abs(), lessThan(2), reason: 'the name is centred in the tag');
+  });
+
+  testWidgets('a helper asks first, then shows its banner once used', (tester) async {
     final cubit = await pumpBoard(tester);
     await openCell(tester, cubit, 'c1', 200);
     await tester.tap(onSide('إجابتين'));
     await tester.pump();
     expect(find.byType(HelperRevealCard), findsOneWidget);
     await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsOneWidget, reason: 'it waits for the players');
+    expect(cubit.state.canUse(HelperId.twoAnswers), isTrue, reason: 'not used yet');
+    await tester.tap(find.widgetWithText(AppButton, 'استخدمها'));
     await settle(tester);
     expect(find.byType(HelperRevealCard), findsNothing);
     expect(find.textContaining('إجابتين:'), findsOneWidget);
@@ -116,6 +132,30 @@ void main() {
     await settle(tester);
     expect(find.byType(CallFriendCard), findsNothing);
     expect(cubit.state.active!.isCallFriendActive, isFalse);
+  });
+
+  testWidgets('a helper closed with X is not used', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    await tester.tap(onSide('إجابتين'));
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.byType(HelperRevealCard), matching: find.byTooltip('اقفل')));
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsNothing);
+    expect(cubit.state.canUse(HelperId.twoAnswers), isTrue);
+  });
+
+  testWidgets('call friend: the X before «ابدأ» closes the card and keeps the helper', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c1', 200);
+    await tester.tap(onSide('كلّم صاحبك'));
+    await settle(tester);
+    expect(find.byType(CallFriendCard), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(CallFriendCard), matching: find.byTooltip('اقفل')));
+    await settle(tester);
+    expect(find.byType(CallFriendCard), findsNothing);
+    expect(cubit.state.active!.isCallFriendActive, isFalse);
+    expect(cubit.state.canUse(HelperId.callFriend), isTrue);
   });
 
   testWidgets('bench player: the other team picks who sits out', (tester) async {

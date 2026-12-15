@@ -514,6 +514,7 @@
   },
   "call_friend_ready": "اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»",
   "call_friend_running": "عداد السؤال واقف لحد ما المكالمة تخلص",
+  "helper_use": "استخدمها",
   "call_friend_start": "ابدأ",
   "call_friend_end": "إنهاء",
   "bench_pick_title": "مين من {team} يقعد على جنب؟",
@@ -561,6 +562,7 @@
   "packages_subtitle": "اختار الباقة اللي تناسبك",
   "packages_best": "أوفر",
   "packages_empty": "مفيش باقات دلوقتي",
+  "packages_demo_note": "وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير",
   "packages_note": "الدفع عن طريق App Store أو Google Play، والجيمات بتتضاف لرصيدك على طول",
   "price_egp": "{amount} جنيه",
   "@price_egp": {

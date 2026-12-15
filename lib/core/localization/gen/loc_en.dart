@@ -1071,6 +1071,9 @@ class LocEn extends Loc {
   String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
 
   @override
+  String get helper_use => 'استخدمها';
+
+  @override
   String get call_friend_start => 'ابدأ';
 
   @override
@@ -1155,6 +1158,10 @@ class LocEn extends Loc {
 
   @override
   String get packages_empty => 'مفيش باقات دلوقتي';
+
+  @override
+  String get packages_demo_note =>
+      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
 
   @override
   String get packages_note =>

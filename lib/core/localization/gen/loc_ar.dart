@@ -1065,6 +1065,9 @@ class LocAr extends Loc {
   String get call_friend_running => 'عداد السؤال واقف لحد ما المكالمة تخلص';
 
   @override
+  String get helper_use => 'استخدمها';
+
+  @override
   String get call_friend_start => 'ابدأ';
 
   @override
@@ -1149,6 +1152,10 @@ class LocAr extends Loc {
 
   @override
   String get packages_empty => 'مفيش باقات دلوقتي';
+
+  @override
+  String get packages_demo_note =>
+      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
 
   @override
   String get packages_note =>
@@ -2320,6 +2327,9 @@ class LocArLatn extends LocAr {
       '3addad el so2al wa2ef le7ad ma el mokalma tekhlas';
 
   @override
+  String get helper_use => 'Estakhdemha';
+
+  @override
   String get call_friend_start => 'Ebda2';
 
   @override
@@ -2404,6 +2414,10 @@ class LocArLatn extends LocAr {
 
   @override
   String get packages_empty => 'Mafeesh ba2at delwa2ty';
+
+  @override
+  String get packages_demo_note =>
+      'Wad3 tagreeby: mafeesh flous betetdefe3, wel raseed mesh beyetghayar';
 
   @override
   String get packages_note =>

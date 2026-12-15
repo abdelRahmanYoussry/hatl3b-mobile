@@ -16,16 +16,15 @@ import 'core/remote/supabase_config.dart';
 import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
-import 'core/theme/tokens/app_colors.dart';
 import 'core/utils/events.dart';
 import 'modules/games_store/repo/game_media_repo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(AppBreakpoints.orientations);
-  // The bars stay visible, drawn over the app (white icons on the purple the
-  // app paints behind them, see `builder`).
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Full screen everywhere: the status and navigation bars are hidden and come
+  // back over the app for a moment on a swipe from the edge.
+  await _hideSystemBars();
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(url: SupabaseConfig.url, publishableKey: SupabaseConfig.publishableKey);
   }
@@ -50,6 +49,22 @@ class Hatl3abApp extends StatefulWidget {
 }
 
 class _Hatl3abAppState extends State<Hatl3abApp> {
+  // Some Android versions bring the bars back after another app or the
+  // keyboard; hide them again whenever the app comes back.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _hideSystemBars);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final langRepo = di<LangRepo>();
@@ -75,22 +90,17 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
             FrancoFallbackDelegate(GlobalCupertinoLocalizations.delegate),
           ],
           builder: (context, child) {
-            // Purple under the status bar, the navigation bar and the camera
-            // notch; the pages get the space in between with no padding.
+            // Full screen: the pages draw edge to edge, under a camera notch
+            // too, with no padding (the bars are hidden).
             final media = MediaQuery.of(context);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: _systemBars,
-              child: ColoredBox(
-                color: AppColors.systemBars,
-                child: Padding(
-                  padding: media.padding,
-                  child: MediaQuery(
-                    data: media
-                        .removePadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
-                        .copyWith(textScaler: TextScaler.noScaling),
-                    child: child!,
-                  ),
-                ),
+              child: MediaQuery(
+                data: media
+                    .removePadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
+                    .removeViewPadding(removeLeft: true, removeTop: true, removeRight: true, removeBottom: true)
+                    .copyWith(textScaler: TextScaler.noScaling),
+                child: child!,
               ),
             );
           },
@@ -102,7 +112,10 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
   }
 }
 
-/// Transparent status and navigation bars with white icons.
+Future<void> _hideSystemBars() => SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
+/// Transparent status and navigation bars with white icons (while a swipe
+/// shows them over the app).
 const _systemBars = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   statusBarIconBrightness: Brightness.light,

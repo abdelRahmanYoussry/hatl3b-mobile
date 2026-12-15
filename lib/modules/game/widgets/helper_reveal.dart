@@ -9,17 +9,22 @@ import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
 import 'lifeline_reveal_motion.dart';
 
 class HelperRevealParams {
-  const HelperRevealParams({required this.side, required this.teamName, required this.helper});
+  const HelperRevealParams({required this.side, required this.teamName, required this.helper, this.confirm = false});
 
   final TeamSide side;
   final String teamName;
   final HelperId helper;
+
+  /// Asks first: «استخدمها» pops true, X or a tap outside pops false. The
+  /// card stays until the players choose.
+  final bool confirm;
 }
 
 class BenchPickerParams {
@@ -41,8 +46,21 @@ Future<void> showHelperReveal(BuildContext context, {required TeamSide side, req
   );
 }
 
+/// The helper's card with «استخدمها» and X, before it is used. True when
+/// the players chose to use it; the helper counts as used only then.
+Future<bool> confirmHelper(BuildContext context, {required TeamSide side, required HelperId helper}) async {
+  final name = context.read<GameCubit>().state.round!.team(side).name;
+  final used = await Nav.helperReveal.dialog<bool>(
+    context,
+    args: HelperRevealParams(side: side, teamName: name, helper: helper, confirm: true),
+    ownMotion: true,
+  );
+  return used ?? false;
+}
+
 /// «كلّم صاحبك»: the card with the countdown, «ابدأ» then «إنهاء». Closes by
-/// itself when the countdown is over.
+/// itself when the countdown is over, or with its X or a tap outside it. The
+/// helper counts as used only once «ابدأ» is pressed.
 Future<void> showCallFriend(BuildContext context) async {
   final cubit = context.read<GameCubit>();
   await Nav.callFriend.dialog<void>(context, args: cubit, barrierDismissible: false, ownMotion: true);
@@ -51,12 +69,25 @@ Future<void> showCallFriend(BuildContext context) async {
 
 /// The white card shared by the helper reveals.
 class _RevealCard extends StatelessWidget {
-  const _RevealCard({required this.side, required this.teamName, required this.child, this.icon});
+  const _RevealCard({
+    required this.side,
+    required this.teamName,
+    required this.child,
+    required this.onClose,
+    this.icon,
+    this.absorbTaps = false,
+  });
 
   final TeamSide side;
   final String teamName;
   final Icon3d? icon;
   final Widget child;
+
+  /// The X in the corner.
+  final VoidCallback onClose;
+
+  /// True when a tap on the card must not reach the close-on-tap behind it.
+  final bool absorbTaps;
 
   @override
   Widget build(BuildContext context) {
@@ -71,42 +102,64 @@ class _RevealCard extends StatelessWidget {
           padding: EdgeInsets.all(AppDimens.space16),
           child: Material(
             type: MaterialType.transparency,
-            child: Container(
-              width: AppDimens.revealCardWidth,
-              padding: EdgeInsets.all(AppDimens.space12),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppDimens.radius24),
-                border: Border.all(color: color, width: AppDimens.teamAvatarBorder),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            child: GestureDetector(
+              behavior: absorbTaps ? HitTestBehavior.opaque : HitTestBehavior.deferToChild,
+              onTap: absorbTaps ? () {} : null,
+              child: Stack(
                 children: [
-                  if (icon != null) ...[
-                    Container(
-                      height: AppDimens.revealIcon + AppDimens.space8,
-                      width: double.infinity,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isA ? AppColors.teamASoft : AppColors.teamBSoft,
-                        borderRadius: BorderRadius.circular(AppDimens.radius16),
-                      ),
-                      child: Icon3D(icon!, size: AppDimens.revealIcon),
+                  _card(styles, isA, color),
+                  PositionedDirectional(
+                    top: AppDimens.space8,
+                    end: AppDimens.space8,
+                    child: AppIconButton(
+                      icon: Icon3d.close,
+                      tooltip: Loc.of(context).close,
+                      small: true,
+                      onPressed: onClose,
                     ),
-                    SizedBox(height: AppDimens.space12),
-                  ],
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space4 / 2),
-                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppDimens.radiusFull)),
-                    child: Text(teamName, style: styles.label.copyWith(color: AppColors.onTeamA)),
                   ),
-                  SizedBox(height: AppDimens.space8),
-                  child,
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _card(AppTextStyles styles, bool isA, Color color) {
+    return Container(
+      width: AppDimens.revealCardWidth,
+      padding: EdgeInsets.all(AppDimens.space12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radius24),
+        border: Border.all(color: color, width: AppDimens.teamAvatarBorder),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Container(
+              height: AppDimens.revealIcon + AppDimens.space8,
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isA ? AppColors.teamASoft : AppColors.teamBSoft,
+                borderRadius: BorderRadius.circular(AppDimens.radius16),
+              ),
+              child: Icon3D(icon!, size: AppDimens.revealIcon),
+            ),
+            SizedBox(height: AppDimens.space12),
+          ],
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space4 / 2),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppDimens.radiusFull)),
+            child: Text(teamName, style: styles.label.copyWith(color: AppColors.onTeamA)),
+          ),
+          SizedBox(height: AppDimens.space8),
+          child,
+        ],
       ),
     );
   }
@@ -127,10 +180,10 @@ class HelperRevealCard extends StatefulWidget {
 class _HelperRevealCardState extends State<HelperRevealCard> {
   bool _closed = false;
 
-  void _close() {
+  void _close([bool used = false]) {
     if (_closed || !mounted) return;
     _closed = true;
-    Navigator.of(context).maybePop();
+    Navigator.of(context).maybePop(used);
   }
 
   @override
@@ -142,11 +195,14 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
       behavior: HitTestBehavior.opaque,
       onTap: _close,
       child: LifelineRevealMotion(
-        onDone: _close,
+        exits: !p.confirm,
+        onDone: p.confirm ? null : _close,
         child: _RevealCard(
           side: p.side,
           teamName: p.teamName,
           icon: p.helper.icon3d,
+          onClose: _close,
+          absorbTaps: p.confirm,
           child: Column(
             children: [
               Text(p.helper.localizedName(loc), style: styles.h2),
@@ -156,6 +212,16 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
                 textAlign: TextAlign.center,
                 style: styles.caption.copyWith(color: AppColors.textSecondary),
               ),
+              if (p.confirm) ...[
+                SizedBox(height: AppDimens.space16),
+                AppButton(
+                  label: loc.helper_use,
+                  icon: p.helper.icon3d,
+                  size: AppButtonSize.medium,
+                  expand: true,
+                  onPressed: () => _close(true),
+                ),
+              ],
             ],
           ),
         ),
@@ -180,50 +246,63 @@ class CallFriendCard extends StatelessWidget {
       listenWhen: (a, b) => (a.active?.isCallFriendActive ?? false) && !(b.active?.isCallFriendActive ?? false),
       listener: (context, _) => Navigator.of(context).maybePop(),
       builder: (context, state) {
-        final left = state.active?.callFriendRemainingSeconds ?? 0;
+        // Before «ابدأ» the helper is not used yet: the full countdown shows.
+        final left = state.active?.callFriendRemainingSeconds ?? total;
         final running = state.callFriendRunning;
         final cubit = context.read<GameCubit>();
-        return LifelineRevealMotion(
-          exits: false,
-          child: _RevealCard(
-          side: state.turn ?? TeamSide.a,
-          teamName: state.round!.team(state.turn ?? TeamSide.a).name,
-          child: Column(
-            children: [
-              Text(HelperId.callFriend.localizedName(loc), style: styles.h2),
-              SizedBox(height: AppDimens.space4),
-              Text(
-                running ? loc.call_friend_running : loc.call_friend_ready,
-                textAlign: TextAlign.center,
-                style: styles.caption.copyWith(color: AppColors.textSecondary),
-              ),
-              SizedBox(height: AppDimens.space16),
-              SizedBox.square(
-                dimension: AppDimens.callFriendRing,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: total == 0 ? 0 : left / total,
-                      strokeWidth: AppDimens.callFriendStroke,
-                      color: AppColors.accent,
-                      backgroundColor: AppColors.brandSoft,
+        void close() => Navigator.of(context).maybePop();
+        // A tap outside the card closes it too.
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: close,
+          child: LifelineRevealMotion(
+            exits: false,
+            child: _RevealCard(
+              side: state.turn ?? TeamSide.a,
+              teamName: state.round!.team(state.turn ?? TeamSide.a).name,
+              onClose: close,
+              absorbTaps: true,
+              child: Column(
+                children: [
+                  Text(HelperId.callFriend.localizedName(loc), style: styles.h2),
+                  SizedBox(height: AppDimens.space4),
+                  Text(
+                    running ? loc.call_friend_running : loc.call_friend_ready,
+                    textAlign: TextAlign.center,
+                    style: styles.caption.copyWith(color: AppColors.textSecondary),
+                  ),
+                  SizedBox(height: AppDimens.space16),
+                  SizedBox.square(
+                    dimension: AppDimens.callFriendRing,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CircularProgressIndicator(
+                          value: total == 0 ? 0 : left / total,
+                          strokeWidth: AppDimens.callFriendStroke,
+                          color: AppColors.accent,
+                          backgroundColor: AppColors.brandSoft,
+                        ),
+                        Center(child: Text(clock(left), style: styles.h2)),
+                      ],
                     ),
-                    Center(child: Text(clock(left), style: styles.h2)),
-                  ],
-                ),
+                  ),
+                  SizedBox(height: AppDimens.space16),
+                  AppButton(
+                    label: running ? loc.call_friend_end : loc.call_friend_start,
+                    icon: running ? null : Icon3d.callFriend,
+                    variant: running ? AppButtonVariant.soft : AppButtonVariant.primary,
+                    size: AppButtonSize.medium,
+                    expand: true,
+                    onPressed: running
+                        ? close
+                        : () {
+                            if (cubit.useHelper(HelperId.callFriend)) cubit.startCallFriend();
+                          },
+                  ),
+                ],
               ),
-              SizedBox(height: AppDimens.space16),
-              AppButton(
-                label: running ? loc.call_friend_end : loc.call_friend_start,
-                icon: running ? null : Icon3d.callFriend,
-                variant: running ? AppButtonVariant.soft : AppButtonVariant.primary,
-                size: AppButtonSize.medium,
-                expand: true,
-                onPressed: running ? () => Navigator.of(context).maybePop() : cubit.startCallFriend,
-              ),
-            ],
-          ),
+            ),
           ),
         );
       },

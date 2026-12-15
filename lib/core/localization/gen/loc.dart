@@ -1958,6 +1958,12 @@ abstract class Loc {
   /// **'عداد السؤال واقف لحد ما المكالمة تخلص'**
   String get call_friend_running;
 
+  /// No description provided for @helper_use.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمها'**
+  String get helper_use;
+
   /// No description provided for @call_friend_start.
   ///
   /// In ar, this message translates to:
@@ -2113,6 +2119,12 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'مفيش باقات دلوقتي'**
   String get packages_empty;
+
+  /// No description provided for @packages_demo_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير'**
+  String get packages_demo_note;
 
   /// No description provided for @packages_note.
   ///

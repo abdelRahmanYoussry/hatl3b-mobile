@@ -33,6 +33,7 @@ import '../../modules/online_room/bloc/room_cubit.dart';
 import '../../modules/online_room/repo/room_repo.dart';
 import '../../modules/online_room/repo/supabase_room_repo.dart';
 import '../../modules/shop/bloc/shop_cubit.dart';
+import '../../modules/shop/repo/demo_purchase_repo.dart';
 import '../../modules/shop/repo/purchase_repo.dart';
 import '../../modules/shop/repo/store_purchase_repo.dart';
 import '../app/app_bloc.dart';
@@ -41,6 +42,7 @@ import '../config/game_config.dart';
 import '../navigation/nav_obs.dart';
 import '../remote/api_helper.dart';
 import '../remote/in_app_purchase_store_gateway.dart';
+import '../remote/store_config.dart';
 import '../remote/store_gateway.dart';
 import '../remote/supabase_config.dart';
 import '../remote/supabase_gateway.dart';
@@ -95,7 +97,10 @@ Future<void> initDI() async {
     di.registerLazySingleton<OnlineGamesRepo>(() => SupabaseOnlineGamesRepo(gateway: di()));
     di.registerLazySingleton<RoomRepo>(() => SupabaseRoomRepo(gateway: di()));
     di.registerLazySingleton<StoreGateway>(() => InAppPurchaseStoreGateway());
-    di.registerLazySingleton<PurchaseRepo>(() => StorePurchaseRepo(store: di(), gateway: di()));
+    // The demo shop for the closed test, until the store products exist.
+    di.registerLazySingleton<PurchaseRepo>(
+      () => StoreConfig.demoPurchases ? DemoPurchaseRepo() : StorePurchaseRepo(store: di(), gateway: di()),
+    );
   }
 
   // Saves games on the device and, for online games, on the server.

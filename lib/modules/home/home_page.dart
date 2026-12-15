@@ -44,21 +44,26 @@ class HomePage extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: AccountBuilder(
-          onChanged: (account) => context.read<HomeCubit>().loadBalance(signedIn: account.signedIn),
+          onChanged: (account) {
+            final home = context.read<HomeCubit>();
+            home.loadBalance(signedIn: account.signedIn);
+            // Signed in: an unfinished game on the account shows «كمّل الجيم».
+            if (account.signedIn) home.loadLastGame(signedIn: true);
+          },
           builder: (context, account) => _States(
             child: HomeBanner(
-            child: Stack(
-              children: [
-                _Body(onNewGame: onNewGame, onMyGames: onMyGames, onCategory: onCategory),
-                PositionedDirectional(
-                  top: AppDimens.space16,
-                  start: AppDimens.space16,
-                  end: AppDimens.space16,
-                  child: _TopBar(account: account),
-                ),
-              ],
+              child: Stack(
+                children: [
+                  _Body(onNewGame: onNewGame, onMyGames: onMyGames, onCategory: onCategory),
+                  PositionedDirectional(
+                    top: AppDimens.space16,
+                    start: AppDimens.space16,
+                    end: AppDimens.space16,
+                    child: _TopBar(account: account),
+                  ),
+                ],
+              ),
             ),
-          ),
           ),
         ),
       ),
@@ -178,7 +183,7 @@ class _Body extends StatelessWidget {
     if (game == null) return _newGame(context);
     await Nav.board.push(context, args: BoardPageParams(gameId: game.id));
     if (!context.mounted) return;
-    await context.read<HomeCubit>().loadLastGame();
+    await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
     // Left before the end: tell them it is saved (Figma `SYS · Home game saved`).
     if (context.mounted && context.read<HomeCubit>().state.lastGame != null) {
       context.showMessage(Loc.of(context).game_saved, tone: ToastTone.success);
@@ -189,7 +194,7 @@ class _Body extends StatelessWidget {
   Future<void> _myGames(BuildContext context) async {
     if (!di.isRegistered<MyGamesCubit>()) return context.showMessage(Loc.of(context).coming_soon);
     await Nav.myGames.push<void>(context);
-    if (context.mounted) await context.read<HomeCubit>().loadLastGame();
+    if (context.mounted) await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
   }
 
   /// A card: a new game with its category picked. With no games left the
@@ -212,7 +217,7 @@ class _Body extends StatelessWidget {
   Future<void> _newGame(BuildContext context, {String? categoryId}) async {
     if (onNewGame != null && categoryId == null) return onNewGame!();
     await Nav.createGame.push(context, args: categoryId == null ? null : NewGamePageParams(categoryId: categoryId));
-    if (context.mounted) await context.read<HomeCubit>().loadLastGame();
+    if (context.mounted) await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
   }
 }
 

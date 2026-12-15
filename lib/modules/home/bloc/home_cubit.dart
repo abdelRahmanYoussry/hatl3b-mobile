@@ -12,6 +12,7 @@ import '../../game/models/game_models.dart';
 import '../../games_store/models/game_balance.dart';
 import '../../games_store/repo/games_repo.dart';
 import '../../games_store/repo/online_games_repo.dart';
+import '../../game/engine/online_game_mapper.dart';
 
 class HomeState extends Equatable {
   const HomeState({
@@ -23,7 +24,8 @@ class HomeState extends Equatable {
   /// The carousel cards, in the server's order.
   final GenericListState<HomeCategory> categories;
 
-  /// The newest unfinished game on this device: «كمّل الجيم».
+  /// The newest unfinished game, on this device or (signed in) on the
+  /// player's account: «كمّل الجيم».
   final Game? lastGame;
 
   /// The signed-in player's games; empty when signed out.
@@ -36,12 +38,11 @@ class HomeState extends Equatable {
     GenericListState<HomeCategory>? categories,
     Game? Function()? lastGame,
     GenericDataState<GameBalance>? balance,
-  }) =>
-      HomeState(
-        categories: categories ?? this.categories,
-        lastGame: lastGame == null ? this.lastGame : lastGame(),
-        balance: balance ?? this.balance,
-      );
+  }) => HomeState(
+    categories: categories ?? this.categories,
+    lastGame: lastGame == null ? this.lastGame : lastGame(),
+    balance: balance ?? this.balance,
+  );
 
   @override
   List<Object?> get props => [categories, lastGame, balance];
@@ -103,12 +104,22 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed) return;
     local.fold(
       (failure) => emit(state.copyWith(categories: state.categories.asFailed(failure))),
-      (bundle) => emit(state.copyWith(
-        categories: GenericListState(data: [
-          for (final c in bundle.allCategories.take(fallbackCount))
-            HomeCategory(id: c.id, sectionId: '', name: LocalizedText(ar: c.name), imageUrl: '', mode: c.mode),
-        ]),
-      )),
+      (bundle) => emit(
+        state.copyWith(
+          categories: GenericListState(
+            data: [
+              for (final c in bundle.allCategories.take(fallbackCount))
+                HomeCategory(
+                  id: c.id,
+                  sectionId: '',
+                  name: LocalizedText(ar: c.name),
+                  imageUrl: '',
+                  mode: c.mode,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -118,13 +129,36 @@ class HomeCubit extends Cubit<HomeState> {
     return [for (final e in raw.whereType<Map>()) HomeCategory.fromCache(Map<String, dynamic>.from(e))];
   }
 
-  /// Reloads the unfinished game (after coming back from a game).
-  Future<void> loadLastGame() async {
+  /// Reloads the unfinished game (after coming back from a game). When
+  /// [signedIn], a newer unfinished game on the account (played on another
+  /// device, or this app was reinstalled) is fetched and saved on the device.
+  Future<void> loadLastGame({bool signedIn = false}) async {
     final games = await gamesRepo.listGames();
     if (isClosed) return;
     final open = games.getOrElse(() => const []).where((g) => g.status == GameStatus.inProgress).toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    emit(state.copyWith(lastGame: () => open.firstOrNull));
+    var last = open.firstOrNull;
+    emit(state.copyWith(lastGame: () => last));
+
+    final repo = onlineGamesRepo;
+    if (!signedIn || repo == null) return;
+    final summaries = (await repo.listMyGames()).getOrElse(() => const []);
+    final unfinished = summaries.where((g) => g.status == GameStatus.inProgress).toList()
+      ..sort((a, b) => (b.updatedAt ?? DateTime(2000)).compareTo(a.updatedAt ?? DateTime(2000)));
+    final newest = unfinished.firstOrNull;
+    if (newest == null || isClosed) return;
+    final serverTime = newest.updatedAt ?? DateTime(2000);
+    if (last != null && !last.updatedAt.isBefore(serverTime)) return;
+    final local = open.where((g) => g.id == newest.id).firstOrNull;
+    if (local != null && !local.updatedAt.isBefore(serverTime)) return;
+
+    final online = (await repo.getGame(newest.id)).fold((_) => null, (g) => g);
+    if (online == null || isClosed) return;
+    final game = OnlineGameMapper.toGame(online);
+    await gamesRepo.saveGame(game);
+    if (isClosed) return;
+    last = game;
+    emit(state.copyWith(lastGame: () => last));
   }
 
   /// The balance pill: loads it when [signedIn], clears it otherwise.
