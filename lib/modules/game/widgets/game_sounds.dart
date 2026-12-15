@@ -5,8 +5,8 @@ import '../../../core/sound/sound_player.dart';
 import '../bloc/game_cubit.dart';
 
 /// The board's sound effects, read from what changed in the game: a cell
-/// opens, a helper is used, the timer turns red, the points go to a team or
-/// to nobody, and the end (win or draw). Also keeps the background music
+/// opens, a helper is used, the answer shows, a call ends, the timer turns
+/// red, the points go to a team or to nobody, and the end (win or draw). Also keeps the background music
 /// quiet while the game is on screen.
 class GameSounds extends StatefulWidget {
   const GameSounds({super.key, required this.child});
@@ -28,6 +28,8 @@ class GameSounds extends StatefulWidget {
       return gained ? SoundEffect.correct : SoundEffect.wrong;
     }
     if (_usedHelpers(after) > _usedHelpers(before)) return SoundEffect.helper;
+    if (!before.answerShown && after.answerShown) return SoundEffect.answerReveal;
+    if (before.callFriendRunning && !after.callFriendRunning) return SoundEffect.callEnd;
     if (was != null && now != null && was.elapsedSeconds < warnSeconds && now.elapsedSeconds >= warnSeconds) {
       return SoundEffect.timeWarning;
     }

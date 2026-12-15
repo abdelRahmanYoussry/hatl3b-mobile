@@ -30,6 +30,19 @@ enum SoundEffect {
   /// The game ends in a draw.
   draw('draw'),
 
+  /// «الإجابة»: the answer shows.
+  answerReveal('answer_reveal'),
+
+  /// «كلّم صاحبك» ends («إنهاء», or the countdown ran out).
+  callEnd('call_end'),
+
+  /// A helper card closes without being used (X, a tap outside, or the
+  /// banner going away).
+  helperExit('helper_exit'),
+
+  /// «قسّملي الفرق»: the teams are split.
+  shuffle('shuffle'),
+
   /// Good news: a purchase went through, a new account.
   success('success');
 

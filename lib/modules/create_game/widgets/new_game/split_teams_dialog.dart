@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/sound/sound_player.dart';
 import '../../../../core/localization/gen/loc.dart';
 import '../../../../core/theme/extensions/app_text_styles.dart';
 import '../../../../core/theme/tokens/app_colors.dart';
@@ -68,6 +69,7 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
   }
 
   void _splitNow() {
+    SoundPlayer.playEffect(SoundEffect.shuffle);
     context.read<NewGameCubit>().splitTeams();
     setState(() {
       _split = true;

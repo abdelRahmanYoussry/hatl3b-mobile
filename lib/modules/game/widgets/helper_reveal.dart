@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/sound/sound_player.dart';
 import '../../../core/config/game_config.dart';
 import '../../../core/di/di.dart';
 import '../../../core/localization/gen/loc.dart';
@@ -183,6 +184,8 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
   void _close([bool used = false]) {
     if (_closed || !mounted) return;
     _closed = true;
+    // A used helper has its own sound (GameSounds); closing it unused does not.
+    if (!used) SoundPlayer.playEffect(SoundEffect.helperExit);
     Navigator.of(context).maybePop(used);
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/di/di.dart';
@@ -56,7 +57,9 @@ void main() {
   testWidgets('without the sound files nothing plays and nothing breaks', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = SoundRepo(cacheHelper: CacheHelper(await SharedPreferences.getInstance()))..load();
-    final player = AudioSoundPlayer(settings: settings);
+    // A bundle with no files: the app's sounds exist now, but this checks a
+    // build without them (and the test has no audio plugin to play them).
+    final player = AudioSoundPlayer(settings: settings, bundle: _NoFilesBundle());
     await tester.pump();
     for (final effect in SoundEffect.values) {
       player.play(effect);
@@ -70,4 +73,10 @@ void main() {
     expect(tester.takeException(), isNull);
     await player.dispose();
   });
+}
+
+/// An asset bundle with nothing in it.
+class _NoFilesBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) => throw FlutterError('no asset: $key');
 }

@@ -331,6 +331,32 @@ void main() {
     expect(sounds.played.last, SoundEffect.win, reason: 'the first team has 200');
   });
 
+  testWidgets('the game sounds: the answer, the end of a call, and a helper card closed unused', (tester) async {
+    final sounds = SilentSoundPlayer();
+    di.registerSingleton<SoundPlayer>(sounds);
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c0', 200);
+
+    // A helper card closed with its X: the exit sound, and it is not used.
+    sounds.played.clear();
+    await tester.tap(onSide('إجابتين'));
+    await settle(tester);
+    await tester.tap(find.descendant(of: find.byType(HelperRevealCard), matching: find.byTooltip('اقفل')));
+    await settle(tester);
+    expect(sounds.played, contains(SoundEffect.helperExit));
+    expect(sounds.played, isNot(contains(SoundEffect.helper)));
+
+    sounds.played.clear();
+    cubit.useHelper(HelperId.callFriend);
+    cubit.startCallFriend();
+    await tester.pump();
+    cubit.endCallFriend();
+    await tester.pump();
+    cubit.showAnswer();
+    await tester.pump();
+    expect(sounds.played, containsAllInOrder([SoundEffect.callEnd, SoundEffect.answerReveal]));
+  });
+
   testWidgets('Franco: the board and a question lay out', (tester) async {
     final cubit = await pumpBoard(
       tester,
