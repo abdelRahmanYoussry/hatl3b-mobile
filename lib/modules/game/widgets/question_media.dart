@@ -11,6 +11,7 @@ import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/loading/app_loader.dart';
 import '../../content/models/media_set.dart';
 
 enum MediaKind { image, video, audio }
@@ -29,12 +30,13 @@ class MediaItem {
   VideoPlayerController player() =>
       isLocal ? VideoPlayerController.file(File(url)) : VideoPlayerController.networkUrl(Uri.parse(url));
 
-  /// The image, from the web or the device.
+  /// The image, from the web (the loader while it downloads) or the device.
   Widget image({BoxFit fit = BoxFit.contain, Widget Function(BuildContext)? onError}) => isLocal
       ? Image.file(File(url), fit: fit, errorBuilder: onError == null ? null : (context, _, _) => onError(context))
       : CachedNetworkImage(
           imageUrl: url,
           fit: fit,
+          placeholder: (_, _) => const Center(child: AppLoader()),
           errorWidget: onError == null ? null : (context, _, _) => onError(context),
         );
 
@@ -85,8 +87,10 @@ class QuestionMedia extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (item.kind == MediaKind.video) _VideoThumbnail(item: item),
-                      Center(child: Icon3D(Icon3d.mediaPlay, size: AppDimens.mediaPlay)),
+                      if (item.kind == MediaKind.video)
+                        _VideoThumbnail(item: item)
+                      else
+                        Center(child: Icon3D(Icon3d.mediaPlay, size: AppDimens.mediaPlay)),
                     ],
                   ),
                 ),
@@ -112,8 +116,8 @@ class QuestionMedia extends StatelessWidget {
   }
 }
 
-/// A still frame of the video, filling the box (shown on the dark box once
-/// it loads; the dark box stays if the video cannot be read).
+/// A still frame of the video filling the box, with ▶ on it. The loader
+/// shows while the frame loads; ▶ alone if the video cannot be read.
 class _VideoThumbnail extends StatefulWidget {
   const _VideoThumbnail({required this.item});
 
@@ -129,6 +133,7 @@ class _VideoThumbnail extends StatefulWidget {
 class _VideoThumbnailState extends State<_VideoThumbnail> {
   VideoPlayerController? _player;
   bool _ready = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -146,7 +151,7 @@ class _VideoThumbnailState extends State<_VideoThumbnail> {
       await player.seekTo(duration > _VideoThumbnail.frameAt ? _VideoThumbnail.frameAt : Duration.zero);
       if (mounted) setState(() => _ready = true);
     } catch (_) {
-      // No frame: the dark box with ▶ stays.
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -160,13 +165,21 @@ class _VideoThumbnailState extends State<_VideoThumbnail> {
   Widget build(BuildContext context) {
     final player = _player;
     final size = player?.value.size ?? Size.zero;
-    if (!_ready || player == null || size.isEmpty) return const SizedBox.shrink();
-    return ExcludeSemantics(
-      child: FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(width: size.width, height: size.height, child: VideoPlayer(player)),
-      ),
+    final play = Center(child: Icon3D(Icon3d.mediaPlay, size: AppDimens.mediaPlay));
+    if (_failed || (_ready && size.isEmpty)) return play;
+    if (!_ready || player == null) return const Center(child: AppLoader());
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeSemantics(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(width: size.width, height: size.height, child: VideoPlayer(player)),
+          ),
+        ),
+        play,
+      ],
     );
   }
 }
@@ -242,7 +255,9 @@ class _MediaFullscreenPageState extends State<MediaFullscreenPage> {
               AspectRatio(aspectRatio: player.value.aspectRatio, child: VideoPlayer(player))
             else if (widget.item.kind == MediaKind.audio)
               Icon3D(Icon3d.music, size: AppDimens.revealIcon * 1.5),
-            if (!ready || !player.value.isPlaying)
+            if (!ready)
+              const AppLoader()
+            else if (!player.value.isPlaying)
               Semantics(
                 button: true,
                 label: loc.media_play,

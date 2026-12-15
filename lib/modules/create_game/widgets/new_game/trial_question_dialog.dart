@@ -188,7 +188,11 @@ class _TrialQuestionDialogState extends State<TrialQuestionDialog> {
       if (image != null && image.isNotEmpty) ...[
         SizedBox(
           height: AppDimens.welcomeIcon,
-          child: CachedNetworkImage(imageUrl: image, fit: BoxFit.contain),
+          child: CachedNetworkImage(
+            imageUrl: image,
+            fit: BoxFit.contain,
+            placeholder: (_, _) => const Center(child: AppLoader()),
+          ),
         ),
         SizedBox(height: AppDimens.space8),
       ],

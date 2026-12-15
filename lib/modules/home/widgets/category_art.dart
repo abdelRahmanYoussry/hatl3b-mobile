@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/loading/app_loader.dart';
 
 /// A category's 3D picture: the server image, or a 3D icon (chosen by
 /// [index]) when it has none or it fails to load.
@@ -39,7 +40,10 @@ class CategoryArt extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.contain,
-                placeholder: (_, _) => const SizedBox.shrink(),
+                // The brand loader, shrunk to the picture's size.
+                placeholder: (_, _) => const Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: AppLoader()),
+                ),
                 errorWidget: (_, _, _) => fallback,
               ),
             ),
