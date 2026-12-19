@@ -81,7 +81,13 @@ Future<void> initDI() async {
 
   // ---------- repos ----------
   di.registerLazySingleton<ContentRepo>(() => AssetContentRepo(loadAssetString: rootBundle.loadString));
-  di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di()));
+  di.registerLazySingleton<GamesRepo>(
+    () => LocalGamesRepo(
+      cacheHelper: di(),
+      // Online games belong to the signed-in account (none in an offline build).
+      currentUserId: () => di.isRegistered<SupabaseGateway>() ? di<SupabaseGateway>().currentUserId : null,
+    ),
+  );
   di.registerLazySingleton<GameMediaRepo>(
     () => LocalGameMediaRepo(
       mediaRoot: () async => (await getApplicationSupportDirectory()).path,
@@ -99,7 +105,7 @@ Future<void> initDI() async {
     di.registerLazySingleton<StoreGateway>(() => InAppPurchaseStoreGateway());
     // The demo shop for the closed test, until the store products exist.
     di.registerLazySingleton<PurchaseRepo>(
-      () => StoreConfig.demoPurchases ? DemoPurchaseRepo() : StorePurchaseRepo(store: di(), gateway: di()),
+      () => StoreConfig.demoPurchases ? DemoPurchaseRepo(gateway: di()) : StorePurchaseRepo(store: di(), gateway: di()),
     );
   }
 

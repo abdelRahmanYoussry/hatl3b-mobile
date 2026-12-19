@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/localization/gen/loc.dart';
 import '../../core/navigation/nav.dart';
+import '../../core/sound/sound_player.dart';
 import '../../core/theme/extensions/app_text_styles.dart';
 import '../../core/theme/tokens/app_colors.dart';
 import '../../core/theme/tokens/app_images.dart';
@@ -45,25 +46,28 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            colors: AppColors.splashGradient,
-            stops: AppColors.splashGradientStops,
-            radius: .5,
-            transform: _ScreenEllipse(),
+    // The music starts with the home, not during the intro.
+    return MusicMute(
+      child: Scaffold(
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              colors: AppColors.splashGradient,
+              stops: AppColors.splashGradientStops,
+              radius: .5,
+              transform: _ScreenEllipse(),
+            ),
           ),
-        ),
-        child: SizedBox.expand(
-          child: FittedBox(
-            clipBehavior: Clip.none,
-            child: SizedBox(
-              width: _SplashScene.width,
-              height: _SplashScene.height,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) => _SplashScene(ms: _controller.value * SplashPage.duration.inMilliseconds),
+          child: SizedBox.expand(
+            child: FittedBox(
+              clipBehavior: Clip.none,
+              child: SizedBox(
+                width: _SplashScene.width,
+                height: _SplashScene.height,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) => _SplashScene(ms: _controller.value * SplashPage.duration.inMilliseconds),
+                ),
               ),
             ),
           ),
@@ -265,8 +269,7 @@ class _SplashScene extends StatelessWidget {
     required double width,
     required double height,
     required Widget child,
-  }) =>
-      Positioned(left: left, top: top, width: width, height: height, child: child);
+  }) => Positioned(left: left, top: top, width: width, height: height, child: child);
 
   /// Pops in with a spring and a lean, then floats up 10px and back to 2px.
   Widget _float(_Float f) {

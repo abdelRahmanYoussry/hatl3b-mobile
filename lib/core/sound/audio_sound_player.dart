@@ -26,6 +26,21 @@ class AudioSoundPlayer implements SoundPlayer {
   final Map<SoundEffect, AudioPlayer> _effects = {};
   AudioPlayer? _music;
   bool _musicPlaying = false;
+
+  /// The music has a source (it resumes where it stopped instead of starting over).
+  bool _musicStarted = false;
+
+  /// Played to the end with «تكرار الموسيقى» off: silent until it is turned on
+  /// or the app opens again.
+  bool _musicEnded = false;
+
+  /// The whole app was too loud: effects at half, the music lower still.
+  static const double effectVolume = 0.5;
+  static const double musicVolume = 0.25;
+
+  /// Effects play over the music without taking the phone's audio focus
+  /// (with focus, Android paused the music at every tap).
+  static final AudioContext _effectContext = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
   int _mutes = 0;
   bool _foreground = true;
 
@@ -46,9 +61,14 @@ class AudioSoundPlayer implements SoundPlayer {
   void play(SoundEffect effect) {
     if (!settings.sounds || !_exists(effect.asset)) return;
     _guard('play ${effect.name}', () async {
-      final player = _effects[effect] ??= AudioPlayer()..setPlayerMode(PlayerMode.lowLatency);
+      var player = _effects[effect];
+      if (player == null) {
+        player = _effects[effect] = AudioPlayer();
+        await player.setAudioContext(_effectContext);
+        await player.setPlayerMode(PlayerMode.lowLatency);
+      }
       await player.stop();
-      await player.play(AssetSource(effect.asset));
+      await player.play(AssetSource(effect.asset), volume: effectVolume);
     });
   }
 
@@ -63,19 +83,40 @@ class AudioSoundPlayer implements SoundPlayer {
     _syncMusic();
   }
 
-  /// Starts or stops the music to match the settings, the screens and the app.
+  /// Starts, resumes or pauses the music to match the settings, the screens
+  /// (the splash and the board mute it) and the app. A pause keeps the place:
+  /// back from a game, the music goes on where it stopped.
   void _syncMusic() {
-    final want = settings.music && _mutes == 0 && _foreground && _exists(SoundPlayer.musicAsset);
+    if (settings.musicLoop || !settings.music) _musicEnded = false;
+    _music?.setReleaseMode(settings.musicLoop ? ReleaseMode.loop : ReleaseMode.stop);
+    final want = settings.music && !_musicEnded && _mutes == 0 && _foreground && _exists(SoundPlayer.musicAsset);
     if (want == _musicPlaying) return;
     _musicPlaying = want;
     _guard('music', () async {
       if (want) {
-        final music = _music ??= AudioPlayer()..setReleaseMode(ReleaseMode.loop);
-        await music.play(AssetSource(SoundPlayer.musicAsset), volume: 0.4);
+        final music = _music ??= _newMusicPlayer();
+        if (_musicStarted) {
+          await music.resume();
+        } else {
+          _musicStarted = true;
+          await music.play(AssetSource(SoundPlayer.musicAsset), volume: musicVolume);
+        }
       } else {
         await _music?.pause();
       }
     });
+  }
+
+  AudioPlayer _newMusicPlayer() {
+    final player = AudioPlayer()..setReleaseMode(settings.musicLoop ? ReleaseMode.loop : ReleaseMode.stop);
+    // Played to the end (no loop): next time it starts from the top.
+    player.onPlayerComplete.listen((_) {
+      if (settings.musicLoop) return;
+      _musicEnded = true;
+      _musicStarted = false;
+      _musicPlaying = false;
+    });
+    return player;
   }
 
   void _guard(String what, Future<void> Function() action) {

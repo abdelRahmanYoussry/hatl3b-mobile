@@ -82,9 +82,10 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 - `AccountRepo` / `SupabaseAccountRepo` (`core/repos`): sign up, sign in, forgot password (6-digit code), rename, delete account. Sign-up rules live in `AccountRules`.
 - `CatalogRepo` / `SupabaseCatalogRepo` (`modules/content/repo`): sections and categories (no question bank; `LocalizedText` holds Arabic and Franco), plays left, the "try it" question (`MediaSet` with signed URLs), store packages and `GameSettings` from `app_settings`.
 - `OnlineGamesRepo` / `SupabaseOnlineGamesRepo` (`modules/games_store/repo`): start a game (`StartGameRequest`), reload it, sync progress (`GameProgress` + `CellResult`), "My games" (`GameSummary`) and the balance (`GameBalance`). `OnlineGame` (`modules/game/models`) reuses `TeamSide`, `GameStatus` and `MediaSet`; its media URLs are signed for 24 hours. The local `GamesRepo` stays for offline saves until the screens move over.
-- `RoomRepo` / `SupabaseRoomRepo` (`modules/online_room/repo`): online rooms (Migrations 0016 + 0018). Lobby (`createRoom` with `CreateRoomRequest`, `joinRoom`, `heartbeat` every ~10 s, `setMemberTeam`, `setCaptain`, `leaveRoom`, `startRoom` → `Room`), play (`getRoomGame`, `pickCell`, `useHelper`, `submitAnswer`, `revealIfDue`, `judge`, `adjustScore`, `finishRoom` → `RoomGame`) and `watch(code)`, the live `RoomSignal`s of the private Realtime channel `room:<code>`.
-  - The server is the referee and broadcasts carry no data: on every signal except `RoomOffline`, fetch the state (`getRoom` in the lobby, `getRoomGame` in play). `RoomOnline` comes on every (re)connect, so a broadcast missed while offline is never a problem.
-  - `RoomGame` has no question text on the board; `active` (`RoomQuestion`) holds the open question (none for the benched player), the timers on the server clock (`serverTime()`, `revealIn`, `callFriendLeft`) and, after the reveal, `RoomReveal`. Media URLs are signed for 1 hour, once per path.
+- `RoomRepo` / `SupabaseRoomRepo` (`modules/online_room/repo`): online rooms run by their owner (Migration 0023). Lobby (`createRoom`, `updateRoom` with the team names and helpers, `joinRoom(code)`, `getMyRooms` to come back, `heartbeat` every ~10 s, `setMemberTeam`, `kickMember`, `leaveRoom`, `startRoom`, `replayRoom` → `Room`), play (`getRoomGame`, `pickCell`, `returnToBoard`, `useHelper`, `endCallFriend`, `revealAnswer`, `judge`, `adjustScore`, `finishRoom` → `RoomGame`) and `watch(code)`, the live `RoomSignal`s of the private Realtime channel `room:<code>`.
+  - Only the owner's moves are accepted; the other phones show the same screens. Broadcasts carry no data: on every signal except `RoomOffline`, fetch the state. `RoomOnline` comes on every (re)connect, so a broadcast missed while offline is never a problem.
+  - `RoomGame` has no question text on the board; `active` (`RoomQuestion`) holds the open question (none for the benched player), its `answer` once revealed, and the timers as the server counted them (`timersAfter` counts on from `receivedAt`). Media URLs are signed for 1 hour, once per path.
+  - `RoomCubit` follows one room: `create` / `join` / `comeBack`, then the owner's moves. `RoomState`: `canPickCell`, `canUse(helper)`, `canReveal`, `canReturnToBoard`, `canJudge`, `canReplay` (all false for the other players), `isPaused` (the owner is away), `removed`, `elapsedSeconds`, `callFriendSeconds`. It resubscribes when `room.code` changes. Screens call `sendHeartbeat` when the app comes back to the front.
   - Realtime goes through `SupabaseGateway.broadcastChannel` (`RealtimeSignal`), faked in `FakeSupabaseGateway.channels`.
 - Integration tests in `test/integration` run against a LOCAL Supabase (`env/local.json` from `npx supabase status`); the read-only catalog test may also use `env/dev.json`:
   `flutter test test/integration --dart-define-from-file=env/local.json`
@@ -106,7 +107,6 @@ Page ──calls──▶ Cubit ──calls──▶ Repo ──calls──▶ A
 
 ## Not decided yet (do NOT hard-code)
 
-- Online rooms (Supabase Realtime is the likely fit, not designed yet).
 - In-app purchases (`verify-purchase` on the backend is still a placeholder).
 - Game rules from spec v0.3 that wait for the design (timer, helpers...). Server numbers come from `GameSettings`.
 

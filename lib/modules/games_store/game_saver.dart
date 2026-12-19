@@ -35,15 +35,16 @@ class GameSaver {
 
   /// Sends every game still waiting to sync. Returns how many were synced.
   /// Call it on app start and when the internet comes back.
+  ///
+  /// A game the repo does not give back belongs to another account on this
+  /// device (or no one is signed in): it stays waiting until that account
+  /// signs in again.
   Future<int> syncPending() async {
     var synced = 0;
     for (final id in _pendingIds()) {
       final loaded = await gamesRepo.loadGame(id);
       final game = loaded.getOrElse(() => null);
-      if (game == null) {
-        await _setPending(id, pending: false);
-        continue;
-      }
+      if (game == null) continue;
       if (await _sync(game)) synced++;
     }
     return synced;

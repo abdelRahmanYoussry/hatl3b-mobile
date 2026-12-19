@@ -9,20 +9,41 @@ import '../../game/models/game.dart';
 import 'games_repo.dart';
 
 /// Offline [GamesRepo] backed by [CacheHelper] (`SharedPreferences` + JSON).
+///
+/// Online games belong to the account that started them: a save stamps the
+/// signed-in account on the game ([Game.ownerId]), and [listGames] / [loadGame]
+/// return only the current account's online games, so two accounts on one
+/// device never see each other's games. Offline games are everyone's.
 class LocalGamesRepo implements GamesRepo {
   LocalGamesRepo({
     required this.cacheHelper,
+    String? Function()? currentUserId,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  })  : _currentUserId = currentUserId ?? _noUser,
+        _clock = clock ?? DateTime.now;
 
   final CacheHelper cacheHelper;
+  final String? Function() _currentUserId;
   final DateTime Function() _clock;
+
+  static String? _noUser() => null;
+
+  /// Listed for the current account: offline games, and online games it owns.
+  /// An online game saved before [Game.ownerId] existed is not listed: it
+  /// shows only when the server lists it for this account (then it is loaded
+  /// by id and stamped on its next save).
+  bool _listed(Game game) => !game.isOnline || (game.ownerId != null && game.ownerId == _currentUserId());
+
+  /// Loadable by id: like [_listed], plus online games with no owner yet.
+  bool _loadable(Game game) => _listed(game) || (game.isOnline && game.ownerId == null);
 
   @override
   Future<Either<Failure, void>> saveGame(Game game) {
     return safeCall(() async {
       final rawMap = Map<String, dynamic>.from(validateMap(cacheHelper.get(CacheKeys.games)));
-      rawMap[game.id] = game.toJson();
+      final userId = _currentUserId();
+      final stamped = game.isOnline && game.ownerId == null && userId != null ? game.copyWith(ownerId: userId) : game;
+      rawMap[game.id] = stamped.toJson();
       await cacheHelper.put(CacheKeys.games, rawMap);
     });
   }
@@ -33,7 +54,8 @@ class LocalGamesRepo implements GamesRepo {
       final rawMap = validateMap(cacheHelper.get(CacheKeys.games));
       final entry = rawMap[gameId];
       if (entry is! Map) return null;
-      return Game.fromJson(Map<String, dynamic>.from(entry));
+      final game = Game.fromJson(Map<String, dynamic>.from(entry));
+      return _loadable(game) ? game : null;
     });
   }
 
@@ -44,7 +66,8 @@ class LocalGamesRepo implements GamesRepo {
       final games = <Game>[];
       for (final value in rawMap.values) {
         if (value is Map) {
-          games.add(Game.fromJson(Map<String, dynamic>.from(value)));
+          final game = Game.fromJson(Map<String, dynamic>.from(value));
+          if (_listed(game)) games.add(game);
         }
       }
       games.sort((a, b) {

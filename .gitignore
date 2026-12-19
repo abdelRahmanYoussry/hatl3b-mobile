@@ -47,3 +47,7 @@ app.*.map.json
 # Supabase environment (URL + anon key). Copy env/example.json to env/dev.json.
 /env/*.json
 !/env/example.json
+
+# Store listing images (kept on the machine, not in the repo)
+docs/store/feature-graphic-1024x500.png
+docs/store/screenshots/

@@ -11,10 +11,10 @@ enum RoomStatus {
   finished;
 
   static RoomStatus fromBackend(dynamic value) => switch (validateString(value)) {
-        'playing' => playing,
-        'finished' => finished,
-        _ => waiting,
-      };
+    'playing' => playing,
+    'finished' => finished,
+    _ => waiting,
+  };
 }
 
 List<String> _strings(dynamic value) =>
@@ -30,7 +30,7 @@ class Room extends Equatable {
     required this.ownerId,
     required this.isOwner,
     required this.myTeam,
-    required this.revealSeconds,
+    required this.paused,
     required this.name,
     required this.team1Name,
     required this.team2Name,
@@ -50,7 +50,7 @@ class Room extends Equatable {
       ownerId: validateString(json['owner_id']),
       isOwner: validateBool(json['is_owner']),
       myTeam: teamSideFromBackend(json['my_team']),
-      revealSeconds: validateInt(json['reveal_seconds']),
+      paused: validateBool(json['paused']),
       name: validateString(json['name']),
       team1Name: validateString(json['team1_name']),
       team2Name: validateString(json['team2_name']),
@@ -66,20 +66,23 @@ class Room extends Equatable {
   final String id;
 
   /// What players type to join, e.g. `HT-4821`. The Realtime channel is
-  /// `room:<code>`.
+  /// `room:<code>`. Empty when a game paused for days gave its code back; the
+  /// owner gets a new one on return.
   final String code;
   final RoomStatus status;
   final String ownerId;
 
-  /// The signed-in player owns the room (judges, starts, moves players).
+  /// The signed-in player owns the room: only their buttons work.
   final bool isOwner;
 
   /// The signed-in player's team, or `null` when not a member.
   final TeamSide? myTeam;
 
-  /// Seconds before the answer is revealed even if a team did not send.
-  final int revealSeconds;
+  /// The owner is away: the game waits for them, nobody takes over.
+  final bool paused;
   final String name;
+
+  /// Empty until the owner names the teams in the lobby (like the helpers).
   final String team1Name;
   final String team2Name;
   final List<String> categoryIds;
@@ -94,16 +97,9 @@ class Room extends Equatable {
   final List<RoomMember> members;
 
   List<RoomMember> membersOf(TeamSide team) => [
-        for (final m in members)
-          if (m.team == team) m,
-      ];
-
-  RoomMember? captainOf(TeamSide team) {
-    for (final m in members) {
-      if (m.team == team && m.isCaptain) return m;
-    }
-    return null;
-  }
+    for (final m in members)
+      if (m.team == team) m,
+  ];
 
   RoomMember? member(String userId) {
     for (final m in members) {
@@ -112,32 +108,39 @@ class Room extends Equatable {
     return null;
   }
 
-  /// The owner may start once each team has at least one player.
+  /// The owner may start once each team has a player, a name and helpers.
   bool get canStart =>
       isOwner &&
       status == RoomStatus.waiting &&
       membersOf(TeamSide.a).isNotEmpty &&
-      membersOf(TeamSide.b).isNotEmpty;
+      membersOf(TeamSide.b).isNotEmpty &&
+      team1Name.isNotEmpty &&
+      team2Name.isNotEmpty &&
+      team1Helpers.isNotEmpty &&
+      team2Helpers.isNotEmpty;
+
+  /// The owner left the lobby: the room closed before any game.
+  bool get isClosed => status == RoomStatus.finished && gameId == null;
 
   @override
   List<Object?> get props => [
-        id,
-        code,
-        status,
-        ownerId,
-        isOwner,
-        myTeam,
-        revealSeconds,
-        name,
-        team1Name,
-        team2Name,
-        categoryIds,
-        team1Helpers,
-        team2Helpers,
-        gameId,
-        startedAt,
-        members,
-      ];
+    id,
+    code,
+    status,
+    ownerId,
+    isOwner,
+    myTeam,
+    paused,
+    name,
+    team1Name,
+    team2Name,
+    categoryIds,
+    team1Helpers,
+    team2Helpers,
+    gameId,
+    startedAt,
+    members,
+  ];
 }
 
 /// A player in a [Room].
@@ -147,7 +150,6 @@ class RoomMember extends Equatable {
     required this.firstName,
     required this.lastName,
     required this.team,
-    required this.isCaptain,
     required this.isOwner,
     required this.connected,
     required this.joinedAt,
@@ -159,7 +161,6 @@ class RoomMember extends Equatable {
       firstName: validateString(json['first_name']),
       lastName: validateString(json['last_name']),
       team: teamSideFromBackend(json['team']) ?? TeamSide.a,
-      isCaptain: validateBool(json['is_captain']),
       isOwner: validateBool(json['is_owner']),
       connected: validateBool(json['connected']),
       joinedAt: DateTime.tryParse(validateString(json['joined_at'])),
@@ -170,7 +171,6 @@ class RoomMember extends Equatable {
   final String firstName;
   final String lastName;
   final TeamSide team;
-  final bool isCaptain;
   final bool isOwner;
 
   /// Sent a heartbeat in the last 30 seconds.
@@ -180,5 +180,5 @@ class RoomMember extends Equatable {
   String get displayName => '$firstName $lastName'.trim();
 
   @override
-  List<Object?> get props => [userId, firstName, lastName, team, isCaptain, isOwner, connected, joinedAt];
+  List<Object?> get props => [userId, firstName, lastName, team, isOwner, connected, joinedAt];
 }

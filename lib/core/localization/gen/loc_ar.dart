@@ -77,6 +77,9 @@ class LocAr extends Loc {
   String get settings_music => 'الموسيقى';
 
   @override
+  String get settings_music_loop => 'تكرار الموسيقى';
+
+  @override
   String settings_version(String version) {
     return 'الإصدار $version';
   }
@@ -396,7 +399,15 @@ class LocAr extends Loc {
   String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
 
   @override
-  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+  String get error_backend_room_kicked =>
+      'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية';
+
+  @override
+  String get error_backend_room_not_finished => 'الجيم لسه ما خلصش';
 
   @override
   String get error_backend_question_open => 'في سؤال مفتوح لسه';
@@ -408,10 +419,7 @@ class LocAr extends Loc {
   String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
 
   @override
-  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
-
-  @override
-  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+  String get error_backend_answers_closed => 'الإجابة اتكشفت خلاص';
 
   @override
   String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';
@@ -510,6 +518,9 @@ class LocAr extends Loc {
   String get helper_bench_player_name => 'اقعد على جنب';
 
   @override
+  String get helper_bench_player_tile => 'على جنب';
+
+  @override
   String get helper_bench_player_desc =>
       'استبعاد لاعب من الفريق التاني في السؤال ده';
 
@@ -543,6 +554,9 @@ class LocAr extends Loc {
 
   @override
   String get split_need_more_players => 'اكتب اسمين على الأقل عشان نقسّم الفرق';
+
+  @override
+  String get split_need_all_names => 'اكتب أسامي كل اللاعبين، أو قلّل العدد';
 
   @override
   String get start_game_button => 'ابدأ اللعبة';
@@ -1041,6 +1055,9 @@ class LocAr extends Loc {
   String get nobody_answered => 'محدش جاوب صح';
 
   @override
+  String get back_to_board => 'رجوع للوحة';
+
+  @override
   String get back_to_question => 'ارجع للسؤال';
 
   @override
@@ -1155,7 +1172,7 @@ class LocAr extends Loc {
 
   @override
   String get packages_demo_note =>
-      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
+      'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك';
 
   @override
   String get packages_note =>
@@ -1318,6 +1335,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get settings_music => 'El mazzika';
+
+  @override
+  String get settings_music_loop => 'Karrar el mazzika';
 
   @override
   String settings_version(String version) {
@@ -1650,8 +1670,15 @@ class LocArLatn extends LocAr {
   String get error_backend_room_not_playing => 'El game msh sha8al delwa2ty';
 
   @override
-  String get error_backend_room_waiting =>
-      'Mestanyeen el la3eeba elly fasalo yerga3o';
+  String get error_backend_room_kicked =>
+      'Sa7eb el oda talla3ak menha, w msh hte2dar tod5olha tany';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'Fe2at el tamseel msh btetle3eb online. E5tar fe2a tanya';
+
+  @override
+  String get error_backend_room_not_finished => 'El game lessa ma5alassh';
 
   @override
   String get error_backend_question_open => 'Fe so2al maftoo7 lessa';
@@ -1663,11 +1690,7 @@ class LocArLatn extends LocAr {
   String get error_backend_cell_closed => 'El 5ana di etle3bet 5alas';
 
   @override
-  String get error_backend_answers_closed => 'Mayenfa3sh teb3at egaba delwa2ty';
-
-  @override
-  String get error_backend_answer_already_sent =>
-      'Fare2ak ba3at el egaba 5alas';
+  String get error_backend_answers_closed => 'El egaba etkashafet 5alas';
 
   @override
   String get error_backend_invalid_answers => 'Ekteb el egaba (le7ad 200 7arf)';
@@ -1767,6 +1790,9 @@ class LocArLatn extends LocAr {
   String get helper_bench_player_name => 'O23od 3ala ganb';
 
   @override
+  String get helper_bench_player_tile => '3ala ganb';
+
+  @override
   String get helper_bench_player_desc =>
       'Ebe3ed la3eb men el fare2 el tany 3an el so2al da';
 
@@ -1801,6 +1827,10 @@ class LocArLatn extends LocAr {
   @override
   String get split_need_more_players =>
       'Ekteb esmeen 3ala el a2al 3ashan n2assem el fera2';
+
+  @override
+  String get split_need_all_names =>
+      'Ekteb asamy kol el la3eeba, aw a2allel el 3adad';
 
   @override
   String get start_game_button => 'Ebda2 el le3ba';
@@ -2301,6 +2331,9 @@ class LocArLatn extends LocAr {
   String get nobody_answered => 'Ma7adesh gaweb sa7';
 
   @override
+  String get back_to_board => 'Rogoo3 lel lo7a';
+
+  @override
   String get back_to_question => 'Erga3 lel so2al';
 
   @override
@@ -2417,7 +2450,7 @@ class LocArLatn extends LocAr {
 
   @override
   String get packages_demo_note =>
-      'Wad3 tagreeby: mafeesh flous betetdefe3, wel raseed mesh beyetghayar';
+      'Wad3 tagreeby: mafeesh flous betetdefe3, wel games betetdaf 3ala raseedak';
 
   @override
   String get packages_note =>

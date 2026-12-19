@@ -179,6 +179,41 @@ class GameEngine {
     );
   }
 
+  /// «الإجابة»: from here the open question must be judged.
+  Game revealAnswer(Game game) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final active = round.activeQuestion;
+    if (active == null) {
+      throw const GameEngineException('No active question to reveal.');
+    }
+    if (active.answerRevealed) return game;
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(activeQuestion: active.copyWith(answerRevealed: true)),
+    );
+  }
+
+  /// «رجوع للوحة» (client decision, 2026-12-19): closes the open question
+  /// without judging it. The cell stays available and the same team picks
+  /// again. Helpers used on it, the ambush included, stay used. Not allowed
+  /// once the answer was revealed.
+  Game returnToBoard(Game game) {
+    _ensureInProgress(game);
+    final round = game.currentRound;
+    final active = round.activeQuestion;
+    if (active == null) {
+      throw const GameEngineException('No active question to leave.');
+    }
+    if (active.answerRevealed) {
+      throw const GameEngineException('Cannot go back to the board after the answer was revealed.');
+    }
+    return game.copyWith(
+      updatedAt: _clock().toUtc(),
+      currentRound: round.copyWith(clearActiveQuestion: true),
+    );
+  }
+
   /// Uses a helper for [actingTeam] (spec v0.3, section 5).
   ///
   /// Rules enforced:

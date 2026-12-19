@@ -104,6 +104,49 @@ void main() {
     expect((await gamesRepo.loadGame('g1')).getOrElse(() => null)!.currentRound.teamA.score, 400);
   });
 
+  test('back to the board leaves the cell open, the turn and the scores as they were', () async {
+    await saveLocalGame(gamesRepo);
+    await cubit.load('g1');
+    final cell = cellOf('c0', 400);
+    cubit.selectCell(cell.id);
+    cubit.useHelper(HelperId.twoAnswers);
+    cubit.backToBoard();
+    expect(cubit.state.active, isNull);
+    expect(cubit.state.turn, TeamSide.a);
+    expect(cubit.state.round!.teamA.score, 0);
+    expect(cubit.state.round!.cellById(cell.id)!.isClosed, isFalse);
+    expect(cubit.state.round!.teamA.usedHelpers, {HelperId.twoAnswers}, reason: 'a used helper stays used');
+    cubit.selectCell(cell.id);
+    expect(cubit.state.active!.cellId, cell.id, reason: 'the same cell opens again');
+  });
+
+  test('back to the board uses up an armed ambush', () async {
+    await saveLocalGame(gamesRepo);
+    await cubit.load('g1');
+    cubit.armAmbush();
+    cubit.selectCell(cellOf('c0', 400).id);
+    cubit.backToBoard();
+    expect(cubit.state.round!.pendingAmbush, isNull);
+    expect(cubit.state.canUse(HelperId.ambush), isFalse);
+  });
+
+  test('no way back to the board once the answer was seen, even after reopening the game', () async {
+    await saveLocalGame(gamesRepo);
+    await cubit.load('g1');
+    cubit.selectCell(cellOf('c0', 400).id);
+    cubit.showAnswer();
+    cubit.backToQuestion();
+    cubit.backToBoard();
+    expect(cubit.state.active, isNotNull);
+    await pumpEventQueue();
+    await cubit.close();
+    cubit = build();
+    await cubit.load('g1');
+    expect(cubit.state.active!.answerRevealed, isTrue);
+    cubit.backToBoard();
+    expect(cubit.state.active, isNotNull);
+  });
+
   test('± moves a score by one step', () async {
     await saveLocalGame(gamesRepo);
     await cubit.load('g1');

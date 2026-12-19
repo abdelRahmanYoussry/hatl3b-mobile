@@ -212,6 +212,12 @@ abstract class Loc {
   /// **'الموسيقى'**
   String get settings_music;
 
+  /// No description provided for @settings_music_loop.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الموسيقى'**
+  String get settings_music_loop;
+
   /// No description provided for @settings_version.
   ///
   /// In ar, this message translates to:
@@ -788,11 +794,23 @@ abstract class Loc {
   /// **'الجيم مش شغال دلوقتي'**
   String get error_backend_room_not_playing;
 
-  /// No description provided for @error_backend_room_waiting.
+  /// No description provided for @error_backend_room_kicked.
   ///
   /// In ar, this message translates to:
-  /// **'مستنيين اللاعبين اللي فصلوا يرجعوا'**
-  String get error_backend_room_waiting;
+  /// **'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني'**
+  String get error_backend_room_kicked;
+
+  /// No description provided for @error_backend_acting_not_online.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية'**
+  String get error_backend_acting_not_online;
+
+  /// No description provided for @error_backend_room_not_finished.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم لسه ما خلصش'**
+  String get error_backend_room_not_finished;
 
   /// No description provided for @error_backend_question_open.
   ///
@@ -815,14 +833,8 @@ abstract class Loc {
   /// No description provided for @error_backend_answers_closed.
   ///
   /// In ar, this message translates to:
-  /// **'مينفعش تبعت إجابة دلوقتي'**
+  /// **'الإجابة اتكشفت خلاص'**
   String get error_backend_answers_closed;
-
-  /// No description provided for @error_backend_answer_already_sent.
-  ///
-  /// In ar, this message translates to:
-  /// **'فريقك بعت الإجابة خلاص'**
-  String get error_backend_answer_already_sent;
 
   /// No description provided for @error_backend_invalid_answers.
   ///
@@ -992,6 +1004,12 @@ abstract class Loc {
   /// **'اقعد على جنب'**
   String get helper_bench_player_name;
 
+  /// No description provided for @helper_bench_player_tile.
+  ///
+  /// In ar, this message translates to:
+  /// **'على جنب'**
+  String get helper_bench_player_tile;
+
   /// No description provided for @helper_bench_player_desc.
   ///
   /// In ar, this message translates to:
@@ -1051,6 +1069,12 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'اكتب اسمين على الأقل عشان نقسّم الفرق'**
   String get split_need_more_players;
+
+  /// No description provided for @split_need_all_names.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أسامي كل اللاعبين، أو قلّل العدد'**
+  String get split_need_all_names;
 
   /// No description provided for @start_game_button.
   ///
@@ -1922,6 +1946,12 @@ abstract class Loc {
   /// **'محدش جاوب صح'**
   String get nobody_answered;
 
+  /// No description provided for @back_to_board.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للوحة'**
+  String get back_to_board;
+
   /// No description provided for @back_to_question.
   ///
   /// In ar, this message translates to:
@@ -2123,7 +2153,7 @@ abstract class Loc {
   /// No description provided for @packages_demo_note.
   ///
   /// In ar, this message translates to:
-  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير'**
+  /// **'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك'**
   String get packages_demo_note;
 
   /// No description provided for @packages_note.

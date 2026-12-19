@@ -20,10 +20,34 @@ class HowToPlayPage extends StatelessWidget {
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(width: AppDimens.settingsCardWidth, child: const _Steps()),
+          SizedBox(width: AppDimens.howToPlayStepsWidth, child: const _Steps()),
           SizedBox(width: AppDimens.space16),
           const Expanded(child: _Helpers()),
         ],
+      ),
+    );
+  }
+}
+
+/// Fits [child] at the card's full width and shrinks it all together when
+/// a short phone has no room: the page never scrolls.
+class _FitCard extends StatelessWidget {
+  const _FitCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSurfaceCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppDimens.space16),
+        child: LayoutBuilder(
+          builder: (context, constraints) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(width: constraints.maxWidth, child: child),
+          ),
+        ),
       ),
     );
   }
@@ -37,32 +61,37 @@ class _Steps extends StatelessWidget {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
     final steps = [loc.htp_step_1, loc.htp_step_2, loc.htp_step_3, loc.htp_step_4, loc.htp_step_5];
-    return AppSurfaceCard(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(AppDimens.space12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(loc.htp_steps_title, style: styles.h3),
-            for (var i = 0; i < steps.length; i++) ...[
-              SizedBox(height: AppDimens.space8),
-              Row(
-                children: [
-                  Container(
-                    width: AppDimens.howToPlayBadge,
-                    height: AppDimens.howToPlayBadge,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                    // Numbers are Western digits in both languages.
-                    child: Text('${i + 1}', style: styles.caption.copyWith(color: AppColors.textOnBrand)),
+    return _FitCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(loc.htp_steps_title, style: styles.h3),
+          // The same 16 between every step, each on one line.
+          for (var i = 0; i < steps.length; i++) ...[
+            SizedBox(height: AppDimens.space16),
+            Row(
+              children: [
+                Container(
+                  width: AppDimens.howToPlayBadge,
+                  height: AppDimens.howToPlayBadge,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                  // Numbers are Western digits in both languages.
+                  child: Text('${i + 1}', style: styles.caption.copyWith(color: AppColors.textOnBrand)),
+                ),
+                SizedBox(width: AppDimens.space8),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(steps[i], maxLines: 1, style: styles.body.copyWith(color: AppColors.textSecondary)),
                   ),
-                  SizedBox(width: AppDimens.space8),
-                  Expanded(child: Text(steps[i], style: styles.body.copyWith(color: AppColors.textSecondary))),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -78,56 +107,76 @@ class _Helpers extends StatelessWidget {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
     final List<_Helper> helpers = [
-      (icon: Icon3d.callFriend, name: loc.helper_call_friend_name, what: loc.htp_call_friend, when: loc.htp_after_question),
+      (
+        icon: Icon3d.callFriend,
+        name: loc.helper_call_friend_name,
+        what: loc.htp_call_friend,
+        when: loc.htp_after_question,
+      ),
       (icon: Icon3d.ambush, name: loc.helper_ambush_name, what: loc.htp_ambush, when: loc.htp_before_pick),
-      (icon: Icon3d.twoAnswers, name: loc.helper_two_answers_name, what: loc.htp_two_answers, when: loc.htp_after_question),
+      (
+        icon: Icon3d.twoAnswers,
+        name: loc.helper_two_answers_name,
+        what: loc.htp_two_answers,
+        when: loc.htp_after_question,
+      ),
       (icon: Icon3d.bench, name: loc.helper_bench_player_name, what: loc.htp_bench, when: loc.htp_after_question),
-      (icon: Icon3d.bounceBack, name: loc.helper_bounce_back_name, what: loc.htp_bounce_back, when: loc.htp_after_question),
+      (
+        icon: Icon3d.bounceBack,
+        name: loc.helper_bounce_back_name,
+        what: loc.htp_bounce_back,
+        when: loc.htp_after_question,
+      ),
     ];
-    return AppSurfaceCard(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(loc.htp_helpers_title, style: styles.h3),
-            for (final h in helpers) ...[
-              SizedBox(height: AppDimens.balanceGap),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: AppDimens.space8, vertical: AppDimens.balanceGap),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(AppDimens.radius12),
-                ),
-                child: Row(
+    return _FitCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(loc.htp_helpers_title, style: styles.h3),
+          SizedBox(height: AppDimens.space8),
+          // Four columns, each starting on one line: the icons, the names,
+          // the descriptions, and the «when» tags.
+          Table(
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            columnWidths: const {
+              0: IntrinsicColumnWidth(),
+              1: IntrinsicColumnWidth(),
+              2: FlexColumnWidth(),
+              3: IntrinsicColumnWidth(),
+            },
+            children: [
+              for (final h in helpers)
+                TableRow(
                   children: [
-                    Icon3D(h.icon, size: AppDimens.balanceIcon),
-                    SizedBox(width: AppDimens.space8),
-                    // The name wraps on narrow phones instead of overflowing.
-                    Flexible(
-                      flex: 2,
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppDimens.space8),
+                      child: Icon3D(h.icon, size: AppDimens.balanceIcon),
+                    ),
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: AppDimens.space8, end: AppDimens.space12),
                       child: Text(h.name, style: styles.label.copyWith(color: AppColors.textPrimary)),
                     ),
-                    SizedBox(width: AppDimens.space8),
-                    Expanded(
-                      flex: 3,
-                      child: Text(h.what, style: styles.caption.copyWith(color: AppColors.textMuted)),
-                    ),
-                    SizedBox(width: AppDimens.space8),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: AppDimens.space8, vertical: AppDimens.space4 / 2),
-                      decoration: const BoxDecoration(
-                        color: AppColors.brandSoft,
-                        borderRadius: BorderRadius.all(Radius.circular(AppDimens.radiusFull)),
+                    Text(h.what, style: styles.caption.copyWith(color: AppColors.textMuted)),
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: AppDimens.space12),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: AppDimens.space8, vertical: AppDimens.space4 / 2),
+                          decoration: const BoxDecoration(
+                            color: AppColors.brandSoft,
+                            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radiusFull)),
+                          ),
+                          child: Text(h.when, style: styles.caption.copyWith(color: AppColors.textBrand)),
+                        ),
                       ),
-                      child: Text(h.when, style: styles.caption.copyWith(color: AppColors.textBrand)),
                     ),
                   ],
                 ),
-              ),
             ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

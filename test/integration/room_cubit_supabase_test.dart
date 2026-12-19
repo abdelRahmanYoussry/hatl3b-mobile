@@ -14,6 +14,7 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/remote/supabase_config.dart';
 import 'package:hatl3ab/core/remote/supabase_gateway.dart';
 import 'package:hatl3ab/core/repos/supabase_account_repo.dart';
+import 'package:hatl3ab/modules/content/models/category_mode.dart';
 import 'package:hatl3ab/modules/content/repo/supabase_catalog_repo.dart';
 import 'package:hatl3ab/modules/online_room/bloc/room_cubit.dart';
 import 'package:hatl3ab/modules/online_room/models/room_requests.dart';
@@ -29,15 +30,18 @@ T valueOf<T>(Either<Failure, T> result) =>
 
 class Phone {
   Phone(this.name)
-      : client = SupabaseClient(
-          SupabaseConfig.url,
-          SupabaseConfig.publishableKey,
-          authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
-        ) {
+    : client = SupabaseClient(
+        SupabaseConfig.url,
+        SupabaseConfig.publishableKey,
+        authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+      ) {
     final gateway = SupabaseClientGateway(client);
     account = SupabaseAccountRepo(gateway: gateway);
     catalog = SupabaseCatalogRepo(gateway: gateway);
-    cubit = RoomCubit(roomRepo: SupabaseRoomRepo(gateway: gateway), currentUserId: () => gateway.currentUserId);
+    cubit = RoomCubit(
+      roomRepo: SupabaseRoomRepo(gateway: gateway),
+      currentUserId: () => gateway.currentUserId,
+    );
   }
 
   final String name;
@@ -47,16 +51,20 @@ class Phone {
   late final RoomCubit cubit;
 
   Future<void> signUp(int stamp, int n) async {
-    valueOf(await account.signUp(SignUpRequest(
-      firstName: name,
-      lastName: 'Cubit',
-      email: 'cubit${n}_$stamp@example.com',
-      password: 'cubitpass1',
-      countryCode: '+20',
-      phone: '13${stamp.toString().substring(6)}$n',
-      birthDate: DateTime(1995, 3, 4),
-      termsAccepted: true,
-    )));
+    valueOf(
+      await account.signUp(
+        SignUpRequest(
+          firstName: name,
+          lastName: 'Cubit',
+          email: 'cubit${n}_$stamp@example.com',
+          password: 'cubitpass1',
+          countryCode: '+20',
+          phone: '13${stamp.toString().substring(6)}$n',
+          birthDate: DateTime(1995, 3, 4),
+          termsAccepted: true,
+        ),
+      ),
+    );
   }
 
   /// Waits (up to 8 s) until the cubit's state matches [check], with no
@@ -76,7 +84,7 @@ class Phone {
 }
 
 void main() {
-  test('two cubits follow one room over Realtime: lobby, start, question, reveal, judge, finish', () async {
+  test('two cubits follow one room over Realtime: lobby, play, the owner leaving and coming back, the end', () async {
     final owner = Phone('Owner');
     final guest = Phone('Guest');
     final stamp = DateTime.now().millisecondsSinceEpoch;
@@ -86,52 +94,62 @@ void main() {
     try {
       final settings = valueOf(await owner.catalog.getSettings());
       final categoryIds = [
-        for (final section in valueOf(await owner.catalog.getSections())) ...section.categories.map((c) => c.id),
+        for (final section in valueOf(await owner.catalog.getSections()))
+          ...section.categories.where((c) => c.mode != CategoryMode.acting).map((c) => c.id),
       ].take(settings.categoriesPerGame).toList();
 
-      expect(
-        await owner.cubit.create(CreateRoomRequest(
-          categoryIds: categoryIds,
-          name: 'Cubit night',
-          team1Name: 'Lions',
-          team2Name: 'Eagles',
-          team1Helpers: const ['callFriend', 'ambush', 'twoAnswers'],
-          team2Helpers: const ['benchPlayer', 'bounceBack', 'callFriend'],
-          ownerTeam: TeamSide.a,
-        )),
-        isTrue,
-      );
-      final code = owner.cubit.state.currentRoom!.code;
+      expect(await owner.cubit.create(CreateRoomRequest(categoryIds: categoryIds, name: 'Cubit night')), isTrue);
+      final room = owner.cubit.state.currentRoom!;
       await owner.until('online', (s) => s.online);
 
-      // The guest joins: the owner sees them through the live signal.
-      expect(await guest.cubit.join(code, TeamSide.b), isTrue);
+      // The guest joins (into the other team): the owner sees them live.
+      expect(await guest.cubit.join(room.code), isTrue);
+      expect(guest.cubit.state.myTeam, TeamSide.b);
       await owner.until('the guest in the lobby', (s) => s.currentRoom!.members.length == 2);
+      expect(
+        await owner.cubit.updateSetup(
+          const UpdateRoomRequest(
+            team1Name: 'Lions',
+            team2Name: 'Eagles',
+            team1Helpers: ['callFriend', 'ambush', 'twoAnswers'],
+            team2Helpers: ['benchPlayer', 'bounceBack', 'callFriend'],
+          ),
+        ),
+        isTrue,
+      );
       expect(owner.cubit.state.currentRoom!.canStart, isTrue);
+      await guest.until('the team names', (s) => s.currentRoom!.team2Name == 'Eagles');
 
       // The owner starts: the guest's cubit moves to the game by itself.
       expect(await owner.cubit.start(), isTrue);
       await guest.until('the game', (s) => s.isPlaying && s.game.data != null);
-      expect(guest.cubit.state.canPickCell, isFalse, reason: 'team 2 waits; team 1 starts');
+      expect(guest.cubit.state.canPickCell, isFalse, reason: 'only the owner plays');
       await owner.until('the board', (s) => s.canPickCell);
 
-      // Team 1 opens a cell: the guest sees the question and its countdown.
+      // A cell opens for both; back to the board; and again.
       expect(await owner.cubit.pickCell(0), isTrue);
       await guest.until('the open question', (s) => s.active?.question != null);
-      expect(guest.cubit.state.revealIn, greaterThan(Duration.zero));
-      expect(guest.cubit.state.canAnswer, isTrue);
+      expect(await owner.cubit.backToBoard(), isTrue);
+      await guest.until('the board again', (s) => s.active == null);
+      expect(await owner.cubit.pickCell(0), isTrue);
+      await guest.until('the timer', (s) => s.elapsedSeconds >= 2);
 
-      // Both teams answer, so the answer is revealed for everyone.
-      expect(await owner.cubit.submitAnswer(['Lions answer']), isTrue);
-      expect(await guest.cubit.submitAnswer(['Eagles answer']), isTrue);
-      await owner.until('the reveal', (s) => s.canJudge);
-      await guest.until('the reveal', (s) => s.active?.isRevealed ?? false);
+      // The owner leaves: the guest waits. The owner comes back: it goes on.
+      expect(await owner.cubit.leave(), isTrue);
+      await guest.until('the pause', (s) => s.isPaused);
+      final stopped = guest.cubit.state.elapsedSeconds;
+      await Future<void>.delayed(const Duration(seconds: 2));
+      expect(guest.cubit.state.elapsedSeconds, stopped);
+      expect(await owner.cubit.comeBack(room.id), isTrue);
+      await guest.until('the game going on', (s) => !s.isPaused && s.active != null);
+      expect(owner.cubit.state.canReveal, isTrue);
 
-      // The owner judges: points and the turn move for both.
+      // The owner reveals and judges: points and the turn move for both.
+      expect(await owner.cubit.showAnswer(), isTrue);
+      await guest.until('the answer', (s) => s.active?.answerShown ?? false);
       expect(await owner.cubit.judge(TeamSide.a), isTrue);
       await guest.until('the judged board', (s) => s.active == null && s.game.data!.game.turn == TeamSide.b);
       expect(guest.cubit.state.game.data!.game.team1Score, greaterThan(0));
-      expect(guest.cubit.state.canPickCell, isTrue);
 
       expect(await owner.cubit.finish(), isTrue);
       await guest.until('the end', (s) => s.isFinished);

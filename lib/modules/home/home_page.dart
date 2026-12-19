@@ -47,8 +47,9 @@ class HomePage extends StatelessWidget {
           onChanged: (account) {
             final home = context.read<HomeCubit>();
             home.loadBalance(signedIn: account.signedIn);
-            // Signed in: an unfinished game on the account shows «كمّل الجيم».
-            if (account.signedIn) home.loadLastGame(signedIn: true);
+            // Each account sees only its own unfinished game: signed in, the
+            // one on the account too; signed out, the previous one hides.
+            home.loadLastGame(signedIn: account.signedIn);
           },
           builder: (context, account) => _States(
             child: HomeBanner(
@@ -129,8 +130,11 @@ class _TopBar extends StatelessWidget {
 
   static Future<void> _openSettings(BuildContext context, GameBalance? balance) async {
     await Nav.settings.push(context, args: SettingsPageParams(balance: balance));
-    // A sign out / delete in Settings changes the balance pill.
-    if (context.mounted) await context.read<HomeCubit>().loadBalance(signedIn: AccountBuilder.current.signedIn);
+    // A sign out / delete in Settings changes the balance pill and the game.
+    if (!context.mounted) return;
+    final home = context.read<HomeCubit>();
+    final signedIn = AccountBuilder.current.signedIn;
+    await Future.wait([home.loadBalance(signedIn: signedIn), home.loadLastGame(signedIn: signedIn)]);
   }
 }
 
@@ -181,11 +185,12 @@ class _Body extends StatelessWidget {
   Future<void> _play(BuildContext context) async {
     final game = context.read<HomeCubit>().state.lastGame;
     if (game == null) return _newGame(context);
-    await Nav.board.push(context, args: BoardPageParams(gameId: game.id));
+    final left = await Nav.board.push<bool>(context, args: BoardPageParams(gameId: game.id));
     if (!context.mounted) return;
     await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
-    // Left before the end: tell them it is saved (Figma `SYS · Home game saved`).
-    if (context.mounted && context.read<HomeCubit>().state.lastGame != null) {
+    // Left the game through the door: tell them it is saved (Figma
+    // `SYS · Home game saved`). Not after a game that failed to open.
+    if (left == true && context.mounted && context.read<HomeCubit>().state.lastGame != null) {
       context.showMessage(Loc.of(context).game_saved, tone: ToastTone.success);
     }
   }

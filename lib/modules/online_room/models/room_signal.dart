@@ -5,15 +5,20 @@ enum RoomEvent {
   // lobby
   joined,
   members,
+  setup,
   started,
+  closed,
   // play
   question,
   helper,
-  answered,
+  board,
   revealed,
   judged,
   score,
+  paused,
+  resumed,
   finished,
+  replay,
 
   /// An event this app version does not know: refetch anyway.
   other;

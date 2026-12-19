@@ -4,8 +4,10 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/game_config.dart';
+import '../../../core/remote/backend_error.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/utils/periodic_timer.dart';
+import '../../../core/utils/states/generic_state.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
 import '../models/room_requests.dart';
@@ -17,15 +19,17 @@ export '../../../core/utils/periodic_timer.dart';
 export 'room_state.dart';
 
 /// Runs one online room for the signed-in player, from the lobby to the end
-/// of its game. The server is the referee; this cubit keeps the state fresh:
+/// of its game and "play again". Only the owner makes moves; every other
+/// phone follows. This cubit keeps the state fresh:
 ///
 /// - listens to the room's live channel and refetches on every signal
 ///   (broadcasts carry no data, and some may be missed around a reconnect);
-/// - sends the heartbeat every [heartbeatEvery] ("I'm here");
-/// - ticks the question countdowns every [tickEvery] from the server clock,
-///   and asks the server to reveal when the reveal timer runs out.
+/// - sends the heartbeat every [heartbeatEvery] ("I'm here"): the game pauses
+///   when the owner's stops, and goes on with their next one;
+/// - counts the question timer and the friend call on from the server's
+///   numbers every [tickEvery].
 ///
-/// Screens call [create] or [join] once, then the moves.
+/// Screens call [create], [join] or [comeBack] once, then the moves.
 class RoomCubit extends Cubit<RoomState> {
   RoomCubit({
     required this.roomRepo,
@@ -34,26 +38,25 @@ class RoomCubit extends Cubit<RoomState> {
     this.tickEvery = const Duration(seconds: 1),
     PeriodicTimerFactory? periodic,
     DateTime Function()? now,
-  })  : _periodic = periodic ?? Timer.periodic,
-        _now = now ?? DateTime.now,
-        super(const RoomState());
+  }) : _periodic = periodic ?? Timer.periodic,
+       _now = now ?? DateTime.now,
+       super(const RoomState());
 
   final RoomRepo roomRepo;
   final Duration heartbeatEvery;
   final Duration tickEvery;
+
   /// The signed-in player's id.
   final String? Function() currentUserId;
   final PeriodicTimerFactory _periodic;
   final DateTime Function() _now;
 
   StreamSubscription<RoomSignal>? _signals;
+  String? _watchedCode;
   Timer? _heartbeat;
   Timer? _ticker;
   bool _refreshing = false;
   bool _refreshAgain = false;
-
-  /// The question (game id + slot) we already asked the server to reveal.
-  String? _revealAsked;
 
   // ---------------------------------------------------------------- entering
 
@@ -61,7 +64,11 @@ class RoomCubit extends Cubit<RoomState> {
   Future<bool> create(CreateRoomRequest request) => _enterWith(roomRepo.createRoom(request));
 
   /// Joins a room by its code and enters it.
-  Future<bool> join(String code, TeamSide team) => _enterWith(roomRepo.joinRoom(code, team));
+  Future<bool> join(String code) => _enterWith(roomRepo.joinRoom(code));
+
+  /// Comes back to a room this player is in (from [RoomRepo.getMyRooms]). The
+  /// owner coming back takes the game off its pause.
+  Future<bool> comeBack(String roomId) => _enterWith(roomRepo.heartbeat(roomId));
 
   Future<bool> _enterWith(Future<Either<Failure, Room>> call) async {
     emit(state.copyWith(action: state.action.asLoading()));
@@ -73,22 +80,33 @@ class RoomCubit extends Cubit<RoomState> {
     }, (room) => room);
     if (room == null) return false;
 
-    emit(state.copyWith(
-      myUserId: currentUserId(),
-      room: state.room.asSuccess(room),
-      action: state.action.asSuccess(),
-      left: false,
-    ));
-    _start(room.code);
+    _stop();
+    emit(
+      RoomState(
+        myUserId: currentUserId(),
+        room: GenericDataState<Room>(data: room),
+        action: state.action.asSuccess(),
+      ),
+    );
+    _watch(room.code);
+    _startHeartbeat();
+    _ticker = _periodic(tickEvery, (_) => tick());
     await refresh();
     return true;
   }
 
-  void _start(String code) {
-    _stop();
+  /// Listens to the room's channel. Its code (so its channel) may change when
+  /// a long paused game comes back or on "play again".
+  void _watch(String code) {
+    if (code.isEmpty || code == _watchedCode) return;
+    _signals?.cancel();
+    _watchedCode = code;
     _signals = roomRepo.watch(code).listen(_onSignal);
+  }
+
+  void _startHeartbeat() {
+    _heartbeat?.cancel();
     _heartbeat = _periodic(heartbeatEvery, (_) => sendHeartbeat());
-    _ticker = _periodic(tickEvery, (_) => tick());
   }
 
   void _stop() {
@@ -96,6 +114,7 @@ class RoomCubit extends Cubit<RoomState> {
     _heartbeat?.cancel();
     _ticker?.cancel();
     _signals = null;
+    _watchedCode = null;
     _heartbeat = null;
     _ticker = null;
   }
@@ -133,137 +152,176 @@ class RoomCubit extends Cubit<RoomState> {
     }
   }
 
+  /// Nothing to fetch for anymore.
+  bool get _gone => isClosed || state.left || state.removed;
+
   Future<void> _fetch() async {
     final room = state.currentRoom;
-    if (room == null || isClosed) return;
+    if (room == null || _gone) return;
 
-    if (room.status == RoomStatus.waiting) {
-      final result = await roomRepo.getRoom(room.id);
-      if (isClosed) return;
-      final fresh = result.fold((failure) {
+    // A running game comes with its room. No game there anymore: the room is
+    // back in the lobby, or this player is out; the room tells which.
+    if (room.status == RoomStatus.playing && !await _fetchGame(room.id)) return;
+
+    final result = await roomRepo.getRoom(room.id);
+    if (_gone) return;
+    final fresh = result.fold((failure) {
+      if (_isNotFound(failure)) {
+        _onRemoved();
+      } else {
         emit(state.copyWith(room: state.room.asFailed(failure)));
-        return null;
-      }, (r) => r);
-      if (fresh == null) return;
-      _applyRoom(fresh);
-      if (fresh.status == RoomStatus.waiting) return;
-    }
+      }
+      return null;
+    }, (r) => r);
+    if (fresh == null) return;
+    _applyRoom(fresh);
+    if (fresh.status != RoomStatus.waiting && fresh.gameId != null) await _fetchGame(room.id);
+  }
 
-    final result = await roomRepo.getRoomGame(room.id);
-    if (isClosed) return;
-    result.fold(
-      (failure) => emit(state.copyWith(game: state.game.asFailed(failure))),
-      _applyGame,
+  /// `true` when the server has no game for this player in the room.
+  Future<bool> _fetchGame(String roomId) async {
+    final result = await roomRepo.getRoomGame(roomId);
+    if (_gone) return false;
+    return result.fold(
+      (failure) {
+        if (_isNotFound(failure)) return true;
+        emit(state.copyWith(game: state.game.asFailed(failure)));
+        return false;
+      },
+      (game) {
+        _applyGame(game);
+        return false;
+      },
     );
   }
 
+  static bool _isNotFound(Failure failure) => failure is BackendFailure && failure.error == BackendError.roomNotFound;
+
+  void _onRemoved() {
+    _stop();
+    emit(state.copyWith(removed: true, online: false));
+  }
+
   void _applyRoom(Room room) {
-    emit(state.copyWith(room: state.room.asSuccess(room)));
+    emit(
+      state.copyWith(
+        room: state.room.asSuccess(room),
+        // "Play again": the last game is over for good.
+        game: room.status == RoomStatus.waiting ? const GenericDataState<RoomGame>() : null,
+      ),
+    );
+    _watch(room.code);
   }
 
   void _applyGame(RoomGame game) {
     emit(state.copyWith(room: state.room.asSuccess(game.room), game: state.game.asSuccess(game)));
-    tick();
+    _watch(game.room.code);
+    _showTimers(_timersStopped ? Duration.zero : _now().difference(game.receivedAt));
   }
 
   // ------------------------------------------------------------ live timers
 
-  /// "I'm here". Also notices the start of the game if a signal was missed.
+  /// "I'm here". Also notices what a missed signal would have told. Screens
+  /// call it as well when the app comes back to the front.
   Future<void> sendHeartbeat() async {
     final room = state.currentRoom;
-    if (room == null || state.left) return;
+    if (room == null || _gone) return;
     final result = await roomRepo.heartbeat(room.id);
-    if (isClosed) return;
-    result.fold((_) {}, (fresh) {
-      final started = fresh.status != RoomStatus.waiting && state.game.data == null;
-      _applyRoom(fresh);
-      if (started) refresh();
-    });
-  }
-
-  /// Recomputes the countdowns; when the reveal time is up, asks the server
-  /// to reveal (once per question, again only if that failed).
-  void tick() {
-    if (isClosed) return;
-    final game = state.game.data;
-    final question = game?.active;
-    if (game == null || question == null) {
-      if (state.revealIn != Duration.zero || state.callFriendLeft != Duration.zero) {
-        emit(state.copyWith(revealIn: Duration.zero, callFriendLeft: Duration.zero));
-      }
-      return;
-    }
-
-    final serverNow = game.serverTime(_now());
-    final revealIn = question.revealIn(serverNow);
-    final callFriendLeft = question.callFriendLeft(serverNow);
-    if (revealIn != state.revealIn || callFriendLeft != state.callFriendLeft) {
-      emit(state.copyWith(revealIn: revealIn, callFriendLeft: callFriendLeft));
-    }
-
-    final key = '${game.game.id}:${question.slot}';
-    if (state.isPlaying &&
-        !question.isRevealed &&
-        question.revealDueAt != null &&
-        revealIn == Duration.zero &&
-        _revealAsked != key) {
-      _revealAsked = key;
-      _askReveal(game.room.id, key);
-    }
-  }
-
-  Future<void> _askReveal(String roomId, String key) async {
-    final result = await roomRepo.revealIfDue(roomId);
-    if (isClosed) return;
+    if (_gone) return;
     result.fold(
-      (_) {
-        if (_revealAsked == key) _revealAsked = null; // try again on the next tick
+      (failure) {
+        if (_isNotFound(failure)) _onRemoved();
       },
-      _applyGame,
+      (fresh) {
+        final known = state.currentRoom;
+        final changed =
+            fresh.status != known?.status ||
+            fresh.paused != known?.paused ||
+            fresh.gameId != known?.gameId ||
+            (fresh.gameId != null && state.game.data == null);
+        _applyRoom(fresh);
+        if (changed && fresh.gameId != null) refresh();
+      },
     );
   }
 
-  // ------------------------------------------------------------------ moves
+  /// The question timer stands still while the owner is away and after the
+  /// reveal.
+  bool get _timersStopped => state.isPaused || !state.isPlaying || (state.active?.isRevealed ?? false);
 
-  /// Owner: starts the game (uses one game from the owner's balance).
-  Future<bool> start() => _move((id) => roomRepo.startRoom(id), _applyStarted);
+  /// One second: counts the open question's timers on.
+  void tick() {
+    final game = state.game.data;
+    if (isClosed || game == null || _timersStopped) return;
+    _showTimers(_now().difference(game.receivedAt));
+  }
 
-  /// Owner: moves a player to [team].
+  void _showTimers(Duration since) {
+    final timers = state.active?.timersAfter(since) ?? (elapsed: 0, callFriend: 0);
+    emit(state.copyWith(elapsedSeconds: timers.elapsed, callFriendSeconds: timers.callFriend));
+  }
+
+  // ---------------------------------------------------- the owner's moves
+
+  /// In the lobby: team names, helpers...
+  Future<bool> updateSetup(UpdateRoomRequest request) => _move((id) => roomRepo.updateRoom(id, request), _applyRoom);
+
+  /// Moves a player to [team].
   Future<bool> moveMember(String userId, TeamSide team) =>
       _move((id) => roomRepo.setMemberTeam(id, userId, team), _applyRoom);
 
-  /// Owner: makes [userId] their team's captain.
-  Future<bool> makeCaptain(String userId) => _move((id) => roomRepo.setCaptain(id, userId), _applyRoom);
+  /// Removes a player, who cannot join this room again.
+  Future<bool> kick(String userId) => _move((id) => roomRepo.kickMember(id, userId), _applyRoom);
 
-  /// Captain on turn: opens a cell.
+  /// Starts the game (uses one game from the owner's balance).
+  Future<bool> start() => _move(roomRepo.startRoom, (room) {
+    _applyRoom(room);
+    refresh();
+  });
+
+  /// «العب تاني»: back to the lobby with the same players.
+  Future<bool> replay() => _move(roomRepo.replayRoom, _applyRoom);
+
   Future<bool> pickCell(int slot) => _move((id) => roomRepo.pickCell(id, slot), _applyGame);
 
-  /// Captain on turn: uses a helper ([targetUserId] for benchPlayer only).
+  /// «رجوع للوحة», before the reveal.
+  Future<bool> backToBoard() => _move(roomRepo.returnToBoard, _applyGame);
+
+  /// For the team whose turn it is ([targetUserId] for benchPlayer only).
   Future<bool> useHelper(HelperId helper, {String? targetUserId}) =>
       _move((id) => roomRepo.useHelper(id, helper, targetUserId: targetUserId), _applyGame);
 
-  /// Any player of a team that may answer; the first send is final.
-  Future<bool> submitAnswer(List<String> answers) => _move((id) => roomRepo.submitAnswer(id, answers), _applyGame);
+  Future<bool> endCallFriend() => _move(roomRepo.endCallFriend, _applyGame);
 
-  /// Owner, after the reveal: [winner] gets the points; `null` = nobody.
+  /// «الإجابة», for everyone.
+  Future<bool> showAnswer() => _move(roomRepo.revealAnswer, _applyGame);
+
+  /// «ارجع للسؤال», for everyone, after the reveal.
+  Future<bool> backToQuestion() => _move((id) => roomRepo.revealAnswer(id, shown: false), _applyGame);
+
+  /// [winner] gets the points; `null` = nobody.
   Future<bool> judge(TeamSide? winner) => _move((id) => roomRepo.judge(id, winner), _applyGame);
 
-  /// Owner: adds [steps] × the score step (negative to remove).
+  /// Adds [steps] × the score step (negative to remove).
   Future<bool> adjustScore(TeamSide team, int steps) =>
       _move((id) => roomRepo.adjustScore(id, team, steps), _applyGame);
 
-  /// Owner: ends the game now.
-  Future<bool> finish() => _move((id) => roomRepo.finishRoom(id), _applyGame);
+  /// Ends the game now.
+  Future<bool> finish() => _move(roomRepo.finishRoom, _applyGame);
 
-  /// Leaves the room and stops listening.
-  Future<bool> leave() => _move((id) => roomRepo.leaveRoom(id), (_) {
-        _stop();
-        emit(state.copyWith(left: true, online: false));
-      });
+  // ---------------------------------------------------------------- leaving
 
-  void _applyStarted(Room room) {
-    _applyRoom(room);
-    refresh();
+  /// Leaves the room and stops listening. The owner leaving pauses a running
+  /// game, so their heartbeat stops first: one after it would resume it.
+  Future<bool> leave() async {
+    if (state.currentRoom == null) return false;
+    _heartbeat?.cancel();
+    final ok = await _move(roomRepo.leaveRoom, (_) {
+      _stop();
+      emit(state.copyWith(left: true, online: false));
+    });
+    if (!ok && !_gone) _startHeartbeat();
+    return ok;
   }
 
   Future<bool> _move<T>(Future<Either<Failure, T>> Function(String roomId) call, void Function(T value) apply) async {

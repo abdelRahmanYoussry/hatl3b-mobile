@@ -14,8 +14,9 @@ class RoomState extends Equatable {
     this.action = const GenericState(),
     this.online = false,
     this.left = false,
-    this.revealIn = Duration.zero,
-    this.callFriendLeft = Duration.zero,
+    this.removed = false,
+    this.elapsedSeconds = 0,
+    this.callFriendSeconds = 0,
   });
 
   /// The signed-in player.
@@ -27,7 +28,7 @@ class RoomState extends Equatable {
   /// The room's game, once the owner started it.
   final GenericDataState<RoomGame> game;
 
-  /// The last move this player made (create, join, start, pick, answer...).
+  /// The last move this player made (create, join, start, pick...).
   /// Its failure is what the screen shows.
   final GenericState action;
 
@@ -37,9 +38,12 @@ class RoomState extends Equatable {
   /// This player left the room.
   final bool left;
 
-  /// Countdowns of the open question, from the server clock (ticks every second).
-  final Duration revealIn;
-  final Duration callFriendLeft;
+  /// The owner removed this player (or the room is gone).
+  final bool removed;
+
+  /// The open question's timer (counts up) and the friend call's countdown.
+  final int elapsedSeconds;
+  final int callFriendSeconds;
 
   Room? get currentRoom => room.data ?? game.data?.room;
 
@@ -49,10 +53,14 @@ class RoomState extends Equatable {
 
   bool get isPlaying => status == RoomStatus.playing;
 
-  bool get isFinished => status == RoomStatus.finished || game.data?.game.winner != null;
+  bool get isFinished => status == RoomStatus.finished;
+
+  /// The owner is away: everyone waits for them.
+  bool get isPaused => !isFinished && (currentRoom?.paused ?? false);
 
   TeamSide? get myTeam => currentRoom?.myTeam;
 
+  /// Only the owner's buttons work; the others watch the same screens.
   bool get amOwner => currentRoom?.isOwner ?? false;
 
   RoomMember? get me {
@@ -60,29 +68,32 @@ class RoomState extends Equatable {
     return id == null ? null : currentRoom?.member(id);
   }
 
-  bool get amCaptain => me?.isCaptain ?? false;
-
   RoomQuestion? get active => game.data?.active;
 
-  /// It is my team's turn on the board.
-  bool get isMyTurn => myTeam != null && game.data?.game.turn == myTeam;
+  /// The owner, in a loaded running game.
+  bool get _canPlay => isPlaying && amOwner && game.data != null;
 
-  /// Captain of the team whose turn it is, on the board, nobody reconnecting.
-  bool get canPickCell =>
-      isPlaying && amCaptain && isMyTurn && game.data != null && active == null && game.data!.waitingFor.isEmpty;
+  /// On the board.
+  bool get canPickCell => _canPlay && active == null;
 
-  /// Captain of the team whose turn it is, while the question is open.
-  bool get canUseHelper => isPlaying && amCaptain && isMyTurn && active != null && !active!.isRevealed;
+  /// «الإجابة» and «رجوع للوحة»: until the answer was revealed.
+  bool get canReveal => _canPlay && active != null && !active!.isRevealed;
 
-  /// Any player of a team that may still send (the first send is final).
-  bool get canAnswer {
-    final team = myTeam;
-    final question = active;
-    return isPlaying && team != null && question != null && question.canAnswer(team);
+  bool get canReturnToBoard => canReveal;
+
+  /// «مين ياخد النقط؟», after the reveal.
+  bool get canJudge => _canPlay && (active?.isRevealed ?? false);
+
+  /// [helper] can be used now for the team whose turn it is.
+  bool canUse(HelperId helper) {
+    if (!_canPlay) return false;
+    final info = game.data!.game;
+    if (!info.helpersLeft(info.turn).contains(helper.name)) return false;
+    return helper.isUsedOnBoard ? active == null && info.pendingAmbush == null : canReveal;
   }
 
-  /// The owner judges after the reveal.
-  bool get canJudge => isPlaying && amOwner && (active?.isRevealed ?? false);
+  /// «العب تاني».
+  bool get canReplay => isFinished && amOwner && game.data != null;
 
   RoomState copyWith({
     String? myUserId,
@@ -91,8 +102,9 @@ class RoomState extends Equatable {
     GenericState? action,
     bool? online,
     bool? left,
-    Duration? revealIn,
-    Duration? callFriendLeft,
+    bool? removed,
+    int? elapsedSeconds,
+    int? callFriendSeconds,
   }) {
     return RoomState(
       myUserId: myUserId ?? this.myUserId,
@@ -101,11 +113,12 @@ class RoomState extends Equatable {
       action: action ?? this.action,
       online: online ?? this.online,
       left: left ?? this.left,
-      revealIn: revealIn ?? this.revealIn,
-      callFriendLeft: callFriendLeft ?? this.callFriendLeft,
+      removed: removed ?? this.removed,
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
+      callFriendSeconds: callFriendSeconds ?? this.callFriendSeconds,
     );
   }
 
   @override
-  List<Object?> get props => [myUserId, room, game, action, online, left, revealIn, callFriendLeft];
+  List<Object?> get props => [myUserId, room, game, action, online, left, removed, elapsedSeconds, callFriendSeconds];
 }

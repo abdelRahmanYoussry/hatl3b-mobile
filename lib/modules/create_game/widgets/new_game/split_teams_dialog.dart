@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/sound/sound_player.dart';
 import '../../../../core/localization/gen/loc.dart';
 import '../../../../core/theme/extensions/app_text_styles.dart';
 import '../../../../core/theme/tokens/app_colors.dart';
@@ -68,6 +69,7 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
   }
 
   void _splitNow() {
+    SoundPlayer.playEffect(SoundEffect.shuffle);
     context.read<NewGameCubit>().splitTeams();
     setState(() {
       _split = true;
@@ -210,7 +212,10 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
         AppButton(
           label: loc.split_action,
           icon: Icon3d.shuffleTeams,
-          variant: AppButtonVariant.soft,
+          // Yellow once every player is named; until then the light purple
+          // face stays with a faded label and does nothing.
+          variant: state.canSplit ? AppButtonVariant.primary : AppButtonVariant.soft,
+          keepFaceWhenDisabled: true,
           size: AppButtonSize.medium,
           expand: true,
           onPressed: state.canSplit ? _splitNow : null,
@@ -218,7 +223,7 @@ class _SplitTeamsDialogState extends State<SplitTeamsDialog> {
         if (!state.canSplit) ...[
           SizedBox(height: AppDimens.space4),
           Text(
-            loc.split_need_more_players,
+            loc.split_need_all_names,
             textAlign: TextAlign.center,
             style: styles.caption.copyWith(color: AppColors.textMuted),
           ),

@@ -99,6 +99,29 @@ void main() {
     expect(saver.pendingGameIds, isEmpty);
   });
 
+  test("another account's game waits while someone else is signed in, and syncs when it is back", () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = CacheHelper(await SharedPreferences.getInstance());
+    String? user = 'u1';
+    final accountSaver = GameSaver(
+      gamesRepo: LocalGamesRepo(cacheHelper: cache, currentUserId: () => user),
+      cacheHelper: cache,
+      onlineGamesRepo: online,
+    );
+    online.failWith = const NetworkFailure();
+    await accountSaver.save(game('g1'));
+    online.failWith = null;
+
+    user = 'u2';
+    expect(await accountSaver.syncPending(), 0);
+    expect(accountSaver.pendingGameIds, {'g1'}, reason: 'kept, not dropped');
+    expect(online.saved, isEmpty);
+
+    user = 'u1';
+    expect(await accountSaver.syncPending(), 1);
+    expect(accountSaver.pendingGameIds, isEmpty);
+  });
+
   test('without Supabase (offline build) online games stay local', () async {
     SharedPreferences.setMockInitialValues({});
     final cache = CacheHelper(await SharedPreferences.getInstance());

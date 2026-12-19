@@ -72,16 +72,7 @@ class StorePurchaseRepo implements PurchaseRepo {
   }
 
   @override
-  Future<Either<Failure, List<PurchaseRecord>>> getHistory() {
-    return supabaseCall(() async {
-      final userId = gateway.currentUserId;
-      if (userId == null || userId.isEmpty) throw const UnauthorizedFailure();
-      final rows = await gateway.select('purchases', columns: PurchaseRecord.columns, eq: {'user_id': userId});
-      final list = rows.map(PurchaseRecord.fromJson).toList()
-        ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
-      return List.unmodifiable(list);
-    });
-  }
+  Future<Either<Failure, List<PurchaseRecord>>> getHistory() => loadPurchaseHistory(gateway);
 
   @override
   Future<Either<Failure, void>> buy(ShopPackage package) {
@@ -175,4 +166,17 @@ class StorePurchaseRepo implements PurchaseRepo {
       willRetry: willRetry,
     ));
   }
+}
+
+/// The signed-in player's purchases from the server, newest first (shared by
+/// the store and the demo shop).
+Future<Either<Failure, List<PurchaseRecord>>> loadPurchaseHistory(SupabaseGateway gateway) {
+  return supabaseCall(() async {
+    final userId = gateway.currentUserId;
+    if (userId == null || userId.isEmpty) throw const UnauthorizedFailure();
+    final rows = await gateway.select('purchases', columns: PurchaseRecord.columns, eq: {'user_id': userId});
+    final list = rows.map(PurchaseRecord.fromJson).toList()
+      ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    return List.unmodifiable(list);
+  });
 }

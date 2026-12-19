@@ -15,7 +15,7 @@ import '../models/room_requests.dart';
 import '../models/room_signal.dart';
 import 'room_repo.dart';
 
-/// [RoomRepo] backed by the room RPCs (Migrations 0016 and 0018) and the
+/// [RoomRepo] backed by the room RPCs (Migrations 0016, 0018 and 0023) and the
 /// private Realtime channel `room:<code>`.
 class SupabaseRoomRepo implements RoomRepo {
   SupabaseRoomRepo({required this.gateway, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
@@ -39,12 +39,19 @@ class SupabaseRoomRepo implements RoomRepo {
   // ---------- lobby ----------
 
   @override
-  Future<Either<Failure, Room>> createRoom(CreateRoomRequest request) =>
-      _room('create_room', request.toParams());
+  Future<Either<Failure, Room>> createRoom(CreateRoomRequest request) => _room('create_room', request.toParams());
 
   @override
-  Future<Either<Failure, Room>> joinRoom(String code, TeamSide team) =>
-      _room('join_room', {'p_code': code.trim().toUpperCase(), 'p_team': teamSideToBackend(team)});
+  Future<Either<Failure, Room>> updateRoom(String roomId, UpdateRoomRequest request) =>
+      _room('update_room', {'p_room_id': roomId, ...request.toParams()});
+
+  @override
+  Future<Either<Failure, Room>> joinRoom(String code) => _room('join_room', {'p_code': code.trim().toUpperCase()});
+
+  @override
+  Future<Either<Failure, List<Room>>> getMyRooms() {
+    return supabaseCall(() async => validateJsonList(await gateway.rpc('get_my_rooms'), Room.fromJson));
+  }
 
   @override
   Future<Either<Failure, Room>> heartbeat(String roomId) => _room('room_heartbeat', {'p_room_id': roomId});
@@ -53,14 +60,12 @@ class SupabaseRoomRepo implements RoomRepo {
   Future<Either<Failure, Room>> getRoom(String roomId) => _room('get_room', {'p_room_id': roomId});
 
   @override
-  Future<Either<Failure, Room>> setMemberTeam(String roomId, String userId, TeamSide team) => _room(
-        'set_member_team',
-        {'p_room_id': roomId, 'p_user_id': userId, 'p_team': teamSideToBackend(team)},
-      );
+  Future<Either<Failure, Room>> setMemberTeam(String roomId, String userId, TeamSide team) =>
+      _room('set_member_team', {'p_room_id': roomId, 'p_user_id': userId, 'p_team': teamSideToBackend(team)});
 
   @override
-  Future<Either<Failure, Room>> setCaptain(String roomId, String userId) =>
-      _room('set_captain', {'p_room_id': roomId, 'p_user_id': userId});
+  Future<Either<Failure, Room>> kickMember(String roomId, String userId) =>
+      _room('kick_member', {'p_room_id': roomId, 'p_user_id': userId});
 
   @override
   Future<Either<Failure, Unit>> leaveRoom(String roomId) {
@@ -73,6 +78,9 @@ class SupabaseRoomRepo implements RoomRepo {
   @override
   Future<Either<Failure, Room>> startRoom(String roomId) => _room('start_room', {'p_room_id': roomId});
 
+  @override
+  Future<Either<Failure, Room>> replayRoom(String roomId) => _room('replay_room', {'p_room_id': roomId});
+
   // ---------- play ----------
 
   @override
@@ -83,31 +91,26 @@ class SupabaseRoomRepo implements RoomRepo {
       _game('pick_cell', {'p_room_id': roomId, 'p_slot': slot});
 
   @override
-  Future<Either<Failure, RoomGame>> useHelper(String roomId, HelperId helper, {String? targetUserId}) => _game(
-        'use_room_helper',
-        {'p_room_id': roomId, 'p_helper': helper.name, 'p_target_user': targetUserId},
-      );
+  Future<Either<Failure, RoomGame>> returnToBoard(String roomId) => _game('return_to_board', {'p_room_id': roomId});
 
   @override
-  Future<Either<Failure, RoomGame>> submitAnswer(String roomId, List<String> answers) => _game(
-        'submit_answer',
-        {'p_room_id': roomId, 'p_answers': [for (final a in answers) a.trim()]},
-      );
+  Future<Either<Failure, RoomGame>> useHelper(String roomId, HelperId helper, {String? targetUserId}) =>
+      _game('use_room_helper', {'p_room_id': roomId, 'p_helper': helper.name, 'p_target_user': targetUserId});
 
   @override
-  Future<Either<Failure, RoomGame>> revealIfDue(String roomId) => _game('reveal_if_due', {'p_room_id': roomId});
+  Future<Either<Failure, RoomGame>> endCallFriend(String roomId) => _game('end_call_friend', {'p_room_id': roomId});
 
   @override
-  Future<Either<Failure, RoomGame>> judge(String roomId, TeamSide? winner) => _game(
-        'judge',
-        {'p_room_id': roomId, 'p_answered_by': winner == null ? 'nobody' : teamSideToBackend(winner)},
-      );
+  Future<Either<Failure, RoomGame>> revealAnswer(String roomId, {bool shown = true}) =>
+      _game('reveal_answer', {'p_room_id': roomId, 'p_shown': shown});
 
   @override
-  Future<Either<Failure, RoomGame>> adjustScore(String roomId, TeamSide team, int steps) => _game(
-        'adjust_room_score',
-        {'p_room_id': roomId, 'p_team': teamSideToBackend(team), 'p_steps': steps},
-      );
+  Future<Either<Failure, RoomGame>> judge(String roomId, TeamSide? winner) =>
+      _game('judge', {'p_room_id': roomId, 'p_answered_by': winner == null ? 'nobody' : teamSideToBackend(winner)});
+
+  @override
+  Future<Either<Failure, RoomGame>> adjustScore(String roomId, TeamSide team, int steps) =>
+      _game('adjust_room_score', {'p_room_id': roomId, 'p_team': teamSideToBackend(team), 'p_steps': steps});
 
   @override
   Future<Either<Failure, RoomGame>> finishRoom(String roomId) => _game('finish_room', {'p_room_id': roomId});
@@ -116,7 +119,9 @@ class SupabaseRoomRepo implements RoomRepo {
 
   @override
   Stream<RoomSignal> watch(String code) {
-    return gateway.broadcastChannel(topicOf(code), event: broadcastEvent).map(
+    return gateway
+        .broadcastChannel(topicOf(code), event: broadcastEvent)
+        .map(
           (signal) => switch (signal) {
             RealtimeSubscribed() => const RoomOnline(),
             RealtimeDisconnected() => const RoomOffline(),
@@ -147,20 +152,15 @@ class SupabaseRoomRepo implements RoomRepo {
   /// Signs the media of the open question (and of the answer once revealed).
   Future<Map<String, String>> _signMedia(Map<String, dynamic> json) async {
     final active = validateMap(json['active']);
-    final paths = {
-      ...mediaPathsOf(validateMap(active['question'])),
-      ...mediaPathsOf(validateMap(active['reveal'])),
-    };
+    final paths = {...mediaPathsOf(validateMap(active['question'])), ...mediaPathsOf(validateMap(active['reveal']))};
     final missing = [
       for (final p in paths)
         if (!_signed.containsKey(p)) p,
     ];
     if (missing.isNotEmpty) {
-      _signed.addAll(await gateway.signedStorageUrls(
-        SupabaseCatalogRepo.questionMediaBucket,
-        missing,
-        expiresIn: mediaUrlLifetime,
-      ));
+      _signed.addAll(
+        await gateway.signedStorageUrls(SupabaseCatalogRepo.questionMediaBucket, missing, expiresIn: mediaUrlLifetime),
+      );
     }
     return {
       for (final p in paths)

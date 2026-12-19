@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import 'package:hatl3ab/core/widgets/icons/icon_3d.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
+import 'package:hatl3ab/core/theme/tokens/app_dimens.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/di/di.dart';
 import 'package:hatl3ab/core/sound/sound_player.dart';
@@ -14,6 +15,7 @@ import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/game/widgets/celebration_loop.dart';
+import 'package:hatl3ab/modules/game/widgets/game_sounds.dart';
 import 'package:hatl3ab/modules/game/widgets/game_top_bar.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/question_view.dart';
@@ -91,6 +93,27 @@ void main() {
     expect(find.text('الصقور'), findsOneWidget, reason: 'their turn now');
   });
 
+  testWidgets('«رجوع للوحة» leaves the question, and is gone once the answer was seen', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c0', 400);
+    final opened = cubit.state;
+    await tester.tap(find.text('رجوع للوحة'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(QuestionView), findsNothing);
+    expect(find.bySemanticsLabel('فئة 0 400'), findsNWidgets(2), reason: 'the cell is still there');
+    expect(GameSounds.effectFor(opened, cubit.state, warnSeconds: 60), isNull, reason: 'nobody was wrong');
+
+    await openCell(tester, cubit, 'c0', 400);
+    await tester.tap(find.text('الإجابة'));
+    await settle(tester);
+    expect(find.text('رجوع للوحة'), findsNothing);
+    await tester.tap(find.text('ارجع للسؤال'));
+    await settle(tester);
+    expect(find.text('سؤال c0 400'), findsOneWidget);
+    expect(find.text('رجوع للوحة'), findsNothing);
+  });
+
   testWidgets('the turn tag hugs the team name, centred on the team box border', (tester) async {
     final cubit = await pumpBoard(tester);
     final name = cubit.state.round!.team(cubit.state.round!.currentTurn).name;
@@ -119,6 +142,37 @@ void main() {
     expect(cubit.state.canUse(HelperId.twoAnswers), isFalse);
   });
 
+  testWidgets('the ambush on the scoreboard: a tap asks, «استخدمها» arms it for the next cell', (tester) async {
+    final cubit = await pumpBoard(tester);
+    final chip = find.bySemanticsLabel('فعّل الكمين');
+    expect(chip, findsOneWidget, reason: 'their turn: the ambush can be armed');
+    await tester.tap(chip);
+    await tester.pump();
+    expect(find.byType(HelperRevealCard), findsOneWidget);
+    await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, 'استخدمها'));
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsNothing);
+    expect(cubit.state.round!.pendingAmbush, TeamSide.a);
+    expect(find.bySemanticsLabel('فعّل الكمين'), findsNothing, reason: 'armed: no second tap');
+  });
+
+  testWidgets('the scoreboard: team boxes 8 from its edge, full-size helpers', (tester) async {
+    await pumpBoard(tester);
+    final board = tester.getRect(
+      find.descendant(
+        of: find.byType(GameTopBar),
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.constraints?.maxHeight == AppDimens.scoreboardHeight,
+        ),
+      ),
+    );
+    final helper = tester.getSize(find.bySemanticsLabel('فعّل الكمين'));
+    expect(helper.width, closeTo(AppDimens.lifelineChip, 0.5), reason: 'the helpers do not shrink');
+    expect(board.height, closeTo(AppDimens.scoreboardHeight, 0.5));
+  });
+
   testWidgets('call friend: «ابدأ» runs the countdown and «إنهاء» goes back', (tester) async {
     final cubit = await pumpBoard(tester);
     await openCell(tester, cubit, 'c1', 200);
@@ -134,24 +188,26 @@ void main() {
     expect(cubit.state.active!.isCallFriendActive, isFalse);
   });
 
-  testWidgets('a helper closed with X is not used', (tester) async {
+  testWidgets('a helper card closed with a tap outside is not used (no X)', (tester) async {
     final cubit = await pumpBoard(tester);
     await openCell(tester, cubit, 'c1', 200);
     await tester.tap(onSide('إجابتين'));
     await settle(tester);
-    await tester.tap(find.descendant(of: find.byType(HelperRevealCard), matching: find.byTooltip('اقفل')));
+    expect(find.descendant(of: find.byType(HelperRevealCard), matching: find.byTooltip('اقفل')), findsNothing);
+    await tester.tapAt(const Offset(4, 4));
     await settle(tester);
     expect(find.byType(HelperRevealCard), findsNothing);
     expect(cubit.state.canUse(HelperId.twoAnswers), isTrue);
   });
 
-  testWidgets('call friend: the X before «ابدأ» closes the card and keeps the helper', (tester) async {
+  testWidgets('call friend: a tap outside before «ابدأ» closes the card and keeps the helper (no X)', (tester) async {
     final cubit = await pumpBoard(tester);
     await openCell(tester, cubit, 'c1', 200);
     await tester.tap(onSide('كلّم صاحبك'));
     await settle(tester);
     expect(find.byType(CallFriendCard), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(CallFriendCard), matching: find.byTooltip('اقفل')));
+    expect(find.descendant(of: find.byType(CallFriendCard), matching: find.byTooltip('اقفل')), findsNothing);
+    await tester.tapAt(const Offset(4, 4));
     await settle(tester);
     expect(find.byType(CallFriendCard), findsNothing);
     expect(cubit.state.active!.isCallFriendActive, isFalse);
@@ -282,21 +338,62 @@ void main() {
     );
 
     // The timer passes the warning time: red, with one sound.
+    // The sound starts 7 seconds before the red, so it ends as the red comes.
     await openCell(tester, cubit, 'c2', 200);
     sounds.played.clear();
-    for (var i = 0; i < GameConfig().questionWarnSeconds; i++) {
+    final soundAt = GameConfig().questionWarnSeconds - GameSounds.timeWarningLeadSeconds;
+    for (var i = 0; i < soundAt; i++) {
+      cubit.tick();
+      await tester.pump();
+    }
+    expect(sounds.played.where((e) => e == SoundEffect.timeWarning), hasLength(1));
+    expect(cubit.state.active!.elapsedSeconds, lessThan(GameConfig().questionWarnSeconds), reason: 'not red yet');
+    for (var i = soundAt; i < GameConfig().questionWarnSeconds; i++) {
       cubit.tick();
     }
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(sounds.played.where((e) => e == SoundEffect.timeWarning), hasLength(1));
     final seconds = cubit.state.active!.elapsedSeconds;
     expect(seconds, greaterThanOrEqualTo(GameConfig().questionWarnSeconds));
-    final time = tester.widget<Text>(find.text(CallFriendCard.clock(seconds)));
+    final clock = find.descendant(
+      of: find.byType(QuestionView),
+      matching: find.byWidgetPredicate((w) => w is Text && RegExp(r'^\d\d:\d\d$').hasMatch(w.data ?? '')),
+    );
+    final time = tester.widget<Text>(clock);
+    expect(time.data, CallFriendCard.clock(seconds));
     expect(time.style?.color, AppColors.error);
 
     cubit.endGame();
     await settle(tester);
     expect(sounds.played.last, SoundEffect.win, reason: 'the first team has 200');
+  });
+
+  testWidgets('the game sounds: the answer, the end of a call, and a helper card closed unused', (tester) async {
+    final sounds = SilentSoundPlayer();
+    di.registerSingleton<SoundPlayer>(sounds);
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c0', 200);
+
+    // A helper card closed with its X: the exit sound, and it is not used.
+    sounds.played.clear();
+    await tester.tap(onSide('إجابتين'));
+    await settle(tester);
+    expect(find.descendant(of: find.byType(HelperRevealCard), matching: find.byTooltip('اقفل')), findsNothing);
+    await tester.tapAt(const Offset(4, 4));
+    await settle(tester);
+    expect(sounds.played, contains(SoundEffect.helperExit));
+    expect(sounds.played, isNot(contains(SoundEffect.helper)));
+
+    sounds.played.clear();
+    cubit.useHelper(HelperId.callFriend);
+    cubit.startCallFriend();
+    await tester.pump();
+    cubit.endCallFriend();
+    await tester.pump();
+    cubit.showAnswer();
+    await tester.pump();
+    expect(sounds.played, containsAllInOrder([SoundEffect.callEnd, SoundEffect.answerReveal]));
   });
 
   testWidgets('Franco: the board and a question lay out', (tester) async {

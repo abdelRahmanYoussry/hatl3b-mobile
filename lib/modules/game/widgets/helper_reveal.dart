@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/sound/sound_player.dart';
 import '../../../core/config/game_config.dart';
 import '../../../core/di/di.dart';
 import '../../../core/localization/gen/loc.dart';
@@ -9,7 +10,6 @@ import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
-import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
@@ -73,7 +73,6 @@ class _RevealCard extends StatelessWidget {
     required this.side,
     required this.teamName,
     required this.child,
-    required this.onClose,
     this.icon,
     this.absorbTaps = false,
   });
@@ -82,9 +81,6 @@ class _RevealCard extends StatelessWidget {
   final String teamName;
   final Icon3d? icon;
   final Widget child;
-
-  /// The X in the corner.
-  final VoidCallback onClose;
 
   /// True when a tap on the card must not reach the close-on-tap behind it.
   final bool absorbTaps;
@@ -105,21 +101,8 @@ class _RevealCard extends StatelessWidget {
             child: GestureDetector(
               behavior: absorbTaps ? HitTestBehavior.opaque : HitTestBehavior.deferToChild,
               onTap: absorbTaps ? () {} : null,
-              child: Stack(
-                children: [
-                  _card(styles, isA, color),
-                  PositionedDirectional(
-                    top: AppDimens.space8,
-                    end: AppDimens.space8,
-                    child: AppIconButton(
-                      icon: Icon3d.close,
-                      tooltip: Loc.of(context).close,
-                      small: true,
-                      onPressed: onClose,
-                    ),
-                  ),
-                ],
-              ),
+              // No X: a tap outside the card closes it.
+              child: _card(styles, isA, color),
             ),
           ),
         ),
@@ -183,6 +166,8 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
   void _close([bool used = false]) {
     if (_closed || !mounted) return;
     _closed = true;
+    // A used helper has its own sound (GameSounds); closing it unused does not.
+    if (!used) SoundPlayer.playEffect(SoundEffect.helperExit);
     Navigator.of(context).maybePop(used);
   }
 
@@ -201,7 +186,6 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
           side: p.side,
           teamName: p.teamName,
           icon: p.helper.icon3d,
-          onClose: _close,
           absorbTaps: p.confirm,
           child: Column(
             children: [
@@ -260,7 +244,6 @@ class CallFriendCard extends StatelessWidget {
             child: _RevealCard(
               side: state.turn ?? TeamSide.a,
               teamName: state.round!.team(state.turn ?? TeamSide.a).name,
-              onClose: close,
               absorbTaps: true,
               child: Column(
                 children: [
@@ -344,16 +327,8 @@ class _BenchPickerDialogState extends State<BenchPickerDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(loc.bench_pick_title(widget.params.teamName), style: styles.h3)),
-                  IconButton(
-                    tooltip: loc.close,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon3D(Icon3d.close, size: AppDimens.icon32),
-                  ),
-                ],
-              ),
+              // No X: «إلغاء» below closes it.
+              Text(loc.bench_pick_title(widget.params.teamName), style: styles.h3),
               Text(loc.bench_pick_body, style: styles.caption.copyWith(color: AppColors.textSecondary)),
               SizedBox(height: AppDimens.space16),
               Wrap(

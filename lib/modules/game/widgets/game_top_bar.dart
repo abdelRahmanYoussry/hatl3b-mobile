@@ -71,7 +71,10 @@ class _Scoreboard extends StatelessWidget {
           ),
         ],
       ),
+      // The team boxes fill the height: 8 from the scoreboard's edge on
+      // every side.
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Expanded(child: _TeamScore(side: TeamSide.a)),
           SizedBox(width: AppDimens.space8),
@@ -138,7 +141,21 @@ class _TeamScore extends StatelessWidget {
                 child: Semantics(
                   label: loc.game_score(team.name, team.score),
                   excludeSemantics: true,
-                  child: Text('${team.score}', style: styles.score.copyWith(color: AppColors.textPrimary)),
+                  // Even leading, no extra space above / below, and half
+                  // the buttons' 3D edge lower: the digits sit on the − / +
+                  // centre line (digits have no descenders, so they ride high).
+                  child: Transform.translate(
+                    offset: Offset(0, AppDimens.edge3d / 2),
+                    child: Text(
+                      '${team.score}',
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                        leadingDistribution: TextLeadingDistribution.even,
+                      ),
+                      style: styles.score.copyWith(color: AppColors.textPrimary),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -161,39 +178,35 @@ class _TeamScore extends StatelessWidget {
 
         return Stack(
           clipBehavior: Clip.none,
+          // The box takes the scoreboard's height (the content is centred).
+          fit: StackFit.expand,
           children: [
             Container(
-              // Room above and below so the avatar and its 3D edge stay inside
-              // the turn border.
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDimens.space8,
-                vertical: AppDimens.space4 + AppDimens.edge3d,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
               decoration: BoxDecoration(
                 color: turn ? soft : null,
                 borderRadius: BorderRadius.circular(AppDimens.radius16),
                 border: Border.all(color: turn ? color : Colors.transparent, width: AppDimens.cardBorder),
               ),
-              child: Row(
-                children: isA
-                    ? [
-                        avatar,
-                        SizedBox(width: AppDimens.space8),
-                        stepper,
-                        const Spacer(),
-                        Flexible(
-                          child: FittedBox(fit: BoxFit.scaleDown, child: chips),
-                        ),
-                      ]
-                    : [
-                        Flexible(
-                          child: FittedBox(fit: BoxFit.scaleDown, child: chips),
-                        ),
-                        const Spacer(),
-                        stepper,
-                        SizedBox(width: AppDimens.space8),
-                        avatar,
-                      ],
+              // The helpers keep their full size right after − / +; only a
+              // screen too narrow for the whole row shrinks it all together.
+              child: Align(
+                alignment: isA ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: isA
+                        ? [avatar, SizedBox(width: AppDimens.space8), stepper, SizedBox(width: AppDimens.space8), chips]
+                        : [
+                            chips,
+                            SizedBox(width: AppDimens.space8),
+                            stepper,
+                            SizedBox(width: AppDimens.space8),
+                            avatar,
+                          ],
+                  ),
+                ),
               ),
             ),
             if (turn)
@@ -317,6 +330,13 @@ class _HelperChip extends StatelessWidget {
             decoration: BoxDecoration(
               color: armed ? AppColors.accent : AppColors.surface,
               shape: BoxShape.circle,
+              // The ambush the team can arm now wears the team's colour.
+              border: canArm
+                  ? Border.all(
+                      color: side == TeamSide.a ? AppColors.teamA : AppColors.teamB,
+                      width: AppDimens.cardBorder,
+                    )
+                  : null,
               boxShadow: [
                 BoxShadow(
                   color: armed ? AppColors.actionPrimaryEdge : AppColors.cardEdge,

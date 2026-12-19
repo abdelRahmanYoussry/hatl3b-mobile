@@ -135,22 +135,38 @@ class _QuestionSide extends StatelessWidget {
             ),
           ],
         ),
-        if (waitingActor)
-          AppButton(
-            label: loc.acting_ready,
-            icon: Icon3d.check,
-            size: AppButtonSize.medium,
-            expand: true,
-            onPressed: context.read<GameCubit>().actorReady,
-          )
-        else
-          AppButton(
-            label: loc.game_answer,
-            icon: Icon3d.eye,
-            size: AppButtonSize.medium,
-            expand: true,
-            onPressed: context.read<GameCubit>().showAnswer,
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (waitingActor)
+              AppButton(
+                label: loc.acting_ready,
+                icon: Icon3d.check,
+                size: AppButtonSize.medium,
+                expand: true,
+                onPressed: context.read<GameCubit>().actorReady,
+              )
+            else
+              AppButton(
+                label: loc.game_answer,
+                icon: Icon3d.eye,
+                size: AppButtonSize.medium,
+                expand: true,
+                onPressed: context.read<GameCubit>().showAnswer,
+              ),
+            // Gone for good once the answer was seen.
+            if (!active.answerRevealed) ...[
+              SizedBox(height: AppDimens.space4),
+              Center(
+                child: AppLinkButton(
+                  label: loc.back_to_board,
+                  small: true,
+                  onPressed: context.read<GameCubit>().backToBoard,
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

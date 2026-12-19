@@ -77,6 +77,9 @@ class LocEn extends Loc {
   String get settings_music => 'الموسيقى';
 
   @override
+  String get settings_music_loop => 'تكرار الموسيقى';
+
+  @override
   String settings_version(String version) {
     return 'الإصدار $version';
   }
@@ -401,7 +404,15 @@ class LocEn extends Loc {
   String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
 
   @override
-  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+  String get error_backend_room_kicked =>
+      'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية';
+
+  @override
+  String get error_backend_room_not_finished => 'الجيم لسه ما خلصش';
 
   @override
   String get error_backend_question_open => 'في سؤال مفتوح لسه';
@@ -413,10 +424,7 @@ class LocEn extends Loc {
   String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
 
   @override
-  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
-
-  @override
-  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+  String get error_backend_answers_closed => 'الإجابة اتكشفت خلاص';
 
   @override
   String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';
@@ -515,6 +523,9 @@ class LocEn extends Loc {
   String get helper_bench_player_name => 'Bench a player';
 
   @override
+  String get helper_bench_player_tile => 'على جنب';
+
+  @override
   String get helper_bench_player_desc =>
       'Sit out one opposing player this question';
 
@@ -548,6 +559,9 @@ class LocEn extends Loc {
 
   @override
   String get split_need_more_players => 'Enter at least 2 names to split';
+
+  @override
+  String get split_need_all_names => 'اكتب أسامي كل اللاعبين، أو قلّل العدد';
 
   @override
   String get start_game_button => 'Start game';
@@ -1047,6 +1061,9 @@ class LocEn extends Loc {
   String get nobody_answered => 'محدش جاوب صح';
 
   @override
+  String get back_to_board => 'رجوع للوحة';
+
+  @override
   String get back_to_question => 'ارجع للسؤال';
 
   @override
@@ -1161,7 +1178,7 @@ class LocEn extends Loc {
 
   @override
   String get packages_demo_note =>
-      'وضع تجريبي: مفيش فلوس بتتدفع، والرصيد مش بيتغير';
+      'وضع تجريبي: مفيش فلوس بتتدفع، والجيمات بتتضاف على رصيدك';
 
   @override
   String get packages_note =>

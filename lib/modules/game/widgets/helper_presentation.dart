@@ -25,6 +25,27 @@ extension HelperPresentation on HelperId {
         HelperId.bounceBack => Icon3d.bounceBack,
       };
 
+  /// The icon on a team's surface (Figma setup tiles): purple variants on
+  /// the first team's purple, orange ones on the second team's orange.
+  Icon3d icon3dFor(TeamSide side) => side == TeamSide.a
+      ? switch (this) {
+          HelperId.callFriend => Icon3d.callFriendPurple,
+          HelperId.ambush => Icon3d.ambush,
+          HelperId.twoAnswers => Icon3d.twoAnswers,
+          HelperId.benchPlayer => Icon3d.bench,
+          HelperId.bounceBack => Icon3d.bounceBackPurple,
+        }
+      : switch (this) {
+          HelperId.callFriend => Icon3d.callFriend,
+          HelperId.ambush => Icon3d.ambushOrange,
+          HelperId.twoAnswers => Icon3d.twoAnswersOrange,
+          HelperId.benchPlayer => Icon3d.benchOrange,
+          HelperId.bounceBack => Icon3d.bounceBack,
+        };
+
+  /// The short name on the setup tiles («على جنب» fits the small tile).
+  String tileName(Loc loc) => this == HelperId.benchPlayer ? loc.helper_bench_player_tile : localizedName(loc);
+
   String localizedName(Loc loc) => switch (this) {
         HelperId.callFriend => loc.helper_call_friend_name,
         HelperId.ambush => loc.helper_ambush_name,

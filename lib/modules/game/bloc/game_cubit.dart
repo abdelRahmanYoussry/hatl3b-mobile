@@ -146,9 +146,21 @@ class GameCubit extends Cubit<GameState> {
   /// The actor scanned the word: the timer starts.
   void actorReady() => emit(state.copyWith(actorReady: true));
 
-  void showAnswer() => emit(state.copyWith(answerShown: true));
+  /// «الإجابة»: saved with the game, so the board stays out of reach even
+  /// after leaving and coming back.
+  void showAnswer() {
+    if (_apply(engine.revealAnswer)) emit(state.copyWith(answerShown: true));
+  }
 
   void backToQuestion() => emit(state.copyWith(answerShown: false));
+
+  /// «رجوع للوحة»: leaves the question unanswered, before its answer shows.
+  void backToBoard() {
+    if (_apply(engine.returnToBoard)) {
+      emit(state.copyWith(answerShown: false, callFriendRunning: false, actorReady: false));
+      _syncTicker();
+    }
+  }
 
   /// «مين ياخد النقط؟»: scores, closes the cell, passes the turn; the game
   /// ends with the last cell.
