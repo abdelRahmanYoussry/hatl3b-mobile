@@ -20,6 +20,7 @@ class ActiveQuestion extends Equatable {
     this.benchedPlayerName,
     this.isBouncedBack = false,
     this.ambushBy,
+    this.answerRevealed = false,
   }) : activeHelpers = List.unmodifiable(activeHelpers);
 
   factory ActiveQuestion.fromJson(Map<String, dynamic> json) {
@@ -48,6 +49,7 @@ class ActiveQuestion extends Equatable {
           : null,
       isBouncedBack: validateBool(json['isBouncedBack']),
       ambushBy: TeamSide.values.safeByName(validString(json['ambushBy']) ? json['ambushBy'].toString() : null),
+      answerRevealed: validateBool(json['answerRevealed']),
     );
   }
 
@@ -85,6 +87,10 @@ class ActiveQuestion extends Equatable {
   /// other team loses the same points.
   final TeamSide? ambushBy;
 
+  /// «الإجابة» was pressed at least once: the question can no longer go back
+  /// to the board unanswered.
+  final bool answerRevealed;
+
   bool get isCallFriendActive => callFriendRemainingSeconds != null;
 
   ActiveQuestion copyWith({
@@ -97,6 +103,7 @@ class ActiveQuestion extends Equatable {
     String? benchedPlayerName,
     bool clearBenchedPlayerName = false,
     bool? isBouncedBack,
+    bool? answerRevealed,
   }) {
     return ActiveQuestion(
       cellId: cellId,
@@ -114,6 +121,7 @@ class ActiveQuestion extends Equatable {
           clearBenchedPlayerName ? null : (benchedPlayerName ?? this.benchedPlayerName),
       isBouncedBack: isBouncedBack ?? this.isBouncedBack,
       ambushBy: ambushBy,
+      answerRevealed: answerRevealed ?? this.answerRevealed,
     );
   }
 
@@ -131,6 +139,7 @@ class ActiveQuestion extends Equatable {
         'benchedPlayerName': benchedPlayerName,
         'isBouncedBack': isBouncedBack,
         'ambushBy': ambushBy?.name,
+        'answerRevealed': answerRevealed,
       };
 
   @override
@@ -148,5 +157,6 @@ class ActiveQuestion extends Equatable {
         benchedPlayerName,
         isBouncedBack,
         ambushBy,
+        answerRevealed,
       ];
 }

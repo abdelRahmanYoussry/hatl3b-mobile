@@ -1940,6 +1940,12 @@ abstract class Loc {
   /// **'محدش جاوب صح'**
   String get nobody_answered;
 
+  /// No description provided for @back_to_board.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للوحة'**
+  String get back_to_board;
+
   /// No description provided for @back_to_question.
   ///
   /// In ar, this message translates to:

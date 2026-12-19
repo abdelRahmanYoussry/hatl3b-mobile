@@ -494,6 +494,7 @@
   "media_failed": "الميديا مش راضية تشتغل",
   "who_gets_points": "مين ياخد النقط؟",
   "nobody_answered": "محدش جاوب صح",
+  "back_to_board": "رجوع للوحة",
   "back_to_question": "ارجع للسؤال",
   "bounce_question": "{team} جاوب صح؟",
   "@bounce_question": {

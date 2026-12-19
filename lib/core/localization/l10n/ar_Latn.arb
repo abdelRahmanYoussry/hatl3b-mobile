@@ -307,6 +307,7 @@
   "media_failed": "El media mesh radya teshtaghal",
   "who_gets_points": "Meen yakhod el no2at?",
   "nobody_answered": "Ma7adesh gaweb sa7",
+  "back_to_board": "Rogoo3 lel lo7a",
   "back_to_question": "Erga3 lel so2al",
   "bounce_question": "{team} gaweb sa7?",
   "bounce_yes": "Aywa, +{points} le {team}",

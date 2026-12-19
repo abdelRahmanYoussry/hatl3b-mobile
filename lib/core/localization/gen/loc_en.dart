@@ -1056,6 +1056,9 @@ class LocEn extends Loc {
   String get nobody_answered => 'محدش جاوب صح';
 
   @override
+  String get back_to_board => 'رجوع للوحة';
+
+  @override
   String get back_to_question => 'ارجع للسؤال';
 
   @override

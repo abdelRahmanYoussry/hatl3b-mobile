@@ -28,6 +28,8 @@ class GameSounds extends StatefulWidget {
     final now = after.active;
     if (was == null && now != null) return SoundEffect.cellOpen;
     if (was != null && now == null) {
+      // Back to the board: nothing was judged.
+      if (_closedCells(after) == _closedCells(before)) return null;
       final gained = _total(after) > _total(before) || _anyGained(before, after);
       return gained ? SoundEffect.correct : SoundEffect.wrong;
     }
@@ -50,6 +52,8 @@ class GameSounds extends StatefulWidget {
       _score(after, TeamSide.a) > _score(before, TeamSide.a) || _score(after, TeamSide.b) > _score(before, TeamSide.b);
 
   static int _score(GameState s, TeamSide side) => s.round!.team(side).score;
+
+  static int _closedCells(GameState s) => s.round!.cells.where((c) => c.isClosed).length;
 
   static int _usedHelpers(GameState s) => s.round!.teamA.usedHelpers.length + s.round!.teamB.usedHelpers.length;
 

@@ -93,6 +93,27 @@ void main() {
     expect(find.text('الصقور'), findsOneWidget, reason: 'their turn now');
   });
 
+  testWidgets('«رجوع للوحة» leaves the question, and is gone once the answer was seen', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c0', 400);
+    final opened = cubit.state;
+    await tester.tap(find.text('رجوع للوحة'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(QuestionView), findsNothing);
+    expect(find.bySemanticsLabel('فئة 0 400'), findsNWidgets(2), reason: 'the cell is still there');
+    expect(GameSounds.effectFor(opened, cubit.state, warnSeconds: 60), isNull, reason: 'nobody was wrong');
+
+    await openCell(tester, cubit, 'c0', 400);
+    await tester.tap(find.text('الإجابة'));
+    await settle(tester);
+    expect(find.text('رجوع للوحة'), findsNothing);
+    await tester.tap(find.text('ارجع للسؤال'));
+    await settle(tester);
+    expect(find.text('سؤال c0 400'), findsOneWidget);
+    expect(find.text('رجوع للوحة'), findsNothing);
+  });
+
   testWidgets('the turn tag hugs the team name, centred on the team box border', (tester) async {
     final cubit = await pumpBoard(tester);
     final name = cubit.state.round!.team(cubit.state.round!.currentTurn).name;

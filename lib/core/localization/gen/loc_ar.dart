@@ -1050,6 +1050,9 @@ class LocAr extends Loc {
   String get nobody_answered => 'محدش جاوب صح';
 
   @override
+  String get back_to_board => 'رجوع للوحة';
+
+  @override
   String get back_to_question => 'ارجع للسؤال';
 
   @override
@@ -2318,6 +2321,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get nobody_answered => 'Ma7adesh gaweb sa7';
+
+  @override
+  String get back_to_board => 'Rogoo3 lel lo7a';
 
   @override
   String get back_to_question => 'Erga3 lel so2al';
