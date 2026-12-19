@@ -404,7 +404,15 @@ class LocEn extends Loc {
   String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
 
   @override
-  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+  String get error_backend_room_kicked =>
+      'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية';
+
+  @override
+  String get error_backend_room_not_finished => 'الجيم لسه ما خلصش';
 
   @override
   String get error_backend_question_open => 'في سؤال مفتوح لسه';
@@ -416,10 +424,7 @@ class LocEn extends Loc {
   String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
 
   @override
-  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
-
-  @override
-  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+  String get error_backend_answers_closed => 'الإجابة اتكشفت خلاص';
 
   @override
   String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';

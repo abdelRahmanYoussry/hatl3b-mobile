@@ -399,7 +399,15 @@ class LocAr extends Loc {
   String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
 
   @override
-  String get error_backend_room_waiting => 'مستنيين اللاعبين اللي فصلوا يرجعوا';
+  String get error_backend_room_kicked =>
+      'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية';
+
+  @override
+  String get error_backend_room_not_finished => 'الجيم لسه ما خلصش';
 
   @override
   String get error_backend_question_open => 'في سؤال مفتوح لسه';
@@ -411,10 +419,7 @@ class LocAr extends Loc {
   String get error_backend_cell_closed => 'الخانة دي اتلعبت خلاص';
 
   @override
-  String get error_backend_answers_closed => 'مينفعش تبعت إجابة دلوقتي';
-
-  @override
-  String get error_backend_answer_already_sent => 'فريقك بعت الإجابة خلاص';
+  String get error_backend_answers_closed => 'الإجابة اتكشفت خلاص';
 
   @override
   String get error_backend_invalid_answers => 'اكتب الإجابة (لحد 200 حرف)';
@@ -1665,8 +1670,15 @@ class LocArLatn extends LocAr {
   String get error_backend_room_not_playing => 'El game msh sha8al delwa2ty';
 
   @override
-  String get error_backend_room_waiting =>
-      'Mestanyeen el la3eeba elly fasalo yerga3o';
+  String get error_backend_room_kicked =>
+      'Sa7eb el oda talla3ak menha, w msh hte2dar tod5olha tany';
+
+  @override
+  String get error_backend_acting_not_online =>
+      'Fe2at el tamseel msh btetle3eb online. E5tar fe2a tanya';
+
+  @override
+  String get error_backend_room_not_finished => 'El game lessa ma5alassh';
 
   @override
   String get error_backend_question_open => 'Fe so2al maftoo7 lessa';
@@ -1678,11 +1690,7 @@ class LocArLatn extends LocAr {
   String get error_backend_cell_closed => 'El 5ana di etle3bet 5alas';
 
   @override
-  String get error_backend_answers_closed => 'Mayenfa3sh teb3at egaba delwa2ty';
-
-  @override
-  String get error_backend_answer_already_sent =>
-      'Fare2ak ba3at el egaba 5alas';
+  String get error_backend_answers_closed => 'El egaba etkashafet 5alas';
 
   @override
   String get error_backend_invalid_answers => 'Ekteb el egaba (le7ad 200 7arf)';

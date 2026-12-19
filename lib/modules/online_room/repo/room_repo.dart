@@ -9,26 +9,34 @@ import '../models/room_signal.dart';
 
 /// Online rooms: the lobby, the game itself and the live updates.
 ///
-/// The server is the referee: every move is an RPC that checks the rules and
-/// returns the new state. [watch] only says *when* to fetch it again.
+/// Every player sees the same screens, and only the room owner's moves are
+/// accepted. The server checks the rules and returns the new state; [watch]
+/// only says *when* to fetch it again.
 ///
 /// Typical screen flow:
 /// 1. [createRoom] / [joinRoom], then [watch] the room's code.
 /// 2. On every [RoomSignal] except `RoomOffline`, fetch: [getRoom] in the
 ///    lobby, [getRoomGame] once the room is playing.
 /// 3. Call [heartbeat] about every 10 seconds while the room is open (this is
-///    what "connected" means, and it hands the owner/captain role over).
+///    what "connected" means: the game pauses when the owner's stops).
 abstract interface class RoomRepo {
   // ---------- lobby ----------
 
-  /// Creates a room (no game is used until [startRoom]). The owner joins
-  /// [CreateRoomRequest.ownerTeam] as its captain.
+  /// Creates a room (no game is used until [startRoom]). The owner is in
+  /// team 1.
   Future<Either<Failure, Room>> createRoom(CreateRoomRequest request);
 
-  /// Joins by code (`HT-4821`), also after the start, up to 12 players.
-  Future<Either<Failure, Room>> joinRoom(String code, TeamSide team);
+  /// Owner only, in the lobby: names the teams, picks their helpers.
+  Future<Either<Failure, Room>> updateRoom(String roomId, UpdateRoomRequest request);
 
-  /// "I'm here". Returns the room.
+  /// Joins by code (`HT-4821`), also after the start, up to 12 players. A new
+  /// player lands in the smaller team. Also how anyone comes back.
+  Future<Either<Failure, Room>> joinRoom(String code);
+
+  /// The open rooms this player is in, newest first: to come back to.
+  Future<Either<Failure, List<Room>>> getMyRooms();
+
+  /// "I'm here". Returns the room. The owner's one resumes a paused game.
   Future<Either<Failure, Room>> heartbeat(String roomId);
 
   Future<Either<Failure, Room>> getRoom(String roomId);
@@ -36,31 +44,40 @@ abstract interface class RoomRepo {
   /// Owner only: moves a player to [team].
   Future<Either<Failure, Room>> setMemberTeam(String roomId, String userId, TeamSide team);
 
-  /// Owner only: makes [userId] their team's captain.
-  Future<Either<Failure, Room>> setCaptain(String roomId, String userId);
+  /// Owner only: removes a player, who cannot join this room again.
+  Future<Either<Failure, Room>> kickMember(String roomId, String userId);
 
+  /// A player leaves. The owner leaving closes a lobby (nothing charged) or
+  /// pauses a running game.
   Future<Either<Failure, Unit>> leaveRoom(String roomId);
 
   /// Owner only: uses one game from the owner's balance and starts.
   Future<Either<Failure, Room>> startRoom(String roomId);
 
+  /// Owner only, after the end: "play again". Back to the lobby with the same
+  /// players and setup; [startRoom] then uses a paid game.
+  Future<Either<Failure, Room>> replayRoom(String roomId);
+
   // ---------- play ----------
 
   Future<Either<Failure, RoomGame>> getRoomGame(String roomId);
 
-  /// Captain of the team whose turn it is: opens a cell.
+  /// Owner only: opens a cell for the team whose turn it is.
   Future<Either<Failure, RoomGame>> pickCell(String roomId, int slot);
 
-  /// Captain of the team whose turn it is. [targetUserId] is the player to
-  /// bench (for [HelperId.benchPlayer] only).
+  /// Owner only, before the reveal: leaves the open question unjudged.
+  Future<Either<Failure, RoomGame>> returnToBoard(String roomId);
+
+  /// Owner only, for the team whose turn it is. [targetUserId] is the player
+  /// to bench (for [HelperId.benchPlayer] only).
   Future<Either<Failure, RoomGame>> useHelper(String roomId, HelperId helper, {String? targetUserId});
 
-  /// Any player of a team that may answer; the first send is final.
-  Future<Either<Failure, RoomGame>> submitAnswer(String roomId, List<String> answers);
+  /// Owner only: ends the friend call before its time.
+  Future<Either<Failure, RoomGame>> endCallFriend(String roomId);
 
-  /// Asks the server to reveal when the timer is over (call it when the local
-  /// countdown reaches zero).
-  Future<Either<Failure, RoomGame>> revealIfDue(String roomId);
+  /// Owner only: shows the answer to everyone. [shown] = false goes back to
+  /// the question, once revealed.
+  Future<Either<Failure, RoomGame>> revealAnswer(String roomId, {bool shown = true});
 
   /// Owner only, after the reveal: [winner] gets the points; `null` = nobody.
   Future<Either<Failure, RoomGame>> judge(String roomId, TeamSide? winner);

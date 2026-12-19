@@ -19,109 +19,107 @@ T valueOf<T>(Either<Failure, T> result) => result.getOrElse(() => throw StateErr
 BackendError? errorOf<T>(Either<Failure, T> result) =>
     result.fold((f) => f is BackendFailure ? f.error : null, (_) => null);
 
-Map<String, dynamic> member(String id, String team, {bool captain = false, bool owner = false, bool connected = true}) =>
-    {
-      'user_id': id,
-      'first_name': 'لاعب',
-      'last_name': id,
-      'team': team,
-      'is_captain': captain,
-      'is_owner': owner,
-      'connected': connected,
-      'joined_at': '2026-12-07T20:00:00Z',
-    };
+Map<String, dynamic> member(String id, String team, {bool owner = false, bool connected = true}) => {
+  'user_id': id,
+  'first_name': 'لاعب',
+  'last_name': id,
+  'team': team,
+  'is_owner': owner,
+  'connected': connected,
+  'joined_at': '2026-12-07T20:00:00Z',
+};
 
 Map<String, dynamic> roomJson({String status = 'waiting', List<Map<String, dynamic>>? members}) => {
-      'id': 'r1',
-      'code': 'HT-4821',
-      'status': status,
-      'owner_id': 'u1',
-      'is_owner': true,
-      'my_team': 'team1',
-      'reveal_seconds': 90,
-      'name': 'سهرة',
-      'team1_name': 'الأسود',
-      'team2_name': 'النسور',
-      'category_ids': ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'],
-      'team1_helpers': ['callFriend', 'ambush', 'twoAnswers'],
-      'team2_helpers': ['benchPlayer', 'bounceBack', 'callFriend'],
-      'game_id': status == 'waiting' ? null : 'g1',
-      'started_at': status == 'waiting' ? null : '2026-12-07T20:05:00Z',
-      'members': members ??
-          [
-            member('u1', 'team1', captain: true, owner: true),
-            member('u2', 'team1'),
-            member('u3', 'team2', captain: true, connected: false),
-          ],
-    };
+  'id': 'r1',
+  'code': 'HT-4821',
+  'status': status,
+  'owner_id': 'u1',
+  'is_owner': true,
+  'my_team': 'team1',
+  'paused': false,
+  'name': 'سهرة',
+  'team1_name': 'الأسود',
+  'team2_name': 'النسور',
+  'category_ids': ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'],
+  'team1_helpers': ['callFriend', 'ambush', 'twoAnswers'],
+  'team2_helpers': ['benchPlayer', 'bounceBack', 'callFriend'],
+  'game_id': status == 'waiting' ? null : 'g1',
+  'started_at': status == 'waiting' ? null : '2026-12-07T20:05:00Z',
+  'members':
+      members ?? [member('u1', 'team1', owner: true), member('u2', 'team1'), member('u3', 'team2', connected: false)],
+};
 
 Map<String, dynamic> gameJson({Map<String, dynamic>? active, String status = 'active', String? winner}) => {
-      'server_now': '2026-12-07T20:10:00Z',
-      'room': roomJson(status: 'playing'),
-      'waiting_for': ['u3'],
-      'game': {
-        'id': 'g1',
-        'name': 'سهرة',
-        'team1_name': 'الأسود',
-        'team2_name': 'النسور',
-        'team1_score': 400,
-        'team2_score': -200,
-        'turn': 'team2',
-        'status': status,
-        'team1_helpers': ['callFriend', 'ambush', 'twoAnswers'],
-        'team2_helpers': ['benchPlayer', 'bounceBack', 'callFriend'],
-        'team1_used_helpers': ['ambush'],
-        'team2_used_helpers': <String>[],
-        'pending_ambush': null,
-        'winner': winner,
-      },
-      'categories': [
-        {'position': 0, 'id': 'c0', 'name_ar': 'تاريخ', 'name_franco': 'Tare5', 'image_path': 'sheet/c0.png', 'mode': 'standard'},
-      ],
-      'cells': [
-        {'slot': 0, 'category_id': 'c0', 'value': 200, 'answered_by': 'team1', 'closed': true},
-        {'slot': 1, 'category_id': 'c0', 'value': 200, 'answered_by': 'nobody', 'closed': true},
-        {'slot': 2, 'category_id': 'c0', 'value': 400, 'answered_by': null, 'closed': false},
-      ],
-      'active': active,
-    };
+  'room': roomJson(status: 'playing'),
+  'game': {
+    'id': 'g1',
+    'name': 'سهرة',
+    'team1_name': 'الأسود',
+    'team2_name': 'النسور',
+    'team1_score': 400,
+    'team2_score': -200,
+    'turn': 'team2',
+    'status': status,
+    'team1_helpers': ['callFriend', 'ambush', 'twoAnswers'],
+    'team2_helpers': ['benchPlayer', 'bounceBack', 'callFriend'],
+    'team1_used_helpers': ['ambush'],
+    'team2_used_helpers': <String>[],
+    'pending_ambush': null,
+    'winner': winner,
+  },
+  'categories': [
+    {
+      'position': 0,
+      'id': 'c0',
+      'name_ar': 'تاريخ',
+      'name_franco': 'Tare5',
+      'image_path': 'sheet/c0.png',
+      'mode': 'standard',
+    },
+  ],
+  'cells': [
+    {'slot': 0, 'category_id': 'c0', 'value': 200, 'answered_by': 'team1', 'closed': true},
+    {'slot': 1, 'category_id': 'c0', 'value': 200, 'answered_by': 'nobody', 'closed': true},
+    {'slot': 2, 'category_id': 'c0', 'value': 400, 'answered_by': null, 'closed': false},
+  ],
+  'active': active,
+};
 
 Map<String, dynamic> activeJson({bool benched = false, bool revealed = false, bool bounced = false}) => {
-      'slot': 2,
-      'category_id': 'c0',
-      'value': 400,
-      'asking_team': 'team2',
-      'answering_team': bounced ? 'team1' : 'team2',
-      'ambush_by': null,
-      'bounced_back': bounced,
-      'two_answers_team': 'team1',
-      'benched_user_id': benched ? 'u1' : 'u9',
-      'opened_at': '2026-12-07T20:09:30Z',
-      'reveal_due_at': '2026-12-07T20:11:00Z',
-      'call_friend_until': null,
-      'revealed_at': revealed ? '2026-12-07T20:10:00Z' : null,
-      'is_benched': benched,
-      'question': benched
-          ? null
-          : {'question_text': 'مين؟', 'question_text_franco': 'Meen?', 'question_media_type': 'image', 'question_media_path': 'sheet/q.png'},
-      'sent': {'team1': true, 'team2': revealed},
-      'my_answers': ['القاهرة'],
-      'reveal': revealed
-          ? {
-              'answer_text': 'القاهرة',
-              'answer_text_franco': 'El Qahera',
-              'answer_media_type': 'audio',
-              'answer_media_path': 'sheet/a.mp3',
-              'team1_answers': ['القاهرة', 'الجيزة'],
-              'team2_answers': null,
-            }
-          : null,
-    };
+  'slot': 2,
+  'category_id': 'c0',
+  'value': 400,
+  'asking_team': 'team2',
+  'answering_team': bounced ? 'team1' : 'team2',
+  'ambush_by': null,
+  'bounced_back': bounced,
+  'two_answers_team': 'team1',
+  'benched_user_id': benched ? 'u1' : 'u9',
+  'elapsed_seconds': 30,
+  'call_friend_seconds': 20,
+  'answer_shown': revealed,
+  'is_benched': benched,
+  'question': benched
+      ? null
+      : {
+          'question_text': 'مين؟',
+          'question_text_franco': 'Meen?',
+          'question_media_type': 'image',
+          'question_media_path': 'sheet/q.png',
+        },
+  'reveal': revealed
+      ? {
+          'answer_text': 'القاهرة',
+          'answer_text_franco': 'El Qahera',
+          'answer_media_type': 'audio',
+          'answer_media_path': 'sheet/a.mp3',
+        }
+      : null,
+};
 
 void main() {
   late FakeSupabaseGateway gateway;
   late SupabaseRoomRepo repo;
-  // The device clock is 2 seconds behind the server.
   final deviceNow = DateTime.utc(2026, 12, 7, 20, 9, 58);
 
   setUp(() {
@@ -132,40 +130,52 @@ void main() {
   group('lobby', () {
     test('createRoom sends the request and parses the room', () async {
       gateway.rpcResults['create_room'] = roomJson();
-      final room = valueOf(await repo.createRoom(const CreateRoomRequest(
-        categoryIds: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'],
-        name: ' سهرة ',
-        team1Name: 'الأسود',
-        team2Name: 'النسور',
-        team1Helpers: ['callFriend', 'ambush', 'twoAnswers'],
-        team2Helpers: ['benchPlayer', 'bounceBack', 'callFriend'],
-        ownerTeam: TeamSide.b,
-      )));
+      final room = valueOf(
+        await repo.createRoom(
+          const CreateRoomRequest(categoryIds: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'], name: ' سهرة '),
+        ),
+      );
 
       expect(gateway.lastRpcParams, {
         'p_category_ids': ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'],
         'p_name': 'سهرة',
-        'p_team1_name': 'الأسود',
-        'p_team2_name': 'النسور',
-        'p_team1_helpers': ['callFriend', 'ambush', 'twoAnswers'],
-        'p_team2_helpers': ['benchPlayer', 'bounceBack', 'callFriend'],
-        'p_team': 'team2',
       });
       expect(room.code, 'HT-4821');
       expect(room.status, RoomStatus.waiting);
       expect(room.isOwner, isTrue);
       expect(room.myTeam, TeamSide.a);
-      expect(room.revealSeconds, 90);
+      expect(room.paused, isFalse);
       expect(room.gameId, isNull);
       expect(room.members.map((m) => m.userId), ['u1', 'u2', 'u3']);
-      expect(room.captainOf(TeamSide.b)?.userId, 'u3');
       expect(room.member('u3')?.connected, isFalse);
       expect(room.member('u2')?.displayName, 'لاعب u2');
       expect(room.canStart, isTrue);
     });
 
-    test('canStart needs a player in each team, the owner and the lobby', () {
-      final oneTeam = Room.fromJson(roomJson(members: [member('u1', 'team1', captain: true, owner: true)]));
+    test('updateRoom sends only what changed', () async {
+      gateway.rpcResults['update_room'] = roomJson();
+      await repo.updateRoom('r1', const UpdateRoomRequest(team1Name: ' الأسود ', team2Helpers: ['benchPlayer']));
+      expect(gateway.lastRpcParams, {
+        'p_room_id': 'r1',
+        'p_team1_name': 'الأسود',
+        'p_team2_name': null,
+        'p_team1_helpers': null,
+        'p_team2_helpers': ['benchPlayer'],
+        'p_name': null,
+        'p_category_ids': null,
+      });
+    });
+
+    test('getMyRooms lists the rooms to come back to', () async {
+      gateway.rpcResults['get_my_rooms'] = [roomJson(status: 'playing'), roomJson()];
+      final rooms = valueOf(await repo.getMyRooms());
+      expect(rooms.map((r) => r.status), [RoomStatus.playing, RoomStatus.waiting]);
+    });
+
+    test('canStart needs a player, a name and helpers in each team, the owner and the lobby', () {
+      expect(Room.fromJson({...roomJson(), 'team2_name': null}).canStart, isFalse);
+      expect(Room.fromJson({...roomJson(), 'team1_helpers': null}).canStart, isFalse);
+      final oneTeam = Room.fromJson(roomJson(members: [member('u1', 'team1', owner: true)]));
       expect(oneTeam.canStart, isFalse);
       expect(Room.fromJson(roomJson(status: 'playing')).canStart, isFalse);
       expect(Room.fromJson({...roomJson(), 'is_owner': false}).canStart, isFalse);
@@ -173,41 +183,51 @@ void main() {
 
     test('joinRoom normalizes the code', () async {
       gateway.rpcResults['join_room'] = roomJson();
-      await repo.joinRoom(' ht-4821 ', TeamSide.b);
-      expect(gateway.lastRpcParams, {'p_code': 'HT-4821', 'p_team': 'team2'});
+      await repo.joinRoom(' ht-4821 ');
+      expect(gateway.lastRpcParams, {'p_code': 'HT-4821'});
     });
 
     test('lobby calls send the right params', () async {
-      for (final name in ['room_heartbeat', 'get_room', 'set_member_team', 'set_captain', 'start_room']) {
+      for (final name in [
+        'room_heartbeat',
+        'get_room',
+        'set_member_team',
+        'kick_member',
+        'start_room',
+        'replay_room',
+      ]) {
         gateway.rpcResults[name] = roomJson();
       }
       await repo.heartbeat('r1');
       expect(gateway.lastRpcParams, {'p_room_id': 'r1'});
       await repo.setMemberTeam('r1', 'u2', TeamSide.b);
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_user_id': 'u2', 'p_team': 'team2'});
-      await repo.setCaptain('r1', 'u2');
+      await repo.kickMember('r1', 'u2');
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_user_id': 'u2'});
       expect(valueOf(await repo.leaveRoom('r1')), unit);
       await repo.startRoom('r1');
+      await repo.replayRoom('r1');
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1'});
       expect(gateway.calls, [
         'rpc:room_heartbeat',
         'rpc:set_member_team',
-        'rpc:set_captain',
+        'rpc:kick_member',
         'rpc:leave_room',
         'rpc:start_room',
+        'rpc:replay_room',
       ]);
     });
 
     test('room errors keep their meaning', () async {
-      gateway.nextError = const PostgrestException(message: 'team_full', code: 'P0001');
-      expect(errorOf(await repo.joinRoom('HT-1', TeamSide.a)), BackendError.teamFull);
+      gateway.nextError = const PostgrestException(message: 'room_kicked', code: 'P0001');
+      expect(errorOf(await repo.joinRoom('HT-1')), BackendError.roomKicked);
       gateway.nextError = const PostgrestException(message: 'room_teams_incomplete', code: 'P0001');
       expect(errorOf(await repo.startRoom('r1')), BackendError.roomTeamsIncomplete);
     });
   });
 
   group('play', () {
-    test('the board: scores, turn, helpers, cells, waiting players, no open question', () async {
+    test('the board: scores, turn, helpers, cells, no open question', () async {
       gateway.rpcResults['get_room_game'] = gameJson();
       final game = valueOf(await repo.getRoomGame('r1'));
 
@@ -219,17 +239,15 @@ void main() {
       expect(game.game.winner, isNull);
       expect(game.categories.single.name.pick(franco: true), 'Tare5');
       expect(game.categories.single.imageUrl, 'https://storage.test/public/category-images/sheet/c0.png');
-      expect([for (final c in game.cells) (c.isClosed, c.awardedTo)], [
-        (true, TeamSide.a),
-        (true, null),
-        (false, null),
-      ]);
-      expect(game.waitingMembers.map((m) => m.userId), ['u3']);
+      expect(
+        [for (final c in game.cells) (c.isClosed, c.awardedTo)],
+        [(true, TeamSide.a), (true, null), (false, null)],
+      );
       expect(game.active, isNull);
       expect(gateway.calls, ['rpc:get_room_game'], reason: 'nothing to sign on the board');
     });
 
-    test('the open question: text, media, timers on the server clock', () async {
+    test('the open question: text, media and timers', () async {
       gateway.rpcResults['pick_cell'] = gameJson(active: activeJson());
       gateway.storageObjects.add('question-media/sheet/q.png');
 
@@ -241,18 +259,14 @@ void main() {
       expect(q.question?.textFor(franco: true), 'Meen?');
       expect(q.question?.image, 'https://storage.test/signed/question-media/sheet/q.png?ttl=3600');
       expect(q.askingTeam, TeamSide.b);
-      expect(q.sentBy(TeamSide.a), isTrue);
-      expect(q.myAnswers, ['القاهرة']);
-      expect(q.answersAllowed(TeamSide.a), 2);
-      expect(q.answersAllowed(TeamSide.b), 1);
-      expect(q.canAnswer(TeamSide.a), isFalse, reason: 'team 1 already sent');
-      expect(q.canAnswer(TeamSide.b), isTrue);
+      expect(q.twoAnswersTeam, TeamSide.a);
       expect(q.isRevealed, isFalse);
 
-      expect(game.clockOffset, const Duration(seconds: 2));
-      expect(q.revealIn(game.serverTime(deviceNow)), const Duration(minutes: 1));
-      expect(q.revealIn(DateTime.utc(2026, 12, 7, 20, 12)), Duration.zero);
-      expect(q.callFriendLeft(game.serverTime(deviceNow)), Duration.zero);
+      expect(game.receivedAt, deviceNow);
+      expect(q.timersAfter(Duration.zero), (elapsed: 30, callFriend: 20));
+      expect(q.timersAfter(const Duration(seconds: 5)), (elapsed: 30, callFriend: 15));
+      expect(q.timersAfter(const Duration(seconds: 26)), (elapsed: 36, callFriend: 0));
+      expect(q.timersAfter(const Duration(seconds: -3)), (elapsed: 30, callFriend: 20), reason: 'the clock moved back');
     });
 
     test('media is signed once per path', () async {
@@ -277,44 +291,50 @@ void main() {
       final q = valueOf(await repo.getRoomGame('r1')).active!;
       expect(q.isBenched, isTrue);
       expect(q.question, isNull);
-      expect(q.canAnswer(TeamSide.b), isFalse);
     });
 
-    test('after bouncing back only the other team may answer', () {
+    test('bouncing back passes the question to the other team', () {
       final q = RoomQuestion.fromJson(activeJson(bounced: true));
+      expect(q.bouncedBack, isTrue);
       expect(q.answeringTeam, TeamSide.a);
-      expect(q.canAnswer(TeamSide.b), isFalse);
     });
 
-    test('the reveal: the right answer with its media and both teams\' answers', () async {
-      gateway.rpcResults['submit_answer'] = gameJson(active: activeJson(revealed: true));
+    test('the reveal: the right answer with its media, then back to the question', () async {
+      gateway.rpcResults['reveal_answer'] = gameJson(active: activeJson(revealed: true));
       gateway.storageObjects.addAll(['question-media/sheet/q.png', 'question-media/sheet/a.mp3']);
 
-      final q = valueOf(await repo.submitAnswer('r1', [' القاهرة ', 'الجيزة'])).active!;
+      final q = valueOf(await repo.revealAnswer('r1')).active!;
 
-      expect(gateway.lastRpcParams, {
-        'p_room_id': 'r1',
-        'p_answers': ['القاهرة', 'الجيزة'],
-      });
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_shown': true});
       expect(q.isRevealed, isTrue);
-      expect(q.reveal?.answer.text, 'القاهرة');
-      expect(q.reveal?.answer.textFor(franco: true), 'El Qahera');
-      expect(q.reveal?.answer.audio, 'https://storage.test/signed/question-media/sheet/a.mp3?ttl=3600');
-      expect(q.reveal?.answersOf(TeamSide.a), ['القاهرة', 'الجيزة']);
-      expect(q.reveal?.answersOf(TeamSide.b), isNull);
-      expect(q.canAnswer(TeamSide.b), isFalse);
+      expect(q.answerShown, isTrue);
+      expect(q.answer?.text, 'القاهرة');
+      expect(q.answer?.textFor(franco: true), 'El Qahera');
+      expect(q.answer?.audio, 'https://storage.test/signed/question-media/sheet/a.mp3?ttl=3600');
+
+      await repo.revealAnswer('r1', shown: false);
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_shown': false});
     });
 
     test('helpers, judge, score and finish send the right params', () async {
-      for (final name in ['use_room_helper', 'reveal_if_due', 'judge', 'adjust_room_score', 'finish_room']) {
+      for (final name in [
+        'use_room_helper',
+        'end_call_friend',
+        'return_to_board',
+        'judge',
+        'adjust_room_score',
+        'finish_room',
+      ]) {
         gateway.rpcResults[name] = gameJson(status: 'finished', winner: 'team1');
       }
       await repo.useHelper('r1', HelperId.benchPlayer, targetUserId: 'u2');
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_helper': 'benchPlayer', 'p_target_user': 'u2'});
       await repo.useHelper('r1', HelperId.callFriend);
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_helper': 'callFriend', 'p_target_user': null});
-      await repo.revealIfDue('r1');
+      await repo.endCallFriend('r1');
       expect(gateway.lastRpcParams, {'p_room_id': 'r1'});
+      await repo.returnToBoard('r1');
+      expect(gateway.calls.last, 'rpc:return_to_board');
       await repo.judge('r1', TeamSide.b);
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_answered_by': 'team2'});
       await repo.judge('r1', null);
@@ -328,11 +348,11 @@ void main() {
 
     test('play errors keep their meaning', () async {
       for (final error in [
-        BackendError.roomWaiting,
+        BackendError.actingNotOnline,
+        BackendError.roomNotFinished,
         BackendError.questionOpen,
         BackendError.cellClosed,
         BackendError.answersClosed,
-        BackendError.answerAlreadySent,
         BackendError.notRevealed,
         BackendError.invalidVerdict,
       ]) {
@@ -369,7 +389,21 @@ void main() {
 
     test('every server event name is known', () {
       const serverEvents = [
-        'joined', 'members', 'started', 'question', 'helper', 'answered', 'revealed', 'judged', 'score', 'finished',
+        'joined',
+        'members',
+        'setup',
+        'started',
+        'closed',
+        'question',
+        'helper',
+        'board',
+        'revealed',
+        'judged',
+        'score',
+        'paused',
+        'resumed',
+        'finished',
+        'replay',
       ];
       for (final name in serverEvents) {
         expect(RoomEvent.fromName(name), isNot(RoomEvent.other), reason: name);
