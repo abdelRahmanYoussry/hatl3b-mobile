@@ -73,7 +73,7 @@ class _GameSoundsState extends State<GameSounds> {
   }
 
   void _changed(BuildContext context, GameState state) {
-    final effect = GameSounds.effectFor(_last, state, warnSeconds: _cubit.engine.config.questionWarnSeconds);
+    final effect = GameSounds.effectFor(_last, state, warnSeconds: _cubit.config.questionWarnSeconds);
     _last = state;
     if (effect != null) SoundPlayer.playEffect(effect);
   }

@@ -40,7 +40,11 @@ class QuestionView extends StatelessWidget {
             SizedBox(width: AppDimens.space12),
             SizedBox(
               width: AppDimens.questionSideWidth,
-              child: state.answerShown ? _AwardSide(state: state, active: active) : _QuestionSide(state: state),
+              // In an online room the others see the owner's buttons, not working.
+              child: IgnorePointer(
+                ignoring: !state.canAct,
+                child: state.answerShown ? _AwardSide(state: state, active: active) : _QuestionSide(state: state),
+              ),
             ),
           ],
         );
@@ -111,7 +115,7 @@ class _QuestionSide extends StatelessWidget {
           child: _TimerPill(
             seconds: active.elapsedSeconds,
             paused: active.isTimerPaused || waitingActor,
-            overTime: context.read<GameCubit>().engine.config.isQuestionOverTime(active.elapsedSeconds),
+            overTime: context.read<GameCubit>().config.isQuestionOverTime(active.elapsedSeconds),
           ),
         ),
         Column(
@@ -138,7 +142,9 @@ class _QuestionSide extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (waitingActor)
+            if (!state.canAct)
+              _OwnerReveals(name: state.room!.ownerName)
+            else if (waitingActor)
               AppButton(
                 label: loc.acting_ready,
                 icon: Icon3d.check,
@@ -155,7 +161,7 @@ class _QuestionSide extends StatelessWidget {
                 onPressed: context.read<GameCubit>().showAnswer,
               ),
             // Gone for good once the answer was seen.
-            if (!active.answerRevealed) ...[
+            if (!active.answerRevealed && state.canAct) ...[
               SizedBox(height: AppDimens.space4),
               Center(
                 child: AppLinkButton(
@@ -168,6 +174,30 @@ class _QuestionSide extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// «أحمد هيكشف الإجابة», in place of «الإجابة» on the other phones of an
+/// online room.
+class _OwnerReveals extends StatelessWidget {
+  const _OwnerReveals({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: AppDimens.buttonM,
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(horizontal: AppDimens.space12),
+      decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(AppDimens.radius16)),
+      child: Text(
+        Loc.of(context).room_owner_reveals(name),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.of(context).label.copyWith(color: AppColors.textBrand),
+      ),
     );
   }
 }
@@ -189,22 +219,19 @@ class _HelperTile extends StatelessWidget {
     }
     String? benched;
     if (helper == HelperId.benchPlayer) {
-      final other = cubit.state.round!.team(side.other);
-      final names = [
-        for (final p in other.players)
-          if (p.name.trim().isNotEmpty) p.name,
-      ];
-      if (names.isNotEmpty) {
+      final players = cubit.benchOptions;
+      if (players.isNotEmpty) {
+        final team = cubit.state.round!.team(side.other);
         benched = await Nav.benchPicker.dialog<String>(
           context,
-          args: BenchPickerParams(teamName: other.name, players: names),
+          args: BenchPickerParams(team: side.other, teamName: team.name, players: players),
         );
         if (benched == null) return;
       }
     }
     // Picking the benched player is the players' choice; the others ask first.
     if (benched == null && !(context.mounted && await confirmHelper(context, side: side, helper: helper))) return;
-    if (cubit.useHelper(helper, benchedPlayer: benched) && benched != null && context.mounted) {
+    if (cubit.useHelper(helper, benched: benched) && benched != null && context.mounted) {
       await showHelperReveal(context, side: side, helper: helper);
     }
   }
@@ -350,6 +377,8 @@ class _QuestionCard extends StatelessWidget {
     final media = set == null ? null : MediaItem.of(set);
     final index = state.game.data!.categoryIds.indexOf(active.categoryId);
 
+    if (state.room?.benched ?? false) return _BenchedCard(state: state);
+
     Widget body;
     if (state.isActing && !state.answerShown) {
       body = ActingPanel(word: content?.question.text ?? '', categoryName: categoryName, ready: state.actorReady);
@@ -456,6 +485,48 @@ class _QuestionCard extends StatelessWidget {
           alert: true,
         ),
     ];
+  }
+}
+
+/// The question is hidden from the player «على جنب» until it ends (Figma
+/// `ON36`).
+class _BenchedCard extends StatelessWidget {
+  const _BenchedCard({required this.state});
+
+  final GameState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    final team = state.round!.team(state.active!.askingTeam).name;
+    return Container(
+      padding: EdgeInsets.all(AppDimens.space16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radius20),
+        border: Border.all(color: AppColors.border, width: AppDimens.cardBorder),
+        boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon3D(Icon3d.bench, size: AppDimens.icon72),
+              SizedBox(height: AppDimens.space8),
+              Text(loc.room_benched_title(state.room!.myName), textAlign: TextAlign.center, style: styles.h2),
+              SizedBox(height: AppDimens.space4),
+              Text(
+                loc.room_benched_body(team),
+                textAlign: TextAlign.center,
+                style: styles.body.copyWith(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

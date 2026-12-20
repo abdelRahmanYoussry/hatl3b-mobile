@@ -1,0 +1,323 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../core/config/game_config.dart';
+import '../../core/di/di.dart';
+import '../../core/localization/gen/loc.dart';
+import '../../core/navigation/nav.dart';
+import '../../core/navigation/nav_obs.dart';
+import '../../core/remote/backend_error.dart';
+import '../../core/remote/failure.dart';
+import '../../core/theme/tokens/app_colors.dart';
+import '../../core/widgets/errors/failure_view.dart';
+import '../../core/widgets/feedback/app_snack_bar.dart';
+import '../../core/widgets/icons/icon_3d.dart';
+import '../../core/widgets/loading/app_loader.dart';
+import '../game/bloc/game_cubit.dart';
+import '../game/board_page.dart';
+import 'bloc/room_cubit.dart';
+import 'bloc/room_game_cubit.dart';
+import 'models/room.dart';
+import 'room_flow.dart';
+import 'widgets/lobby_view.dart';
+import 'widgets/room_exit_dialog.dart';
+import 'widgets/room_summary_view.dart';
+
+/// Route arguments for [Nav.room]: a [cubit] already in its room. The page
+/// owns it from then on.
+class RoomPageParams {
+  const RoomPageParams({required this.cubit, this.joined = false});
+
+  final RoomCubit cubit;
+
+  /// Came in with the code: a player back in a running game is told so.
+  final bool joined;
+}
+
+/// What the room shows this player now.
+enum RoomView {
+  lobby,
+
+  /// The owner after a pause: «رجعت!».
+  ownerBack,
+
+  /// A newcomer to a running game picks a seat.
+  late,
+
+  /// The game, and its result.
+  game,
+
+  /// The game under «الجيم واقف», while the owner is away.
+  paused,
+
+  /// Over: the owner closed the lobby, took the game offline, or this player
+  /// is not in the room anymore.
+  closed,
+  movedOffline,
+  gone;
+
+  static RoomView of(RoomState s) {
+    final room = s.currentRoom;
+    if (room == null || s.removed) return gone;
+    if (room.continuedOffline) return movedOffline;
+    if (room.isClosed) return closed;
+    if (room.status == RoomStatus.waiting) return lobby;
+    if (room.status == RoomStatus.finished) return game;
+    if (room.paused && room.isOwner) return ownerBack;
+    if (room.myTeam == null) return late;
+    return room.paused ? paused : game;
+  }
+
+  bool get isOver => this == closed || this == movedOffline || this == gone;
+}
+
+/// An online room, from its lobby to the end of its game and «العب تاني»
+/// (Figma `UI · Online`). Follows the [RoomCubit]: every phone moves to the
+/// right view by itself, with the popups that go with it.
+class RoomPage extends StatefulWidget {
+  const RoomPage({super.key, this.joined = false});
+
+  final bool joined;
+
+  @override
+  State<RoomPage> createState() => _RoomPageState();
+}
+
+class _RoomPageState extends State<RoomPage> {
+  late final RoomCubit _cubit = context.read<RoomCubit>();
+  late final RoomGameCubit _game;
+  late RoomState _last = _cubit.state;
+  late final AppLifecycleListener _lifecycle;
+  ModalRoute<dynamic>? _route;
+
+  /// On the way out: nothing else may open.
+  bool _leaving = false;
+
+  /// The live channel was lost after it worked.
+  bool _dropped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _game = RoomGameCubit(room: _cubit, config: di<GameConfig>());
+    // Back from the background: the server may have missed some beats.
+    _lifecycle = AppLifecycleListener(onResume: () => _cubit.sendHeartbeat());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final view = RoomView.of(_last);
+      if (widget.joined && view == RoomView.game && !_last.amOwner && !_last.isFinished) {
+        context.showMessage(Loc.of(context).room_back_in_game, tone: ToastTone.success);
+      }
+      _entered(view);
+      _showCall(null, _last);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _game.close();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------- following the room
+
+  void _changed(BuildContext context, RoomState state) {
+    final before = _last;
+    _last = state;
+    if (_leaving || state.left) return;
+
+    final failure = state.action.failure;
+    if (failure != null && failure != before.action.failure && !_isNoBalance(failure)) context.showFailure(failure);
+
+    final was = RoomView.of(before);
+    final now = RoomView.of(state);
+    if (was != now) {
+      // Popups of the view before (a helper, a confirm) go with it.
+      if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
+      _entered(now, from: was);
+    }
+    if (now != RoomView.game) return;
+    _showCall(before, state);
+    _tellOwnerWhoLeft(before, state);
+    if (before.online && !state.online) _dropped = true;
+    if (_dropped && state.online) {
+      _dropped = false;
+      if (!state.amOwner) context.showMessage(Loc.of(context).room_back_in_game, tone: ToastTone.success);
+    }
+  }
+
+  /// The lobby opens the packages for this one.
+  static bool _isNoBalance(Failure failure) =>
+      failure is BackendFailure && failure.error == BackendError.insufficientBalance;
+
+  /// The popup that goes with [view].
+  Future<void> _entered(RoomView view, {RoomView? from}) async {
+    final loc = Loc.of(context);
+    final owner = _last.currentRoom?.owner?.firstName ?? '';
+    switch (view) {
+      case RoomView.game when from == RoomView.lobby:
+        await Nav.alert(
+          context,
+          title: loc.room_start_title,
+          message: loc.room_start_body,
+          icon: Icon3d.phoneOrange,
+          confirmLabel: loc.room_start_action,
+          cancelLabel: '',
+        );
+      case RoomView.paused:
+        // The back button does not close it: only the owner coming back, or
+        // leaving the game.
+        while (mounted && !_leaving && RoomView.of(_last) == RoomView.paused) {
+          final leave = await Nav.alert(
+            context,
+            title: loc.room_paused_title,
+            message: loc.room_paused_body(owner),
+            icon: Icon3d.ownerAway,
+            confirmLabel: loc.room_paused_leave,
+            cancelLabel: '',
+            soft: true,
+            barrierDismissible: false,
+          );
+          if (leave) return _leave();
+        }
+      case RoomView.closed:
+        if (!_last.amOwner) await _over(loc.room_closed_title, loc.room_closed_body(owner), Icon3d.exit);
+      case RoomView.movedOffline:
+        await _over(loc.room_moved_offline_title, loc.room_moved_offline_body(owner), Icon3d.phone);
+      case RoomView.gone:
+        await _over(loc.room_gone_title, loc.room_gone_body, Icon3d.exit);
+      default:
+        break;
+    }
+  }
+
+  Future<void> _over(String title, String body, Icon3d icon) async {
+    _leaving = true;
+    await Nav.alert(
+      context,
+      title: title,
+      message: body,
+      icon: icon,
+      confirmLabel: Loc.of(context).home,
+      cancelLabel: '',
+      barrierDismissible: false,
+    );
+    if (mounted) unawaited(Nav.home.replaceAll<void>(context));
+  }
+
+  /// «كلّم صاحبك» runs on every phone; the owner who started it has the card
+  /// already.
+  Future<void> _showCall(RoomState? before, RoomState state) async {
+    if (RoomView.of(state) != RoomView.game || state.callFriendSeconds == 0) return;
+    if ((before?.callFriendSeconds ?? 0) > 0 && RoomView.of(before!) == RoomView.game) return;
+    if (di<NavObs>().isLast(Nav.callFriend)) return;
+    await Nav.callFriend.dialog<void>(context, args: _game, barrierDismissible: false, ownMotion: true);
+    if (mounted && state.amOwner) _game.endCallFriend();
+  }
+
+  /// «نور فصل، والجيم مكمّل».
+  void _tellOwnerWhoLeft(RoomState before, RoomState state) {
+    if (!state.amOwner || state.isFinished || RoomView.of(before) != RoomView.game) return;
+    for (final m in before.currentRoom?.members ?? const <RoomMember>[]) {
+      if (m.isOwner || !m.connected) continue;
+      if (state.currentRoom?.member(m.userId)?.connected ?? false) continue;
+      context.showMessage(Loc.of(context).room_player_away(m.firstName));
+    }
+  }
+
+  // ------------------------------------------------------------ the way out
+
+  /// Leaves and goes home, also without internet (the server notices by
+  /// itself that this phone is gone).
+  Future<void> _leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    await _cubit.leave();
+    if (mounted) unawaited(Nav.home.replaceAll<void>(context));
+  }
+
+  Future<void> _confirmLeave({required String title, required String body, String? action, Rect? from}) async {
+    final ok = await Nav.alert(
+      context,
+      title: title,
+      message: body,
+      icon: Icon3d.exit,
+      confirmLabel: action ?? Loc.of(context).game_exit,
+      destructive: true,
+      flyFrom: from,
+    );
+    if (ok && mounted) await _leave();
+  }
+
+  void _exitLobby() {
+    final loc = Loc.of(context);
+    _last.amOwner
+        ? _confirmLeave(title: loc.room_close_title, body: loc.room_close_body, action: loc.room_close)
+        : _confirmLeave(title: loc.room_leave_title, body: loc.room_leave_body);
+  }
+
+  Future<void> _exitGame(BuildContext context, Rect? from) async {
+    final loc = Loc.of(context);
+    if (!_last.amOwner) {
+      return _confirmLeave(title: loc.game_exit_title, body: loc.room_exit_player_body, from: from);
+    }
+    final choice = await Nav.roomExit.dialog<Object>(context);
+    if (!mounted) return;
+    if (choice == RoomExit.leave) await _leave();
+    if (choice == RoomExit.offline) await _continueOffline();
+  }
+
+  /// The game goes on as a normal one on this phone.
+  Future<void> _continueOffline() async {
+    final gameId = await _cubit.continueOffline();
+    if (gameId == null || !mounted) return;
+    _leaving = true;
+    await Nav.board.replace<void>(context, args: BoardPageParams(gameId: gameId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<RoomCubit, RoomState>(
+      listener: _changed,
+      builder: (context, state) {
+        final view = RoomView.of(state);
+        if (state.currentRoom == null) return const Scaffold(backgroundColor: AppColors.background);
+        final withGame = view == RoomView.ownerBack || view == RoomView.late;
+        if (withGame && state.game.data == null) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            body: state.game.failure == null
+                ? const Center(child: AppLoader())
+                : FailureView(failure: state.game.failure!, onRetry: _cubit.refresh, onHome: _leave),
+          );
+        }
+        return switch (view) {
+          RoomView.ownerBack || RoomView.late => RoomSummaryView(
+            onBack: _leave,
+            onOffline: () async {
+              if (await RoomFlow.confirmOffline(context) && mounted) await _continueOffline();
+            },
+          ),
+          RoomView.game || RoomView.paused => _board(state),
+          // What was on screen stays under the last popup.
+          _ when state.game.data != null => _board(state),
+          _ => LobbyView(onBack: _exitLobby),
+        };
+      },
+    );
+  }
+
+  Widget _board(RoomState state) => BlocProvider<GameCubit>.value(
+    value: _game,
+    child: BoardPage(onExit: _exitGame, showPlayAgain: state.amOwner, onPlayAgain: _cubit.replay),
+  );
+}

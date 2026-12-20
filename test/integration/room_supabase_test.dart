@@ -111,7 +111,7 @@ Future<void> expectEvent(List<Player> players, RoomEvent event, Future<void> Fun
 }
 
 void main() {
-  test('a room over Realtime: lobby, owner-only moves, reveal, judge, bench, finish, a removed player', () async {
+  test('a room over Realtime: lobby, owner-only moves, reveal, judge, bench, finish', () async {
     final owner = Player('Owner'); // team 1, pays with the free game
     final guest = Player('Guest'); // team 2
     final mate = Player('Mate'); // team 1
@@ -139,13 +139,18 @@ void main() {
       expect(errorOf(await owner.rooms.startRoom(room.id)), BackendError.roomTeamsIncomplete);
 
       await expectEvent([owner], RoomEvent.joined, () async {
-        valueOf(await guest.rooms.joinRoom(room.code.toLowerCase()));
+        valueOf(await guest.rooms.joinRoom(room.displayCode));
       });
       await guest.watch(room.code);
       await expectEvent([owner, guest], RoomEvent.joined, () async {
         valueOf(await mate.rooms.joinRoom(room.code));
       });
       await mate.watch(room.code);
+      valueOf(await owner.rooms.pickTeam(room.id, TeamSide.a));
+      valueOf(await mate.rooms.pickTeam(room.id, TeamSide.a));
+      await expectEvent(players, RoomEvent.members, () async {
+        valueOf(await guest.rooms.pickTeam(room.id, TeamSide.b));
+      });
 
       await expectEvent(players, RoomEvent.setup, () async {
         valueOf(
@@ -216,13 +221,8 @@ void main() {
       expect(benched.question, isNull);
       expect(valueOf(await owner.rooms.getRoomGame(room.id)).active?.question, isNotNull);
 
-      // ---------- a removed player cannot come back ----------
-      valueOf(await owner.rooms.kickMember(room.id, mate.id));
-      expect(errorOf(await mate.rooms.joinRoom(room.code)), BackendError.roomKicked);
-      expect(errorOf(await mate.rooms.getRoom(room.id)), BackendError.roomNotFound);
-
       // ---------- finish ----------
-      await expectEvent([owner, guest], RoomEvent.finished, () async {
+      await expectEvent(players, RoomEvent.finished, () async {
         valueOf(await owner.rooms.finishRoom(room.id));
       });
       final end = valueOf(await guest.rooms.getRoomGame(room.id));

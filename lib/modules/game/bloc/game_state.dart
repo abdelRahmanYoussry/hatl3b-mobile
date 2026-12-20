@@ -15,6 +15,7 @@ class GameState extends Equatable {
     this.callFriendRunning = false,
     this.actorReady = false,
     this.offline = false,
+    this.room,
   });
 
   final GenericDataState<Game> game;
@@ -32,6 +33,13 @@ class GameState extends Equatable {
   /// The last step of an online game did not reach the server (no internet):
   /// it is saved on the device and sent later (Figma `SYS · Board — Offline toast`).
   final bool offline;
+
+  /// This phone in an online room; `null` for a game on one phone.
+  final RoomSeat? room;
+
+  /// The buttons work. In an online room only its owner's do: the others see
+  /// the same screens.
+  bool get canAct => room?.isOwner ?? true;
 
   bool get isLoaded => game.data != null && content != null;
 
@@ -51,6 +59,8 @@ class GameState extends Equatable {
   bool canUse(HelperId helper) {
     final r = round;
     if (r == null || isFinished) return false;
+    // The server takes no helper after the reveal.
+    if (room != null && (r.activeQuestion?.answerRevealed ?? false)) return false;
     final team = r.team(r.currentTurn);
     if (!team.selectedHelpers.contains(helper) || team.usedHelpers.contains(helper)) return false;
     return helper.isUsedOnBoard ? r.activeQuestion == null && r.pendingAmbush == null : r.activeQuestion != null;
@@ -63,6 +73,7 @@ class GameState extends Equatable {
     bool? callFriendRunning,
     bool? actorReady,
     bool? offline,
+    RoomSeat? room,
   }) => GameState(
     game: game ?? this.game,
     content: content ?? this.content,
@@ -70,8 +81,26 @@ class GameState extends Equatable {
     callFriendRunning: callFriendRunning ?? this.callFriendRunning,
     actorReady: actorReady ?? this.actorReady,
     offline: offline ?? this.offline,
+    room: room ?? this.room,
   );
 
   @override
-  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady, offline];
+  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady, offline, room];
+}
+
+/// What the game screens show differently in an online room.
+class RoomSeat extends Equatable {
+  const RoomSeat({required this.isOwner, required this.ownerName, this.benched = false, this.myName = ''});
+
+  final bool isOwner;
+
+  /// Who runs the game: «أحمد هيكشف الإجابة».
+  final String ownerName;
+  final String myName;
+
+  /// This player sits the open question out: it is hidden on their phone.
+  final bool benched;
+
+  @override
+  List<Object?> get props => [isOwner, ownerName, myName, benched];
 }

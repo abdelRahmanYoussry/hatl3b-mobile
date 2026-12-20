@@ -12,7 +12,7 @@ import 'package:hatl3ab/modules/content/models/media_set.dart';
 import 'package:hatl3ab/modules/content/models/question.dart';
 import 'package:hatl3ab/modules/content/models/section.dart';
 import 'package:hatl3ab/modules/content/repo/content_repo.dart';
-import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
+import 'package:hatl3ab/modules/game/bloc/local_game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/game_engine.dart';
 import 'package:hatl3ab/modules/games_store/game_saver.dart';
 import 'package:hatl3ab/modules/games_store/repo/games_repo.dart';
@@ -83,8 +83,8 @@ Future<Game> saveLocalGame(
 
 /// Registers the [GameCubit] that `Nav.board` opens, on the repos in [di].
 void registerGameCubit({ContentRepo? contentRepo, OnlineGamesRepo? onlineGamesRepo, CacheHelper? cacheHelper}) {
-  di.registerFactory(
-    () => GameCubit(
+  di.registerFactory<GameCubit>(
+    () => LocalGameCubit(
       gamesRepo: di<GamesRepo>(),
       contentRepo: contentRepo ?? FakeContentRepo(gameBundle()),
       engine: GameEngine(config: di<GameConfig>()),

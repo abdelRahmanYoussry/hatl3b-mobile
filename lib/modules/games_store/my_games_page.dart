@@ -16,6 +16,8 @@ import '../../core/widgets/loading/app_loader.dart';
 import '../game/board_page.dart';
 import '../game/models/game_status.dart';
 import '../home/widgets/category_art.dart';
+import '../online_room/models/room.dart';
+import '../online_room/room_flow.dart';
 import 'bloc/my_games_cubit.dart';
 import 'models/game_summary.dart';
 
@@ -90,7 +92,7 @@ class _Empty extends StatelessWidget {
             AppButton(
               label: loc.new_game,
               icon: Icon3d.newGame,
-              onPressed: () => Nav.createGame.replace<void>(context),
+              onPressed: () => RoomFlow.newGame(context, replace: true),
             ),
             // The button's 3D edge.
             SizedBox(height: AppDimens.edge3d),
@@ -115,6 +117,47 @@ class MyGameRow extends StatelessWidget {
     final summary = game.summary;
     final opening = context.select((MyGamesCubit c) => c.state.openingId == game.id && c.state.open.loading);
     final busy = context.select((MyGamesCubit c) => c.state.open.loading);
+    final end = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, image) in summary.categoryImages.indexed) ...[
+          if (i > 0) SizedBox(width: AppDimens.space4),
+          Container(
+            width: AppDimens.gameThumb,
+            height: AppDimens.gameThumb,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.brandSoft,
+              borderRadius: BorderRadius.circular(AppDimens.radius8),
+            ),
+            child: CategoryArt(imageUrl: image, index: i, size: AppDimens.icon32),
+          ),
+        ],
+        SizedBox(width: AppDimens.space16),
+        if (game.room case final room?) ...[
+          AppButton(
+            label: loc.my_games_continue_online,
+            size: AppButtonSize.small,
+            onPressed: busy ? null : () => _continueOnline(context, room),
+          ),
+          SizedBox(width: AppDimens.space8),
+          AppButton(
+            label: loc.room_offline_action,
+            variant: AppButtonVariant.soft,
+            size: AppButtonSize.small,
+            loading: opening,
+            onPressed: busy ? null : () => _continueOffline(context),
+          ),
+        ] else
+          AppButton(
+            label: game.isFinished ? loc.play_again : loc.my_games_continue,
+            variant: game.isFinished ? AppButtonVariant.soft : AppButtonVariant.primary,
+            size: AppButtonSize.small,
+            loading: opening,
+            onPressed: busy ? null : () => game.isFinished ? _playAgain(context) : _continue(context),
+          ),
+      ],
+    );
     return Container(
       padding: EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
@@ -126,6 +169,7 @@ class MyGameRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
+            flex: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -135,12 +179,12 @@ class MyGameRow extends StatelessWidget {
                       child: Text(summary.name, style: styles.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                     SizedBox(width: AppDimens.space8),
-                    _StatusTag(finished: game.isFinished),
+                    _StatusTag(finished: game.isFinished, room: game.room != null),
                   ],
                 ),
                 SizedBox(height: AppDimens.space4),
                 Text(
-                  infoLine(loc, summary),
+                  infoLine(loc, summary, room: game.room),
                   style: styles.caption.copyWith(color: AppColors.textSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -149,36 +193,24 @@ class MyGameRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppDimens.space16),
-          for (final (i, image) in summary.categoryImages.indexed) ...[
-            if (i > 0) SizedBox(width: AppDimens.space4),
-            Container(
-              width: AppDimens.gameThumb,
-              height: AppDimens.gameThumb,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.brandSoft,
-                borderRadius: BorderRadius.circular(AppDimens.radius8),
-              ),
-              child: CategoryArt(imageUrl: image, index: i, size: AppDimens.icon32),
+          if (game.room == null)
+            end
+          else
+            // Two buttons: shrinks on narrow phones instead of overflowing.
+            Flexible(
+              flex: 3,
+              child: FittedBox(fit: BoxFit.scaleDown, child: end),
             ),
-          ],
-          SizedBox(width: AppDimens.space16),
-          AppButton(
-            label: game.isFinished ? loc.play_again : loc.my_games_continue,
-            variant: game.isFinished ? AppButtonVariant.soft : AppButtonVariant.primary,
-            size: AppButtonSize.small,
-            loading: opening,
-            onPressed: busy ? null : () => game.isFinished ? _playAgain(context) : _continue(context),
-          ),
         ],
       ),
     );
   }
 
   /// «30 نوفمبر · سؤال 14 من 36 · 800 / 400», or the winner / «تعادل».
-  static String infoLine(Loc loc, GameSummary s) {
+  /// An online one shows its room's code instead of the scores.
+  static String infoLine(Loc loc, GameSummary s, {Room? room}) {
     final date = s.updatedAt ?? s.createdAt;
-    final scores = '${s.team1Score} / ${s.team2Score}';
+    final scores = room == null ? '${s.team1Score} / ${s.team2Score}' : '';
     final String middle;
     if (s.status == GameStatus.finished) {
       middle = s.team1Score == s.team2Score
@@ -187,7 +219,32 @@ class MyGameRow extends StatelessWidget {
     } else {
       middle = s.cellCount > 0 ? loc.my_games_question((s.playedCount + 1).clamp(1, s.cellCount), s.cellCount) : '';
     }
-    return [if (date != null) dateLabel(loc, date), if (middle.isNotEmpty) middle, scores].join(' · ');
+    return [
+      if (date != null) dateLabel(loc, date),
+      if (room != null && room.code.isNotEmpty) loc.my_games_room(room.displayCode),
+      if (middle.isNotEmpty) middle,
+      if (scores.isNotEmpty) scores,
+    ].join(' · ');
+  }
+
+  /// Back to the room, where the owner takes the game off its pause.
+  Future<void> _continueOnline(BuildContext context, Room room) async {
+    await RoomFlow.comeBack(context, room.id);
+    if (context.mounted) await context.read<MyGamesCubit>().load();
+  }
+
+  Future<void> _continueOffline(BuildContext context) async {
+    final cubit = context.read<MyGamesCubit>();
+    if (!await RoomFlow.confirmOffline(context) || !context.mounted) return;
+    final ok = await cubit.continueOffline(game);
+    if (!context.mounted) return;
+    if (!ok) {
+      final failure = cubit.state.open.failure;
+      if (failure != null) context.showFailure(failure);
+      return;
+    }
+    await Nav.board.push<void>(context, args: BoardPageParams(gameId: game.id));
+    if (context.mounted) await cubit.load();
   }
 
   Future<void> _continue(BuildContext context) async {
@@ -211,9 +268,12 @@ class MyGameRow extends StatelessWidget {
 }
 
 class _StatusTag extends StatelessWidget {
-  const _StatusTag({required this.finished});
+  const _StatusTag({required this.finished, this.room = false});
 
   final bool finished;
+
+  /// Online, waiting for its owner.
+  final bool room;
 
   @override
   Widget build(BuildContext context) {
@@ -223,14 +283,24 @@ class _StatusTag extends StatelessWidget {
       padding: EdgeInsetsDirectional.symmetric(horizontal: AppDimens.space8),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: finished ? AppColors.brandSoft : AppColors.highlight,
+        color: room
+            ? AppColors.orange100
+            : finished
+            ? AppColors.brandSoft
+            : AppColors.highlight,
         borderRadius: BorderRadius.circular(AppDimens.radiusFull),
       ),
       child: Text(
-        finished ? loc.game_status_finished : loc.game_status_active,
+        room
+            ? loc.game_status_online_paused
+            : finished
+            ? loc.game_status_finished
+            : loc.game_status_active,
         // White on the purple of «شغالة» (dark text did not show on it).
-        style: AppTextStyles.of(context).caption
-            .copyWith(color: finished ? AppColors.textBrand : AppColors.textOnBrand, fontWeight: FontWeight.w700),
+        style: AppTextStyles.of(context).caption.copyWith(
+          color: room ? AppColors.orange700 : (finished ? AppColors.textBrand : AppColors.textOnBrand),
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

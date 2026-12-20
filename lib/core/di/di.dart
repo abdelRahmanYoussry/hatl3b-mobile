@@ -17,7 +17,7 @@ import '../../modules/content/repo/content_repo.dart';
 import '../../modules/content/repo/supabase_catalog_repo.dart';
 import '../../modules/create_game/bloc/create_game_cubit.dart';
 import '../../modules/create_game/bloc/new_game_cubit.dart';
-import '../../modules/game/bloc/game_cubit.dart';
+import '../../modules/game/bloc/local_game_cubit.dart';
 import '../../modules/game/engine/game_engine.dart';
 import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/games_store/bloc/my_games_cubit.dart';
@@ -133,8 +133,8 @@ Future<void> initDI() async {
         CreateGameCubit(contentRepo: di(), gamesRepo: di(), gameEngine: di(), config: di(), gamesLeftCalculator: di()),
   );
   // One game on the board: plays it, times it and saves every step.
-  di.registerFactory(
-    () => GameCubit(
+  di.registerFactory<GameCubit>(
+    () => LocalGameCubit(
       gamesRepo: di(),
       contentRepo: di(),
       engine: di(),
@@ -166,7 +166,12 @@ Future<void> initDI() async {
   }
   if (di.isRegistered<OnlineGamesRepo>()) {
     di.registerFactory(
-      () => MyGamesCubit(onlineGamesRepo: di(), gamesRepo: di(), syncPending: di<GameSaver>().syncPending),
+      () => MyGamesCubit(
+        onlineGamesRepo: di(),
+        gamesRepo: di(),
+        roomRepo: di(),
+        syncPending: di<GameSaver>().syncPending,
+      ),
     );
   }
   if (di.isRegistered<CatalogRepo>()) {
@@ -174,6 +179,8 @@ Future<void> initDI() async {
     di.registerFactory(() => NewGameCubit(catalogRepo: di(), onlineGamesRepo: di(), gamesRepo: di(), baseConfig: di()));
   }
   if (di.isRegistered<RoomRepo>()) {
-    di.registerFactory(() => RoomCubit(roomRepo: di(), currentUserId: () => di<SupabaseGateway>().currentUserId));
+    di.registerFactory(
+      () => RoomCubit(roomRepo: di(), catalogRepo: di(), currentUserId: () => di<SupabaseGateway>().currentUserId),
+    );
   }
 }

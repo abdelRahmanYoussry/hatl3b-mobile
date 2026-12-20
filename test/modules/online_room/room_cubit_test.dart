@@ -21,7 +21,7 @@ Map<String, dynamic> roomJson({
   String status = 'lobby',
   bool owner = true,
   bool paused = false,
-  String code = 'HT-4821',
+  String code = '482917',
   String? gameId,
 }) => {
   'id': 'r1',
@@ -51,7 +51,7 @@ Map<String, dynamic> roomJson({
   ],
 };
 
-Room room({String status = 'lobby', bool owner = true, bool paused = false, String code = 'HT-4821'}) =>
+Room room({String status = 'lobby', bool owner = true, bool paused = false, String code = '482917'}) =>
     Room.fromJson(roomJson(status: status, owner: owner, paused: paused, code: code));
 
 /// An open question on slot 2.
@@ -112,6 +112,9 @@ class FakeRoomRepo implements RoomRepo {
   Either<Failure, Room> roomResult = Right(room());
   Either<Failure, Room> heartbeatResult = Right(room());
   Either<Failure, Unit> leaveResult = const Right(unit);
+  Either<Failure, Room> startResult = Right(room(status: 'playing'));
+  List<Room> myRooms = [];
+  Either<Failure, String> offlineResult = const Right('g1');
   Either<Failure, RoomGame> gameResult = Right(game());
   Either<Failure, RoomGame> moveResult = Right(game());
 
@@ -136,7 +139,7 @@ class FakeRoomRepo implements RoomRepo {
   Future<Either<Failure, Room>> joinRoom(String code) => _call('joinRoom', joinResult);
 
   @override
-  Future<Either<Failure, List<Room>>> getMyRooms() => _call('getMyRooms', Right([room()]));
+  Future<Either<Failure, List<Room>>> getMyRooms() => _call('getMyRooms', Right(myRooms));
 
   @override
   Future<Either<Failure, Room>> heartbeat(String roomId) => _call('heartbeat', heartbeatResult);
@@ -153,16 +156,29 @@ class FakeRoomRepo implements RoomRepo {
       _call('setMemberTeam:$userId:${team.name}', roomResult);
 
   @override
-  Future<Either<Failure, Room>> kickMember(String roomId, String userId) => _call('kickMember:$userId', roomResult);
+  Future<Either<Failure, Room>> pickTeam(String roomId, TeamSide team) => _call('pickTeam:${team.name}', roomResult);
+
+  @override
+  Future<Either<Failure, Room>> swapMembers(String roomId, String userId1, String userId2) =>
+      _call('swapMembers:$userId1:$userId2', roomResult);
+
+  @override
+  Future<Either<Failure, Room>> shuffleTeams(String roomId) => _call('shuffleTeams', roomResult);
+
+  @override
+  Future<Either<Failure, Room>> resumeRoom(String roomId) => _call('resumeRoom', roomResult);
+
+  @override
+  Future<Either<Failure, String>> continueOffline(String roomId) => _call('continueOffline', offlineResult);
 
   @override
   Future<Either<Failure, Unit>> leaveRoom(String roomId) => _call('leaveRoom', leaveResult);
 
   @override
-  Future<Either<Failure, Room>> startRoom(String roomId) => _call('startRoom', Right(room(status: 'playing')));
+  Future<Either<Failure, Room>> startRoom(String roomId) => _call('startRoom', startResult);
 
   @override
-  Future<Either<Failure, Room>> replayRoom(String roomId) => _call('replayRoom', Right(room(code: 'HT-1111')));
+  Future<Either<Failure, Room>> replayRoom(String roomId) => _call('replayRoom', Right(room(code: '111111')));
 
   @override
   Future<Either<Failure, RoomGame>> getRoomGame(String roomId) => _call('getRoomGame', gameResult);
@@ -267,7 +283,7 @@ class Harness {
     repo.roomResult = Right(g.room);
     repo.heartbeatResult = Right(g.room);
     repo.gameResult = Right(g);
-    await cubit.join('HT-4821');
+    await cubit.join('482917');
   }
 }
 
@@ -279,8 +295,8 @@ void main() {
 
   group('entering', () {
     test('join fetches the lobby, listens to the room and starts the timers', () async {
-      expect(await h.cubit.join('ht-4821'), isTrue);
-      expect(h.repo.calls, ['joinRoom', 'watch:HT-4821', 'getRoom']);
+      expect(await h.cubit.join('482917'), isTrue);
+      expect(h.repo.calls, ['joinRoom', 'watch:482917', 'getRoom']);
       expect(h.state.myUserId, 'u1');
       expect(h.state.isWaiting, isTrue);
       expect(h.state.action.success, isTrue);
@@ -288,30 +304,30 @@ void main() {
     });
 
     test('a failed join shows the error and listens to nothing', () async {
-      h.repo.joinResult = Left(BackendFailure(BackendError.roomKicked));
-      expect(await h.cubit.join('HT-4821'), isFalse);
-      expect(h.state.action.failure, BackendFailure(BackendError.roomKicked));
+      h.repo.joinResult = Left(BackendFailure(BackendError.roomEnded));
+      expect(await h.cubit.join('482917'), isFalse);
+      expect(h.state.action.failure, BackendFailure(BackendError.roomEnded));
       expect(h.repo.calls, ['joinRoom']);
       expect(h.timers, isEmpty);
     });
 
     test('create enters the new room the same way', () async {
       await h.cubit.create(const CreateRoomRequest(categoryIds: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'], name: 'سهرة'));
-      expect(h.repo.calls, ['createRoom', 'watch:HT-4821', 'getRoom']);
+      expect(h.repo.calls, ['createRoom', 'watch:482917', 'getRoom']);
       expect(h.state.amOwner, isTrue);
     });
 
     test('coming back to a running game is a heartbeat, then straight to the game', () async {
       h.repo.heartbeatResult = Right(room(status: 'playing'));
       await h.cubit.comeBack('r1');
-      expect(h.repo.calls, ['heartbeat', 'watch:HT-4821', 'getRoomGame']);
+      expect(h.repo.calls, ['heartbeat', 'watch:482917', 'getRoomGame']);
       expect(h.state.isPlaying, isTrue);
       expect(h.state.game.data, isNotNull);
     });
   });
 
   group('live signals', () {
-    setUp(() async => h.cubit.join('HT-4821'));
+    setUp(() async => h.cubit.join('482917'));
 
     test('every change refetches the state', () async {
       await h.signal(RoomEvent.joined);
@@ -368,7 +384,7 @@ void main() {
   });
 
   group('heartbeat', () {
-    setUp(() async => h.cubit.join('HT-4821'));
+    setUp(() async => h.cubit.join('482917'));
 
     test('is sent on every beat and refreshes the members', () async {
       h.heartbeat.fire();
@@ -513,16 +529,46 @@ void main() {
       expect(h.repo.count('getRoomGame'), 2);
     });
 
+    test('the owner coming back plays only after «كمّل الجيم»', () async {
+      await h.joinPlaying(game(paused: true, active: activeJson()));
+      expect(h.state.canReveal, isFalse);
+      expect(h.state.canReturnToBoard, isFalse);
+      expect(h.state.canUse(HelperId.twoAnswers), isFalse);
+
+      h.repo.roomResult = Right(room(status: 'playing'));
+      h.repo.gameResult = Right(game(active: activeJson()));
+      expect(await h.cubit.resume(), isTrue);
+      await h.settle();
+      expect(h.repo.calls, contains('resumeRoom'));
+      expect(h.state.isPaused, isFalse);
+      expect(h.state.canReveal, isTrue);
+    });
+
+    test('«كمّلها أوفلاين» gives the game to open and leaves the room', () async {
+      await h.joinPlaying(game(paused: true));
+      expect(await h.cubit.continueOffline(), 'g1');
+      expect(h.state.left, isTrue);
+      expect(h.timers.every((t) => t.cancelled), isTrue);
+    });
+
+    test('a failed «كمّلها أوفلاين» stays in the room', () async {
+      await h.joinPlaying(game(paused: true));
+      h.repo.offlineResult = const Left(NetworkFailure());
+      expect(await h.cubit.continueOffline(), isNull);
+      expect(h.state.left, isFalse);
+      expect(h.state.action.failure, isNotNull);
+    });
+
     test('a new room code moves to its channel', () async {
       await h.joinPlaying(game(owner: false));
       h.repo.heartbeatResult = Right(room(status: 'playing', owner: false, code: ''));
       h.heartbeat.fire();
       await h.settle();
-      expect(h.repo.calls.where((c) => c.startsWith('watch')), ['watch:HT-4821'], reason: 'no code, no new channel');
-      h.repo.heartbeatResult = Right(room(status: 'playing', owner: false, code: 'HT-9000'));
+      expect(h.repo.calls.where((c) => c.startsWith('watch')), ['watch:482917'], reason: 'no code, no new channel');
+      h.repo.heartbeatResult = Right(room(status: 'playing', owner: false, code: '900000'));
       h.heartbeat.fire();
       await h.settle();
-      expect(h.repo.calls.last, 'watch:HT-9000');
+      expect(h.repo.calls.last, 'watch:900000');
     });
   });
 
@@ -560,7 +606,9 @@ void main() {
       await h.cubit.finish();
       await h.cubit.updateSetup(const UpdateRoomRequest(team1Name: 'الأسود'));
       await h.cubit.moveMember('u2', TeamSide.b);
-      await h.cubit.kick('u3');
+      await h.cubit.pickTeam(TeamSide.b);
+      await h.cubit.swap('u2', 'u3');
+      await h.cubit.shuffle();
       expect(h.repo.calls, [
         'useHelper:benchPlayer:u3',
         'endCallFriend',
@@ -573,7 +621,9 @@ void main() {
         'finishRoom',
         'updateRoom:الأسود',
         'setMemberTeam:u2:b',
-        'kickMember:u3',
+        'pickTeam:b',
+        'swapMembers:u2:u3',
+        'shuffleTeams',
       ]);
     });
 
@@ -592,7 +642,7 @@ void main() {
       expect(await h.cubit.replay(), isTrue);
       expect(h.state.isWaiting, isTrue);
       expect(h.state.game.data, isNull);
-      expect(h.repo.calls.last, 'watch:HT-1111');
+      expect(h.repo.calls.last, 'watch:111111');
     });
 
     test('the players follow, from the finished screen', () async {
@@ -615,7 +665,7 @@ void main() {
 
   group('leaving', () {
     test('stops listening and the timers', () async {
-      await h.cubit.join('HT-4821');
+      await h.cubit.join('482917');
       expect(await h.cubit.leave(), isTrue);
       expect(h.state.left, isTrue);
       expect(h.timers.every((t) => t.cancelled), isTrue);
@@ -623,7 +673,7 @@ void main() {
     });
 
     test('a failed leave stays in the room and keeps its heartbeat', () async {
-      await h.cubit.join('HT-4821');
+      await h.cubit.join('482917');
       h.repo.leaveResult = const Left(NetworkFailure());
       expect(await h.cubit.leave(), isFalse);
       expect(h.state.left, isFalse);
@@ -631,7 +681,7 @@ void main() {
     });
 
     test('closing the cubit stops everything too', () async {
-      await h.cubit.join('HT-4821');
+      await h.cubit.join('482917');
       await h.cubit.close();
       expect(h.timers.every((t) => t.cancelled), isTrue);
       expect(h.repo.signals.hasListener, isFalse);

@@ -376,10 +376,11 @@ class LocEn extends Loc {
 
   @override
   String get error_backend_room_not_found =>
-      'الأوضة دي مش موجودة. اتأكد من الكود';
+      'مفيش أوضة بالكود ده، اتأكد منه وجرّب تاني';
 
   @override
-  String get error_backend_room_full => 'الأوضة اتملت (12 لاعب)';
+  String get error_backend_room_full =>
+      'الأوضة مليانة (12 لاعب)، مش هينفع تدخل دلوقتي';
 
   @override
   String get error_backend_team_full =>
@@ -404,8 +405,15 @@ class LocEn extends Loc {
   String get error_backend_room_not_playing => 'الجيم مش شغال دلوقتي';
 
   @override
-  String get error_backend_room_kicked =>
-      'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني';
+  String get error_backend_room_ended =>
+      'الجيم ده خلص. اطلب كود جديد من صاحب الأوضة';
+
+  @override
+  String get error_backend_room_paused => 'الجيم واقف. دوس «كمّل الجيم» الأول';
+
+  @override
+  String get error_backend_room_team_offline =>
+      'لازم لاعب واحد متصل على الأقل في كل فريق';
 
   @override
   String get error_backend_acting_not_online =>
@@ -1270,4 +1278,323 @@ class LocEn extends Loc {
 
   @override
   String get birthday_pick_hint => 'دوس واختار اليوم والشهر والسنة';
+
+  @override
+  String get choice_mode_title => 'هتلعبوا إزاي؟';
+
+  @override
+  String get choice_mode_subtitle => 'اختار طريقة اللعب';
+
+  @override
+  String get choice_offline => 'أوفلاين';
+
+  @override
+  String get choice_offline_body => 'كلكم قدام موبايل واحد أو تلفزيون';
+
+  @override
+  String get choice_online => 'أونلاين';
+
+  @override
+  String get choice_online_body => 'كل واحد بموبايله، وانتوا في مكالمة';
+
+  @override
+  String get choice_room_subtitle => 'تعمل أوضة جديدة ولا تدخل أوضة صاحبك؟';
+
+  @override
+  String get choice_create_room => 'اعمل أوضة';
+
+  @override
+  String get choice_create_room_body => 'وابعت الكود لصحابك';
+
+  @override
+  String get choice_join_room => 'ادخل بكود';
+
+  @override
+  String get choice_join_room_body => 'معاك كود من صاحب الأوضة';
+
+  @override
+  String get category_offline_only => 'أوفلاين بس';
+
+  @override
+  String get room_join_title => 'ادخل الأوضة!';
+
+  @override
+  String get room_join_body => 'الكود عند صاحب الأوضة';
+
+  @override
+  String get room_join_hint => 'اكتب كود الأوضة (6 أرقام)';
+
+  @override
+  String get room_join_action => 'ادخل';
+
+  @override
+  String get room_ready_title => 'الأوضة جاهزة!';
+
+  @override
+  String get room_ready_body => 'ابعت الكود لصحابك على واتساب عشان يدخلوا';
+
+  @override
+  String get room_copy_code => 'انسخ الكود';
+
+  @override
+  String get room_code_copied => 'اتنسخ الكود';
+
+  @override
+  String get room_code => 'الكود';
+
+  @override
+  String room_code_label(String code) {
+    return 'كود الأوضة $code';
+  }
+
+  @override
+  String get room_send_code => 'ابعت الكود';
+
+  @override
+  String room_invite(String code) {
+    return 'ادخل الجيم معانا على «هتلعب». كود الأوضة: $code';
+  }
+
+  @override
+  String get room_invite_copied => 'اتنسخت رسالة بالكود، الزقها لصحابك';
+
+  @override
+  String get room_lobby_title => 'غرفة الانتظار';
+
+  @override
+  String room_waiting_for(String name) {
+    return 'مستنيين $name يبدأ';
+  }
+
+  @override
+  String get room_shuffle => 'قسّملي';
+
+  @override
+  String get room_no_team_yet => 'لسه ما اختارش فريق';
+
+  @override
+  String get room_pick_seat => 'اختار فريقك: دوس على أي كرسي فاضي';
+
+  @override
+  String room_you(String name) {
+    return '$name (انت)';
+  }
+
+  @override
+  String room_switch_hint(String team, String other) {
+    return 'انت في $team. عايز تغيّر؟ دوس على كرسي فاضي في $other';
+  }
+
+  @override
+  String get room_need_players =>
+      'لازم لاعب واحد على الأقل في كل فريق عشان تبدأ';
+
+  @override
+  String room_need_helpers(int count) {
+    return 'كل فريق لازم يختار $count مساعدات';
+  }
+
+  @override
+  String get room_move_hint => 'عايز تنقل حد؟ دوس عليه يروح للفريق التاني';
+
+  @override
+  String get room_full_hint =>
+      'الفرق كاملة. عايز تبدّل اتنين؟ دوس على لاعب من كل فريق';
+
+  @override
+  String room_swap_with(String name) {
+    return 'اختار حد من الفريق التاني يبدّل مع $name';
+  }
+
+  @override
+  String room_moved(String name, String team) {
+    return '$name راح عند $team';
+  }
+
+  @override
+  String get room_undo_move => 'رجّعه';
+
+  @override
+  String room_swapped(String first, String second) {
+    return '$first و$second اتبدّلوا';
+  }
+
+  @override
+  String get room_undo_swap => 'رجّعهم';
+
+  @override
+  String get room_seat_empty => 'فاضي';
+
+  @override
+  String room_seat_connected(String name) {
+    return '$name، متصل';
+  }
+
+  @override
+  String room_seat_offline(String name) {
+    return '$name، مش متصل';
+  }
+
+  @override
+  String get room_close_title => 'تقفل الأوضة؟';
+
+  @override
+  String get room_close_body =>
+      'اللاعيبة هيخرجوا من الأوضة، ومش هيتخصم منك جيم، لأن الجيم لسه ما بدأش.';
+
+  @override
+  String get room_close => 'اقفلها';
+
+  @override
+  String get room_closed_title => 'الأوضة اتقفلت';
+
+  @override
+  String room_closed_body(String name) {
+    return '$name (صاحب الأوضة) قفل الأوضة قبل ما الجيم يبدأ.';
+  }
+
+  @override
+  String get room_gone_title => 'انت برة الأوضة';
+
+  @override
+  String get room_gone_body =>
+      'مبقتش في الأوضة دي. لو معاك الكود تقدر تدخل تاني.';
+
+  @override
+  String get room_leave_title => 'تخرج من الأوضة؟';
+
+  @override
+  String get room_leave_body => 'تقدر ترجع بنفس الكود في أي وقت.';
+
+  @override
+  String get room_start_title => 'يلا بينا!';
+
+  @override
+  String get room_start_body =>
+      'اتأكدوا إنكم كلكم في مكالمة برّه التطبيق (واتساب أو جوجل ميت)، عشان تجاوبوا بالكلام.';
+
+  @override
+  String get room_start_action => 'تمام، إحنا في مكالمة';
+
+  @override
+  String room_owner_reveals(String name) {
+    return '$name هيكشف الإجابة';
+  }
+
+  @override
+  String room_benched_title(String name) {
+    return '$name، اقعد على جنب السؤال ده';
+  }
+
+  @override
+  String room_benched_body(String team) {
+    return '$team استخدم «اقعد على جنب». السؤال هيرجع يظهر عندك لما يخلص.';
+  }
+
+  @override
+  String get room_bench_title => 'مين يقعد على جنب؟';
+
+  @override
+  String room_bench_body(String team) {
+    return 'اختار لاعب من $team. السؤال هيتخفى من موبايله لحد ما يخلص.';
+  }
+
+  @override
+  String room_player_away(String name) {
+    return '$name فصل، والجيم مكمّل';
+  }
+
+  @override
+  String get room_back_in_game => 'رجعت للجيم';
+
+  @override
+  String get room_exit_title => 'عايز تخرج؟';
+
+  @override
+  String get room_exit_body =>
+      'لو خرجت، الجيم هيقف عند الكل لحد ما ترجع. ولو كمّلتها أوفلاين، الأوضة هتتقفل والجيم يكمل على موبايلك بس.';
+
+  @override
+  String get room_exit_player_body =>
+      'هتسيب الأوضة، والجيم هيكمل مع الباقيين من غيرك.';
+
+  @override
+  String get room_offline_action => 'كمّلها أوفلاين';
+
+  @override
+  String get room_offline_title => 'تكمّلها أوفلاين؟';
+
+  @override
+  String get room_offline_body =>
+      'الجيم هيكمل على موبايلك بس، واللاعيبة هيخرجوا من الأوضة. ومش هينفع ترجّعها أونلاين تاني.';
+
+  @override
+  String get room_moved_offline_title => 'الجيم كمّل أوفلاين';
+
+  @override
+  String room_moved_offline_body(String name) {
+    return '$name كمّل الجيم على موبايله، فالأوضة اتقفلت.';
+  }
+
+  @override
+  String get room_paused_title => 'الجيم واقف';
+
+  @override
+  String room_paused_body(String name) {
+    return '$name (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.';
+  }
+
+  @override
+  String get room_paused_leave => 'اخرج من الجيم';
+
+  @override
+  String get room_back_title => 'رجعت!';
+
+  @override
+  String room_back_summary(int number, int total, String team) {
+    return 'الجيم واقف عند سؤال $number من $total · الدور على $team';
+  }
+
+  @override
+  String get room_back_resume => 'كمّل الجيم';
+
+  @override
+  String room_team_offline(String team) {
+    return 'محدش متصل في $team. ابعتلهم الكود أو كمّلها أوفلاين';
+  }
+
+  @override
+  String get room_helpers_left => 'المساعدات اللي فاضلة';
+
+  @override
+  String room_connected(int count, int total) {
+    return '$count/$total متصلين';
+  }
+
+  @override
+  String room_closed_players(String names) {
+    return 'قافل: $names';
+  }
+
+  @override
+  String get room_late_title => 'ادخل الجيم';
+
+  @override
+  String get room_late_running => 'الجيم شغّال';
+
+  @override
+  String room_late_hint(int number, int total) {
+    return 'الجيم شغّال (سؤال $number من $total). دوس على كرسي فاضي وادخل على طول';
+  }
+
+  @override
+  String get game_status_online_paused => 'أونلاين · واقف';
+
+  @override
+  String my_games_room(String code) {
+    return 'أوضة $code';
+  }
+
+  @override
+  String get my_games_continue_online => 'كمّل أونلاين';
 }

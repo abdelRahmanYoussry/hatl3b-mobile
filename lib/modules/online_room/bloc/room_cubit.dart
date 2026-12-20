@@ -8,6 +8,8 @@ import '../../../core/remote/backend_error.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/utils/periodic_timer.dart';
 import '../../../core/utils/states/generic_state.dart';
+import '../../content/models/catalog_section.dart';
+import '../../content/repo/catalog_repo.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
 import '../models/room_requests.dart';
@@ -25,7 +27,7 @@ export 'room_state.dart';
 /// - listens to the room's live channel and refetches on every signal
 ///   (broadcasts carry no data, and some may be missed around a reconnect);
 /// - sends the heartbeat every [heartbeatEvery] ("I'm here"): the game pauses
-///   when the owner's stops, and goes on with their next one;
+///   when the owner's stops, until they come back and [resume] it;
 /// - counts the question timer and the friend call on from the server's
 ///   numbers every [tickEvery].
 ///
@@ -34,6 +36,7 @@ class RoomCubit extends Cubit<RoomState> {
   RoomCubit({
     required this.roomRepo,
     required this.currentUserId,
+    this.catalogRepo,
     this.heartbeatEvery = const Duration(seconds: 10),
     this.tickEvery = const Duration(seconds: 1),
     PeriodicTimerFactory? periodic,
@@ -43,6 +46,9 @@ class RoomCubit extends Cubit<RoomState> {
        super(const RoomState());
 
   final RoomRepo roomRepo;
+
+  /// For the pictures of the room's categories in the lobby.
+  final CatalogRepo? catalogRepo;
   final Duration heartbeatEvery;
   final Duration tickEvery;
 
@@ -66,8 +72,8 @@ class RoomCubit extends Cubit<RoomState> {
   /// Joins a room by its code and enters it.
   Future<bool> join(String code) => _enterWith(roomRepo.joinRoom(code));
 
-  /// Comes back to a room this player is in (from [RoomRepo.getMyRooms]). The
-  /// owner coming back takes the game off its pause.
+  /// Comes back to a room this player is in (from [RoomRepo.getMyRooms]). A
+  /// game paused while the owner was away waits for [resume].
   Future<bool> comeBack(String roomId) => _enterWith(roomRepo.heartbeat(roomId));
 
   Future<bool> _enterWith(Future<Either<Failure, Room>> call) async {
@@ -91,8 +97,20 @@ class RoomCubit extends Cubit<RoomState> {
     _watch(room.code);
     _startHeartbeat();
     _ticker = _periodic(tickEvery, (_) => tick());
+    unawaited(_loadCategoryImages(room.categoryIds));
     await refresh();
     return true;
+  }
+
+  /// The pictures are extra: without them the lobby shows its own icons.
+  Future<void> _loadCategoryImages(List<String> ids) async {
+    final sections = (await catalogRepo?.getSections())?.getOrElse(() => const <CatalogSection>[]) ?? const [];
+    if (isClosed || sections.isEmpty) return;
+    final images = {
+      for (final s in sections)
+        for (final c in s.categories) c.id: c.imageUrl,
+    };
+    emit(state.copyWith(categoryImages: {for (final id in ids) id: images[id] ?? ''}));
   }
 
   /// Listens to the room's channel. Its code (so its channel) may change when
@@ -261,6 +279,11 @@ class RoomCubit extends Cubit<RoomState> {
     emit(state.copyWith(elapsedSeconds: timers.elapsed, callFriendSeconds: timers.callFriend));
   }
 
+  // ------------------------------------------------------- everyone's move
+
+  /// Takes a free seat in [team].
+  Future<bool> pickTeam(TeamSide team) => _move((id) => roomRepo.pickTeam(id, team), _applyRoom);
+
   // ---------------------------------------------------- the owner's moves
 
   /// In the lobby: team names, helpers...
@@ -270,14 +293,36 @@ class RoomCubit extends Cubit<RoomState> {
   Future<bool> moveMember(String userId, TeamSide team) =>
       _move((id) => roomRepo.setMemberTeam(id, userId, team), _applyRoom);
 
-  /// Removes a player, who cannot join this room again.
-  Future<bool> kick(String userId) => _move((id) => roomRepo.kickMember(id, userId), _applyRoom);
+  /// Swaps two players of different teams (also when both are full).
+  Future<bool> swap(String userId1, String userId2) =>
+      _move((id) => roomRepo.swapMembers(id, userId1, userId2), _applyRoom);
+
+  /// «قسّملي»: everyone at random into two teams.
+  Future<bool> shuffle() => _move(roomRepo.shuffleTeams, _applyRoom);
 
   /// Starts the game (uses one game from the owner's balance).
   Future<bool> start() => _move(roomRepo.startRoom, (room) {
     _applyRoom(room);
     refresh();
   });
+
+  /// «كمّل الجيم»: takes the game off its pause.
+  Future<bool> resume() => _move(roomRepo.resumeRoom, (room) {
+    _applyRoom(room);
+    refresh();
+  });
+
+  /// «كمّلها أوفلاين»: the room is over, and its game goes on on this phone.
+  /// Returns the game's id, or `null` on failure.
+  Future<String?> continueOffline() async {
+    String? gameId;
+    await _move(roomRepo.continueOffline, (id) {
+      gameId = id;
+      _stop();
+      emit(state.copyWith(left: true, online: false));
+    });
+    return gameId;
+  }
 
   /// «العب تاني»: back to the lobby with the same players.
   Future<bool> replay() => _move(roomRepo.replayRoom, _applyRoom);
@@ -312,7 +357,7 @@ class RoomCubit extends Cubit<RoomState> {
   // ---------------------------------------------------------------- leaving
 
   /// Leaves the room and stops listening. The owner leaving pauses a running
-  /// game, so their heartbeat stops first: one after it would resume it.
+  /// game, so their heartbeat stops first: one after it would show them here.
   Future<bool> leave() async {
     if (state.currentRoom == null) return false;
     _heartbeat?.cancel();

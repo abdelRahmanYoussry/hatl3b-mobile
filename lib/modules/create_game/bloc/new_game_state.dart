@@ -4,6 +4,7 @@ import '../../../core/config/game_config.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../content/models/catalog_category.dart';
 import '../../content/models/catalog_section.dart';
+import '../../content/models/category_mode.dart';
 import '../../content/models/preview_question.dart';
 import '../../game/models/game_models.dart';
 import '../../games_store/models/game_balance.dart';
@@ -30,6 +31,7 @@ class NewGameState extends Equatable {
     this.teamAPlayers = const [],
     this.teamBPlayers = const [],
     this.start = const GenericDataState<Game>(),
+    this.online = false,
   });
 
   /// Active sections and categories, sorted.
@@ -62,6 +64,13 @@ class NewGameState extends Equatable {
 
   /// Starting the game on the server; its data is the new game.
   final GenericDataState<Game> start;
+
+  /// Picking for an online room: acting categories need everyone in one
+  /// place, so they are offline only.
+  final bool online;
+
+  bool canPick(CatalogCategory category) =>
+      gamesLeft(category.id) > 0 && !(online && category.mode == CategoryMode.acting);
 
   bool get isLoaded => config != null && !sections.loading && sections.failure == null;
 
@@ -144,6 +153,7 @@ class NewGameState extends Equatable {
     List<Player>? teamAPlayers,
     List<Player>? teamBPlayers,
     GenericDataState<Game>? start,
+    bool? online,
   }) => NewGameState(
     sections: sections ?? this.sections,
     config: config ?? this.config,
@@ -163,6 +173,7 @@ class NewGameState extends Equatable {
     teamAPlayers: teamAPlayers ?? this.teamAPlayers,
     teamBPlayers: teamBPlayers ?? this.teamBPlayers,
     start: start ?? this.start,
+    online: online ?? this.online,
   );
 
   @override
@@ -185,5 +196,6 @@ class NewGameState extends Equatable {
     teamAPlayers,
     teamBPlayers,
     start,
+    online,
   ];
 }

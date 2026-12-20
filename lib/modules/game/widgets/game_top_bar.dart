@@ -24,6 +24,7 @@ class GameTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
+    final canAct = context.select((GameCubit c) => c.state.canAct);
     return Row(
       children: [
         Builder(
@@ -35,14 +36,17 @@ class GameTopBar extends StatelessWidget {
           ),
         ),
         SizedBox(width: AppDimens.space8),
-        const Expanded(child: _Scoreboard()),
+        // In an online room only the owner's buttons work.
+        Expanded(
+          child: IgnorePointer(ignoring: !canAct, child: const _Scoreboard()),
+        ),
         SizedBox(width: AppDimens.space8),
         Builder(
           builder: (button) => AppIconButton(
             icon: Icon3d.close,
             tooltip: loc.game_end,
             small: true,
-            onPressed: () => onEnd(PopupIconMotion.rectOf(button, iconSize: AppDimens.icon24)),
+            onPressed: canAct ? () => onEnd(PopupIconMotion.rectOf(button, iconSize: AppDimens.icon24)) : null,
           ),
         ),
       ],

@@ -14,6 +14,7 @@ import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
 import 'lifeline_reveal_motion.dart';
+import 'player_seat.dart';
 
 class HelperRevealParams {
   const HelperRevealParams({required this.side, required this.teamName, required this.helper, this.confirm = false});
@@ -28,11 +29,15 @@ class HelperRevealParams {
 }
 
 class BenchPickerParams {
-  const BenchPickerParams({required this.teamName, required this.players});
+  const BenchPickerParams({required this.team, required this.teamName, required this.players});
 
   /// The other team, whose player sits out.
+  final TeamSide team;
   final String teamName;
-  final List<String> players;
+  final List<BenchOption> players;
+
+  /// An online room: the question hides on that player's phone.
+  bool get online => players.any((p) => p.connected != null);
 }
 
 /// The card a used helper drops on the screen (Figma `Lifeline reveal`).
@@ -233,6 +238,7 @@ class CallFriendCard extends StatelessWidget {
         // Before «ابدأ» the helper is not used yet: the full countdown shows.
         final left = state.active?.callFriendRemainingSeconds ?? total;
         final running = state.callFriendRunning;
+        final canAct = state.canAct;
         final cubit = context.read<GameCubit>();
         void close() => Navigator.of(context).maybePop();
         // A tap outside the card closes it too.
@@ -272,12 +278,15 @@ class CallFriendCard extends StatelessWidget {
                   ),
                   SizedBox(height: AppDimens.space16),
                   AppButton(
-                    label: running ? loc.call_friend_end : loc.call_friend_start,
+                    label: running ? (canAct ? loc.call_friend_end : loc.back_to_question) : loc.call_friend_start,
                     icon: running ? null : Icon3d.callFriend,
                     variant: running ? AppButtonVariant.soft : AppButtonVariant.primary,
                     size: AppButtonSize.medium,
                     expand: true,
-                    onPressed: running
+                    keepFaceWhenDisabled: true,
+                    onPressed: !canAct
+                        ? null
+                        : running
                         ? close
                         : () {
                             if (cubit.useHelper(HelperId.callFriend)) cubit.startCallFriend();
@@ -294,7 +303,8 @@ class CallFriendCard extends StatelessWidget {
 }
 
 /// «مين من الفريق ... يقعد على جنب؟» (Figma P08): one of the other team's
-/// players; pops the name.
+/// players; pops their [BenchOption.id]. Online, a tap on the player is enough
+/// (Figma `ON35`).
 class BenchPickerDialog extends StatefulWidget {
   const BenchPickerDialog({super.key, required this.params});
 
@@ -311,6 +321,7 @@ class _BenchPickerDialogState extends State<BenchPickerDialog> {
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
+    if (widget.params.online) return _online(context, loc, styles);
     return Dialog(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
@@ -335,19 +346,19 @@ class _BenchPickerDialogState extends State<BenchPickerDialog> {
                 spacing: AppDimens.space8,
                 runSpacing: AppDimens.space8,
                 children: [
-                  for (final name in widget.params.players)
+                  for (final (:id, :name) in widget.params.players.map((p) => (id: p.id, name: p.name)))
                     ChoiceChip(
                       label: Text(name),
-                      selected: _picked == name,
+                      selected: _picked == id,
                       showCheckmark: false,
                       labelStyle: styles.button.copyWith(
-                        color: _picked == name ? AppColors.textOnBrand : AppColors.textBrand,
+                        color: _picked == id ? AppColors.textOnBrand : AppColors.textBrand,
                       ),
                       selectedColor: AppColors.chipSelected,
                       backgroundColor: AppColors.chipDefault,
                       side: BorderSide.none,
                       shape: const StadiumBorder(),
-                      onSelected: (_) => setState(() => _picked = name),
+                      onSelected: (_) => setState(() => _picked = id),
                     ),
                 ],
               ),
@@ -374,6 +385,63 @@ class _BenchPickerDialogState extends State<BenchPickerDialog> {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _online(BuildContext context, Loc loc, AppTextStyles styles) {
+    final p = widget.params;
+    return Dialog(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(horizontal: AppDimens.space16, vertical: AppDimens.space8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimens.radius24),
+        side: BorderSide(color: AppColors.focus, width: AppDimens.cardBorder),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: AppDimens.splitDialogWidth),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppDimens.space24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: Icon3D(Icon3d.bench, size: AppDimens.icon40)),
+              SizedBox(height: AppDimens.space8),
+              Text(loc.room_bench_title, textAlign: TextAlign.center, style: styles.h2),
+              SizedBox(height: AppDimens.space4),
+              Text(
+                loc.room_bench_body(p.teamName),
+                textAlign: TextAlign.center,
+                style: styles.body.copyWith(color: AppColors.textSecondary),
+              ),
+              SizedBox(height: AppDimens.space12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppDimens.space16,
+                runSpacing: AppDimens.space8,
+                children: [
+                  for (final player in p.players)
+                    PlayerSeat(
+                      team: p.team,
+                      name: player.name,
+                      connected: player.connected ?? true,
+                      onTap: () => Navigator.of(context).pop(player.id),
+                    ),
+                ],
+              ),
+              SizedBox(height: AppDimens.space12),
+              AppButton(
+                label: loc.cancel,
+                variant: AppButtonVariant.soft,
+                size: AppButtonSize.medium,
+                expand: true,
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),

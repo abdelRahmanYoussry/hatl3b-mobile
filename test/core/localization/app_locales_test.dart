@@ -56,7 +56,7 @@ void main() {
     // Franco texts never contain Arabic letters (except the language switch label).
     final arabicLetters = RegExp(r'[؀-ۿ]');
     expect(arabicLetters.hasMatch(franco.start_playing), isFalse);
-    expect(arabicLetters.hasMatch(franco.error_backend_room_kicked), isFalse);
+    expect(arabicLetters.hasMatch(franco.error_backend_room_ended), isFalse);
     // The language button shows the language it switches to.
     expect(ar.language, 'Franco');
     expect(franco.language, 'عربي');

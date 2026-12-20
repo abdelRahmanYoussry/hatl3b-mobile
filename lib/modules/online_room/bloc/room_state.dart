@@ -17,6 +17,7 @@ class RoomState extends Equatable {
     this.removed = false,
     this.elapsedSeconds = 0,
     this.callFriendSeconds = 0,
+    this.categoryImages = const {},
   });
 
   /// The signed-in player.
@@ -38,12 +39,16 @@ class RoomState extends Equatable {
   /// This player left the room.
   final bool left;
 
-  /// The owner removed this player (or the room is gone).
+  /// This player is not in the room anymore (left from another phone), or
+  /// the room is gone.
   final bool removed;
 
   /// The open question's timer (counts up) and the friend call's countdown.
   final int elapsedSeconds;
   final int callFriendSeconds;
+
+  /// Picture by category id, for the lobby ('' = none).
+  final Map<String, String> categoryImages;
 
   Room? get currentRoom => room.data ?? game.data?.room;
 
@@ -55,7 +60,7 @@ class RoomState extends Equatable {
 
   bool get isFinished => status == RoomStatus.finished;
 
-  /// The owner is away: everyone waits for them.
+  /// The owner is away, or back but has not pressed «كمّل الجيم» yet.
   bool get isPaused => !isFinished && (currentRoom?.paused ?? false);
 
   TeamSide? get myTeam => currentRoom?.myTeam;
@@ -70,8 +75,8 @@ class RoomState extends Equatable {
 
   RoomQuestion? get active => game.data?.active;
 
-  /// The owner, in a loaded running game.
-  bool get _canPlay => isPlaying && amOwner && game.data != null;
+  /// The owner, in a loaded running game that is not paused.
+  bool get _canPlay => isPlaying && amOwner && game.data != null && !isPaused;
 
   /// On the board.
   bool get canPickCell => _canPlay && active == null;
@@ -105,6 +110,7 @@ class RoomState extends Equatable {
     bool? removed,
     int? elapsedSeconds,
     int? callFriendSeconds,
+    Map<String, String>? categoryImages,
   }) {
     return RoomState(
       myUserId: myUserId ?? this.myUserId,
@@ -116,9 +122,21 @@ class RoomState extends Equatable {
       removed: removed ?? this.removed,
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       callFriendSeconds: callFriendSeconds ?? this.callFriendSeconds,
+      categoryImages: categoryImages ?? this.categoryImages,
     );
   }
 
   @override
-  List<Object?> get props => [myUserId, room, game, action, online, left, removed, elapsedSeconds, callFriendSeconds];
+  List<Object?> get props => [
+    myUserId,
+    room,
+    game,
+    action,
+    online,
+    left,
+    removed,
+    elapsedSeconds,
+    callFriendSeconds,
+    categoryImages,
+  ];
 }

@@ -12,6 +12,7 @@ import '../../../../core/widgets/forms/app_text_field.dart';
 import '../../../../core/widgets/icons/icon_3d.dart';
 import '../../../content/models/catalog_category.dart';
 import '../../../content/models/catalog_section.dart';
+import '../../../content/models/category_mode.dart';
 import '../../bloc/new_game_cubit.dart';
 import '../../../home/widgets/category_art.dart';
 import 'catalog_category_card.dart';
@@ -208,6 +209,7 @@ class _SectionBoxState extends State<_SectionBox> {
                     category: category,
                     index: widget.indexOf(category),
                     gamesLeft: state.gamesLeft(category.id),
+                    offlineOnly: state.online && category.mode == CategoryMode.acting,
                     selected: state.selectedCategoryIds.contains(category.id),
                     artKey: fly?.artKey(category.id),
                     onTap: () => CategoriesStep.toggle(context, category, widget.indexOf(category)),

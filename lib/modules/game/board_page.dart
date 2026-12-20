@@ -25,9 +25,21 @@ class BoardPageParams {
 }
 
 /// The game (Figma S03–S06): the board, the open question and its answer,
-/// then the winner. Runs on the [GameCubit] that [Nav.board] provides.
+/// then the winner. Runs on the [GameCubit] that [Nav.board] provides; an
+/// online room puts its own cubit and its own way out around it.
 class BoardPage extends StatelessWidget {
-  const BoardPage({super.key});
+  const BoardPage({super.key, this.onExit, this.onPlayAgain, this.showPlayAgain = true});
+
+  /// Replaces [exit] (the door, and the system back button).
+  final void Function(BuildContext context, Rect? from)? onExit;
+
+  /// Replaces opening a new game («العب تاني»).
+  final VoidCallback? onPlayAgain;
+
+  /// In an online room only its owner plays again.
+  final bool showPlayAgain;
+
+  void _exit(BuildContext context, [Rect? from]) => onExit == null ? exit(context, from: from) : onExit!(context, from);
 
   /// The door: saves and goes back home, where «كمّل الجيم» picks it up.
   /// Pops `true`, so home can tell the game is saved.
@@ -91,7 +103,7 @@ class BoardPage extends StatelessWidget {
         return PopScope(
           canPop: !state.isLoaded || finished,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) exit(context);
+            if (!didPop) _exit(context);
           },
           child: Scaffold(
             backgroundColor: finished ? AppColors.resultBackground : AppColors.background,
@@ -108,7 +120,7 @@ class BoardPage extends StatelessWidget {
                 child: ResultView(
                   round: state.round!,
                   onHome: () => Nav.home.replaceAll<void>(context),
-                  onPlayAgain: () => Nav.createGame.replace<void>(context),
+                  onPlayAgain: !showPlayAgain ? null : onPlayAgain ?? () => Nav.createGame.replace<void>(context),
                 ),
               ),
               _ => SafeArea(
@@ -122,7 +134,7 @@ class BoardPage extends StatelessWidget {
                   child: Column(
                     children: [
                       GameTopBar(
-                        onExit: (from) => exit(context, from: from),
+                        onExit: (from) => _exit(context, from),
                         onEnd: (from) => end(context, from: from),
                       ),
                       SizedBox(height: AppDimens.space12),

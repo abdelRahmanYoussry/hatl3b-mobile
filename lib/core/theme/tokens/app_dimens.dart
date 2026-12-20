@@ -172,6 +172,23 @@ abstract final class AppDimens {
   static double get balanceIcon => 28.s;
   static double get balanceGap => 6.s;
 
+  // Online rooms (Figma `UI · Online`).
+  static double get choiceDialogWidth => 620.s;
+  static double get choiceIcon => 64.s;
+  static double get roomReadyWidth => 440.s;
+  static double get roomReadyIcon => 56.s;
+
+  /// A player's seat: the 52 box (ring), the circle, the dot and the crown.
+  static double get seat => 52.s;
+  static double get seatCircle => 40.s;
+  static double get seatDot => 12.s;
+  static double get seatCrown => 18.s;
+
+  /// The spaced digits of a room code: in the popup and in the header pill.
+  static double get roomCodeSize => 32.s;
+  static double get roomCodeSpacing => 6.s;
+  static double get roomCodePillSpacing => 2.s;
+
   // Shop (Figma P1–P9) and My games (S07).
   static double get packageCardWidth => 232.s;
   static double get packageIcon => 64.s;
@@ -179,6 +196,7 @@ abstract final class AppDimens {
   static double get balanceCardWidth => 280.s;
   static double get skeletonBarWidth => 96.s;
   static double get skeletonBarHeight => 12.s;
+
   /// A category on a «ألعابي» row (the art inside is [icon32]).
   static double get gameThumb => 44.s;
 

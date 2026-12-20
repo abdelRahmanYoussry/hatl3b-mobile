@@ -29,14 +29,14 @@ abstract interface class RoomRepo {
   /// Owner only, in the lobby: names the teams, picks their helpers.
   Future<Either<Failure, Room>> updateRoom(String roomId, UpdateRoomRequest request);
 
-  /// Joins by code (`HT-4821`), also after the start, up to 12 players. A new
-  /// player lands in the smaller team. Also how anyone comes back.
+  /// Joins by the 6-digit code, also after the start, up to 12 players. A new
+  /// player has no team until [pickTeam]. Also how anyone comes back.
   Future<Either<Failure, Room>> joinRoom(String code);
 
   /// The open rooms this player is in, newest first: to come back to.
   Future<Either<Failure, List<Room>>> getMyRooms();
 
-  /// "I'm here". Returns the room. The owner's one resumes a paused game.
+  /// "I'm here". Returns the room. A paused game stays paused ([resumeRoom]).
   Future<Either<Failure, Room>> heartbeat(String roomId);
 
   Future<Either<Failure, Room>> getRoom(String roomId);
@@ -44,8 +44,15 @@ abstract interface class RoomRepo {
   /// Owner only: moves a player to [team].
   Future<Either<Failure, Room>> setMemberTeam(String roomId, String userId, TeamSide team);
 
-  /// Owner only: removes a player, who cannot join this room again.
-  Future<Either<Failure, Room>> kickMember(String roomId, String userId);
+  /// Takes a free seat in [team]. Free to switch in the lobby; in a running
+  /// game only for a newcomer with no team yet.
+  Future<Either<Failure, Room>> pickTeam(String roomId, TeamSide team);
+
+  /// Owner only: swaps two players of different teams.
+  Future<Either<Failure, Room>> swapMembers(String roomId, String userId1, String userId2);
+
+  /// Owner only, in the lobby: splits everyone at random into two teams.
+  Future<Either<Failure, Room>> shuffleTeams(String roomId);
 
   /// A player leaves. The owner leaving closes a lobby (nothing charged) or
   /// pauses a running game.
@@ -53,6 +60,14 @@ abstract interface class RoomRepo {
 
   /// Owner only: uses one game from the owner's balance and starts.
   Future<Either<Failure, Room>> startRoom(String roomId);
+
+  /// Owner only: «كمّل الجيم» after a pause, once each team has a connected
+  /// player.
+  Future<Either<Failure, Room>> resumeRoom(String roomId);
+
+  /// Owner only: «كمّلها أوفلاين». The room is over for everyone and its game
+  /// becomes a normal one on the owner's account. Returns the game's id.
+  Future<Either<Failure, String>> continueOffline(String roomId);
 
   /// Owner only, after the end: "play again". Back to the lobby with the same
   /// players and setup; [startRoom] then uses a paid game.

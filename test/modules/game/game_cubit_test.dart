@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
-import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
+import 'package:hatl3ab/modules/game/bloc/local_game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/engine/game_engine.dart';
 import 'package:hatl3ab/modules/game/models/online_game.dart';
@@ -18,9 +18,9 @@ import 'online_game_mapper_test.dart' show serverPayload;
 void main() {
   late LocalGamesRepo gamesRepo;
   late CacheHelper cache;
-  late GameCubit cubit;
+  late LocalGameCubit cubit;
 
-  GameCubit build({FakeOnlineGamesRepo? online}) => GameCubit(
+  LocalGameCubit build({FakeOnlineGamesRepo? online}) => LocalGameCubit(
     gamesRepo: gamesRepo,
     contentRepo: FakeContentRepo(gameBundle()),
     engine: GameEngine(config: GameConfig()),

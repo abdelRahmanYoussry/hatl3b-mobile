@@ -26,6 +26,7 @@ class AppAlertDialog extends StatelessWidget {
     this.cancelLabel,
     this.destructive = false,
     this.primary = false,
+    this.soft = false,
     this.confirmIcon,
     this.content,
     this.onConfirm,
@@ -46,6 +47,9 @@ class AppAlertDialog extends StatelessWidget {
 
   /// A yellow confirm button (e.g. «حاول تاني» after a failed payment).
   final bool primary;
+
+  /// A light purple confirm button (a way out that is not the main thing).
+  final bool soft;
 
   /// Shown on the confirm button.
   final Icon3d? confirmIcon;
@@ -75,11 +79,13 @@ class AppAlertDialog extends StatelessWidget {
       size: AppButtonSize.medium,
       icon: confirmIcon,
       expand: true,
-      variant: isInfo || primary
+      variant: soft
+          ? AppButtonVariant.soft
+          : isInfo || primary
           ? AppButtonVariant.primary
           : destructive
-              ? AppButtonVariant.alert
-              : AppButtonVariant.secondary,
+          ? AppButtonVariant.alert
+          : AppButtonVariant.secondary,
       onPressed: onConfirm ?? () => Navigator.pop(context, true),
     );
 
@@ -111,10 +117,7 @@ class AppAlertDialog extends StatelessWidget {
                 SizedBox(height: AppDimens.space16),
                 Text(message!, style: theme.messageStyle, textAlign: TextAlign.center),
               ],
-              if (content != null) ...[
-                SizedBox(height: AppDimens.space16),
-                content!,
-              ],
+              if (content != null) ...[SizedBox(height: AppDimens.space16), content!],
               SizedBox(height: AppDimens.space16),
               Row(
                 children: [

@@ -183,7 +183,14 @@ HomeCubit homeCubit({
 const smallPhone = bool.fromEnvironment('SMALL_PHONE');
 
 /// Pumps [home] as the app does (844 x 390, or the small phone; routes from [Nav]).
-Future<void> pumpScreen(WidgetTester tester, Widget home, {Locale locale = const Locale('ar'), HomeCubit? cubit}) async {
+/// [homeRoute]: the test ends on the home, so its route is there too.
+Future<void> pumpScreen(
+  WidgetTester tester,
+  Widget home, {
+  Locale locale = const Locale('ar'),
+  HomeCubit? cubit,
+  bool homeRoute = false,
+}) async {
   tester.view.physicalSize = smallPhone ? const Size(640, 360) : const Size(844, 390);
   tester.view.devicePixelRatio = 1;
   if (smallPhone) tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
@@ -205,7 +212,7 @@ Future<void> pumpScreen(WidgetTester tester, Widget home, {Locale locale = const
           FrancoFallbackDelegate(GlobalWidgetsLocalizations.delegate),
           FrancoFallbackDelegate(GlobalCupertinoLocalizations.delegate),
         ],
-        routes: {for (final nav in Nav.values) if (nav != Nav.home) nav.name: nav.getWidget},
+        routes: {for (final nav in Nav.values) if (nav != Nav.home || homeRoute) nav.name: nav.getWidget},
         home: cubit == null ? home : BlocProvider.value(value: cubit, child: home),
       ),
     ),
