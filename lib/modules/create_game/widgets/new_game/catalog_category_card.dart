@@ -24,6 +24,7 @@ class CatalogCategoryCard extends StatelessWidget {
     this.onTap,
     this.onTry,
     this.artKey,
+    this.offlineOnly = false,
   });
 
   /// Marks the picture (it flies to the rail when picked).
@@ -38,7 +39,12 @@ class CatalogCategoryCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onTry;
 
+  /// Not for online rooms (acting): faded, with «أوفلاين بس».
+  final bool offlineOnly;
+
   bool get _done => gamesLeft <= 0;
+
+  bool get _blocked => _done || offlineOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -52,78 +58,86 @@ class CatalogCategoryCard extends StatelessWidget {
     final image = AppDimens.categoryCardImage;
 
     return Semantics(
-      button: !_done,
+      button: !_blocked,
       selected: selected,
       label: name,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _done ? null : onTap,
-        child: SizedBox(
-          width: AppDimens.categoryCardWidth,
-          height: AppDimens.categoryCardHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                top: AppDimens.categoryCardImageRise,
-                bottom: 0,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: AppDimens.space4),
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.primary : AppColors.surface,
-                    borderRadius: radius,
-                    border: Border.all(
-                      color: selected ? AppColors.accent : AppColors.brandSoft,
-                      width: AppDimens.categoryCardBorder,
-                    ),
-                    boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.categoryCardBorder))],
-                  ),
-                  child: Column(
-                    children: [
-                      SizedBox(height: image - AppDimens.categoryCardImageRise + AppDimens.space4),
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: styles.h3.copyWith(color: onCard),
+        onTap: _blocked ? null : onTap,
+        child: Opacity(
+          opacity: offlineOnly ? 0.45 : 1,
+          child: SizedBox(
+            width: AppDimens.categoryCardWidth,
+            height: AppDimens.categoryCardHeight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  top: AppDimens.categoryCardImageRise,
+                  bottom: 0,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: AppDimens.space4),
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.primary : AppColors.surface,
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: selected ? AppColors.accent : AppColors.brandSoft,
+                        width: AppDimens.categoryCardBorder,
                       ),
-                      const Spacer(),
-                      if (_done)
-                        Text(loc.no_games_left, style: styles.caption.copyWith(color: AppColors.textMuted))
-                      else
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(loc.cg_left(gamesLeft), style: styles.caption.copyWith(color: muted)),
-                              SizedBox(width: AppDimens.space4),
-                              _TryChip(selected: selected, onTap: onTry),
-                            ],
-                          ),
+                      boxShadow: [
+                        BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.categoryCardBorder)),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        SizedBox(height: image - AppDimens.categoryCardImageRise + AppDimens.space4),
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: styles.h3.copyWith(color: onCard),
                         ),
-                      SizedBox(height: AppDimens.space8),
-                    ],
+                        const Spacer(),
+                        if (_blocked)
+                          Text(
+                            offlineOnly ? loc.category_offline_only : loc.no_games_left,
+                            style: styles.caption.copyWith(color: AppColors.textMuted),
+                          )
+                        else
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(loc.cg_left(gamesLeft), style: styles.caption.copyWith(color: muted)),
+                                SizedBox(width: AppDimens.space4),
+                                _TryChip(selected: selected, onTap: onTry),
+                              ],
+                            ),
+                          ),
+                        SizedBox(height: AppDimens.space8),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              PositionedDirectional(
-                top: 0,
-                start: 0,
-                end: 0,
-                child: Center(
-                  child: _done
-                      ? Icon3D(Icon3d.locked, size: image)
-                      : KeyedSubtree(
-                          key: artKey,
-                          child: CategoryArt(imageUrl: category.imageUrl, index: index, size: image),
-                        ),
+                PositionedDirectional(
+                  top: 0,
+                  start: 0,
+                  end: 0,
+                  child: Center(
+                    child: _done && !offlineOnly
+                        ? Icon3D(Icon3d.locked, size: image)
+                        : KeyedSubtree(
+                            key: artKey,
+                            child: CategoryArt(imageUrl: category.imageUrl, index: index, size: image),
+                          ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -31,7 +31,7 @@ Map<String, dynamic> member(String id, String team, {bool owner = false, bool co
 
 Map<String, dynamic> roomJson({String status = 'waiting', List<Map<String, dynamic>>? members}) => {
   'id': 'r1',
-  'code': 'HT-4821',
+  'code': '482917',
   'status': status,
   'owner_id': 'u1',
   'is_owner': true,
@@ -140,7 +140,7 @@ void main() {
         'p_category_ids': ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'],
         'p_name': 'سهرة',
       });
-      expect(room.code, 'HT-4821');
+      expect(room.code, '482917');
       expect(room.status, RoomStatus.waiting);
       expect(room.isOwner, isTrue);
       expect(room.myTeam, TeamSide.a);
@@ -181,10 +181,10 @@ void main() {
       expect(Room.fromJson({...roomJson(), 'is_owner': false}).canStart, isFalse);
     });
 
-    test('joinRoom normalizes the code', () async {
+    test('joinRoom takes the code with spaces and Arabic digits', () async {
       gateway.rpcResults['join_room'] = roomJson();
-      await repo.joinRoom(' ht-4821 ');
-      expect(gateway.lastRpcParams, {'p_code': 'HT-4821'});
+      await repo.joinRoom(' ٤٨٢ 917 ');
+      expect(gateway.lastRpcParams, {'p_code': '482917'});
     });
 
     test('lobby calls send the right params', () async {
@@ -192,7 +192,10 @@ void main() {
         'room_heartbeat',
         'get_room',
         'set_member_team',
-        'kick_member',
+        'pick_team',
+        'swap_members',
+        'shuffle_teams',
+        'resume_room',
         'start_room',
         'replay_room',
       ]) {
@@ -202,8 +205,12 @@ void main() {
       expect(gateway.lastRpcParams, {'p_room_id': 'r1'});
       await repo.setMemberTeam('r1', 'u2', TeamSide.b);
       expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_user_id': 'u2', 'p_team': 'team2'});
-      await repo.kickMember('r1', 'u2');
-      expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_user_id': 'u2'});
+      await repo.pickTeam('r1', TeamSide.a);
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_team': 'team1'});
+      await repo.swapMembers('r1', 'u2', 'u3');
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1', 'p_user1': 'u2', 'p_user2': 'u3'});
+      await repo.shuffleTeams('r1');
+      await repo.resumeRoom('r1');
       expect(valueOf(await repo.leaveRoom('r1')), unit);
       await repo.startRoom('r1');
       await repo.replayRoom('r1');
@@ -211,16 +218,27 @@ void main() {
       expect(gateway.calls, [
         'rpc:room_heartbeat',
         'rpc:set_member_team',
-        'rpc:kick_member',
+        'rpc:pick_team',
+        'rpc:swap_members',
+        'rpc:shuffle_teams',
+        'rpc:resume_room',
         'rpc:leave_room',
         'rpc:start_room',
         'rpc:replay_room',
       ]);
     });
 
+    test('continueOffline returns the game to open', () async {
+      gateway.rpcResults['continue_offline'] = {
+        'game': {'id': 'g1'},
+      };
+      expect(valueOf(await repo.continueOffline('r1')), 'g1');
+      expect(gateway.lastRpcParams, {'p_room_id': 'r1'});
+    });
+
     test('room errors keep their meaning', () async {
-      gateway.nextError = const PostgrestException(message: 'room_kicked', code: 'P0001');
-      expect(errorOf(await repo.joinRoom('HT-1')), BackendError.roomKicked);
+      gateway.nextError = const PostgrestException(message: 'room_ended', code: 'P0001');
+      expect(errorOf(await repo.joinRoom('123456')), BackendError.roomEnded);
       gateway.nextError = const PostgrestException(message: 'room_teams_incomplete', code: 'P0001');
       expect(errorOf(await repo.startRoom('r1')), BackendError.roomTeamsIncomplete);
     });
@@ -365,10 +383,10 @@ void main() {
   group('watch', () {
     test('listens on room:<code> and turns channel signals into room signals', () async {
       final signals = <RoomSignal>[];
-      final sub = repo.watch('HT-4821').listen(signals.add);
+      final sub = repo.watch('482917').listen(signals.add);
 
-      expect(gateway.channelEvents, {'room:HT-4821': 'room_changed'});
-      final channel = gateway.channels['room:HT-4821']!;
+      expect(gateway.channelEvents, {'room:482917': 'room_changed'});
+      final channel = gateway.channels['room:482917']!;
       channel
         ..add(const RealtimeSubscribed())
         ..add(const RealtimeBroadcast({'room_id': 'r1', 'event': 'question'}))

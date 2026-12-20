@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,6 +20,10 @@ import '../../core/widgets/loading/app_loader.dart';
 import '../auth/account_flow.dart';
 import '../content/models/catalog_category.dart';
 import '../game/board_page.dart';
+import '../online_room/bloc/room_cubit.dart';
+import '../online_room/models/room_requests.dart';
+import '../online_room/room_page.dart';
+import '../online_room/widgets/room_code.dart';
 import '../shop/bloc/shop_cubit.dart';
 import 'bloc/new_game_cubit.dart';
 import 'widgets/new_game/category_fly.dart';
@@ -28,9 +34,12 @@ import 'widgets/new_game/teams_step.dart';
 /// Route arguments for [Nav.createGame]: [categoryId] starts picked (a card
 /// tapped on the home).
 class NewGamePageParams {
-  const NewGamePageParams({this.categoryId});
+  const NewGamePageParams({this.categoryId, this.online = false});
 
   final String? categoryId;
+
+  /// Makes an online room instead of a game on this phone.
+  final bool online;
 }
 
 /// The new game (Figma S02): step 1 picks the categories, step 2 names the
@@ -38,9 +47,14 @@ class NewGamePageParams {
 /// down the side on both steps.
 ///
 /// «ابدأ اللعب»: a guest signs up first (the free game gate); with no games
-/// left a dialog says so (the packages popup comes with the shop screens).
+/// left the packages open.
+///
+/// [online]: only the categories, then «الأوضة جاهزة!» with the code and the
+/// lobby, where the teams are set (nothing is used until the game starts).
 class NewGamePage extends StatefulWidget {
-  const NewGamePage({super.key});
+  const NewGamePage({super.key, this.online = false});
+
+  final bool online;
 
   @override
   State<NewGamePage> createState() => _NewGamePageState();
@@ -49,6 +63,9 @@ class NewGamePage extends StatefulWidget {
 class _NewGamePageState extends State<NewGamePage> {
   int _step = 0;
   bool _seeded = false;
+
+  /// Making the online room.
+  bool _creating = false;
 
   /// Picked cards fly to the rail (Figma `Category fly`).
   final _fly = CategoryFly();
@@ -84,11 +101,48 @@ class _NewGamePageState extends State<NewGamePage> {
     await Nav.board.replace(context, args: BoardPageParams(gameId: game.id));
   }
 
+  /// «التالي» for an online room: an account and a game left, then the room.
+  Future<void> _createRoom() async {
+    final form = context.read<NewGameCubit>();
+    if (_creating) return;
+    setState(() => _creating = true);
+    final RoomCubit? room;
+    try {
+      room = await _makeRoom(form);
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+    if (room == null) return;
+    if (!mounted) return room.close();
+    await RoomReadyDialog.show(context, room.state.currentRoom!);
+    if (!mounted) return room.close();
+    await Nav.room.replace<void>(context, args: RoomPageParams(cubit: room));
+  }
+
+  Future<RoomCubit?> _makeRoom(NewGameCubit form) async {
+    if (!await AccountFlow.requireAccount(context) || !mounted) return null;
+    await form.refreshAccount();
+    if (!mounted) return null;
+    if (!form.state.hasGameToPlay) {
+      unawaited(_noBalance());
+      return null;
+    }
+    final room = di<RoomCubit>();
+    final ok = await room.create(
+      CreateRoomRequest(categoryIds: form.state.selectedCategoryIds, name: form.state.gameName),
+    );
+    if (ok) return room;
+    final failure = room.state.action.failure;
+    await room.close();
+    if (failure != null && mounted) context.showFailure(failure);
+    return null;
+  }
+
   /// «رصيدك خلص!» with the packages; after a purchase the game starts.
   Future<void> _noBalance() async {
     if (di.isRegistered<ShopCubit>()) {
       final bought = await Nav.outOfGames.dialog<bool>(context);
-      if (bought == true && mounted) return _start();
+      if (bought == true && mounted) return widget.online ? _createRoom() : _start();
       return;
     }
     final loc = Loc.of(context);
@@ -156,7 +210,8 @@ class _NewGamePageState extends State<NewGamePage> {
           _Header(
             step: _step,
             onBack: () => _step == 0 ? Navigator.of(context).maybePop() : setState(() => _step = 0),
-            onNext: () => setState(() => _step = 1),
+            onNext: widget.online ? _createRoom : () => setState(() => _step = 1),
+            loading: _creating,
           ),
           SizedBox(height: AppDimens.space16),
         ],
@@ -166,7 +221,10 @@ class _NewGamePageState extends State<NewGamePage> {
             children: [
               Expanded(
                 child: _step == 0
-                    ? RepositoryProvider.value(value: _fly, child: CategoriesStep(indexOf: indexOf))
+                    ? RepositoryProvider.value(
+                        value: _fly,
+                        child: CategoriesStep(indexOf: indexOf),
+                      )
                     : TeamsStep(onStart: _start),
               ),
               if (!typing) ...[
@@ -195,11 +253,12 @@ class _NewGamePageState extends State<NewGamePage> {
 
 /// X (or back on step 2), the title, «1 من 2» and «التالي».
 class _Header extends StatelessWidget {
-  const _Header({required this.step, required this.onBack, this.onNext});
+  const _Header({required this.step, required this.onBack, this.onNext, this.loading = false});
 
   final int step;
   final VoidCallback onBack;
   final VoidCallback? onNext;
+  final bool loading;
 
   static const _steps = 2;
 
@@ -243,6 +302,7 @@ class _Header extends StatelessWidget {
                   label: loc.next,
                   icon: Icon3d.arrowLeft,
                   size: AppButtonSize.small,
+                  loading: loading,
                   onPressed: state.selectedCategoryIds.length == perGame && perGame > 0 ? onNext : null,
                 ),
               ],

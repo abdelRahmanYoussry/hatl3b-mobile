@@ -22,7 +22,7 @@ class BoardGrid extends StatelessWidget {
       builder: (context, state) {
         final ids = state.game.data!.categoryIds;
         final rows = [for (var i = 0; i < ids.length; i += perRow) ids.skip(i).take(perRow).toList()];
-        return Column(
+        final grid = Column(
           children: [
             for (final (r, row) in rows.indexed) ...[
               if (r > 0) SizedBox(height: AppDimens.space8),
@@ -42,6 +42,8 @@ class BoardGrid extends StatelessWidget {
             ],
           ],
         );
+        // In an online room only the owner picks.
+        return IgnorePointer(ignoring: !state.canAct, child: grid);
       },
     );
   }

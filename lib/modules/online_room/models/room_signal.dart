@@ -20,6 +20,9 @@ enum RoomEvent {
   finished,
   replay,
 
+  /// The owner took the game to their own phone.
+  offline,
+
   /// An event this app version does not know: refetch anyway.
   other;
 

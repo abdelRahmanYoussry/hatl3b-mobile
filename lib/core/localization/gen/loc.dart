@@ -749,13 +749,13 @@ abstract class Loc {
   /// No description provided for @error_backend_room_not_found.
   ///
   /// In ar, this message translates to:
-  /// **'الأوضة دي مش موجودة. اتأكد من الكود'**
+  /// **'مفيش أوضة بالكود ده، اتأكد منه وجرّب تاني'**
   String get error_backend_room_not_found;
 
   /// No description provided for @error_backend_room_full.
   ///
   /// In ar, this message translates to:
-  /// **'الأوضة اتملت (12 لاعب)'**
+  /// **'الأوضة مليانة (12 لاعب)، مش هينفع تدخل دلوقتي'**
   String get error_backend_room_full;
 
   /// No description provided for @error_backend_team_full.
@@ -794,11 +794,23 @@ abstract class Loc {
   /// **'الجيم مش شغال دلوقتي'**
   String get error_backend_room_not_playing;
 
-  /// No description provided for @error_backend_room_kicked.
+  /// No description provided for @error_backend_room_ended.
   ///
   /// In ar, this message translates to:
-  /// **'صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني'**
-  String get error_backend_room_kicked;
+  /// **'الجيم ده خلص. اطلب كود جديد من صاحب الأوضة'**
+  String get error_backend_room_ended;
+
+  /// No description provided for @error_backend_room_paused.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم واقف. دوس «كمّل الجيم» الأول'**
+  String get error_backend_room_paused;
+
+  /// No description provided for @error_backend_room_team_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم لاعب واحد متصل على الأقل في كل فريق'**
+  String get error_backend_room_team_offline;
 
   /// No description provided for @error_backend_acting_not_online.
   ///
@@ -2305,6 +2317,528 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'دوس واختار اليوم والشهر والسنة'**
   String get birthday_pick_hint;
+
+  /// No description provided for @choice_mode_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتلعبوا إزاي؟'**
+  String get choice_mode_title;
+
+  /// No description provided for @choice_mode_subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار طريقة اللعب'**
+  String get choice_mode_subtitle;
+
+  /// No description provided for @choice_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفلاين'**
+  String get choice_offline;
+
+  /// No description provided for @choice_offline_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلكم قدام موبايل واحد أو تلفزيون'**
+  String get choice_offline_body;
+
+  /// No description provided for @choice_online.
+  ///
+  /// In ar, this message translates to:
+  /// **'أونلاين'**
+  String get choice_online;
+
+  /// No description provided for @choice_online_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل واحد بموبايله، وانتوا في مكالمة'**
+  String get choice_online_body;
+
+  /// No description provided for @choice_room_subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعمل أوضة جديدة ولا تدخل أوضة صاحبك؟'**
+  String get choice_room_subtitle;
+
+  /// No description provided for @choice_create_room.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل أوضة'**
+  String get choice_create_room;
+
+  /// No description provided for @choice_create_room_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'وابعت الكود لصحابك'**
+  String get choice_create_room_body;
+
+  /// No description provided for @choice_join_room.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل بكود'**
+  String get choice_join_room;
+
+  /// No description provided for @choice_join_room_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك كود من صاحب الأوضة'**
+  String get choice_join_room_body;
+
+  /// No description provided for @category_offline_only.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفلاين بس'**
+  String get category_offline_only;
+
+  /// No description provided for @room_join_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل الأوضة!'**
+  String get room_join_title;
+
+  /// No description provided for @room_join_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود عند صاحب الأوضة'**
+  String get room_join_body;
+
+  /// No description provided for @room_join_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كود الأوضة (6 أرقام)'**
+  String get room_join_hint;
+
+  /// No description provided for @room_join_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل'**
+  String get room_join_action;
+
+  /// No description provided for @room_ready_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة جاهزة!'**
+  String get room_ready_title;
+
+  /// No description provided for @room_ready_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الكود لصحابك على واتساب عشان يدخلوا'**
+  String get room_ready_body;
+
+  /// No description provided for @room_copy_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ الكود'**
+  String get room_copy_code;
+
+  /// No description provided for @room_code_copied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ الكود'**
+  String get room_code_copied;
+
+  /// No description provided for @room_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود'**
+  String get room_code;
+
+  /// No description provided for @room_code_label.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الأوضة {code}'**
+  String room_code_label(String code);
+
+  /// No description provided for @room_send_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الكود'**
+  String get room_send_code;
+
+  /// No description provided for @room_invite.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل الجيم معانا على «هتلعب». كود الأوضة: {code}'**
+  String room_invite(String code);
+
+  /// No description provided for @room_invite_copied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخت رسالة بالكود، الزقها لصحابك'**
+  String get room_invite_copied;
+
+  /// No description provided for @room_lobby_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة الانتظار'**
+  String get room_lobby_title;
+
+  /// No description provided for @room_waiting_for.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين {name} يبدأ'**
+  String room_waiting_for(String name);
+
+  /// No description provided for @room_shuffle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّملي'**
+  String get room_shuffle;
+
+  /// No description provided for @room_no_team_yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما اختارش فريق'**
+  String get room_no_team_yet;
+
+  /// No description provided for @room_pick_seat.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار فريقك: دوس على أي كرسي فاضي'**
+  String get room_pick_seat;
+
+  /// No description provided for @room_you.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (انت)'**
+  String room_you(String name);
+
+  /// No description provided for @room_switch_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت في {team}. عايز تغيّر؟ دوس على كرسي فاضي في {other}'**
+  String room_switch_hint(String team, String other);
+
+  /// No description provided for @room_need_players.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم لاعب واحد على الأقل في كل فريق عشان تبدأ'**
+  String get room_need_players;
+
+  /// No description provided for @room_need_helpers.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل فريق لازم يختار {count} مساعدات'**
+  String room_need_helpers(int count);
+
+  /// No description provided for @room_move_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عايز تنقل حد؟ دوس عليه يروح للفريق التاني'**
+  String get room_move_hint;
+
+  /// No description provided for @room_full_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق كاملة. عايز تبدّل اتنين؟ دوس على لاعب من كل فريق'**
+  String get room_full_hint;
+
+  /// No description provided for @room_swap_with.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار حد من الفريق التاني يبدّل مع {name}'**
+  String room_swap_with(String name);
+
+  /// No description provided for @room_moved.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} راح عند {team}'**
+  String room_moved(String name, String team);
+
+  /// No description provided for @room_undo_move.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعه'**
+  String get room_undo_move;
+
+  /// No description provided for @room_swapped.
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{second} اتبدّلوا'**
+  String room_swapped(String first, String second);
+
+  /// No description provided for @room_undo_swap.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعهم'**
+  String get room_undo_swap;
+
+  /// No description provided for @room_seat_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضي'**
+  String get room_seat_empty;
+
+  /// No description provided for @room_seat_connected.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، متصل'**
+  String room_seat_connected(String name);
+
+  /// No description provided for @room_seat_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، مش متصل'**
+  String room_seat_offline(String name);
+
+  /// No description provided for @room_close_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقفل الأوضة؟'**
+  String get room_close_title;
+
+  /// No description provided for @room_close_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللاعيبة هيخرجوا من الأوضة، ومش هيتخصم منك جيم، لأن الجيم لسه ما بدأش.'**
+  String get room_close_body;
+
+  /// No description provided for @room_close.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفلها'**
+  String get room_close;
+
+  /// No description provided for @room_closed_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة اتقفلت'**
+  String get room_closed_title;
+
+  /// No description provided for @room_closed_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (صاحب الأوضة) قفل الأوضة قبل ما الجيم يبدأ.'**
+  String room_closed_body(String name);
+
+  /// No description provided for @room_gone_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت برة الأوضة'**
+  String get room_gone_title;
+
+  /// No description provided for @room_gone_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبقتش في الأوضة دي. لو معاك الكود تقدر تدخل تاني.'**
+  String get room_gone_body;
+
+  /// No description provided for @room_leave_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخرج من الأوضة؟'**
+  String get room_leave_title;
+
+  /// No description provided for @room_leave_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر ترجع بنفس الكود في أي وقت.'**
+  String get room_leave_body;
+
+  /// No description provided for @room_start_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا بينا!'**
+  String get room_start_title;
+
+  /// No description provided for @room_start_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكدوا إنكم كلكم في مكالمة برّه التطبيق (واتساب أو جوجل ميت)، عشان تجاوبوا بالكلام.'**
+  String get room_start_body;
+
+  /// No description provided for @room_start_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، إحنا في مكالمة'**
+  String get room_start_action;
+
+  /// No description provided for @room_owner_reveals.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} هيكشف الإجابة'**
+  String room_owner_reveals(String name);
+
+  /// No description provided for @room_benched_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، اقعد على جنب السؤال ده'**
+  String room_benched_title(String name);
+
+  /// No description provided for @room_benched_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{team} استخدم «اقعد على جنب». السؤال هيرجع يظهر عندك لما يخلص.'**
+  String room_benched_body(String team);
+
+  /// No description provided for @room_bench_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يقعد على جنب؟'**
+  String get room_bench_title;
+
+  /// No description provided for @room_bench_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار لاعب من {team}. السؤال هيتخفى من موبايله لحد ما يخلص.'**
+  String room_bench_body(String team);
+
+  /// No description provided for @room_player_away.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} فصل، والجيم مكمّل'**
+  String room_player_away(String name);
+
+  /// No description provided for @room_back_in_game.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت للجيم'**
+  String get room_back_in_game;
+
+  /// No description provided for @room_exit_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'عايز تخرج؟'**
+  String get room_exit_title;
+
+  /// No description provided for @room_exit_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو خرجت، الجيم هيقف عند الكل لحد ما ترجع. ولو كمّلتها أوفلاين، الأوضة هتتقفل والجيم يكمل على موبايلك بس.'**
+  String get room_exit_body;
+
+  /// No description provided for @room_exit_player_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتسيب الأوضة، والجيم هيكمل مع الباقيين من غيرك.'**
+  String get room_exit_player_body;
+
+  /// No description provided for @room_offline_action.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّلها أوفلاين'**
+  String get room_offline_action;
+
+  /// No description provided for @room_offline_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكمّلها أوفلاين؟'**
+  String get room_offline_title;
+
+  /// No description provided for @room_offline_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم هيكمل على موبايلك بس، واللاعيبة هيخرجوا من الأوضة. ومش هينفع ترجّعها أونلاين تاني.'**
+  String get room_offline_body;
+
+  /// No description provided for @room_moved_offline_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم كمّل أوفلاين'**
+  String get room_moved_offline_title;
+
+  /// No description provided for @room_moved_offline_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} كمّل الجيم على موبايله، فالأوضة اتقفلت.'**
+  String room_moved_offline_body(String name);
+
+  /// No description provided for @room_paused_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم واقف'**
+  String get room_paused_title;
+
+  /// No description provided for @room_paused_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.'**
+  String room_paused_body(String name);
+
+  /// No description provided for @room_paused_leave.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج من الجيم'**
+  String get room_paused_leave;
+
+  /// No description provided for @room_back_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت!'**
+  String get room_back_title;
+
+  /// No description provided for @room_back_summary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم واقف عند سؤال {number} من {total} · الدور على {team}'**
+  String room_back_summary(int number, int total, String team);
+
+  /// No description provided for @room_back_resume.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل الجيم'**
+  String get room_back_resume;
+
+  /// No description provided for @room_team_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش متصل في {team}. ابعتلهم الكود أو كمّلها أوفلاين'**
+  String room_team_offline(String team);
+
+  /// No description provided for @room_helpers_left.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدات اللي فاضلة'**
+  String get room_helpers_left;
+
+  /// No description provided for @room_connected.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}/{total} متصلين'**
+  String room_connected(int count, int total);
+
+  /// No description provided for @room_closed_players.
+  ///
+  /// In ar, this message translates to:
+  /// **'قافل: {names}'**
+  String room_closed_players(String names);
+
+  /// No description provided for @room_late_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل الجيم'**
+  String get room_late_title;
+
+  /// No description provided for @room_late_running.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم شغّال'**
+  String get room_late_running;
+
+  /// No description provided for @room_late_hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجيم شغّال (سؤال {number} من {total}). دوس على كرسي فاضي وادخل على طول'**
+  String room_late_hint(int number, int total);
+
+  /// No description provided for @game_status_online_paused.
+  ///
+  /// In ar, this message translates to:
+  /// **'أونلاين · واقف'**
+  String get game_status_online_paused;
+
+  /// No description provided for @my_games_room.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة {code}'**
+  String my_games_room(String code);
+
+  /// No description provided for @my_games_continue_online.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل أونلاين'**
+  String get my_games_continue_online;
 }
 
 class _LocDelegate extends LocalizationsDelegate<Loc> {

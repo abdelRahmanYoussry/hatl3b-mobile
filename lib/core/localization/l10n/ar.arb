@@ -123,15 +123,17 @@
   "error_backend_same_password": "اختار كلمة سر غير القديمة",
   "error_backend_sign_up_failed": "معرفناش نعمل الحساب. راجع بياناتك وحاول تاني",
   "error_backend_negative_score_not_allowed": "النقط مينفعش تنزل تحت الصفر",
-  "error_backend_room_not_found": "الأوضة دي مش موجودة. اتأكد من الكود",
-  "error_backend_room_full": "الأوضة اتملت (12 لاعب)",
+  "error_backend_room_not_found": "مفيش أوضة بالكود ده، اتأكد منه وجرّب تاني",
+  "error_backend_room_full": "الأوضة مليانة (12 لاعب)، مش هينفع تدخل دلوقتي",
   "error_backend_team_full": "الفريق ده اتملى (6 لاعبين). اختار الفريق التاني",
   "error_backend_room_not_in_lobby": "الجيم بدأ خلاص، ومينفعش تعمل كده دلوقتي",
   "error_backend_room_teams_incomplete": "لازم يبقى في كل فريق لاعب على الأقل",
   "error_backend_room_code_unavailable": "معرفناش نعمل أوضة دلوقتي، حاول تاني",
   "error_backend_room_game": "الجيم ده أونلاين، افتحه من الأوضة",
   "error_backend_room_not_playing": "الجيم مش شغال دلوقتي",
-  "error_backend_room_kicked": "صاحب الأوضة طلّعك منها، ومش هتقدر تدخلها تاني",
+  "error_backend_room_ended": "الجيم ده خلص. اطلب كود جديد من صاحب الأوضة",
+  "error_backend_room_paused": "الجيم واقف. دوس «كمّل الجيم» الأول",
+  "error_backend_room_team_offline": "لازم لاعب واحد متصل على الأقل في كل فريق",
   "error_backend_acting_not_online": "فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية",
   "error_backend_room_not_finished": "الجيم لسه ما خلصش",
   "error_backend_question_open": "في سؤال مفتوح لسه",
@@ -624,5 +626,224 @@
   "my_games_offline": "مفيش نت: دي الجيمات اللي على الموبايل بس",
   "full_name": "الاسم بالكامل",
   "full_name_hint": "اسمك واسم العيلة",
-  "birthday_pick_hint": "دوس واختار اليوم والشهر والسنة"
+  "birthday_pick_hint": "دوس واختار اليوم والشهر والسنة",
+  "choice_mode_title": "هتلعبوا إزاي؟",
+  "choice_mode_subtitle": "اختار طريقة اللعب",
+  "choice_offline": "أوفلاين",
+  "choice_offline_body": "كلكم قدام موبايل واحد أو تلفزيون",
+  "choice_online": "أونلاين",
+  "choice_online_body": "كل واحد بموبايله، وانتوا في مكالمة",
+  "choice_room_subtitle": "تعمل أوضة جديدة ولا تدخل أوضة صاحبك؟",
+  "choice_create_room": "اعمل أوضة",
+  "choice_create_room_body": "وابعت الكود لصحابك",
+  "choice_join_room": "ادخل بكود",
+  "choice_join_room_body": "معاك كود من صاحب الأوضة",
+  "category_offline_only": "أوفلاين بس",
+  "room_join_title": "ادخل الأوضة!",
+  "room_join_body": "الكود عند صاحب الأوضة",
+  "room_join_hint": "اكتب كود الأوضة (6 أرقام)",
+  "room_join_action": "ادخل",
+  "room_ready_title": "الأوضة جاهزة!",
+  "room_ready_body": "ابعت الكود لصحابك على واتساب عشان يدخلوا",
+  "room_copy_code": "انسخ الكود",
+  "room_code_copied": "اتنسخ الكود",
+  "room_code": "الكود",
+  "room_code_label": "كود الأوضة {code}",
+  "@room_code_label": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "room_send_code": "ابعت الكود",
+  "room_invite": "ادخل الجيم معانا على «هتلعب». كود الأوضة: {code}",
+  "@room_invite": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "room_invite_copied": "اتنسخت رسالة بالكود، الزقها لصحابك",
+  "room_lobby_title": "غرفة الانتظار",
+  "room_waiting_for": "مستنيين {name} يبدأ",
+  "@room_waiting_for": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_shuffle": "قسّملي",
+  "room_no_team_yet": "لسه ما اختارش فريق",
+  "room_pick_seat": "اختار فريقك: دوس على أي كرسي فاضي",
+  "room_you": "{name} (انت)",
+  "@room_you": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_switch_hint": "انت في {team}. عايز تغيّر؟ دوس على كرسي فاضي في {other}",
+  "@room_switch_hint": {
+    "placeholders": {
+      "team": {"type": "String"},
+      "other": {"type": "String"}
+    }
+  },
+  "room_need_players": "لازم لاعب واحد على الأقل في كل فريق عشان تبدأ",
+  "room_need_helpers": "كل فريق لازم يختار {count} مساعدات",
+  "@room_need_helpers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "room_move_hint": "عايز تنقل حد؟ دوس عليه يروح للفريق التاني",
+  "room_full_hint": "الفرق كاملة. عايز تبدّل اتنين؟ دوس على لاعب من كل فريق",
+  "room_swap_with": "اختار حد من الفريق التاني يبدّل مع {name}",
+  "@room_swap_with": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_moved": "{name} راح عند {team}",
+  "@room_moved": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "team": {"type": "String"}
+    }
+  },
+  "room_undo_move": "رجّعه",
+  "room_swapped": "{first} و{second} اتبدّلوا",
+  "@room_swapped": {
+    "placeholders": {
+      "first": {"type": "String"},
+      "second": {"type": "String"}
+    }
+  },
+  "room_undo_swap": "رجّعهم",
+  "room_seat_empty": "فاضي",
+  "room_seat_connected": "{name}، متصل",
+  "@room_seat_connected": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_seat_offline": "{name}، مش متصل",
+  "@room_seat_offline": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_close_title": "تقفل الأوضة؟",
+  "room_close_body": "اللاعيبة هيخرجوا من الأوضة، ومش هيتخصم منك جيم، لأن الجيم لسه ما بدأش.",
+  "room_close": "اقفلها",
+  "room_closed_title": "الأوضة اتقفلت",
+  "room_closed_body": "{name} (صاحب الأوضة) قفل الأوضة قبل ما الجيم يبدأ.",
+  "@room_closed_body": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_gone_title": "انت برة الأوضة",
+  "room_gone_body": "مبقتش في الأوضة دي. لو معاك الكود تقدر تدخل تاني.",
+  "room_leave_title": "تخرج من الأوضة؟",
+  "room_leave_body": "تقدر ترجع بنفس الكود في أي وقت.",
+  "room_start_title": "يلا بينا!",
+  "room_start_body": "اتأكدوا إنكم كلكم في مكالمة برّه التطبيق (واتساب أو جوجل ميت)، عشان تجاوبوا بالكلام.",
+  "room_start_action": "تمام، إحنا في مكالمة",
+  "room_owner_reveals": "{name} هيكشف الإجابة",
+  "@room_owner_reveals": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_benched_title": "{name}، اقعد على جنب السؤال ده",
+  "@room_benched_title": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_benched_body": "{team} استخدم «اقعد على جنب». السؤال هيرجع يظهر عندك لما يخلص.",
+  "@room_benched_body": {
+    "placeholders": {
+      "team": {"type": "String"}
+    }
+  },
+  "room_bench_title": "مين يقعد على جنب؟",
+  "room_bench_body": "اختار لاعب من {team}. السؤال هيتخفى من موبايله لحد ما يخلص.",
+  "@room_bench_body": {
+    "placeholders": {
+      "team": {"type": "String"}
+    }
+  },
+  "room_player_away": "{name} فصل، والجيم مكمّل",
+  "@room_player_away": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_back_in_game": "رجعت للجيم",
+  "room_exit_title": "عايز تخرج؟",
+  "room_exit_body": "لو خرجت، الجيم هيقف عند الكل لحد ما ترجع. ولو كمّلتها أوفلاين، الأوضة هتتقفل والجيم يكمل على موبايلك بس.",
+  "room_exit_player_body": "هتسيب الأوضة، والجيم هيكمل مع الباقيين من غيرك.",
+  "room_offline_action": "كمّلها أوفلاين",
+  "room_offline_title": "تكمّلها أوفلاين؟",
+  "room_offline_body": "الجيم هيكمل على موبايلك بس، واللاعيبة هيخرجوا من الأوضة. ومش هينفع ترجّعها أونلاين تاني.",
+  "room_moved_offline_title": "الجيم كمّل أوفلاين",
+  "room_moved_offline_body": "{name} كمّل الجيم على موبايله، فالأوضة اتقفلت.",
+  "@room_moved_offline_body": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_paused_title": "الجيم واقف",
+  "room_paused_body": "{name} (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.",
+  "@room_paused_body": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_paused_leave": "اخرج من الجيم",
+  "room_back_title": "رجعت!",
+  "room_back_summary": "الجيم واقف عند سؤال {number} من {total} · الدور على {team}",
+  "@room_back_summary": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"},
+      "team": {"type": "String"}
+    }
+  },
+  "room_back_resume": "كمّل الجيم",
+  "room_team_offline": "محدش متصل في {team}. ابعتلهم الكود أو كمّلها أوفلاين",
+  "@room_team_offline": {
+    "placeholders": {
+      "team": {"type": "String"}
+    }
+  },
+  "room_helpers_left": "المساعدات اللي فاضلة",
+  "room_connected": "{count}/{total} متصلين",
+  "@room_connected": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "room_closed_players": "قافل: {names}",
+  "@room_closed_players": {
+    "placeholders": {
+      "names": {"type": "String"}
+    }
+  },
+  "room_late_title": "ادخل الجيم",
+  "room_late_running": "الجيم شغّال",
+  "room_late_hint": "الجيم شغّال (سؤال {number} من {total}). دوس على كرسي فاضي وادخل على طول",
+  "@room_late_hint": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "game_status_online_paused": "أونلاين · واقف",
+  "my_games_room": "أوضة {code}",
+  "@my_games_room": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "my_games_continue_online": "كمّل أونلاين"
 }

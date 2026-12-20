@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/cache/cache_helper.dart';
 import '../../../core/constants/cache_keys.dart';
+import '../../../core/remote/backend_error.dart';
+import '../../../core/remote/failure.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../content/models/home_category.dart';
 import '../../content/models/localized_text.dart';
@@ -10,6 +12,7 @@ import '../../content/repo/catalog_repo.dart';
 import '../../content/repo/content_repo.dart';
 import '../../game/models/game_models.dart';
 import '../../games_store/models/game_balance.dart';
+import '../../games_store/models/game_summary.dart';
 import '../../games_store/repo/games_repo.dart';
 import '../../games_store/repo/online_games_repo.dart';
 import '../../game/engine/online_game_mapper.dart';
@@ -137,7 +140,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed) return;
     final open = games.getOrElse(() => const []).where((g) => g.status == GameStatus.inProgress).toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    var last = open.firstOrNull;
+    final last = open.firstOrNull;
     emit(state.copyWith(lastGame: () => last));
 
     final repo = onlineGamesRepo;
@@ -145,20 +148,33 @@ class HomeCubit extends Cubit<HomeState> {
     final summaries = (await repo.listMyGames()).getOrElse(() => const []);
     final unfinished = summaries.where((g) => g.status == GameStatus.inProgress).toList()
       ..sort((a, b) => (b.updatedAt ?? DateTime(2000)).compareTo(a.updatedAt ?? DateTime(2000)));
-    final newest = unfinished.firstOrNull;
-    if (newest == null || isClosed) return;
-    final serverTime = newest.updatedAt ?? DateTime(2000);
-    if (last != null && !last.updatedAt.isBefore(serverTime)) return;
-    final local = open.where((g) => g.id == newest.id).firstOrNull;
-    if (local != null && !local.updatedAt.isBefore(serverTime)) return;
+    if (isClosed) return;
+    for (final summary in unfinished) {
+      // A game of an online room opens from «ألعابي», so it is refused here
+      // and the next one is tried.
+      if (!await _takeFromServer(repo, summary, last, open)) continue;
+      return;
+    }
+  }
 
-    final online = (await repo.getGame(newest.id)).fold((_) => null, (g) => g);
-    if (online == null || isClosed) return;
+  /// Saves and shows the account's game when it is newer than [last]. `false`
+  /// when the server does not give it.
+  Future<bool> _takeFromServer(OnlineGamesRepo repo, GameSummary newest, Game? last, List<Game> open) async {
+    final serverTime = newest.updatedAt ?? DateTime(2000);
+    if (last != null && !last.updatedAt.isBefore(serverTime)) return true;
+    final local = open.where((g) => g.id == newest.id).firstOrNull;
+    if (local != null && !local.updatedAt.isBefore(serverTime)) return true;
+
+    final result = await repo.getGame(newest.id);
+    if (isClosed) return true;
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure is BackendFailure && failure.error == BackendError.roomGame) return false;
+    final online = result.fold((_) => null, (g) => g);
+    if (online == null) return true;
     final game = OnlineGameMapper.toGame(online);
     await gamesRepo.saveGame(game);
-    if (isClosed) return;
-    last = game;
-    emit(state.copyWith(lastGame: () => last));
+    if (!isClosed) emit(state.copyWith(lastGame: () => game));
+    return true;
   }
 
   /// The balance pill: loads it when [signedIn], clears it otherwise.

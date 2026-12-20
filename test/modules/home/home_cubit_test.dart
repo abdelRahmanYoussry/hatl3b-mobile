@@ -8,8 +8,18 @@ import 'package:hatl3ab/modules/content/models/home_category.dart';
 import 'package:hatl3ab/modules/games_store/models/game_balance.dart';
 import 'package:hatl3ab/modules/home/bloc/home_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hatl3ab/core/remote/backend_error.dart';
+import 'package:hatl3ab/modules/game/models/online_game.dart';
 
+import '../games_store/my_games_cubit_test.dart' as my show FakeOnlineGamesRepo, MemoryGamesRepo, online, summary;
 import 'home_test_kit.dart';
+
+/// The game `room` is played in an online room.
+class _RoomGameRepo extends my.FakeOnlineGamesRepo {
+  @override
+  Future<Either<Failure, OnlineGame>> getGame(String gameId) async =>
+      gameId == 'room' ? Left(BackendFailure(BackendError.roomGame)) : super.getGame(gameId);
+}
 
 void main() {
   test('shows the server cards in their order', () async {
@@ -75,6 +85,17 @@ void main() {
     final empty = homeCubit();
     await empty.load();
     expect(empty.state.lastGame, isNull);
+  });
+
+  test('a game of an online room is skipped: the next unfinished one shows', () async {
+    final server = _RoomGameRepo()
+      ..list = Right([my.summary('room', '2026-12-20T10:00:00Z'), my.summary('g2', '2026-12-19T10:00:00Z')])
+      ..games['g2'] = my.online('g2', '2026-12-19T10:00:00Z');
+    final cubit = HomeCubit(contentRepo: FakeContentRepo(), gamesRepo: my.MemoryGamesRepo(), onlineGamesRepo: server);
+    await cubit.loadLastGame(signedIn: true);
+    expect(server.fetched, ['g2']);
+    expect(cubit.state.lastGame?.id, 'g2');
+    await cubit.close();
   });
 
   test('loads the balance only when signed in', () async {

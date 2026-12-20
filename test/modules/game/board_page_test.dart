@@ -11,7 +11,7 @@ import 'package:hatl3ab/core/di/di.dart';
 import 'package:hatl3ab/core/sound/sound_player.dart';
 import 'package:hatl3ab/core/theme/tokens/app_colors.dart';
 import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
-import 'package:hatl3ab/modules/game/bloc/game_cubit.dart';
+import 'package:hatl3ab/modules/game/bloc/local_game_cubit.dart';
 import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/board_page.dart';
 import 'package:hatl3ab/modules/game/widgets/celebration_loop.dart';
@@ -37,16 +37,16 @@ void main() {
     registerGameCubit();
   });
 
-  Future<GameCubit> pumpBoard(
+  Future<LocalGameCubit> pumpBoard(
     WidgetTester tester, {
     Locale locale = const Locale('ar'),
     List<Player> playersA = const [],
   }) async {
     await saveLocalGame(di<GamesRepo>(), playersA: playersA);
-    final cubit = di<GameCubit>();
+    final cubit = di<GameCubit>() as LocalGameCubit;
     await pumpScreen(
       tester,
-      BlocProvider(create: (_) => cubit..load('g1'), child: const BoardPage()),
+      BlocProvider<GameCubit>(create: (_) => cubit..load('g1'), child: const BoardPage()),
       locale: locale,
     );
     await settle(tester);

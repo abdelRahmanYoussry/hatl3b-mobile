@@ -48,9 +48,11 @@ class NewGameCubit extends Cubit<NewGameState> {
   /// Loads everything the screen needs at once. [forceRefresh] skips the
   /// in-memory catalog cache (pull to refresh). [pick] starts with that
   /// category picked (a card tapped on the home) when it still has games left.
-  Future<void> load({bool forceRefresh = false, String? pick}) async {
+  /// [online]: for an online room.
+  Future<void> load({bool forceRefresh = false, String? pick, bool? online}) async {
     emit(
       state.copyWith(
+        online: online,
         sections: const GenericListState<CatalogSection>(loading: true),
         balance: state.balance.asLoading(),
       ),
@@ -83,12 +85,17 @@ class NewGameCubit extends Cubit<NewGameState> {
     final config = settings.getOrElse(() => throw StateError('unreachable')).toGameConfig(baseConfig);
     final playsLeft = plays.getOrElse(() => const {});
     final first = state.config == null;
+    final loaded = state.copyWith(
+      sections: GenericListState<CatalogSection>(data: sections.getOrElse(() => const [])),
+      playsLeft: playsLeft,
+    );
+    bool canPick(String id) => switch (loaded.categoryById(id)) {
+      final category? => loaded.canPick(category),
+      null => !loaded.online && loaded.gamesLeft(id) > 0,
+    };
     // Keep only picks that can still be played.
-    final picked = state.selectedCategoryIds.where((id) => (playsLeft[id] ?? 0) > 0).toList();
-    if (pick != null &&
-        !picked.contains(pick) &&
-        (playsLeft[pick] ?? 0) > 0 &&
-        picked.length < config.categoriesPerGame) {
+    final picked = state.selectedCategoryIds.where(canPick).toList();
+    if (pick != null && !picked.contains(pick) && canPick(pick) && picked.length < config.categoriesPerGame) {
       picked.add(pick);
     }
     emit(
@@ -132,7 +139,8 @@ class NewGameCubit extends Cubit<NewGameState> {
       emit(state.copyWith(selectedCategoryIds: picked));
       return;
     }
-    if (state.gamesLeft(categoryId) <= 0 || picked.length >= config.categoriesPerGame) return;
+    final category = state.categoryById(categoryId);
+    if (category == null || !state.canPick(category) || picked.length >= config.categoriesPerGame) return;
     emit(state.copyWith(selectedCategoryIds: picked..add(categoryId)));
   }
 
@@ -146,7 +154,7 @@ class NewGameCubit extends Cubit<NewGameState> {
     final eligible = [
       for (final section in state.sections.data)
         for (final category in section.categories)
-          if (!picked.contains(category.id) && state.gamesLeft(category.id) > 0) category.id,
+          if (!picked.contains(category.id) && state.canPick(category)) category.id,
     ]..shuffle(_random);
     emit(state.copyWith(selectedCategoryIds: picked..addAll(eligible.take(needed))));
   }

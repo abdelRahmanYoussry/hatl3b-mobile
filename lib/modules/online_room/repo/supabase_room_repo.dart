@@ -15,7 +15,7 @@ import '../models/room_requests.dart';
 import '../models/room_signal.dart';
 import 'room_repo.dart';
 
-/// [RoomRepo] backed by the room RPCs (Migrations 0016, 0018 and 0023) and the
+/// [RoomRepo] backed by the room RPCs (Migrations 0016, 0018, 0023 and 0024) and the
 /// private Realtime channel `room:<code>`.
 class SupabaseRoomRepo implements RoomRepo {
   SupabaseRoomRepo({required this.gateway, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
@@ -46,7 +46,8 @@ class SupabaseRoomRepo implements RoomRepo {
       _room('update_room', {'p_room_id': roomId, ...request.toParams()});
 
   @override
-  Future<Either<Failure, Room>> joinRoom(String code) => _room('join_room', {'p_code': code.trim().toUpperCase()});
+  Future<Either<Failure, Room>> joinRoom(String code) =>
+      _room('join_room', {'p_code': normalizeDigits(code).replaceAll(RegExp('[^0-9]'), '')});
 
   @override
   Future<Either<Failure, List<Room>>> getMyRooms() {
@@ -64,8 +65,15 @@ class SupabaseRoomRepo implements RoomRepo {
       _room('set_member_team', {'p_room_id': roomId, 'p_user_id': userId, 'p_team': teamSideToBackend(team)});
 
   @override
-  Future<Either<Failure, Room>> kickMember(String roomId, String userId) =>
-      _room('kick_member', {'p_room_id': roomId, 'p_user_id': userId});
+  Future<Either<Failure, Room>> pickTeam(String roomId, TeamSide team) =>
+      _room('pick_team', {'p_room_id': roomId, 'p_team': teamSideToBackend(team)});
+
+  @override
+  Future<Either<Failure, Room>> swapMembers(String roomId, String userId1, String userId2) =>
+      _room('swap_members', {'p_room_id': roomId, 'p_user1': userId1, 'p_user2': userId2});
+
+  @override
+  Future<Either<Failure, Room>> shuffleTeams(String roomId) => _room('shuffle_teams', {'p_room_id': roomId});
 
   @override
   Future<Either<Failure, Unit>> leaveRoom(String roomId) {
@@ -77,6 +85,17 @@ class SupabaseRoomRepo implements RoomRepo {
 
   @override
   Future<Either<Failure, Room>> startRoom(String roomId) => _room('start_room', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, Room>> resumeRoom(String roomId) => _room('resume_room', {'p_room_id': roomId});
+
+  @override
+  Future<Either<Failure, String>> continueOffline(String roomId) {
+    return supabaseCall(() async {
+      final payload = validateMap(await gateway.rpc('continue_offline', params: {'p_room_id': roomId}));
+      return validateString(validateMap(payload['game'])['id']);
+    });
+  }
 
   @override
   Future<Either<Failure, Room>> replayRoom(String roomId) => _room('replay_room', {'p_room_id': roomId});

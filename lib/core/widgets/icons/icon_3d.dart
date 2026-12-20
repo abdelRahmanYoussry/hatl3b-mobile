@@ -84,6 +84,7 @@ enum Icon3d {
   noInternet('no-internet'),
   nobody('nobody'),
   nobodyOrange('nobody-orange'),
+  ownerAway('owner-away'),
   pack1('pack-1'),
   pack2('pack-2'),
   pack3('pack-3'),

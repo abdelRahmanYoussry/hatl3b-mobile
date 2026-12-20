@@ -30,3 +30,10 @@ List<T> validateJsonList<T>(dynamic src, T Function(Map<String, dynamic> json) f
 
 T? validateJson<T>(dynamic src, T Function(Map<String, dynamic> json) fromJson) =>
     src is Map ? fromJson(Map<String, dynamic>.from(src)) : null;
+
+/// [text] with Arabic (٠-٩) and Persian (۰-۹) digits as Western ones, for what
+/// is typed on an Arabic keyboard.
+String normalizeDigits(String text) => String.fromCharCodes([
+  for (final c in text.runes)
+    if (c >= 0x660 && c <= 0x669) c - 0x660 + 0x30 else if (c >= 0x6F0 && c <= 0x6F9) c - 0x6F0 + 0x30 else c,
+]);

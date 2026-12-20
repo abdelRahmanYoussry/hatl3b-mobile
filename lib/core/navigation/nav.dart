@@ -25,6 +25,12 @@ import '../../modules/home/bloc/home_cubit.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/how_to_play/how_to_play_page.dart';
 import '../../modules/legal/legal_page.dart';
+import '../../modules/online_room/bloc/room_cubit.dart';
+import '../../modules/online_room/join_room_page.dart';
+import '../../modules/online_room/models/room.dart';
+import '../../modules/online_room/room_page.dart';
+import '../../modules/online_room/widgets/room_code.dart';
+import '../../modules/online_room/widgets/room_exit_dialog.dart';
 import '../../modules/settings/settings_page.dart';
 import '../../modules/shop/balance_page.dart';
 import '../../modules/shop/bloc/shop_cubit.dart';
@@ -33,6 +39,7 @@ import '../../modules/splash/splash_page.dart';
 import '../di/di.dart';
 import '../widgets/dialogs/app_alert_dialog/app_alert_dialog.dart';
 import '../widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
+import '../widgets/dialogs/choice_dialog.dart';
 import '../widgets/icons/icon_3d.dart';
 import 'nav_obs.dart';
 
@@ -71,6 +78,11 @@ enum Nav {
   packages,
   outOfGames,
   myGames,
+  choice,
+  joinRoom,
+  roomReady,
+  room,
+  roomExit,
   alertDialog;
 
   static final GlobalKey<NavigatorState> mainNavKey = GlobalKey<NavigatorState>();
@@ -87,6 +99,7 @@ enum Nav {
     String? cancelLabel,
     bool destructive = false,
     bool primary = false,
+    bool soft = false,
     Icon3d? confirmIcon,
     bool barrierDismissible = true,
     Rect? flyFrom,
@@ -101,6 +114,7 @@ enum Nav {
         cancelLabel: cancelLabel,
         destructive: destructive,
         primary: primary,
+        soft: soft,
         confirmIcon: confirmIcon,
         flyFrom: flyFrom,
       ),
@@ -120,6 +134,7 @@ class AlertDialogParams {
     this.cancelLabel,
     this.destructive = false,
     this.primary = false,
+    this.soft = false,
     this.confirmIcon,
     this.flyFrom,
   });
@@ -131,6 +146,7 @@ class AlertDialogParams {
   final String? cancelLabel;
   final bool destructive;
   final bool primary;
+  final bool soft;
   final Icon3d? confirmIcon;
 
   /// The tapped button: its icon flies into the dialog (Figma `Popup icon motion`).
@@ -230,10 +246,10 @@ extension NavX on Nav {
         // The new design runs on the server catalog; the old page is the
         // offline fallback (no env file).
         if (di.isRegistered<NewGameCubit>()) {
-          final pick = args is NewGamePageParams ? args.categoryId : null;
+          final params = args is NewGamePageParams ? args : const NewGamePageParams();
           return BlocProvider(
-            create: (_) => di<NewGameCubit>()..load(pick: pick),
-            child: const NewGamePage(),
+            create: (_) => di<NewGameCubit>()..load(pick: params.categoryId, online: params.online),
+            child: NewGamePage(online: params.online),
           );
         }
         return BlocProvider(create: (_) => di<CreateGameCubit>()..load(), child: const CreateGamePage());
@@ -277,6 +293,21 @@ extension NavX on Nav {
         if (args is BoardPageParams) {
           return BlocProvider(create: (_) => di<GameCubit>()..load(args.gameId), child: const BoardPage());
         }
+      case Nav.choice:
+        if (args is ChoiceDialogParams) return ChoiceDialog(params: args);
+      case Nav.joinRoom:
+        return const JoinRoomPage();
+      case Nav.roomReady:
+        if (args is Room) return RoomReadyDialog(room: args);
+      case Nav.room:
+        if (args is RoomPageParams) {
+          return BlocProvider<RoomCubit>(
+            create: (_) => args.cubit,
+            child: RoomPage(joined: args.joined),
+          );
+        }
+      case Nav.roomExit:
+        return const RoomExitDialog();
       case Nav.helperReveal:
         if (args is HelperRevealParams) return HelperRevealCard(params: args);
       case Nav.callFriend:
@@ -295,6 +326,7 @@ extension NavX on Nav {
             cancelLabel: args.cancelLabel,
             destructive: args.destructive,
             primary: args.primary,
+            soft: args.soft,
             confirmIcon: args.confirmIcon,
             iconKey: iconKey,
             hideIcon: hideIcon,

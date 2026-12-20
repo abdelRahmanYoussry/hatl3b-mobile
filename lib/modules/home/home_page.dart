@@ -15,10 +15,10 @@ import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
 import '../auth/widgets/account_builder.dart';
 import '../content/models/home_category.dart';
-import '../create_game/new_game_page.dart';
 import '../game/board_page.dart';
 import '../games_store/bloc/my_games_cubit.dart';
 import '../games_store/models/game_balance.dart';
+import '../online_room/room_flow.dart';
 import '../settings/settings_page.dart';
 import '../shop/bloc/shop_cubit.dart';
 import '../shop/widgets/balance_pill.dart';
@@ -221,7 +221,7 @@ class _Body extends StatelessWidget {
   /// A new game; [categoryId] (a home card) starts picked.
   Future<void> _newGame(BuildContext context, {String? categoryId}) async {
     if (onNewGame != null && categoryId == null) return onNewGame!();
-    await Nav.createGame.push(context, args: categoryId == null ? null : NewGamePageParams(categoryId: categoryId));
+    await RoomFlow.newGame(context, categoryId: categoryId);
     if (context.mounted) await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
   }
 }

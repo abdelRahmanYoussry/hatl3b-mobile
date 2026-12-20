@@ -5,6 +5,7 @@ import '../../../core/localization/gen/loc.dart';
 import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
+import '../../../core/utils/data_utils.dart';
 
 /// The 6-digit code (Figma A8 `Code`): one box per digit, read left to right
 /// in both languages. Typing goes to a hidden field, so paste and the SMS /
@@ -74,6 +75,8 @@ class CodeInputState extends State<CodeInput> {
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [
+                // Arabic keyboards may type ٠-٩.
+                TextInputFormatter.withFunction((_, v) => v.copyWith(text: normalizeDigits(v.text))),
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(widget.length),
               ],

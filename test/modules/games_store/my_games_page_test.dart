@@ -16,6 +16,8 @@ import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 import '../auth/account_pages_test.dart' show settle;
 import '../game/game_test_kit.dart' show registerGameCubit, saveLocalGame;
 import '../home/home_test_kit.dart' show pumpScreen, setUpScreenDi;
+import '../online_room/room_cubit_test.dart' show FakeRoomRepo;
+import '../online_room/room_test_kit.dart' show makeRoom;
 import 'my_games_cubit_test.dart' show FakeOnlineGamesRepo;
 
 GameSummary row(
@@ -45,14 +47,16 @@ GameSummary row(
 
 void main() {
   late FakeOnlineGamesRepo server;
+  late FakeRoomRepo rooms;
 
   setUp(() async {
     await setUpScreenDi();
     di.registerSingleton<GameConfig>(GameConfig());
     di.registerLazySingleton<GamesRepo>(() => LocalGamesRepo(cacheHelper: di<CacheHelper>()));
     server = FakeOnlineGamesRepo();
+    rooms = FakeRoomRepo();
     registerGameCubit();
-    di.registerFactory(() => MyGamesCubit(onlineGamesRepo: server, gamesRepo: di<GamesRepo>()));
+    di.registerFactory(() => MyGamesCubit(onlineGamesRepo: server, gamesRepo: di<GamesRepo>(), roomRepo: rooms));
   });
 
   Future<void> pumpPage(WidgetTester tester, {Locale locale = const Locale('ar')}) async {
@@ -76,6 +80,27 @@ void main() {
     expect(find.textContaining('تعادل · 2000 / 2000'), findsOneWidget);
     expect(find.text('كمّل'), findsOneWidget);
     expect(find.text('العب تاني'), findsNWidgets(2));
+  });
+
+  testWidgets('a game waiting in its online room: its code, back online or offline', (tester) async {
+    await saveLocalGame(di<GamesRepo>());
+    server.list = Right([row('g1', 'جيم الجمعة', score1: 800, score2: 400, played: 6)]);
+    rooms.myRooms = [makeRoom(status: 'playing', paused: true)];
+    await pumpPage(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('أونلاين · واقف'), findsOneWidget);
+    expect(find.textContaining('أوضة 482 917 · سؤال 7 من 36'), findsOneWidget);
+    expect(find.text('كمّل أونلاين'), findsOneWidget);
+    expect(find.text('كمّل'), findsNothing);
+
+    await tester.tap(find.text('كمّلها أوفلاين'));
+    await settle(tester);
+    expect(find.text('تكمّلها أوفلاين؟'), findsOneWidget);
+    expect(rooms.calls, isNot(contains('continueOffline')));
+    await tester.tap(find.text('كمّلها أوفلاين').last);
+    await settle(tester);
+    expect(rooms.calls, contains('continueOffline'));
+    expect(find.byType(BoardPage), findsOneWidget);
   });
 
   testWidgets('«كمّل» opens the game on the board', (tester) async {

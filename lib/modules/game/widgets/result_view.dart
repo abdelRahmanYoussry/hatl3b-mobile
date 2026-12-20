@@ -20,7 +20,9 @@ class ResultView extends StatelessWidget {
 
   final Round round;
   final VoidCallback onHome;
-  final VoidCallback onPlayAgain;
+
+  /// `null` hides «العب تاني».
+  final VoidCallback? onPlayAgain;
 
   /// The Figma frame the scene is laid out on.
   static const frame = Size(844, 390);
@@ -256,14 +258,16 @@ class ResultView extends StatelessWidget {
                                         size: AppButtonSize.medium,
                                         onPressed: onHome,
                                       ),
-                                      SizedBox(width: AppDimens.space12),
-                                      AppButton(
-                                        label: loc.play_again,
-                                        icon: Icon3d.playAgain,
-                                        variant: AppButtonVariant.soft,
-                                        size: AppButtonSize.medium,
-                                        onPressed: onPlayAgain,
-                                      ),
+                                      if (onPlayAgain != null) ...[
+                                        SizedBox(width: AppDimens.space12),
+                                        AppButton(
+                                          label: loc.play_again,
+                                          icon: Icon3d.playAgain,
+                                          variant: AppButtonVariant.soft,
+                                          size: AppButtonSize.medium,
+                                          onPressed: onPlayAgain,
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),

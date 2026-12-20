@@ -200,7 +200,7 @@ class _TeamPanel extends StatelessWidget {
               for (final (i, helper) in helpers.indexed) ...[
                 if (i > 0) SizedBox(width: AppDimens.space8),
                 Expanded(
-                  child: _HelperTile(
+                  child: HelperPickTile(
                     helper: helper,
                     team: team,
                     selected: picked.contains(helper),
@@ -221,8 +221,8 @@ class _TeamPanel extends StatelessWidget {
 /// A helper to pick (Figma `Lifeline Tile`): its 3D icon in the team's
 /// colour and its name. Picked = a ring and a check in the team's colour;
 /// disabled (the team already has 3) = faded.
-class _HelperTile extends StatelessWidget {
-  const _HelperTile({required this.helper, required this.team, required this.selected, this.onTap});
+class HelperPickTile extends StatelessWidget {
+  const HelperPickTile({super.key, required this.helper, required this.team, required this.selected, this.onTap});
 
   final HelperId helper;
   final TeamSide team;
@@ -249,12 +249,14 @@ class _HelperTile extends StatelessWidget {
         child: Opacity(
           opacity: disabled ? 0.45 : 1,
           child: Stack(
+            // All as wide as their place, whatever the name.
+            fit: StackFit.passthrough,
             clipBehavior: Clip.none,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 height: AppDimens.helperTileHeight,
-                padding: EdgeInsets.symmetric(horizontal: AppDimens.space4 / 2, vertical: AppDimens.space4),
+                padding: EdgeInsets.all(AppDimens.space4 / 2),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppDimens.helperTileRadius),
