@@ -11,7 +11,9 @@ import '../../core/navigation/nav_obs.dart';
 import '../../core/remote/backend_error.dart';
 import '../../core/remote/failure.dart';
 import '../../core/theme/tokens/app_colors.dart';
+import '../../core/theme/tokens/app_dimens.dart';
 import '../../core/widgets/errors/failure_view.dart';
+import '../../core/widgets/feedback/app_banner.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
@@ -180,7 +182,9 @@ class _RoomPageState extends State<RoomPage> {
           final leave = await Nav.alert(
             context,
             title: loc.room_paused_title,
-            message: loc.room_paused_body(owner),
+            message: _last.currentRoom?.pausedReason == PauseReason.left
+                ? loc.room_paused_left_body(owner)
+                : loc.room_paused_body(owner),
             icon: Icon3d.ownerAway,
             confirmLabel: loc.room_paused_leave,
             cancelLabel: '',
@@ -214,11 +218,14 @@ class _RoomPageState extends State<RoomPage> {
     if (mounted) unawaited(Nav.home.replaceAll<void>(context));
   }
 
-  /// «كلّم صاحبك» runs on every phone; the owner who started it has the card
-  /// already.
+  /// «كلّم صاحبك» shows on every phone from the moment the owner opens it;
+  /// the owner has the card already.
   Future<void> _showCall(RoomState? before, RoomState state) async {
-    if (RoomView.of(state) != RoomView.game || state.callFriendSeconds == 0) return;
-    if ((before?.callFriendSeconds ?? 0) > 0 && RoomView.of(before!) == RoomView.game) return;
+    bool shows(RoomState? s) =>
+        s != null &&
+        RoomView.of(s) == RoomView.game &&
+        (s.callFriendSeconds > 0 || (s.active?.callFriendWaiting ?? false));
+    if (!shows(state) || shows(before)) return;
     if (di<NavObs>().isLast(Nav.callFriend)) return;
     await Nav.callFriend.dialog<void>(context, args: _game, barrierDismissible: false, ownMotion: true);
     if (mounted && state.amOwner) _game.endCallFriend();
@@ -300,7 +307,7 @@ class _RoomPageState extends State<RoomPage> {
                 : FailureView(failure: state.game.failure!, onRetry: _cubit.refresh, onHome: _leave),
           );
         }
-        return switch (view) {
+        final page = switch (view) {
           RoomView.ownerBack || RoomView.late => RoomSummaryView(
             onBack: _leave,
             onOffline: () async {
@@ -312,6 +319,7 @@ class _RoomPageState extends State<RoomPage> {
           _ when state.game.data != null => _board(state),
           _ => LobbyView(onBack: _exitLobby),
         };
+        return _ConnectionLost(lost: state.connectionLost, child: page);
       },
     );
   }
@@ -320,4 +328,37 @@ class _RoomPageState extends State<RoomPage> {
     value: _game,
     child: BoardPage(onExit: _exitGame, showPlayAgain: state.amOwner, onPlayAgain: _cubit.replay),
   );
+}
+
+/// «النت فصل عندك»: over the page, as long as this phone cannot reach the
+/// server.
+class _ConnectionLost extends StatelessWidget {
+  const _ConnectionLost({required this.lost, required this.child});
+
+  final bool lost;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        child,
+        if (lost)
+          PositionedDirectional(
+            top: AppDimens.space8,
+            start: AppDimens.space16,
+            end: AppDimens.space16,
+            child: SafeArea(
+              child: Center(
+                child: AppBanner(
+                  text: Loc.of(context).room_connection_lost,
+                  icon: Icon3d.noInternet,
+                  tone: BannerTone.alert,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

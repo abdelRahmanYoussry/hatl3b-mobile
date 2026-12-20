@@ -236,7 +236,7 @@ void main() {
     await tester.pump(HelperRevealCard.stay + const Duration(seconds: 1));
     await settle(tester);
     expect(cubit.state.active!.benchedPlayerName, 'سلمى');
-    expect(find.text('سلمى من النسور قاعد على جنب في السؤال ده'), findsOneWidget);
+    expect(find.text('سلمى من النسور برّه السؤال ده'), findsOneWidget);
   });
 
   testWidgets('the acting question shows the QR, then the go once the actor saw it', (tester) async {

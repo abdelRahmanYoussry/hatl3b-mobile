@@ -117,6 +117,10 @@ class SupabaseRoomRepo implements RoomRepo {
       _game('use_room_helper', {'p_room_id': roomId, 'p_helper': helper.name, 'p_target_user': targetUserId});
 
   @override
+  Future<Either<Failure, RoomGame>> openCallFriend(String roomId, {bool open = true}) =>
+      _game('open_call_friend', {'p_room_id': roomId, 'p_open': open});
+
+  @override
   Future<Either<Failure, RoomGame>> endCallFriend(String roomId) => _game('end_call_friend', {'p_room_id': roomId});
 
   @override

@@ -407,6 +407,10 @@ class LocAr extends Loc {
   String get error_backend_room_paused => 'الجيم واقف. دوس «كمّل الجيم» الأول';
 
   @override
+  String get error_backend_bench_one_player =>
+      'مينفعش: الفريق التاني فيه لاعب واحد بس';
+
+  @override
   String get error_backend_room_team_offline =>
       'لازم لاعب واحد متصل على الأقل في كل فريق';
 
@@ -1003,7 +1007,7 @@ class LocAr extends Loc {
 
   @override
   String game_bench_named(String name, String team) {
-    return '$name من $team قاعد على جنب في السؤال ده';
+    return '$name من $team برّه السؤال ده';
   }
 
   @override
@@ -1091,6 +1095,11 @@ class LocAr extends Loc {
 
   @override
   String get helper_use => 'استخدمها';
+
+  @override
+  String call_friend_waiting(String name) {
+    return 'مستنيين «ابدأ» من $name';
+  }
 
   @override
   String get call_friend_start => 'ابدأ';
@@ -1495,7 +1504,7 @@ class LocAr extends Loc {
 
   @override
   String room_player_away(String name) {
-    return '$name فصل، والجيم مكمّل';
+    return 'النت فصل عند $name، والجيم مكمّل';
   }
 
   @override
@@ -1535,7 +1544,20 @@ class LocAr extends Loc {
 
   @override
   String room_paused_body(String name) {
-    return '$name (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.';
+    return 'النت فصل عند $name (صاحب الأوضة). أول ما النت يرجع، الجيم هيكمل من نفس المكان.';
+  }
+
+  @override
+  String room_paused_left_body(String name) {
+    return 'صاحب الأوضة ($name) خرج من الأوضة. الجيم واقف لحد ما يرجع، وهيكمل من نفس المكان.';
+  }
+
+  @override
+  String get room_connection_lost => 'النت فصل عندك… بنحاول نرجّعك';
+
+  @override
+  String room_bench_one_player(String team) {
+    return 'مينفعش: $team فيه لاعب واحد بس';
   }
 
   @override
@@ -2004,6 +2026,10 @@ class LocArLatn extends LocAr {
   @override
   String get error_backend_room_paused =>
       'El game wa2ef. Dos «Kammel el game» el awel';
+
+  @override
+  String get error_backend_bench_one_player =>
+      'Mayenfa3sh: el faree2 el tany feeh la3eb wa7ed bas';
 
   @override
   String get error_backend_room_team_offline =>
@@ -2606,7 +2632,7 @@ class LocArLatn extends LocAr {
 
   @override
   String game_bench_named(String name, String team) {
-    return '$name men $team 2a3ed 3ala ganb fel so2al da';
+    return '$name men $team barra el so2al da';
   }
 
   @override
@@ -2697,6 +2723,11 @@ class LocArLatn extends LocAr {
 
   @override
   String get helper_use => 'Estakhdemha';
+
+  @override
+  String call_friend_waiting(String name) {
+    return 'Mestanneyeen «Ebda2» men $name';
+  }
 
   @override
   String get call_friend_start => 'Ebda2';
@@ -3105,7 +3136,7 @@ class LocArLatn extends LocAr {
 
   @override
   String room_player_away(String name) {
-    return '$name fasal, wel game mekammel';
+    return 'El net fasal 3and $name, wel game mekammel';
   }
 
   @override
@@ -3145,7 +3176,20 @@ class LocArLatn extends LocAr {
 
   @override
   String room_paused_body(String name) {
-    return '$name (sa7eb el oda) fasal. Awel ma yerga3, el game haykammel men nafs el makan.';
+    return 'El net fasal 3and $name (sa7eb el oda). Awel ma el net yerga3, el game haykammel men nafs el makan.';
+  }
+
+  @override
+  String room_paused_left_body(String name) {
+    return 'Sa7eb el oda ($name) 5arag men el oda. El game wa2ef le7ad ma yerga3, w haykammel men nafs el makan.';
+  }
+
+  @override
+  String get room_connection_lost => 'El net fasal 3andak… ben7awel nerga3ak';
+
+  @override
+  String room_bench_one_player(String team) {
+    return 'Mayenfa3sh: $team feeh la3eb wa7ed bas';
   }
 
   @override

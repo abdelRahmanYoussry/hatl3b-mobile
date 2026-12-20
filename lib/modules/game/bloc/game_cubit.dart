@@ -43,6 +43,10 @@ abstract class GameCubit extends Cubit<GameState> {
   /// [BenchOption.id] for «على جنب». `false` when it cannot be used now.
   bool useHelper(HelperId helper, {String? benched});
 
+  /// The «كلّم صاحبك» card opened ([open]) or closed. Online, the other
+  /// phones show it before «ابدأ»; offline nothing happens.
+  void callFriendCardOpened({required bool open}) {}
+
   /// «ابدأ» on the «كلّم صاحبك» card.
   void startCallFriend();
 

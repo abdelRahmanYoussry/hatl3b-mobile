@@ -14,9 +14,10 @@ import 'room_cubit.dart';
 /// [RoomState] into a [GameState], and sends the owner's moves to the server
 /// through the [RoomCubit]. A refused move is in [RoomState.action].
 class RoomGameCubit extends GameCubit {
-  RoomGameCubit({required this.room, required this.config}) : super(stateOf(room.state) ?? const GameState()) {
+  RoomGameCubit({required this.room, required this.config})
+    : super(stateOf(room.state, callFriendTotal: config.callFriendSeconds) ?? const GameState()) {
     _sub = room.stream.listen((s) {
-      final next = stateOf(s);
+      final next = stateOf(s, callFriendTotal: config.callFriendSeconds);
       if (next != null && !isClosed) emit(next);
     });
   }
@@ -29,7 +30,8 @@ class RoomGameCubit extends GameCubit {
   late final StreamSubscription<RoomState> _sub;
 
   /// The game screens' state for [s]; `null` while there is no game.
-  static GameState? stateOf(RoomState s) {
+  /// [callFriendTotal] is what the «كلّم صاحبك» card shows before «ابدأ».
+  static GameState? stateOf(RoomState s, {int callFriendTotal = 60}) {
     final online = s.game.data;
     if (online == null) {
       final failure = s.game.failure;
@@ -38,7 +40,7 @@ class RoomGameCubit extends GameCubit {
     final active = online.active;
     final activeId = active == null ? '' : OnlineGameMapper.cellIdForSlot(active.slot);
     return GameState(
-      game: GenericDataState<Game>(data: gameOf(s, online)),
+      game: GenericDataState<Game>(data: gameOf(s, online, callFriendTotal: callFriendTotal)),
       content: GameContent(
         categories: {
           for (final c in online.categories)
@@ -63,7 +65,7 @@ class RoomGameCubit extends GameCubit {
     );
   }
 
-  static Game gameOf(RoomState s, RoomGame online) {
+  static Game gameOf(RoomState s, RoomGame online, {int callFriendTotal = 60}) {
     final info = online.game;
     final active = online.active;
     final seen = <String, int>{};
@@ -123,7 +125,12 @@ class RoomGameCubit extends GameCubit {
                   if (active.twoAnswersTeam != null) HelperId.twoAnswers,
                   if (active.bouncedBack) HelperId.bounceBack,
                 ],
-                callFriendRemainingSeconds: s.callFriendSeconds > 0 ? s.callFriendSeconds : null,
+                // The owner opened the card: every phone shows it, full.
+                callFriendRemainingSeconds: s.callFriendSeconds > 0
+                    ? s.callFriendSeconds
+                    : active.callFriendWaiting
+                    ? callFriendTotal
+                    : null,
                 benchedPlayerName: active.benchedUserId == null
                     ? null
                     : online.room.member(active.benchedUserId!)?.firstName,
@@ -178,6 +185,15 @@ class RoomGameCubit extends GameCubit {
     if (!_mayAct || !room.state.canUse(helper)) return false;
     room.useHelper(helper, targetUserId: benched);
     return true;
+  }
+
+  /// Tells the other phones, so they show the card before «ابدأ».
+  @override
+  void callFriendCardOpened({required bool open}) {
+    if (room.isClosed || !state.canAct) return;
+    if (open ? room.state.canUse(HelperId.callFriend) : (room.state.active?.callFriendWaiting ?? false)) {
+      room.openCallFriend(open: open);
+    }
   }
 
   /// The server starts the call with the helper.

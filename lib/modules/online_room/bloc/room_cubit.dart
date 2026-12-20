@@ -26,8 +26,11 @@ export 'room_state.dart';
 ///
 /// - listens to the room's live channel and refetches on every signal
 ///   (broadcasts carry no data, and some may be missed around a reconnect);
-/// - sends the heartbeat every [heartbeatEvery] ("I'm here"): the game pauses
-///   when the owner's stops, until they come back and [resume] it;
+/// - sends the heartbeat ("I'm here") every [heartbeatEvery], or as often as
+///   the room says (`Room.heartbeatSeconds`): the game pauses when the
+///   owner's stops, until they come back and [resume] it;
+/// - notices when this phone cannot reach the server
+///   ([RoomState.connectionLost]) and catches up once it can;
 /// - counts the question timer and the friend call on from the server's
 ///   numbers every [tickEvery].
 ///
@@ -49,8 +52,11 @@ class RoomCubit extends Cubit<RoomState> {
 
   /// For the pictures of the room's categories in the lobby.
   final CatalogRepo? catalogRepo;
+
+  /// Until the room tells its own.
   final Duration heartbeatEvery;
   final Duration tickEvery;
+  Duration? _heartbeatRunsEvery;
 
   /// The signed-in player's id.
   final String? Function() currentUserId;
@@ -123,8 +129,17 @@ class RoomCubit extends Cubit<RoomState> {
   }
 
   void _startHeartbeat() {
+    final seconds = state.currentRoom?.heartbeatSeconds ?? 0;
+    final every = seconds > 0 ? Duration(seconds: seconds) : heartbeatEvery;
     _heartbeat?.cancel();
-    _heartbeat = _periodic(heartbeatEvery, (_) => sendHeartbeat());
+    _heartbeatRunsEvery = every;
+    _heartbeat = _periodic(every, (_) => sendHeartbeat());
+  }
+
+  /// The server changed `online_heartbeat_seconds`.
+  void _followHeartbeat(Room room) {
+    final every = room.heartbeatSeconds > 0 ? Duration(seconds: room.heartbeatSeconds) : heartbeatEvery;
+    if (_heartbeat != null && every != _heartbeatRunsEvery) _startHeartbeat();
   }
 
   void _stop() {
@@ -134,6 +149,7 @@ class RoomCubit extends Cubit<RoomState> {
     _signals = null;
     _watchedCode = null;
     _heartbeat = null;
+    _heartbeatRunsEvery = null;
     _ticker = null;
   }
 
@@ -142,6 +158,8 @@ class RoomCubit extends Cubit<RoomState> {
     switch (signal) {
       case RoomOffline():
         emit(state.copyWith(online: false));
+        // Only the channel, or the internet? A heartbeat tells.
+        sendHeartbeat();
       case RoomOnline():
         emit(state.copyWith(online: true));
         refresh();
@@ -229,11 +247,13 @@ class RoomCubit extends Cubit<RoomState> {
       ),
     );
     _watch(room.code);
+    _followHeartbeat(room);
   }
 
   void _applyGame(RoomGame game) {
     emit(state.copyWith(room: state.room.asSuccess(game.room), game: state.game.asSuccess(game)));
     _watch(game.room.code);
+    _followHeartbeat(game.room);
     _showTimers(_timersStopped ? Duration.zero : _now().difference(game.receivedAt));
   }
 
@@ -249,23 +269,35 @@ class RoomCubit extends Cubit<RoomState> {
     result.fold(
       (failure) {
         if (_isNotFound(failure)) _onRemoved();
+        if (failure is NetworkFailure) _lost();
       },
       (fresh) {
         final known = state.currentRoom;
+        final wasLost = state.connectionLost;
         final changed =
+            wasLost ||
             fresh.status != known?.status ||
             fresh.paused != known?.paused ||
             fresh.gameId != known?.gameId ||
             (fresh.gameId != null && state.game.data == null);
+        if (wasLost) emit(state.copyWith(connectionLost: false));
         _applyRoom(fresh);
+        // Back: whatever the owner did meanwhile.
         if (changed && fresh.gameId != null) refresh();
       },
     );
   }
 
+  /// This phone cannot reach the server. The timers wait where they are.
+  void _lost() {
+    if (state.connectionLost || _gone) return;
+    emit(state.copyWith(connectionLost: true));
+  }
+
   /// The question timer stands still while the owner is away and after the
   /// reveal.
-  bool get _timersStopped => state.isPaused || !state.isPlaying || (state.active?.isRevealed ?? false);
+  bool get _timersStopped =>
+      state.isPaused || state.connectionLost || !state.isPlaying || (state.active?.isRevealed ?? false);
 
   /// One second: counts the open question's timers on.
   void tick() {
@@ -336,6 +368,9 @@ class RoomCubit extends Cubit<RoomState> {
   Future<bool> useHelper(HelperId helper, {String? targetUserId}) =>
       _move((id) => roomRepo.useHelper(id, helper, targetUserId: targetUserId), _applyGame);
 
+  /// The «كلّم صاحبك» card is open ([open]) or closed, before «ابدأ».
+  Future<bool> openCallFriend({bool open = true}) => _move((id) => roomRepo.openCallFriend(id, open: open), _applyGame);
+
   Future<bool> endCallFriend() => _move(roomRepo.endCallFriend, _applyGame);
 
   /// «الإجابة», for everyone.
@@ -378,6 +413,7 @@ class RoomCubit extends Cubit<RoomState> {
     return result.fold(
       (failure) {
         emit(state.copyWith(action: state.action.asFailed(failure)));
+        if (failure is NetworkFailure) _lost();
         return false;
       },
       (value) {

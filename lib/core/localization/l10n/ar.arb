@@ -133,6 +133,7 @@
   "error_backend_room_not_playing": "الجيم مش شغال دلوقتي",
   "error_backend_room_ended": "الجيم ده خلص. اطلب كود جديد من صاحب الأوضة",
   "error_backend_room_paused": "الجيم واقف. دوس «كمّل الجيم» الأول",
+  "error_backend_bench_one_player": "مينفعش: الفريق التاني فيه لاعب واحد بس",
   "error_backend_room_team_offline": "لازم لاعب واحد متصل على الأقل في كل فريق",
   "error_backend_acting_not_online": "فئات التمثيل مش بتتلعب أونلاين. اختار فئة تانية",
   "error_backend_room_not_finished": "الجيم لسه ما خلصش",
@@ -452,7 +453,7 @@
     }
   },
   "game_answer": "الإجابة",
-  "game_bench_named": "{name} من {team} قاعد على جنب في السؤال ده",
+  "game_bench_named": "{name} من {team} برّه السؤال ده",
   "@game_bench_named": {
     "placeholders": {
       "name": { "type": "String" },
@@ -522,6 +523,12 @@
   "call_friend_ready": "اتصلوا، ولما صاحبكم يرد دوسوا «ابدأ»",
   "call_friend_running": "عداد السؤال واقف لحد ما المكالمة تخلص",
   "helper_use": "استخدمها",
+  "call_friend_waiting": "مستنيين «ابدأ» من {name}",
+  "@call_friend_waiting": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "call_friend_start": "ابدأ",
   "call_friend_end": "إنهاء",
   "bench_pick_title": "مين من {team} يقعد على جنب؟",
@@ -771,7 +778,7 @@
       "team": {"type": "String"}
     }
   },
-  "room_player_away": "{name} فصل، والجيم مكمّل",
+  "room_player_away": "النت فصل عند {name}، والجيم مكمّل",
   "@room_player_away": {
     "placeholders": {
       "name": {"type": "String"}
@@ -792,10 +799,23 @@
     }
   },
   "room_paused_title": "الجيم واقف",
-  "room_paused_body": "{name} (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.",
+  "room_paused_body": "النت فصل عند {name} (صاحب الأوضة). أول ما النت يرجع، الجيم هيكمل من نفس المكان.",
   "@room_paused_body": {
     "placeholders": {
       "name": {"type": "String"}
+    }
+  },
+  "room_paused_left_body": "صاحب الأوضة ({name}) خرج من الأوضة. الجيم واقف لحد ما يرجع، وهيكمل من نفس المكان.",
+  "@room_paused_left_body": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "room_connection_lost": "النت فصل عندك… بنحاول نرجّعك",
+  "room_bench_one_player": "مينفعش: {team} فيه لاعب واحد بس",
+  "@room_bench_one_player": {
+    "placeholders": {
+      "team": {"type": "String"}
     }
   },
   "room_paused_leave": "اخرج من الجيم",

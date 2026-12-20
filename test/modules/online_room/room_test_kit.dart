@@ -38,6 +38,7 @@ Map<String, dynamic> roomMap({
   bool offline = false,
   bool named = true,
   bool closed = false,
+  String? pausedReason,
 }) {
   final ownerId = seats.firstWhere((s) => s.$2 == 'أحمد').$1;
   return {
@@ -48,6 +49,7 @@ Map<String, dynamic> roomMap({
     'is_owner': ownerId == 'u1',
     'my_team': seats.where((s) => s.$1 == 'u1').firstOrNull?.$3,
     'paused': paused,
+    'paused_reason': paused ? pausedReason : null,
     'continued_offline': offline,
     'name': 'سهرة',
     'team1_name': named ? 'الأسود' : null,
@@ -82,7 +84,13 @@ Room makeRoom({
 );
 
 /// A question open on slot 6 (the second category's first one).
-Map<String, dynamic> questionMap({bool revealed = false, int? call, bool benched = false, String? benchedId}) => {
+Map<String, dynamic> questionMap({
+  bool revealed = false,
+  int? call,
+  bool callWaiting = false,
+  bool benched = false,
+  String? benchedId,
+}) => {
   'slot': 6,
   'category_id': 'c1',
   'value': 200,
@@ -91,6 +99,7 @@ Map<String, dynamic> questionMap({bool revealed = false, int? call, bool benched
   'bounced_back': false,
   'elapsed_seconds': 25,
   'call_friend_seconds': call,
+  'call_friend_waiting': callWaiting,
   'answer_shown': revealed,
   'is_benched': benched,
   'benched_user_id': benchedId,
@@ -102,11 +111,12 @@ Map<String, dynamic> questionMap({bool revealed = false, int? call, bool benched
 RoomGame makeGame({
   List<Seat> seats = twoTeams,
   bool paused = false,
+  String? pausedReason,
   bool finished = false,
   String turn = 'team1',
   Map<String, dynamic>? active,
 }) => RoomGame.fromJson({
-  'room': roomMap(status: finished ? 'finished' : 'playing', seats: seats, paused: paused),
+  'room': roomMap(status: finished ? 'finished' : 'playing', seats: seats, paused: paused, pausedReason: pausedReason),
   'game': {
     'id': 'g1',
     'name': 'سهرة',

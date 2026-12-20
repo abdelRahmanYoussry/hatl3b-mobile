@@ -136,7 +136,7 @@ class _TeamScore extends StatelessWidget {
             _RoundButton(
               icon: isA ? Icon3d.plus : Icon3d.plusOrange,
               tooltip: loc.game_score_plus(team.name),
-              onTap: state.isFinished ? null : () => cubit.adjustScore(side, 1),
+              onTap: state.isFinished || !state.canAct ? null : () => cubit.adjustScore(side, 1),
             ),
             SizedBox(
               width: AppDimens.scoreBoxWidth,
@@ -166,7 +166,7 @@ class _TeamScore extends StatelessWidget {
             _RoundButton(
               icon: isA ? Icon3d.minus : Icon3d.minusOrange,
               tooltip: loc.game_score_minus(team.name),
-              onTap: state.isFinished ? null : () => cubit.adjustScore(side, -1),
+              onTap: state.isFinished || !state.canAct ? null : () => cubit.adjustScore(side, -1),
             ),
           ],
         );

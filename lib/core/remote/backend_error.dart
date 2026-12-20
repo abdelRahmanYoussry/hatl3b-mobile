@@ -33,6 +33,7 @@ enum BackendError {
   roomEnded('room_ended'),
   roomPaused('room_paused'),
   roomTeamOffline('room_team_offline'),
+  benchOnePlayer('bench_one_player'),
   actingNotOnline('acting_not_online'),
   roomNotFinished('room_not_finished'),
   questionOpen('question_open'),

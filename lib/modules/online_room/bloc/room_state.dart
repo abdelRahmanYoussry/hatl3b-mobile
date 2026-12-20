@@ -13,6 +13,7 @@ class RoomState extends Equatable {
     this.game = const GenericDataState<RoomGame>(),
     this.action = const GenericState(),
     this.online = false,
+    this.connectionLost = false,
     this.left = false,
     this.removed = false,
     this.elapsedSeconds = 0,
@@ -35,6 +36,10 @@ class RoomState extends Equatable {
 
   /// Listening to the room's live channel.
   final bool online;
+
+  /// This phone cannot reach the server (a heartbeat or a move failed for the
+  /// network): the screens say so, the timers and the owner's moves wait.
+  final bool connectionLost;
 
   /// This player left the room.
   final bool left;
@@ -76,7 +81,7 @@ class RoomState extends Equatable {
   RoomQuestion? get active => game.data?.active;
 
   /// The owner, in a loaded running game that is not paused.
-  bool get _canPlay => isPlaying && amOwner && game.data != null && !isPaused;
+  bool get _canPlay => isPlaying && amOwner && game.data != null && !isPaused && !connectionLost;
 
   /// On the board.
   bool get canPickCell => _canPlay && active == null;
@@ -106,6 +111,7 @@ class RoomState extends Equatable {
     GenericDataState<RoomGame>? game,
     GenericState? action,
     bool? online,
+    bool? connectionLost,
     bool? left,
     bool? removed,
     int? elapsedSeconds,
@@ -118,6 +124,7 @@ class RoomState extends Equatable {
       game: game ?? this.game,
       action: action ?? this.action,
       online: online ?? this.online,
+      connectionLost: connectionLost ?? this.connectionLost,
       left: left ?? this.left,
       removed: removed ?? this.removed,
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
@@ -133,6 +140,7 @@ class RoomState extends Equatable {
     game,
     action,
     online,
+    connectionLost,
     left,
     removed,
     elapsedSeconds,
