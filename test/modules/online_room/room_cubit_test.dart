@@ -23,6 +23,8 @@ Map<String, dynamic> roomJson({
   bool paused = false,
   String code = '482917',
   String? gameId,
+  String? pausedReason,
+  int? heartbeatSeconds,
 }) => {
   'id': 'r1',
   'code': code,
@@ -31,6 +33,8 @@ Map<String, dynamic> roomJson({
   'is_owner': owner,
   'my_team': 'team1',
   'paused': paused,
+  'paused_reason': pausedReason,
+  'heartbeat_seconds': heartbeatSeconds,
   'name': 'سهرة',
   'team1_name': 'الأسود',
   'team2_name': 'النسور',
@@ -55,7 +59,13 @@ Room room({String status = 'lobby', bool owner = true, bool paused = false, Stri
     Room.fromJson(roomJson(status: status, owner: owner, paused: paused, code: code));
 
 /// An open question on slot 2.
-Map<String, dynamic> activeJson({int elapsed = 30, int? call, bool revealed = false, bool shown = true}) => {
+Map<String, dynamic> activeJson({
+  int elapsed = 30,
+  int? call,
+  bool revealed = false,
+  bool shown = true,
+  bool callWaiting = false,
+}) => {
   'slot': 2,
   'category_id': 'c0',
   'value': 400,
@@ -64,6 +74,7 @@ Map<String, dynamic> activeJson({int elapsed = 30, int? call, bool revealed = fa
   'bounced_back': false,
   'elapsed_seconds': elapsed,
   'call_friend_seconds': call,
+  'call_friend_waiting': callWaiting,
   'answer_shown': revealed && shown,
   'is_benched': false,
   'question': {'question_text': 'مين؟'},
@@ -195,6 +206,10 @@ class FakeRoomRepo implements RoomRepo {
 
   @override
   Future<Either<Failure, RoomGame>> endCallFriend(String roomId) => _call('endCallFriend', moveResult);
+
+  @override
+  Future<Either<Failure, RoomGame>> openCallFriend(String roomId, {bool open = true}) =>
+      _call(open ? 'openCallFriend' : 'closeCallFriend', moveResult);
 
   @override
   Future<Either<Failure, RoomGame>> revealAnswer(String roomId, {bool shown = true}) =>
@@ -401,12 +416,53 @@ void main() {
       expect(h.state.game.data, isNotNull);
     });
 
-    test('a failed beat keeps the room as it was', () async {
+    test('a failed beat keeps the room as it was, and says the internet is gone', () async {
       h.repo.heartbeatResult = const Left(NetworkFailure());
       final before = h.state;
       h.heartbeat.fire();
       await h.settle();
-      expect(h.state, before);
+      expect(h.state.currentRoom, before.currentRoom);
+      expect(h.state.connectionLost, isTrue);
+    });
+
+    test('a refused beat is not a lost connection', () async {
+      h.repo.heartbeatResult = Left(forbidden);
+      h.heartbeat.fire();
+      await h.settle();
+      expect(h.state.connectionLost, isFalse);
+    });
+
+    test('back online: catches up with what the owner did meanwhile', () async {
+      await h.joinPlaying(game(owner: false));
+      h.repo.heartbeatResult = const Left(NetworkFailure());
+      h.heartbeat.fire();
+      await h.settle();
+      expect(h.state.connectionLost, isTrue);
+
+      final fetched = h.repo.count('getRoomGame');
+      h.repo.heartbeatResult = Right(room(status: 'playing', owner: false));
+      h.repo.gameResult = Right(game(owner: false, active: activeJson()));
+      h.heartbeat.fire();
+      await h.settle();
+      await h.settle();
+      expect(h.state.connectionLost, isFalse);
+      expect(h.repo.count('getRoomGame'), greaterThan(fetched));
+      expect(h.state.active, isNotNull, reason: 'the question the owner opened');
+    });
+
+    test('the channel dropping checks the internet with a beat', () async {
+      final beats = h.repo.count('heartbeat');
+      h.repo.signals.add(const RoomOffline());
+      await h.settle();
+      expect(h.repo.count('heartbeat'), beats + 1);
+    });
+
+    test('follows the beat the room asks for', () async {
+      h.repo.heartbeatResult = Right(Room.fromJson(roomJson(heartbeatSeconds: 5)));
+      h.heartbeat.fire();
+      await h.settle();
+      expect(h.timers.last.every, const Duration(seconds: 5));
+      expect(h.timers.where((t) => t.every == const Duration(seconds: 10)).every((t) => t.cancelled), isTrue);
     });
 
     test('notices that this player was removed', () async {
@@ -414,6 +470,26 @@ void main() {
       h.heartbeat.fire();
       await h.settle();
       expect(h.state.removed, isTrue);
+    });
+  });
+
+  group('without internet', () {
+    test('the owner cannot play, and the timer waits', () async {
+      await h.joinPlaying(game(active: activeJson(elapsed: 30)));
+      expect(h.state.canReveal, isTrue);
+      h.repo.heartbeatResult = const Left(NetworkFailure());
+      h.heartbeat.fire();
+      await h.settle();
+      expect(h.state.canReveal, isFalse);
+      h.tickAt(10);
+      expect(h.state.elapsedSeconds, 30);
+    });
+
+    test('a move that cannot reach the server says so too', () async {
+      await h.joinPlaying(game(active: activeJson()));
+      h.repo.moveResult = const Left(NetworkFailure());
+      expect(await h.cubit.showAnswer(), isFalse);
+      expect(h.state.connectionLost, isTrue);
     });
   });
 
@@ -596,6 +672,8 @@ void main() {
 
     test('each move calls its RPC', () async {
       await h.cubit.useHelper(HelperId.benchPlayer, targetUserId: 'u3');
+      await h.cubit.openCallFriend();
+      await h.cubit.openCallFriend(open: false);
       await h.cubit.endCallFriend();
       await h.cubit.backToBoard();
       await h.cubit.showAnswer();
@@ -611,6 +689,8 @@ void main() {
       await h.cubit.shuffle();
       expect(h.repo.calls, [
         'useHelper:benchPlayer:u3',
+        'openCallFriend',
+        'closeCallFriend',
         'endCallFriend',
         'returnToBoard',
         'revealAnswer:true',

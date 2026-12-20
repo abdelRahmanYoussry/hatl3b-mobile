@@ -206,6 +206,67 @@ void main() {
       expect(screen.repo.calls, isNot(contains('endCallFriend')));
     });
 
+    testWidgets('the players see «كلّم صاحبك» as soon as the owner opens it', (tester) async {
+      final screen = RoomScreen(
+        game: makeGame(seats: asPlayer, active: questionMap()),
+      );
+      await screen.pump(tester);
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, active: questionMap(callWaiting: true)),
+      );
+      expect(find.byType(CallFriendCard), findsOneWidget);
+      expect(find.text('مستنيين «ابدأ» من أحمد'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // The owner closed it without calling.
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, active: questionMap()),
+      );
+      expect(find.byType(CallFriendCard), findsNothing);
+    });
+
+    testWidgets("the players see the owner's points buttons dimmed", (tester) async {
+      final screen = RoomScreen(
+        game: makeGame(seats: asPlayer, active: questionMap(revealed: true)),
+      );
+      await screen.pump(tester);
+      for (final label in ['الأسود', 'النسور']) {
+        final button = tester.widget<AppButton>(find.widgetWithText(AppButton, label));
+        expect(button.onPressed, isNull, reason: label);
+      }
+    });
+
+    testWidgets('the owner cannot bench the only player of a team', (tester) async {
+      const seats = <Seat>[ownerSeat, ('u3', 'يوسف', 'team2', true), ('u4', 'نور', 'team2', true)];
+      final screen = RoomScreen(
+        game: makeGame(seats: seats, turn: 'team2', active: questionMap()),
+      );
+      await screen.pump(tester);
+      await tester.tap(find.text('اقعد على جنب'));
+      await tester.pump();
+      expect(find.text('مينفعش: الأسود فيه لاعب واحد بس'), findsOneWidget);
+      expect(screen.repo.calls.where((c) => c.startsWith('useHelper')), isEmpty);
+      await settleRoom(tester);
+    });
+
+    testWidgets('no internet on this phone: the banner, gone once back', (tester) async {
+      final screen = RoomScreen(
+        game: makeGame(seats: asPlayer, active: questionMap()),
+      );
+      await screen.pump(tester);
+      final room = screen.repo.heartbeatResult;
+      screen.repo.heartbeatResult = const Left(NetworkFailure());
+      await screen.cubit.sendHeartbeat();
+      await settleRoom(tester);
+      expect(find.text('النت فصل عندك… بنحاول نرجّعك'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      screen.repo.heartbeatResult = room;
+      await screen.cubit.sendHeartbeat();
+      await settleRoom(tester);
+      expect(find.text('النت فصل عندك… بنحاول نرجّعك'), findsNothing);
+    });
+
     testWidgets('the end: only the owner plays again', (tester) async {
       final player = RoomScreen(game: makeGame(seats: asPlayer, finished: true));
       await player.pump(tester);
@@ -235,6 +296,17 @@ void main() {
       await screen.change(tester, game: makeGame(seats: asPlayer));
       expect(find.text('الجيم واقف'), findsNothing);
       expect(find.text('جغرافيا'), findsOneWidget);
+    });
+
+    testWidgets('the owner pressed leave: the players are told so', (tester) async {
+      final screen = RoomScreen(game: makeGame(seats: asPlayer));
+      await screen.pump(tester);
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, paused: true, pausedReason: 'left'),
+      );
+      expect(find.textContaining('خرج من الأوضة'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('«رجعت!»: the summary, then «كمّل الجيم»', (tester) async {

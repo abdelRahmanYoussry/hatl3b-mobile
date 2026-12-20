@@ -87,6 +87,10 @@ abstract interface class RoomRepo {
   /// to bench (for [HelperId.benchPlayer] only).
   Future<Either<Failure, RoomGame>> useHelper(String roomId, HelperId helper, {String? targetUserId});
 
+  /// Owner only: the «كلّم صاحبك» card is open ([open]) or closed, before
+  /// «ابدأ», so the other phones show it too. Uses nothing.
+  Future<Either<Failure, RoomGame>> openCallFriend(String roomId, {bool open = true});
+
   /// Owner only: ends the friend call before its time.
   Future<Either<Failure, RoomGame>> endCallFriend(String roomId);
 

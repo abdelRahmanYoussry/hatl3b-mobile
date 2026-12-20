@@ -48,6 +48,7 @@ extension BackendErrorMessage on BackendError {
       BackendError.roomEnded => loc.error_backend_room_ended,
       BackendError.roomPaused => loc.error_backend_room_paused,
       BackendError.roomTeamOffline => loc.error_backend_room_team_offline,
+      BackendError.benchOnePlayer => loc.error_backend_bench_one_player,
       BackendError.actingNotOnline => loc.error_backend_acting_not_online,
       BackendError.roomNotFinished => loc.error_backend_room_not_finished,
       BackendError.questionOpen => loc.error_backend_question_open,

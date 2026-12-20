@@ -213,6 +213,7 @@ class RoomQuestion extends Equatable {
     required this.benchedUserId,
     required this.elapsedSeconds,
     required this.callFriendSeconds,
+    this.callFriendWaiting = false,
     required this.answerShown,
     required this.isBenched,
     required this.question,
@@ -234,6 +235,7 @@ class RoomQuestion extends Equatable {
       benchedUserId: validString(json['benched_user_id']) ? validateString(json['benched_user_id']) : null,
       elapsedSeconds: validateInt(json['elapsed_seconds']),
       callFriendSeconds: validateInt(json['call_friend_seconds']),
+      callFriendWaiting: validateBool(json['call_friend_waiting']),
       answerShown: validateBool(json['answer_shown']),
       isBenched: validateBool(json['is_benched']),
       question: question is Map ? mediaSetFromBackend(validateMap(question), 'question', mediaUrls) : null,
@@ -261,6 +263,9 @@ class RoomQuestion extends Equatable {
 
   /// Left of the running friend call when this state arrived; 0 = none.
   final int callFriendSeconds;
+
+  /// The owner opened the «كلّم صاحبك» card and has not pressed «ابدأ» yet.
+  final bool callFriendWaiting;
 
   /// Once revealed, what every phone shows: the answer, or the question again.
   final bool answerShown;
@@ -297,6 +302,7 @@ class RoomQuestion extends Equatable {
     benchedUserId,
     elapsedSeconds,
     callFriendSeconds,
+    callFriendWaiting,
     answerShown,
     isBenched,
     question,

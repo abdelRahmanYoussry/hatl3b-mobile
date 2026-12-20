@@ -806,6 +806,12 @@ abstract class Loc {
   /// **'الجيم واقف. دوس «كمّل الجيم» الأول'**
   String get error_backend_room_paused;
 
+  /// No description provided for @error_backend_bench_one_player.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش: الفريق التاني فيه لاعب واحد بس'**
+  String get error_backend_bench_one_player;
+
   /// No description provided for @error_backend_room_team_offline.
   ///
   /// In ar, this message translates to:
@@ -1859,7 +1865,7 @@ abstract class Loc {
   /// No description provided for @game_bench_named.
   ///
   /// In ar, this message translates to:
-  /// **'{name} من {team} قاعد على جنب في السؤال ده'**
+  /// **'{name} من {team} برّه السؤال ده'**
   String game_bench_named(String name, String team);
 
   /// No description provided for @game_bench_any.
@@ -2005,6 +2011,12 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'استخدمها'**
   String get helper_use;
+
+  /// No description provided for @call_friend_waiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين «ابدأ» من {name}'**
+  String call_friend_waiting(String name);
 
   /// No description provided for @call_friend_start.
   ///
@@ -2687,7 +2699,7 @@ abstract class Loc {
   /// No description provided for @room_player_away.
   ///
   /// In ar, this message translates to:
-  /// **'{name} فصل، والجيم مكمّل'**
+  /// **'النت فصل عند {name}، والجيم مكمّل'**
   String room_player_away(String name);
 
   /// No description provided for @room_back_in_game.
@@ -2753,8 +2765,26 @@ abstract class Loc {
   /// No description provided for @room_paused_body.
   ///
   /// In ar, this message translates to:
-  /// **'{name} (صاحب الأوضة) فصل. أول ما يرجع، الجيم هيكمل من نفس المكان.'**
+  /// **'النت فصل عند {name} (صاحب الأوضة). أول ما النت يرجع، الجيم هيكمل من نفس المكان.'**
   String room_paused_body(String name);
+
+  /// No description provided for @room_paused_left_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'صاحب الأوضة ({name}) خرج من الأوضة. الجيم واقف لحد ما يرجع، وهيكمل من نفس المكان.'**
+  String room_paused_left_body(String name);
+
+  /// No description provided for @room_connection_lost.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت فصل عندك… بنحاول نرجّعك'**
+  String get room_connection_lost;
+
+  /// No description provided for @room_bench_one_player.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش: {team} فيه لاعب واحد بس'**
+  String room_bench_one_player(String team);
 
   /// No description provided for @room_paused_leave.
   ///

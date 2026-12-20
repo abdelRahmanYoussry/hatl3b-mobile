@@ -67,9 +67,11 @@ Future<bool> confirmHelper(BuildContext context, {required TeamSide side, requir
 /// itself when the countdown is over, or with its X or a tap outside it. The
 /// helper counts as used only once «ابدأ» is pressed.
 Future<void> showCallFriend(BuildContext context) async {
-  final cubit = context.read<GameCubit>();
+  final cubit = context.read<GameCubit>()..callFriendCardOpened(open: true);
   await Nav.callFriend.dialog<void>(context, args: cubit, barrierDismissible: false, ownMotion: true);
-  cubit.endCallFriend();
+  cubit
+    ..endCallFriend()
+    ..callFriendCardOpened(open: false);
 }
 
 /// The white card shared by the helper reveals.
@@ -278,9 +280,14 @@ class CallFriendCard extends StatelessWidget {
                   ),
                   SizedBox(height: AppDimens.space16),
                   AppButton(
-                    label: running ? (canAct ? loc.call_friend_end : loc.back_to_question) : loc.call_friend_start,
-                    icon: running ? null : Icon3d.callFriend,
-                    variant: running ? AppButtonVariant.soft : AppButtonVariant.primary,
+                    // Online, the players wait for the owner's «ابدأ».
+                    label: running
+                        ? (canAct ? loc.call_friend_end : loc.back_to_question)
+                        : canAct
+                        ? loc.call_friend_start
+                        : loc.call_friend_waiting(state.room?.ownerName ?? ''),
+                    icon: running || !canAct ? null : Icon3d.callFriend,
+                    variant: running || !canAct ? AppButtonVariant.soft : AppButtonVariant.primary,
                     size: AppButtonSize.medium,
                     expand: true,
                     keepFaceWhenDisabled: true,

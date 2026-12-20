@@ -9,6 +9,7 @@ import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/buttons/app_link_button.dart';
+import '../../../core/widgets/feedback/app_snack_bar.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../../content/models/media_set.dart';
 import '../../home/widgets/category_art.dart';
@@ -133,7 +134,15 @@ class _QuestionSide extends StatelessWidget {
               children: [
                 for (final (i, helper) in team.selectedHelpers.indexed) ...[
                   if (i > 0) SizedBox(width: AppDimens.space12),
-                  _HelperTile(helper: helper, enabled: state.canUse(helper)),
+                  _HelperTile(
+                    helper: helper,
+                    enabled: state.canUse(helper),
+                    // Online: «على جنب» needs two players or more in the other team.
+                    benchBlocked:
+                        helper == HelperId.benchPlayer &&
+                        state.room != null &&
+                        context.read<GameCubit>().benchOptions.length == 1,
+                  ),
                 ],
               ],
             ),
@@ -205,10 +214,19 @@ class _OwnerReveals extends StatelessWidget {
 /// A helper of the team whose turn it is (Figma `Lifeline · …`). Used ones
 /// and «الكمين» (armed on the board) are faded.
 class _HelperTile extends StatelessWidget {
-  const _HelperTile({required this.helper, required this.enabled});
+  const _HelperTile({required this.helper, required this.enabled, this.benchBlocked = false});
 
   final HelperId helper;
   final bool enabled;
+
+  /// The other team has one player: the tile is faded, and a tap says why.
+  final bool benchBlocked;
+
+  void _tellBlocked(BuildContext context) {
+    final cubit = context.read<GameCubit>();
+    final other = cubit.state.round!.team(cubit.state.turn!.other).name;
+    context.showMessage(Loc.of(context).room_bench_one_player(other));
+  }
 
   Future<void> _use(BuildContext context) async {
     final cubit = context.read<GameCubit>();
@@ -248,9 +266,13 @@ class _HelperTile extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: enabled ? () => _use(context) : null,
+        onTap: enabled && benchBlocked
+            ? () => _tellBlocked(context)
+            : enabled
+            ? () => _use(context)
+            : null,
         child: Opacity(
-          opacity: enabled ? 1 : 0.4,
+          opacity: enabled && !benchBlocked ? 1 : 0.4,
           child: Container(
             width: AppDimens.questionHelperTile,
             padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
@@ -264,14 +286,17 @@ class _HelperTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon3D(helper.icon3d, size: AppDimens.icon32),
-                Text(
-                  name,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: styles.caption.copyWith(
-                    color: AppColors.textPrimary,
-                    fontSize: styles.caption.fontSize! * 0.84,
+                // Shrinks to fit instead of cutting the name («اقعد على جنب»).
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: styles.caption.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: styles.caption.fontSize! * 0.84,
+                    ),
                   ),
                 ),
               ],
@@ -299,13 +324,15 @@ class _AwardSide extends StatelessWidget {
     final round = state.round!;
     final judged = round.team(active.answeringTeam);
     final points = active.points;
+    // Online, the players see the owner's buttons dimmed (like the X).
+    void Function()? owner(void Function() f) => state.canAct ? f : null;
 
     Widget teamButton(TeamSide side) => AppButton(
       label: round.team(side).name,
       variant: side == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
       size: AppButtonSize.medium,
       expand: true,
-      onPressed: () => cubit.award(AwardToTeam(side)),
+      onPressed: owner(() => cubit.award(AwardToTeam(side))),
     );
 
     final buttons = active.isBouncedBack
@@ -316,7 +343,7 @@ class _AwardSide extends StatelessWidget {
               variant: active.answeringTeam == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
               size: AppButtonSize.medium,
               expand: true,
-              onPressed: () => cubit.award(AwardToTeam(active.answeringTeam)),
+              onPressed: owner(() => cubit.award(AwardToTeam(active.answeringTeam))),
             ),
             AppButton(
               label: loc.bounce_no(points, judged.name),
@@ -324,7 +351,7 @@ class _AwardSide extends StatelessWidget {
               variant: AppButtonVariant.soft,
               size: AppButtonSize.medium,
               expand: true,
-              onPressed: () => cubit.award(const NoWinner()),
+              onPressed: owner(() => cubit.award(const NoWinner())),
             ),
           ]
         : [
@@ -336,7 +363,7 @@ class _AwardSide extends StatelessWidget {
               variant: AppButtonVariant.soft,
               size: AppButtonSize.medium,
               expand: true,
-              onPressed: () => cubit.award(const NoWinner()),
+              onPressed: owner(() => cubit.award(const NoWinner())),
             ),
           ];
 
@@ -351,7 +378,7 @@ class _AwardSide extends StatelessWidget {
         ),
         for (final b in buttons) b,
         Center(
-          child: AppLinkButton(label: loc.back_to_question, small: true, onPressed: cubit.backToQuestion),
+          child: AppLinkButton(label: loc.back_to_question, small: true, onPressed: owner(cubit.backToQuestion)),
         ),
       ],
     );

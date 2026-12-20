@@ -4,6 +4,21 @@ import '../../../core/config/game_config.dart';
 import '../../../core/utils/data_utils.dart';
 import '../../game/models/online_game.dart';
 
+/// Why a game waits for its owner (backend `paused_reason`).
+enum PauseReason {
+  /// The owner pressed leave.
+  left,
+
+  /// The owner's phone stopped answering (no internet, the app closed).
+  away;
+
+  static PauseReason? fromBackend(dynamic value) => switch (validateString(value)) {
+    'left' => left,
+    'away' => away,
+    _ => null,
+  };
+}
+
 /// Backend `room_status`.
 enum RoomStatus {
   waiting,
@@ -31,6 +46,8 @@ class Room extends Equatable {
     required this.isOwner,
     required this.myTeam,
     required this.paused,
+    this.pausedReason,
+    this.heartbeatSeconds = 0,
     required this.continuedOffline,
     required this.name,
     required this.team1Name,
@@ -52,6 +69,8 @@ class Room extends Equatable {
       isOwner: validateBool(json['is_owner']),
       myTeam: teamSideFromBackend(json['my_team']),
       paused: validateBool(json['paused']),
+      pausedReason: PauseReason.fromBackend(json['paused_reason']),
+      heartbeatSeconds: validateInt(json['heartbeat_seconds']),
       continuedOffline: validateBool(json['continued_offline']),
       name: validateString(json['name']),
       team1Name: validateString(json['team1_name']),
@@ -91,6 +110,13 @@ class Room extends Equatable {
 
   /// The owner is (or was) away: the game waits until they press «كمّل الجيم».
   final bool paused;
+
+  /// Why, while [paused]; `null` from a server without it (read as away).
+  final PauseReason? pausedReason;
+
+  /// How often this phone says "I'm here" (`online_heartbeat_seconds`); 0
+  /// from a server without it.
+  final int heartbeatSeconds;
 
   /// The owner took the game to their own phone: this room is over.
   final bool continuedOffline;
@@ -169,6 +195,8 @@ class Room extends Equatable {
     isOwner,
     myTeam,
     paused,
+    pausedReason,
+    heartbeatSeconds,
     continuedOffline,
     name,
     team1Name,
@@ -214,7 +242,7 @@ class RoomMember extends Equatable {
   final TeamSide? team;
   final bool isOwner;
 
-  /// Sent a heartbeat in the last 30 seconds.
+  /// Sent a heartbeat within the server's `online_presence_seconds`.
   final bool connected;
   final DateTime? joinedAt;
 
