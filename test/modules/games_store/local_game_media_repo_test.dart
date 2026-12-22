@@ -9,17 +9,17 @@ import 'package:hatl3ab/modules/games_store/repo/local_game_media_repo.dart';
 T valueOf<T>(Either<Failure, T> result) => result.getOrElse(() => throw StateError('expected Right'));
 
 Map<String, dynamic> cell(int slot, {String qType = 'none', String? qPath, String aType = 'none', String? aPath}) => {
-      'slot': slot,
-      'category_id': 'c0',
-      'value': 200,
-      'question_id': 'q$slot',
-      'question_text': 'سؤال',
-      'question_media_type': qType,
-      'question_media_path': qPath,
-      'answer_text': 'إجابة',
-      'answer_media_type': aType,
-      'answer_media_path': aPath,
-    };
+  'slot': slot,
+  'category_id': 'c0',
+  'value': 200,
+  'question_id': 'q$slot',
+  'question_text': 'سؤال',
+  'question_media_type': qType,
+  'question_media_path': qPath,
+  'answer_text': 'إجابة',
+  'answer_media_type': aType,
+  'answer_media_path': aPath,
+};
 
 /// A game whose media URLs are `https://cdn.test/<path>?token=x`.
 OnlineGame gameWith(List<Map<String, dynamic>> cells, {String id = 'game-1'}) {
@@ -90,6 +90,34 @@ void main() {
     // Text and everything else stay the same.
     expect(cells[0].question.text, 'سؤال');
     expect(local.id, game.id);
+  });
+
+  test('keeps the questions, and gives them back with the media on the device', () async {
+    expect(valueOf(await repo.loadGame('game-1')), isNull);
+    await repo.saveGame(game);
+    expect(valueOf(await repo.loadGame('game-1')), game, reason: 'nothing downloaded: the links');
+
+    failing.add('ccc.mp4');
+    await repo.downloadGameMedia(game);
+    final offline = valueOf(await repo.loadGame('game-1'))!;
+    expect(offline.cells[0].question.image, startsWith(root.path));
+    expect(offline.cells[0].answer.audio, startsWith(root.path));
+    expect(offline.cells[1].question.video, startsWith('https://'));
+    expect(offline.cells[2].question.text, 'سؤال');
+  });
+
+  test('a damaged file is like none', () async {
+    await repo.saveGame(game);
+    await File('${folder('game-1')}${Platform.pathSeparator}.game.json').writeAsString('{"game":');
+    expect(valueOf(await repo.loadGame('game-1')), isNull);
+  });
+
+  test('the same game asked for twice at once downloads each file once', () async {
+    final both = await Future.wait([repo.downloadGameMedia(game), repo.downloadGameMedia(game)]);
+    expect(downloaded, hasLength(3));
+    for (final result in both) {
+      expect(valueOf(result).cells[1].question.video, startsWith(root.path));
+    }
   });
 
   test('a failed file keeps its URL, leaves no partial file, and is retried next time', () async {

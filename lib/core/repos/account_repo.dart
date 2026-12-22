@@ -12,6 +12,10 @@ abstract interface class AccountRepo {
   /// The signed-in user's profile, or `null` when signed out.
   Future<Either<Failure, AccountProfile?>> getCurrentProfile();
 
+  /// The signed-in user as last seen on this device (name and email only),
+  /// for a start without internet. `null` when signed out.
+  AccountProfile? savedProfile();
+
   /// Validates [request], checks the phone is free, creates the account and
   /// signs in (email confirmation is off in phase 1).
   Future<Either<Failure, AccountProfile>> signUp(SignUpRequest request);

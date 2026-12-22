@@ -2,9 +2,12 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/app/account_profile.dart';
 import 'package:hatl3ab/core/app/sign_up_request.dart';
+import 'package:hatl3ab/core/cache/cache_helper.dart';
+import 'package:hatl3ab/core/constants/cache_keys.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/repos/supabase_account_repo.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase/supabase.dart';
 
 import '../remote/fake_supabase_gateway.dart';
@@ -16,17 +19,16 @@ SignUpRequest request({
   String phone = '0100 123 4567',
   bool terms = true,
   DateTime? birthDate,
-}) =>
-    SignUpRequest(
-      firstName: firstName,
-      lastName: 'Ali',
-      email: email,
-      password: password,
-      countryCode: '0020',
-      phone: phone,
-      birthDate: birthDate ?? DateTime(2000, 5, 9),
-      termsAccepted: terms,
-    );
+}) => SignUpRequest(
+  firstName: firstName,
+  lastName: 'Ali',
+  email: email,
+  password: password,
+  countryCode: '0020',
+  phone: phone,
+  birthDate: birthDate ?? DateTime(2000, 5, 9),
+  termsAccepted: terms,
+);
 
 BackendError? errorOf<T>(Either<Failure, T> result) =>
     result.fold((f) => f is BackendFailure ? f.error : null, (_) => null);
@@ -42,6 +44,32 @@ void main() {
   setUp(() {
     gateway = FakeSupabaseGateway()..rpcResults['is_phone_available'] = true;
     repo = SupabaseAccountRepo(gateway: gateway);
+  });
+
+  test('the name stays on the device for the signed-in user only, and goes with the sign out', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = CacheHelper(await SharedPreferences.getInstance());
+    repo = SupabaseAccountRepo(gateway: gateway, cacheHelper: cache);
+    expect(repo.savedProfile(), isNull);
+
+    final profile = valueOf(await repo.signUp(request()));
+    final saved = repo.savedProfile()!;
+    expect((saved.id, saved.firstName, saved.email), (profile.id, profile.firstName, profile.email));
+    expect(cache.get(CacheKeys.accountProfile).toString(), isNot(contains(profile.phone)));
+
+    final id = gateway.userId;
+    gateway.userId = 'someone-else';
+    expect(repo.savedProfile(), isNull);
+    gateway.userId = id;
+
+    await repo.signOut();
+    expect(cache.has(CacheKeys.accountProfile), isFalse);
+
+    // An account deleted on the server: refused, and forgotten here too.
+    await repo.signUp(request());
+    gateway.profiles.clear();
+    expect(failureOf(await repo.getCurrentProfile()), isA<UnauthorizedFailure>());
+    expect(repo.savedProfile(), isNull);
   });
 
   group('signUp', () {
@@ -87,7 +115,11 @@ void main() {
     });
 
     test('an already registered email maps to emailTaken', () async {
-      gateway.signUpError = const AuthException('User already registered', statusCode: '422', code: 'user_already_exists');
+      gateway.signUpError = const AuthException(
+        'User already registered',
+        statusCode: '422',
+        code: 'user_already_exists',
+      );
       expect(errorOf(await repo.signUp(request())), BackendError.emailTaken);
     });
   });
@@ -108,7 +140,11 @@ void main() {
     });
 
     test('wrong password maps to invalidCredentials', () async {
-      gateway.nextError = const AuthException('Invalid login credentials', statusCode: '400', code: 'invalid_credentials');
+      gateway.nextError = const AuthException(
+        'Invalid login credentials',
+        statusCode: '400',
+        code: 'invalid_credentials',
+      );
       expect(errorOf(await repo.signIn(email: 'a@b.com', password: 'bad')), BackendError.invalidCredentials);
     });
   });
@@ -132,15 +168,17 @@ void main() {
     });
 
     test('weak new password is rejected before calling the server', () async {
-      expect(errorOf(await repo.setNewPassword('short')),
-          BackendError.weakPassword);
+      expect(errorOf(await repo.setNewPassword('short')), BackendError.weakPassword);
       expect(gateway.calls, isEmpty);
     });
 
     test('expired code maps to invalidResetCode', () async {
-      gateway.nextError = const AuthException('Token has expired or is invalid', statusCode: '403', code: 'otp_expired');
-      expect(errorOf(await repo.verifyResetCode(email: 'a@b.com', code: '000000')),
-          BackendError.invalidResetCode);
+      gateway.nextError = const AuthException(
+        'Token has expired or is invalid',
+        statusCode: '403',
+        code: 'otp_expired',
+      );
+      expect(errorOf(await repo.verifyResetCode(email: 'a@b.com', code: '000000')), BackendError.invalidResetCode);
     });
 
     test('invalid email is rejected locally', () async {

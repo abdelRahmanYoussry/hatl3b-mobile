@@ -60,6 +60,19 @@ void main() {
     expect(find.byType(ShowcaseCard), findsNWidgets(5));
   });
 
+  testWidgets('without internet a game waiting on the device can still be opened', (tester) async {
+    final cubit = HomeCubit(
+      contentRepo: FakeContentRepo(),
+      gamesRepo: FakeGamesRepo([testGame()]),
+      catalogRepo: FakeCatalogRepo(const Left(NetworkFailure())),
+    );
+    await pumpScreen(tester, const HomePage(), cubit: cubit..load());
+    await tester.pump();
+    expect(find.text('النت فصل!'), findsNothing);
+    expect(find.text('كمّل الجيم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('an unfinished game turns the main button into «كمّل الجيم»', (tester) async {
     await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'أحمد');
     await pumpScreen(

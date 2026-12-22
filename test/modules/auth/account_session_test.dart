@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/modules/auth/bloc/account_cubit.dart';
 import 'package:hatl3ab/modules/auth/bloc/account_session.dart';
 
@@ -35,6 +36,20 @@ void main() {
     await account.updateName(firstName: 'هند', lastName: 'علي');
     await settle();
     expect(events, ['in']);
+  });
+
+  test('started without internet: the work runs again once the server answers', () async {
+    repo
+      ..current = const Left(NetworkFailure())
+      ..saved = profile();
+    session.start();
+    await account.restore();
+    await settle();
+    expect(events, ['in']);
+    repo.current = Right(profile());
+    await account.retryRestore();
+    await settle();
+    expect(events, ['in', 'in']);
   });
 
   test('signed out at start: nothing runs', () async {

@@ -46,6 +46,12 @@ class FakeAccountRepo implements AccountRepo {
   Either<Failure, void> resetResult = const Right(null);
   Either<Failure, bool> phoneResult = const Right(true);
 
+  /// The profile kept on the device.
+  AccountProfile? saved;
+
+  @override
+  AccountProfile? savedProfile() => saved;
+
   @override
   Future<Either<Failure, AccountProfile?>> getCurrentProfile() async {
     calls.add('getCurrentProfile');
@@ -159,6 +165,54 @@ void main() {
       expect(cubit.state.restored, isTrue);
       expect(cubit.state.isSignedIn, isFalse);
       expect(cubit.state.profile.failure, networkDown);
+    });
+
+    test('restore without internet: signed in with the saved name, asked again until the server answers', () async {
+      final retrying = AccountCubit(accountRepo: repo, retryEvery: const Duration(milliseconds: 5));
+      addTearDown(retrying.close);
+      repo
+        ..current = const Left(NetworkFailure())
+        ..saved = profile(first: 'منى');
+      await retrying.restore();
+      expect(retrying.state.restored, isTrue);
+      expect(retrying.state.isSignedIn, isTrue);
+      expect(retrying.state.me!.firstName, 'منى');
+      expect(retrying.state.profile.failure, networkDown);
+
+      repo.current = Right(profile(first: 'هند'));
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(retrying.state.me!.firstName, 'هند');
+      expect(retrying.state.profile.failure, isNull);
+      final asked = repo.calls.length;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(repo.calls, hasLength(asked), reason: 'no more tries');
+    });
+
+    test('back to the front asks again at once, only when it is needed', () async {
+      repo.current = const Left(NetworkFailure());
+      await cubit.restore();
+      repo.current = Right(profile());
+      await cubit.retryRestore();
+      expect(cubit.state.isSignedIn, isTrue);
+      final asked = repo.calls.length;
+      await cubit.retryRestore();
+      expect(repo.calls, hasLength(asked));
+    });
+
+    test('an answer that comes after the sign out does not sign in again', () async {
+      repo.current = Right(profile());
+      final restoring = cubit.restore();
+      await cubit.signOut();
+      await restoring;
+      expect(cubit.state.isSignedIn, isFalse);
+    });
+
+    test('restore: a session the server refuses signs out, whatever is saved', () async {
+      repo
+        ..current = const Left(UnauthorizedFailure())
+        ..saved = profile();
+      await cubit.restore();
+      expect(cubit.state.isSignedIn, isFalse);
     });
 
     test('sign up signs in', () async {
