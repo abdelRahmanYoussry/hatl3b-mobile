@@ -27,7 +27,8 @@ import 'widgets/category_wheel.dart';
 import 'widgets/home_banner.dart';
 
 /// S01 · Home: the purple banner with the category wheel, the logo and the
-/// main buttons. «كمّل الجيم» replaces «يلا نلعب!» while a game is unfinished.
+/// main buttons. While a game is unfinished the main one is «لعبة جديدة», with
+/// «كمّل الجيم» under it (owner, 22 Dec; the other way round in Figma).
 ///
 /// Needs a [HomeCubit] above it (`Nav.home` provides one).
 class HomePage extends StatelessWidget {
@@ -86,7 +87,7 @@ class _States extends StatelessWidget {
   Widget build(BuildContext context) {
     final categories = context.select((HomeCubit c) => c.state.categories);
     final failure = categories.failure;
-    final hasGame = context.select((HomeCubit c) => c.state.lastGame != null);
+    final hasGame = context.select((HomeCubit c) => c.state.hasGame);
     if (failure != null && !hasGame) return FailureView(failure: failure, onRetry: context.read<HomeCubit>().load);
     if (categories.loading && categories.data.isEmpty) {
       return Center(child: AppLoader(text: Loc.of(context).loading_categories));
@@ -160,8 +161,8 @@ class _Body extends StatelessWidget {
           SizedBox(
             width: AppDimens.homeActionsWidth,
             child: _Actions(
-              hasGame: state.lastGame != null,
-              onPlay: () => _play(context),
+              hasGame: state.hasGame,
+              onContinue: () => _continue(context),
               onNewGame: () => _newGame(context),
               onMyGames: onMyGames ?? () => _myGames(context),
             ),
@@ -185,10 +186,16 @@ class _Body extends StatelessWidget {
     );
   }
 
-  /// «كمّل الجيم» opens the unfinished game, «يلا نلعب!» a new one.
-  Future<void> _play(BuildContext context) async {
+  /// «كمّل الجيم» opens the running online room first, else the unfinished
+  /// game.
+  Future<void> _continue(BuildContext context) async {
+    if (context.read<HomeCubit>().state.room case final room?) {
+      await RoomFlow.comeBack(context, room.id);
+      if (context.mounted) await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
+      return;
+    }
     final game = context.read<HomeCubit>().state.lastGame;
-    if (game == null) return _newGame(context);
+    if (game == null) return;
     final left = await Nav.board.push<bool>(context, args: BoardPageParams(gameId: game.id));
     if (!context.mounted) return;
     await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
@@ -231,10 +238,10 @@ class _Body extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.hasGame, required this.onPlay, required this.onNewGame, required this.onMyGames});
+  const _Actions({required this.hasGame, required this.onContinue, required this.onNewGame, required this.onMyGames});
 
   final bool hasGame;
-  final VoidCallback onPlay;
+  final VoidCallback onContinue;
   final VoidCallback onNewGame;
   final VoidCallback onMyGames;
 
@@ -251,10 +258,10 @@ class _Actions extends StatelessWidget {
         ),
         SizedBox(height: AppDimens.space12),
         AppButton(
-          label: hasGame ? loc.home_continue : loc.home_play,
-          icon: hasGame ? Icon3d.continueGame : Icon3d.newGame,
+          label: hasGame ? loc.new_game : loc.home_play,
+          icon: Icon3d.newGame,
           expand: true,
-          onPressed: onPlay,
+          onPressed: onNewGame,
         ),
         SizedBox(height: AppDimens.space12),
         Row(
@@ -279,13 +286,17 @@ class _Actions extends StatelessWidget {
             if (hasGame) ...[
               SizedBox(width: AppDimens.space8),
               Expanded(
-                child: AppButton(
-                  label: loc.new_game,
-                  icon: Icon3d.newGame,
-                  variant: AppButtonVariant.soft,
-                  size: AppButtonSize.medium,
-                  expand: true,
-                  onPressed: onNewGame,
+                child: ValueListenableBuilder(
+                  valueListenable: RoomFlow.opening,
+                  builder: (context, opening, _) => AppButton(
+                    label: loc.home_continue,
+                    icon: Icon3d.continueGame,
+                    variant: AppButtonVariant.soft,
+                    size: AppButtonSize.medium,
+                    expand: true,
+                    waiting: opening != null,
+                    onPressed: onContinue,
+                  ),
                 ),
               ),
             ],

@@ -17,8 +17,10 @@ import '../../core/widgets/feedback/app_banner.dart';
 import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
+import '../../core/widgets/loading/waiting.dart';
 import '../game/bloc/game_cubit.dart';
 import '../game/board_page.dart';
+import '../game/models/pending_move.dart';
 import 'bloc/room_cubit.dart';
 import 'bloc/room_game_cubit.dart';
 import 'models/room.dart';
@@ -97,6 +99,9 @@ class _RoomPageState extends State<RoomPage> {
   /// On the way out: nothing else may open.
   bool _leaving = false;
 
+  /// «يلا بينا!» is open.
+  bool _startNote = false;
+
   /// The live channel was lost after it worked.
   bool _dropped = false;
 
@@ -146,8 +151,16 @@ class _RoomPageState extends State<RoomPage> {
       // Popups of the view before (a helper, a confirm) go with it.
       if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
       _entered(now, from: was);
+    } else if (now == RoomView.paused && _ownerHere(before) != _ownerHere(state)) {
+      // «الجيم واقف» closes, and opens again with what is true now.
+      if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
     }
     if (now != RoomView.game) return;
+    // The owner opened a question: nothing may stay over it.
+    if (_startNote && state.active != null) {
+      _startNote = false;
+      if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
+    }
     _showCall(before, state);
     _tellOwnerWhoLeft(before, state);
     if (before.online && !state.online) _dropped = true;
@@ -161,12 +174,16 @@ class _RoomPageState extends State<RoomPage> {
   static bool _isNoBalance(Failure failure) =>
       failure is BackendFailure && failure.error == BackendError.insufficientBalance;
 
+  /// Paused with the owner in the room: back, but «كمّل الجيم» not pressed yet.
+  static bool _ownerHere(RoomState state) => state.currentRoom?.owner?.connected ?? false;
+
   /// The popup that goes with [view].
   Future<void> _entered(RoomView view, {RoomView? from}) async {
     final loc = Loc.of(context);
     final owner = _last.currentRoom?.owner?.firstName ?? '';
     switch (view) {
-      case RoomView.game when from == RoomView.lobby:
+      case RoomView.game when from == RoomView.lobby && _last.active == null:
+        _startNote = true;
         await Nav.alert(
           context,
           title: loc.room_start_title,
@@ -175,6 +192,7 @@ class _RoomPageState extends State<RoomPage> {
           confirmLabel: loc.room_start_action,
           cancelLabel: '',
         );
+        _startNote = false;
       case RoomView.paused:
         // The back button does not close it: only the owner coming back, or
         // leaving the game.
@@ -182,7 +200,9 @@ class _RoomPageState extends State<RoomPage> {
           final leave = await Nav.alert(
             context,
             title: loc.room_paused_title,
-            message: _last.currentRoom?.pausedReason == PauseReason.left
+            message: _ownerHere(_last)
+                ? loc.room_paused_back_body(owner)
+                : _last.currentRoom?.pausedReason == PauseReason.left
                 ? loc.room_paused_left_body(owner)
                 : loc.room_paused_body(owner),
             icon: Icon3d.ownerAway,
@@ -319,7 +339,10 @@ class _RoomPageState extends State<RoomPage> {
           _ when state.game.data != null => _board(state),
           _ => LobbyView(onBack: _exitLobby),
         };
-        return _ConnectionLost(lost: state.connectionLost, child: page);
+        return _ConnectionLost(
+          lost: state.connectionLost,
+          child: _Busy(pending: state.pending, child: page),
+        );
       },
     );
   }
@@ -328,6 +351,39 @@ class _RoomPageState extends State<RoomPage> {
     value: _game,
     child: BoardPage(onExit: _exitGame, showPlayAgain: state.amOwner, onPlayAgain: _cubit.replay),
   );
+}
+
+/// Leaving, going offline and ending the game start from a popup that is
+/// closed by then: the whole page waits, with the loader when it is slow.
+class _Busy extends StatelessWidget {
+  const _Busy({required this.pending, required this.child});
+
+  final PendingMove? pending;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = switch (pending?.kind) {
+      MoveKind.leave || MoveKind.offline || MoveKind.finish => true,
+      _ => false,
+    };
+    return Stack(
+      children: [
+        AbsorbPointer(absorbing: busy, child: child),
+        SlowBuilder(
+          active: busy,
+          builder: (context, slow) => slow
+              ? Positioned.fill(
+                  child: ColoredBox(
+                    color: AppColors.background.withValues(alpha: AppDimens.busyScrimOpacity),
+                    child: const Center(child: AppLoader()),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
 }
 
 /// «النت فصل عندك»: over the page, as long as this phone cannot reach the

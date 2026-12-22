@@ -16,12 +16,15 @@ import '../../games_store/models/game_summary.dart';
 import '../../games_store/repo/games_repo.dart';
 import '../../games_store/repo/online_games_repo.dart';
 import '../../game/engine/online_game_mapper.dart';
+import '../../online_room/models/room.dart';
+import '../../online_room/repo/room_repo.dart';
 
 class HomeState extends Equatable {
   const HomeState({
     this.categories = const GenericListState<HomeCategory>(),
     this.lastGame,
     this.balance = const GenericDataState<GameBalance>(),
+    this.room,
   });
 
   /// The carousel cards, in the server's order.
@@ -34,6 +37,12 @@ class HomeState extends Equatable {
   /// The signed-in player's games; empty when signed out.
   final GenericDataState<GameBalance> balance;
 
+  /// The online room whose game this player is in the middle of.
+  final Room? room;
+
+  /// «كمّل الجيم» has something to open.
+  bool get hasGame => room != null || lastGame != null;
+
   /// At least one card is a new category: show «فئات جديدة».
   bool get hasNewCategories => categories.data.any((c) => c.isNew);
 
@@ -41,14 +50,16 @@ class HomeState extends Equatable {
     GenericListState<HomeCategory>? categories,
     Game? Function()? lastGame,
     GenericDataState<GameBalance>? balance,
+    Room? Function()? room,
   }) => HomeState(
     categories: categories ?? this.categories,
     lastGame: lastGame == null ? this.lastGame : lastGame(),
     balance: balance ?? this.balance,
+    room: room == null ? this.room : room(),
   );
 
   @override
-  List<Object?> get props => [categories, lastGame, balance];
+  List<Object?> get props => [categories, lastGame, balance, room];
 }
 
 /// Home (S01): the category carousel, the unfinished game and the balance.
@@ -58,6 +69,7 @@ class HomeCubit extends Cubit<HomeState> {
     required this.gamesRepo,
     this.catalogRepo,
     this.onlineGamesRepo,
+    this.roomRepo,
     this.cacheHelper,
   }) : super(const HomeState());
 
@@ -72,6 +84,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// Null when the app runs without Supabase.
   final CatalogRepo? catalogRepo;
   final OnlineGamesRepo? onlineGamesRepo;
+  final RoomRepo? roomRepo;
 
   /// How many cards the local fallback shows (the server's default too).
   static const int fallbackCount = 6;
@@ -143,6 +156,9 @@ class HomeCubit extends Cubit<HomeState> {
     final last = open.firstOrNull;
     emit(state.copyWith(lastGame: () => last));
 
+    await _loadRoom(signedIn: signedIn);
+    if (isClosed) return;
+
     final repo = onlineGamesRepo;
     if (!signedIn || repo == null) return;
     final summaries = (await repo.listMyGames()).getOrElse(() => const []);
@@ -155,6 +171,19 @@ class HomeCubit extends Cubit<HomeState> {
       if (!await _takeFromServer(repo, summary, last, open)) continue;
       return;
     }
+  }
+
+  /// The online game this player is in the middle of: «كمّل الجيم» goes back
+  /// to it before any game on this phone.
+  Future<void> _loadRoom({required bool signedIn}) async {
+    final repo = roomRepo;
+    final rooms = !signedIn || repo == null ? const <Room>[] : (await repo.getMyRooms()).getOrElse(() => const []);
+    if (isClosed) return;
+    // The game started last. Not the server's order (last changed): opening an
+    // old room gives it a new code, which would put it first.
+    final running = rooms.where((r) => r.status == RoomStatus.playing).toList()
+      ..sort((a, b) => (b.startedAt ?? DateTime(2000)).compareTo(a.startedAt ?? DateTime(2000)));
+    emit(state.copyWith(room: () => running.firstOrNull));
   }
 
   /// Saves and shows the account's game when it is newer than [last]. `false`

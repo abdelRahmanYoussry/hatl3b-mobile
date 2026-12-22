@@ -6,6 +6,8 @@ import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/dashed_border.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/loading/waiting.dart';
+import '../../../core/widgets/name_text.dart';
 import '../models/game_models.dart';
 
 /// A player of an online team (Figma `Seat`): the first letter in the team's
@@ -22,6 +24,7 @@ class PlayerSeat extends StatelessWidget {
     this.owner = false,
     this.me = false,
     this.selected = false,
+    this.waiting = false,
     this.onTap,
   });
 
@@ -31,6 +34,9 @@ class PlayerSeat extends StatelessWidget {
   final bool owner;
   final bool me;
   final bool selected;
+
+  /// A tap on it waits for the server.
+  final bool waiting;
   final VoidCallback? onTap;
 
   @override
@@ -53,7 +59,13 @@ class PlayerSeat extends StatelessWidget {
               radius: circle / 2,
               child: SizedBox.square(
                 dimension: circle,
-                child: Center(child: Text('+', style: letter)),
+                child: Center(
+                  child: Waiting(
+                    active: waiting,
+                    color: color,
+                    child: Text('+', style: letter),
+                  ),
+                ),
               ),
             )
           else
@@ -65,7 +77,11 @@ class PlayerSeat extends StatelessWidget {
                 color: connected ? color : color.withValues(alpha: .45),
                 shape: BoxShape.circle,
               ),
-              child: Text(name.isEmpty ? '' : String.fromCharCode(name.runes.first), style: letter),
+              child: Waiting(
+                active: waiting,
+                color: AppColors.onTeamA,
+                child: Text(name.isEmpty ? '' : String.fromCharCode(name.runes.first), style: letter),
+              ),
             ),
           if (name != null && (me || selected))
             Positioned.fill(
@@ -115,10 +131,8 @@ class PlayerSeat extends StatelessWidget {
             children: [
               avatar,
               SizedBox(height: AppDimens.space4),
-              Text(
+              NameText(
                 name ?? loc.room_seat_empty,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: styles.caption.copyWith(
                   color: name != null && connected ? AppColors.textPrimary : AppColors.textMuted,

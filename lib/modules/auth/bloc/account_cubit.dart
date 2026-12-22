@@ -35,7 +35,10 @@ class AccountCubit extends Cubit<AccountState> {
   /// internet the player stays signed in, with the name kept on the device,
   /// and the server is asked again until it answers.
   Future<void> restore() async {
-    emit(state.copyWith(profile: state.profile.asLoading()));
+    // The name kept on the device shows at once: without internet the answer
+    // takes seconds, and the home would say «سجّل دخول» meanwhile.
+    final known = state.me ?? accountRepo.savedProfile();
+    emit(state.copyWith(profile: GenericDataState<AccountProfile>(data: known, loading: true)));
     await _restore();
   }
 

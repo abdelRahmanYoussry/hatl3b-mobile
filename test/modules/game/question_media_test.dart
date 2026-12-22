@@ -16,7 +16,9 @@ void main() {
           child: SizedBox(
             width: 320,
             height: 160,
-            child: QuestionMedia(item: MediaItem(url: 'https://example.com/a.mp3', kind: MediaKind.audio)),
+            child: QuestionMedia(
+              item: MediaItem(url: 'https://example.com/a.mp3', kind: MediaKind.audio),
+            ),
           ),
         ),
       ),
@@ -30,5 +32,27 @@ void main() {
     // Tests have no audio player: the box says so, and stays on the question.
     expect(find.text('الميديا مش راضية تشتغل'), findsOneWidget);
     expect(find.byType(QuestionMedia), findsOneWidget);
+  });
+
+  testWidgets('a picture has a frame of its own shape, with no bars beside it', (tester) async {
+    // A square picture in a wide box.
+    const item = MediaItem(url: 'assets/icons3d/share.webp', kind: MediaKind.image);
+    await tester.runAsync(() async {
+      await pumpScreen(
+        tester,
+        const Scaffold(
+          body: Center(
+            child: SizedBox(width: 320, height: 160, child: QuestionMedia(item: item)),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    final picture = find.byWidgetPredicate((w) => w is Image && w.image is FileImage);
+    expect(tester.getSize(picture), const Size(160, 160));
+    final mark = find.byWidgetPredicate((w) => w is Icon3D && w.icon == Icon3d.fullscreen);
+    expect(tester.getRect(picture).contains(tester.getCenter(mark)), isTrue);
+    expect(tester.takeException(), isNull);
   });
 }

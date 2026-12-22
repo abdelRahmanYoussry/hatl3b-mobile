@@ -445,6 +445,7 @@
   "room_moved_offline_body": "{name} kammel el game 3ala mobilo, fal oda et2afalet.",
   "room_paused_title": "El game wa2ef",
   "room_paused_body": "El net fasal 3and {name} (sa7eb el oda). Awel ma el net yerga3, el game haykammel men nafs el makan.",
+  "room_paused_back_body": "{name} rege3 el oda. El game haykammel awel ma ydos «Kammel el game».",
   "room_paused_left_body": "Sa7eb el oda ({name}) 5arag men el oda. El game wa2ef le7ad ma yerga3, w haykammel men nafs el makan.",
   "room_connection_lost": "El net fasal 3andak… ben7awel nerga3ak",
   "room_bench_one_player": "Mayenfa3sh: {team} feeh la3eb wa7ed bas",

@@ -61,13 +61,27 @@ abstract final class RoomFlow {
     await (replace ? Nav.joinRoom.replace<void>(context) : Nav.joinRoom.push<void>(context));
   }
 
-  /// Back to a room this player is in («كمّل أونلاين»).
+  /// The room [comeBack] is opening: its button shows it.
+  static final ValueNotifier<String?> opening = ValueNotifier(null);
+
+  /// Back to a room this player is in («كمّل أونلاين»). One at a time: on a
+  /// slow connection more taps would open the room again over itself.
   static Future<void> comeBack(BuildContext context, String roomId) async {
+    if (opening.value != null) return;
+    opening.value = roomId;
     final cubit = di<RoomCubit>();
-    final ok = await cubit.comeBack(roomId);
-    if (!context.mounted || !ok) {
+    final bool ok;
+    try {
+      ok = await cubit.comeBack(roomId);
+    } finally {
+      opening.value = null;
+    }
+    if (!context.mounted) return cubit.close();
+    // The player went somewhere else meanwhile: nothing opens over it.
+    final here = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!here || !ok) {
       final failure = cubit.state.action.failure;
-      if (context.mounted && failure != null) context.showFailure(failure);
+      if (here && failure != null) context.showFailure(failure);
       await cubit.close();
       return;
     }

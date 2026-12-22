@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/config/game_config.dart';
 import '../../../core/localization/gen/loc.dart';
 import '../../../core/widgets/feedback/app_snack_bar.dart';
+import '../../game/models/pending_move.dart';
 import '../../game/widgets/player_seat.dart';
 import '../bloc/room_cubit.dart';
 import '../models/room.dart';
@@ -25,6 +26,7 @@ class TeamSeats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final myId = context.select((RoomCubit c) => c.state.myUserId);
+    final pending = context.select((RoomCubit c) => c.state.pending);
     final members = room.membersOf(team);
     return Row(
       children: [
@@ -41,9 +43,15 @@ class TeamSeats extends StatelessWidget {
                       owner: members[i].isOwner,
                       me: !room.isOwner && members[i].userId == myId,
                       selected: members[i].userId == selectedId,
+                      waiting: pending == PendingMove(MoveKind.member, members[i].userId),
                       onTap: onPlayer == null ? null : () => onPlayer!(members[i]),
                     )
-                  : PlayerSeat(team: team, onTap: onEmpty),
+                  : PlayerSeat(
+                      team: team,
+                      // The first free one is where this player will sit.
+                      waiting: i == members.length && pending == PendingMove(MoveKind.seat, team),
+                      onTap: onEmpty,
+                    ),
             ),
           ),
       ],

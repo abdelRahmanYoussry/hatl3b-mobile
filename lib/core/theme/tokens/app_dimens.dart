@@ -4,6 +4,12 @@ import 'package:size_config/size_config.dart';
 ///
 /// Screens and widgets should reference these tokens instead of raw numbers.
 abstract final class AppDimens {
+  /// What can't be tapped now is faded to this.
+  static const double disabledOpacity = .4;
+
+  /// The page's cover while leaving waits for the server.
+  static const double busyScrimOpacity = .7;
+
   // Design scale (Figma `space/*`, 4px grid), scaled to the screen.
   static double get space4 => 4.s;
   static double get space8 => 8.s;

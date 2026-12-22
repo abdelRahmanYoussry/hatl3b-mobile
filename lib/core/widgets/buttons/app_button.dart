@@ -5,7 +5,9 @@ import '../../theme/extensions/app_text_styles.dart';
 import '../../theme/tokens/app_colors.dart';
 import '../../theme/tokens/app_dimens.dart';
 import '../icons/icon_3d.dart';
+import '../name_text.dart';
 import '../loading/loading_widget.dart';
+import '../loading/waiting.dart';
 import 'pressable_3d.dart';
 
 /// Button colors (Figma `Button` / style).
@@ -47,10 +49,12 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.large,
     this.icon,
     this.loading = false,
+    this.waiting = false,
     this.expand = false,
     this.iconKey,
     this.iconShake,
     this.keepFaceWhenDisabled = false,
+    this.isName = false,
   });
 
   final String label;
@@ -61,6 +65,10 @@ class AppButton extends StatelessWidget {
   /// Shown before the label (on the right in Arabic).
   final Icon3d? icon;
   final bool loading;
+
+  /// A tap waits for the server: more taps are ignored, and the spinner shows
+  /// only when it is slow ([Waiting]). The button keeps its size.
+  final bool waiting;
 
   /// Takes the full width of its parent.
   final bool expand;
@@ -74,6 +82,9 @@ class AppButton extends StatelessWidget {
   /// Disabled, it keeps the [variant]'s face and only the label and icon fade
   /// (instead of the grey disabled colors).
   final bool keepFaceWhenDisabled;
+
+  /// [label] is a player's or team's name ([NameText]).
+  final bool isName;
 
   @override
   Widget build(BuildContext context) {
@@ -99,22 +110,27 @@ class AppButton extends StatelessWidget {
                     opacity: enabled ? 1 : .4,
                     child: iconShake == null
                         ? Icon3D(icon!, size: AppDimens.icon24)
-                        : IconShake(token: iconShake!, child: Icon3D(icon!, size: AppDimens.icon24)),
+                        : IconShake(
+                            token: iconShake!,
+                            child: Icon3D(icon!, size: AppDimens.icon24),
+                          ),
                   ),
                 ),
                 SizedBox(width: AppDimens.space8),
               ],
               Flexible(
-                child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: isName
+                    ? NameText(label, style: textStyle)
+                    : Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           );
 
     return Semantics(
       button: true,
-      enabled: enabled && !loading,
+      enabled: enabled && !loading && !waiting,
       child: Pressable3D(
-        onPressed: loading ? null : onPressed,
+        onPressed: loading || waiting ? null : onPressed,
         face: enabled || keepFaceWhenDisabled ? variant.face : AppColors.actionDisabled,
         edge: enabled || keepFaceWhenDisabled ? variant.edge : AppColors.actionDisabledEdge,
         border: enabled || keepFaceWhenDisabled ? variant.border : null,
@@ -127,7 +143,10 @@ class AppButton extends StatelessWidget {
             // A full-width button centers its content, so a small inset is
             // enough (and lets long labels fit in a row of buttons).
             padding: EdgeInsetsDirectional.symmetric(horizontal: expand ? AppDimens.space8 : padding),
-            child: Center(widthFactor: 1, child: content),
+            child: Center(
+              widthFactor: 1,
+              child: Waiting(active: waiting, color: foreground, child: content),
+            ),
           ),
         ),
       ),

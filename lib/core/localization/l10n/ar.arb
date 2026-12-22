@@ -811,6 +811,12 @@
       "name": {"type": "String"}
     }
   },
+  "room_paused_back_body": "{name} رجع الأوضة. الجيم هيكمل أول ما يدوس «كمّل الجيم».",
+  "@room_paused_back_body": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "room_connection_lost": "النت فصل عندك… بنحاول نرجّعك",
   "room_bench_one_player": "مينفعش: {team} فيه لاعب واحد بس",
   "@room_bench_one_player": {

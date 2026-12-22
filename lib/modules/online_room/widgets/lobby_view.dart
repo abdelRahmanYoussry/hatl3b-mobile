@@ -16,8 +16,10 @@ import '../../../core/utils/safe_utils.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/forms/app_text_field.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../../create_game/widgets/new_game/teams_step.dart';
 import '../../shop/bloc/shop_cubit.dart';
+import '../../game/models/pending_move.dart';
 import '../bloc/room_cubit.dart';
 import '../models/room.dart';
 import '../models/room_requests.dart';
@@ -141,6 +143,7 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
       title: loc.room_lobby_title,
       onBack: widget.onBack,
       actions: [
+        ShareCodeButton(room: room),
         RoomCodePill(room: room),
         if (owner)
           AppButton(
@@ -170,6 +173,7 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
               icon: Icon3d.shuffleTeams,
               variant: AppButtonVariant.soft,
               size: AppButtonSize.small,
+              waiting: state.waitsFor(MoveKind.shuffle),
               onPressed: room.members.length > 1 ? context.read<RoomCubit>().shuffle : null,
             ),
           ],
@@ -282,7 +286,7 @@ class _TeamName extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimens.radius16),
         border: Border.all(color: AppColors.border, width: AppDimens.borderMedium),
       ),
-      child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.of(context).body),
+      child: NameText(name, style: AppTextStyles.of(context).body),
     );
   }
 }

@@ -6,8 +6,11 @@ import '../../../core/localization/gen/loc.dart';
 import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
+import '../../../core/widgets/loading/waiting.dart';
 import '../../home/widgets/category_art.dart';
 import '../bloc/game_cubit.dart';
+import '../engine/online_game_mapper.dart';
+import '../models/pending_move.dart';
 
 /// The board (Figma S03 `Board`): the 6 categories in 2 rows of 3, each with
 /// its two cells of every value. Tap an open cell to play it.
@@ -171,14 +174,18 @@ class _Cell extends StatelessWidget {
             border: open ? Border.all(color: AppColors.borderBrandSoft) : null,
             boxShadow: [if (open) BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            // 16 (the heading font of the buttons): 20 crowded the 40 cell.
-            child: Text(
-              '${cell.points}',
-              style: styles.button.copyWith(
-                color: open ? AppColors.textBrand : AppColors.textMuted.withValues(alpha: 0.6),
-                fontWeight: FontWeight.w800,
+          child: Waiting(
+            active: context.select((GameCubit c) => c.state.waitsFor(MoveKind.cell, OnlineGameMapper.slotOf(cell.id))),
+            color: AppColors.textBrand,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              // 16 (the heading font of the buttons): 20 crowded the 40 cell.
+              child: Text(
+                '${cell.points}',
+                style: styles.button.copyWith(
+                  color: open ? AppColors.textBrand : AppColors.textMuted.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),

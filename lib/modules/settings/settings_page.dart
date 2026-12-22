@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../auth/account_flow.dart';
+import '../auth/bloc/account_cubit.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
@@ -15,6 +17,8 @@ import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/forms/app_segmented.dart';
 import '../../core/widgets/forms/app_toggle.dart';
 import '../../core/widgets/icons/icon_3d.dart';
+import '../../core/widgets/loading/waiting.dart';
+import '../../core/widgets/name_text.dart';
 import '../../core/widgets/layout/app_page.dart';
 import '../auth/widgets/account_builder.dart';
 import '../games_store/models/game_balance.dart';
@@ -49,9 +53,7 @@ class SettingsPage extends StatelessWidget {
             SizedBox(width: AppDimens.space16),
             SizedBox(
               width: AppDimens.settingsCardWidth,
-              child: account.signedIn
-                  ? _AccountCard(account: account, balance: balance)
-                  : const _GuestCard(),
+              child: account.signedIn ? _AccountCard(account: account, balance: balance) : const _GuestCard(),
             ),
           ],
         ),
@@ -120,7 +122,7 @@ class _Preferences extends StatelessWidget {
                       label: loc.log_out,
                       danger: true,
                       onPressedFrom: (from) => _logOut(context, from: from),
-                      control: Transform.flip(flipX: true, child: Icon3D(Icon3d.arrow, size: AppDimens.icon24)),
+                      control: const _SignOutArrow(),
                     ),
                   ],
                 ],
@@ -149,6 +151,22 @@ class _Preferences extends StatelessWidget {
   }
 }
 
+/// The arrow of «تسجيل الخروج», or the spinner while the server is slow.
+class _SignOutArrow extends StatelessWidget {
+  const _SignOutArrow();
+
+  @override
+  Widget build(BuildContext context) {
+    final arrow = Transform.flip(flipX: true, child: Icon3D(Icon3d.arrow, size: AppDimens.icon24));
+    if (!AccountBuilder.online) return arrow;
+    return BlocBuilder<AccountCubit, AccountState>(
+      bloc: di<AccountCubit>(),
+      builder: (context, state) =>
+          Waiting(active: state.actionOf(AccountAction.signOut).loading, color: AppColors.textBrand, child: arrow),
+    );
+  }
+}
+
 /// «الإصدار 1.0.0 · سياسة الخصوصية · الشروط والأحكام».
 class _Footer extends StatelessWidget {
   const _Footer();
@@ -161,13 +179,13 @@ class _Footer extends StatelessWidget {
     final link = styles.label.copyWith(color: AppColors.textBrand);
     Widget dot() => Text('·', style: muted);
     Widget linkTo(String text, Nav page) => InkWell(
-          onTap: () => page.push(context),
-          borderRadius: BorderRadius.circular(AppDimens.radius8),
-          child: Padding(
-            padding: EdgeInsets.all(AppDimens.space4),
-            child: Text(text, style: link),
-          ),
-        );
+      onTap: () => page.push(context),
+      borderRadius: BorderRadius.circular(AppDimens.radius8),
+      child: Padding(
+        padding: EdgeInsets.all(AppDimens.space4),
+        child: Text(text, style: link),
+      ),
+    );
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -195,7 +213,12 @@ class _AccountCard extends StatelessWidget {
     final styles = AppTextStyles.of(context);
     return AppSurfaceCard(
       raised: true,
-      padding: EdgeInsetsDirectional.fromSTEB(AppDimens.space16, AppDimens.space20, AppDimens.space16, AppDimens.space16),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppDimens.space16,
+        AppDimens.space20,
+        AppDimens.space16,
+        AppDimens.space16,
+      ),
       child: Center(
         child: SingleChildScrollView(
           child: Column(
@@ -203,10 +226,14 @@ class _AccountCard extends StatelessWidget {
             children: [
               Icon3D(Icon3d.team1Avatar, size: AppDimens.icon72),
               SizedBox(height: AppDimens.balanceGap),
-              Text(account.fullName, style: styles.h3, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+              NameText(account.fullName, style: styles.h3, textAlign: TextAlign.center),
               if (account.email.isNotEmpty) ...[
                 SizedBox(height: AppDimens.balanceGap),
-                Text(account.email, style: styles.caption.copyWith(color: AppColors.textMuted), textAlign: TextAlign.center),
+                Text(
+                  account.email,
+                  style: styles.caption.copyWith(color: AppColors.textMuted),
+                  textAlign: TextAlign.center,
+                ),
               ],
               if (balance != null) ...[
                 SizedBox(height: AppDimens.balanceGap),
@@ -256,7 +283,12 @@ class _GuestCard extends StatelessWidget {
     final styles = AppTextStyles.of(context);
     return AppSurfaceCard(
       raised: true,
-      padding: EdgeInsetsDirectional.fromSTEB(AppDimens.space16, AppDimens.space20, AppDimens.space16, AppDimens.space16),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppDimens.space16,
+        AppDimens.space20,
+        AppDimens.space16,
+        AppDimens.space16,
+      ),
       child: Center(
         child: SingleChildScrollView(
           child: Column(
@@ -266,7 +298,11 @@ class _GuestCard extends StatelessWidget {
               SizedBox(height: AppDimens.space12),
               Text(loc.guest_title, style: styles.h3, textAlign: TextAlign.center),
               SizedBox(height: AppDimens.space8),
-              Text(loc.guest_body, style: styles.caption.copyWith(color: AppColors.textMuted), textAlign: TextAlign.center),
+              Text(
+                loc.guest_body,
+                style: styles.caption.copyWith(color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
               SizedBox(height: AppDimens.space24),
               AppButton(
                 label: loc.sign_in,

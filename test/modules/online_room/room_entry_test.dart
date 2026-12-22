@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
+import 'package:hatl3ab/core/config/wait_rules.dart';
 import 'package:hatl3ab/core/di/di.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
@@ -88,6 +91,53 @@ void main() {
     await settleRoom(tester);
   }
 
+  testWidgets('back to a room on a slow connection: many taps open it once', (tester) async {
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(onPressed: () => RoomFlow.comeBack(context, 'r1'), child: const Text('go')),
+        ),
+      ),
+    );
+    rooms.hold = Completer<void>();
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('go'));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(rooms.count('heartbeat'), 1);
+    expect(RoomFlow.opening.value, 'r1');
+
+    rooms.hold!.complete();
+    rooms.hold = null;
+    await settleRoom(tester);
+    expect(RoomFlow.opening.value, isNull);
+    expect(find.byType(LobbyView, skipOffstage: false), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('back to a room with no answer at all: gives up, and can be tried again', (tester) async {
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(onPressed: () => RoomFlow.comeBack(context, 'r1'), child: const Text('go')),
+        ),
+      ),
+    );
+    rooms.hold = Completer<void>();
+    await tester.tap(find.text('go'));
+    await tester.pump(WaitRules.giveUpAfter);
+    await settleRoom(tester);
+    expect(RoomFlow.opening.value, isNull);
+    expect(find.byType(LobbyView), findsNothing);
+
+    rooms.hold = null;
+    await tester.tap(find.text('go'));
+    await settleRoom(tester);
+    expect(find.byType(LobbyView), findsOneWidget);
+  });
+
   testWidgets('«أوفلاين» opens the usual new game', (tester) async {
     await openChoice(tester);
     expect(tester.takeException(), isNull);
@@ -149,7 +199,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(rooms.calls, contains('createRoom'));
     expect(find.text('الأوضة جاهزة!'), findsOneWidget);
-    expect(find.text('482 917'), findsOneWidget);
+    expect(find.text('482\u00A0917'), findsOneWidget);
     await tester.tap(find.text('غرفة الانتظار'));
     await settleRoom(tester);
     expect(find.byType(LobbyView), findsOneWidget);

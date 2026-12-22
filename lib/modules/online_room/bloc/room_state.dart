@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/config/game_config.dart';
 import '../../../core/utils/states/generic_state.dart';
+import '../../game/models/pending_move.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
 
@@ -12,6 +13,7 @@ class RoomState extends Equatable {
     this.room = const GenericDataState<Room>(),
     this.game = const GenericDataState<RoomGame>(),
     this.action = const GenericState(),
+    this.pending,
     this.online = false,
     this.connectionLost = false,
     this.left = false,
@@ -34,6 +36,9 @@ class RoomState extends Equatable {
   /// Its failure is what the screen shows.
   final GenericState action;
 
+  /// The move waiting for the server; the others wait for it.
+  final PendingMove? pending;
+
   /// Listening to the room's live channel.
   final bool online;
 
@@ -54,6 +59,8 @@ class RoomState extends Equatable {
 
   /// Picture by category id, for the lobby ('' = none).
   final Map<String, String> categoryImages;
+
+  bool waitsFor(MoveKind kind, [Object? on]) => pending == PendingMove(kind, on);
 
   Room? get currentRoom => room.data ?? game.data?.room;
 
@@ -110,6 +117,7 @@ class RoomState extends Equatable {
     GenericDataState<Room>? room,
     GenericDataState<RoomGame>? game,
     GenericState? action,
+    PendingMove? Function()? pending,
     bool? online,
     bool? connectionLost,
     bool? left,
@@ -123,6 +131,7 @@ class RoomState extends Equatable {
       room: room ?? this.room,
       game: game ?? this.game,
       action: action ?? this.action,
+      pending: pending == null ? this.pending : pending(),
       online: online ?? this.online,
       connectionLost: connectionLost ?? this.connectionLost,
       left: left ?? this.left,
@@ -139,6 +148,7 @@ class RoomState extends Equatable {
     room,
     game,
     action,
+    pending,
     online,
     connectionLost,
     left,

@@ -134,8 +134,12 @@ class FakeRoomRepo implements RoomRepo {
 
   int count(String name) => calls.where((c) => c == name).length;
 
+  /// When set, every call but the fetches waits for it (a slow connection).
+  Completer<void>? hold;
+
   Future<Either<Failure, T>> _call<T>(String name, Either<Failure, T> result) async {
     calls.add(name);
+    if (hold case final wait? when name != 'getRoomGame') await wait.future;
     return result;
   }
 
@@ -561,6 +565,18 @@ void main() {
       expect((h.state.elapsedSeconds, h.state.callFriendSeconds), (30, 25));
       h.tickAt(45);
       expect((h.state.elapsedSeconds, h.state.callFriendSeconds), (35, 0));
+    });
+
+    test('a call that starts is never seen as over, not even for one state', () async {
+      await h.joinPlaying(game(active: activeJson(elapsed: 30)));
+      final seen = <(bool, int)>[];
+      final sub = h.cubit.stream.listen((s) => seen.add((s.active?.callFriendSeconds == 40, s.callFriendSeconds)));
+      h.repo.moveResult = Right(game(active: activeJson(elapsed: 30, call: 40)));
+      await h.cubit.useHelper(HelperId.callFriend);
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(seen.where((s) => s.$1), isNotEmpty);
+      expect(seen.where((s) => s.$1).map((s) => s.$2), everyElement(40));
     });
 
     test('stand still after the reveal, and are gone on the board', () async {

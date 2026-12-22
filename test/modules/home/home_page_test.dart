@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
 import 'package:hatl3ab/core/app/app_bloc.dart';
 import 'package:hatl3ab/core/di/di.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
@@ -73,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('an unfinished game turns the main button into «كمّل الجيم»', (tester) async {
+  testWidgets('an unfinished game: «لعبة جديدة» is the main button, «كمّل الجيم» under it', (tester) async {
     await di<AppBloc>().signIn(provider: AuthProvider.google, displayName: 'أحمد');
     await pumpScreen(
       tester,
@@ -82,8 +83,10 @@ void main() {
         ..load(),
     );
 
-    expect(find.text('كمّل الجيم'), findsOneWidget);
-    expect(find.text('لعبة جديدة'), findsOneWidget);
+    AppButton button(String label) => tester.widget<AppButton>(find.widgetWithText(AppButton, label));
+    expect(button('لعبة جديدة').variant, AppButtonVariant.primary);
+    expect(button('كمّل الجيم').variant, AppButtonVariant.soft);
+    expect(tester.getCenter(find.text('لعبة جديدة')).dy, lessThan(tester.getCenter(find.text('كمّل الجيم')).dy));
     expect(find.text('أحمد'), findsOneWidget);
     expect(find.text('3 جيمات'), findsOneWidget);
   });

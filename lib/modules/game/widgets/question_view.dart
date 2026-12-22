@@ -11,10 +11,12 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/buttons/app_link_button.dart';
 import '../../../core/widgets/feedback/app_snack_bar.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/loading/waiting.dart';
 import '../../content/models/media_set.dart';
 import '../../home/widgets/category_art.dart';
 import '../engine/answer_resolution.dart';
 import '../bloc/game_cubit.dart';
+import '../models/pending_move.dart';
 import 'acting_panel.dart';
 import 'helper_presentation.dart';
 import 'helper_reveal.dart';
@@ -136,7 +138,8 @@ class _QuestionSide extends StatelessWidget {
                   if (i > 0) SizedBox(width: AppDimens.space12),
                   _HelperTile(
                     helper: helper,
-                    enabled: state.canUse(helper),
+                    enabled: state.canAct && state.canUse(helper),
+                    waiting: state.waitsFor(MoveKind.helper, helper),
                     // Online: «على جنب» needs two players or more in the other team.
                     benchBlocked:
                         helper == HelperId.benchPlayer &&
@@ -167,6 +170,8 @@ class _QuestionSide extends StatelessWidget {
                 icon: Icon3d.eye,
                 size: AppButtonSize.medium,
                 expand: true,
+                // The friend card closing goes first.
+                waiting: state.waitsFor(MoveKind.reveal) || state.waitsFor(MoveKind.callCard),
                 onPressed: context.read<GameCubit>().showAnswer,
               ),
             // Gone for good once the answer was seen.
@@ -176,6 +181,7 @@ class _QuestionSide extends StatelessWidget {
                 child: AppLinkButton(
                   label: loc.back_to_board,
                   small: true,
+                  waiting: state.waitsFor(MoveKind.backToBoard),
                   onPressed: context.read<GameCubit>().backToBoard,
                 ),
               ),
@@ -214,10 +220,13 @@ class _OwnerReveals extends StatelessWidget {
 /// A helper of the team whose turn it is (Figma `Lifeline · …`). Used ones
 /// and «الكمين» (armed on the board) are faded.
 class _HelperTile extends StatelessWidget {
-  const _HelperTile({required this.helper, required this.enabled, this.benchBlocked = false});
+  const _HelperTile({required this.helper, required this.enabled, this.waiting = false, this.benchBlocked = false});
 
   final HelperId helper;
   final bool enabled;
+
+  /// Used, and waiting for the server.
+  final bool waiting;
 
   /// The other team has one player: the tile is faded, and a tap says why.
   final bool benchBlocked;
@@ -225,7 +234,7 @@ class _HelperTile extends StatelessWidget {
   void _tellBlocked(BuildContext context) {
     final cubit = context.read<GameCubit>();
     final other = cubit.state.round!.team(cubit.state.turn!.other).name;
-    context.showMessage(Loc.of(context).room_bench_one_player(other));
+    context.showMessage(Loc.of(context).room_bench_one_player(other), tone: ToastTone.warning);
   }
 
   Future<void> _use(BuildContext context) async {
@@ -272,7 +281,7 @@ class _HelperTile extends StatelessWidget {
             ? () => _use(context)
             : null,
         child: Opacity(
-          opacity: enabled && !benchBlocked ? 1 : 0.4,
+          opacity: enabled && !benchBlocked ? 1 : AppDimens.disabledOpacity,
           child: Container(
             width: AppDimens.questionHelperTile,
             padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
@@ -282,24 +291,28 @@ class _HelperTile extends StatelessWidget {
               border: Border.all(color: AppColors.borderBrandSoft),
               boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon3D(helper.icon3d, size: AppDimens.icon32),
-                // Shrinks to fit instead of cutting the name («اقعد على جنب»).
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: styles.caption.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: styles.caption.fontSize! * 0.84,
+            child: Waiting(
+              active: waiting,
+              color: AppColors.textBrand,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon3D(helper.icon3d, size: AppDimens.icon32),
+                  // Shrinks to fit instead of cutting the name («اقعد على جنب»).
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: styles.caption.copyWith(
+                        color: AppColors.textPrimary,
+                        fontSize: styles.caption.fontSize! * 0.84,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -329,9 +342,11 @@ class _AwardSide extends StatelessWidget {
 
     Widget teamButton(TeamSide side) => AppButton(
       label: round.team(side).name,
+      isName: true,
       variant: side == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
       size: AppButtonSize.medium,
       expand: true,
+      waiting: state.waitsFor(MoveKind.judge, side),
       onPressed: owner(() => cubit.award(AwardToTeam(side))),
     );
 
@@ -343,6 +358,7 @@ class _AwardSide extends StatelessWidget {
               variant: active.answeringTeam == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
               size: AppButtonSize.medium,
               expand: true,
+              waiting: state.waitsFor(MoveKind.judge, active.answeringTeam),
               onPressed: owner(() => cubit.award(AwardToTeam(active.answeringTeam))),
             ),
             AppButton(
@@ -351,6 +367,7 @@ class _AwardSide extends StatelessWidget {
               variant: AppButtonVariant.soft,
               size: AppButtonSize.medium,
               expand: true,
+              waiting: state.waitsFor(MoveKind.judge),
               onPressed: owner(() => cubit.award(const NoWinner())),
             ),
           ]
@@ -363,6 +380,7 @@ class _AwardSide extends StatelessWidget {
               variant: AppButtonVariant.soft,
               size: AppButtonSize.medium,
               expand: true,
+              waiting: state.waitsFor(MoveKind.judge),
               onPressed: owner(() => cubit.award(const NoWinner())),
             ),
           ];
@@ -378,7 +396,12 @@ class _AwardSide extends StatelessWidget {
         ),
         for (final b in buttons) b,
         Center(
-          child: AppLinkButton(label: loc.back_to_question, small: true, onPressed: owner(cubit.backToQuestion)),
+          child: AppLinkButton(
+            label: loc.back_to_question,
+            small: true,
+            waiting: state.waitsFor(MoveKind.backToQuestion),
+            onPressed: owner(cubit.backToQuestion),
+          ),
         ),
       ],
     );

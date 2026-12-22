@@ -188,6 +188,19 @@ void main() {
       expect(repo.calls, hasLength(asked), reason: 'no more tries');
     });
 
+    test('restore: the saved name shows before the server answers', () async {
+      repo
+        ..current = Right(profile(first: 'هند'))
+        ..saved = profile(first: 'منى');
+      final restoring = cubit.restore();
+      expect(cubit.state.me!.firstName, 'منى');
+      expect(cubit.state.profile.loading, isTrue);
+      expect(cubit.state.restored, isFalse);
+      await restoring;
+      expect(cubit.state.me!.firstName, 'هند');
+      expect(cubit.state.profile.loading, isFalse);
+    });
+
     test('back to the front asks again at once, only when it is needed', () async {
       repo.current = const Left(NetworkFailure());
       await cubit.restore();

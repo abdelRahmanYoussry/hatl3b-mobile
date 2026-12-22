@@ -9,7 +9,9 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/safe_utils.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../../game/widgets/helper_presentation.dart';
+import '../../game/models/pending_move.dart';
 import '../bloc/room_cubit.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
@@ -45,6 +47,12 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
     final number = (game.cells.where((c) => c.isClosed).length + 1).clamp(1, total);
     final offline = room.teamsOffline;
     final waiting = swapping(room);
+    // Here, but still without a seat: the owner should know who to wait for.
+    final choosing = [
+      if (owner && waiting == null)
+        for (final m in room.unseated)
+          if (m.connected) m,
+    ];
 
     return RoomScaffold(
       title: owner ? loc.room_back_title : loc.room_late_title,
@@ -53,16 +61,17 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
           ? [
               AppButton(
                 label: loc.room_send_code,
-                icon: Icon3d.phoneOrange,
+                icon: Icon3d.share,
                 variant: AppButtonVariant.soft,
                 size: AppButtonSize.small,
-                onPressed: () => copyRoomInvite(context, room),
+                onPressed: () => shareRoomInvite(context, room),
               ),
               RoomCodePill(room: room),
               AppButton(
                 label: loc.room_back_resume,
                 icon: Icon3d.continueGame,
                 size: AppButtonSize.small,
+                waiting: state.waitsFor(MoveKind.resume),
                 onPressed: room.canResume ? context.read<RoomCubit>().resume : null,
               ),
             ]
@@ -86,9 +95,12 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
                   ? loc.room_late_hint(number, total)
                   : waiting != null
                   ? loc.room_swap_with(waiting.firstName)
+                  : choosing.isNotEmpty
+                  ? loc.room_no_team_yet
                   : offline.isNotEmpty
                   ? loc.room_team_offline(teamLabel(room, offline.first))
                   : loc.room_back_summary(number, total, teamLabel(room, game.game.turn)),
+              chips: [for (final m in choosing) PlayerChip(name: m.firstName, connected: true)],
             ),
           ),
           if (owner) ...[
@@ -122,9 +134,7 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(teamLabel(room, side), maxLines: 1, overflow: TextOverflow.ellipsis, style: styles.h3),
-            ),
+            Expanded(child: NameText(teamLabel(room, side), style: styles.h3)),
             Container(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space4 / 2),
               decoration: BoxDecoration(

@@ -2774,6 +2774,12 @@ abstract class Loc {
   /// **'صاحب الأوضة ({name}) خرج من الأوضة. الجيم واقف لحد ما يرجع، وهيكمل من نفس المكان.'**
   String room_paused_left_body(String name);
 
+  /// No description provided for @room_paused_back_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} رجع الأوضة. الجيم هيكمل أول ما يدوس «كمّل الجيم».'**
+  String room_paused_back_body(String name);
+
   /// No description provided for @room_connection_lost.
   ///
   /// In ar, this message translates to:

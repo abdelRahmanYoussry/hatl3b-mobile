@@ -91,8 +91,9 @@ class Room extends Equatable {
   /// owner gets a new one on return.
   final String code;
 
-  /// The code as the screens show it: `482 917`.
-  String get displayCode => code.length == codeLength ? '${code.substring(0, 3)} ${code.substring(3)}' : code;
+  /// The code as the screens show it: `482 917`. The space is a no-break one:
+  /// around a normal space the halves swap places in an Arabic sentence.
+  String get displayCode => code.length == codeLength ? '${code.substring(0, 3)}\u00A0${code.substring(3)}' : code;
 
   static const int codeLength = 6;
 

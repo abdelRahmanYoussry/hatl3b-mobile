@@ -12,6 +12,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../bloc/game_cubit.dart';
+import '../models/pending_move.dart';
 import 'helper_presentation.dart';
 import 'lifeline_reveal_motion.dart';
 import 'player_seat.dart';
@@ -291,6 +292,9 @@ class CallFriendCard extends StatelessWidget {
                     size: AppButtonSize.medium,
                     expand: true,
                     keepFaceWhenDisabled: true,
+                    waiting:
+                        !running &&
+                        (state.waitsFor(MoveKind.callCard) || state.waitsFor(MoveKind.helper, HelperId.callFriend)),
                     onPressed: !canAct
                         ? null
                         : running

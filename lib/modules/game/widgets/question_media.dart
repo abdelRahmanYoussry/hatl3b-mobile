@@ -31,14 +31,15 @@ class MediaItem {
   VideoPlayerController player() =>
       isLocal ? VideoPlayerController.file(File(url)) : VideoPlayerController.networkUrl(Uri.parse(url));
 
+  ImageProvider get _picture => isLocal ? FileImage(File(url)) : CachedNetworkImageProvider(url) as ImageProvider;
+
   /// The image, from the web (the loader while it downloads) or the device.
-  Widget image({BoxFit fit = BoxFit.contain, Widget Function(BuildContext)? onError}) => isLocal
-      ? Image.file(File(url), fit: fit, errorBuilder: onError == null ? null : (context, _, _) => onError(context))
+  Widget image() => isLocal
+      ? Image.file(File(url), fit: BoxFit.contain)
       : CachedNetworkImage(
           imageUrl: url,
-          fit: fit,
+          fit: BoxFit.contain,
           placeholder: (_, _) => const Center(child: AppLoader()),
-          errorWidget: onError == null ? null : (context, _, _) => onError(context),
         );
 
   /// The media of [set] (video first, then audio, then the image).
@@ -76,34 +77,128 @@ class QuestionMedia extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: open,
+        child: item.kind == MediaKind.image
+            ? _Picture(item: item)
+            : ClipRRect(
+                borderRadius: radius,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(
+                      color: AppColors.dark,
+                      child: _VideoThumbnail(item: item),
+                    ),
+                    PositionedDirectional(
+                      top: AppDimens.space8,
+                      end: AppDimens.space8,
+                      child: Icon3D(Icon3d.mediaVideo, size: AppDimens.icon32),
+                    ),
+                    const _FullscreenMark(),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _FullscreenMark extends StatelessWidget {
+  const _FullscreenMark();
+
+  @override
+  Widget build(BuildContext context) => PositionedDirectional(
+    bottom: AppDimens.space8,
+    start: AppDimens.space8,
+    child: Icon3D(Icon3d.fullscreen, size: AppDimens.icon32),
+  );
+}
+
+/// The whole image in a frame of its own shape, as large as the box allows:
+/// no coloured bars beside a flag. The soft box shows only while it loads, or
+/// when it cannot be read.
+class _Picture extends StatefulWidget {
+  const _Picture({required this.item});
+
+  final MediaItem item;
+
+  @override
+  State<_Picture> createState() => _PictureState();
+}
+
+class _PictureState extends State<_Picture> {
+  late final ImageStreamListener _listener = ImageStreamListener(_loaded, onError: (_, _) => _fail());
+  ImageStream? _stream;
+  double? _ratio;
+  bool _failed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(_Picture oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.url == widget.item.url) return;
+    _ratio = null;
+    _failed = false;
+    _resolve();
+  }
+
+  void _resolve() {
+    final stream = widget.item._picture.resolve(createLocalImageConfiguration(context));
+    if (stream.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    _stream = stream..addListener(_listener);
+  }
+
+  void _loaded(ImageInfo info, bool sync) {
+    final ratio = info.image.width / info.image.height;
+    info.dispose();
+    if (ratio != _ratio) setState(() => _ratio = ratio);
+  }
+
+  void _fail() {
+    if (mounted) setState(() => _failed = true);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppDimens.radius16);
+    final ratio = _ratio;
+    if (_failed || ratio == null) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: ColoredBox(
+          color: AppColors.brandSoft,
+          child: Center(child: _failed ? Icon3D(Icon3d.mediaImage, size: AppDimens.mediaPlay) : const AppLoader()),
+        ),
+      );
+    }
+    return Center(
+      child: AspectRatio(
+        aspectRatio: ratio,
         child: ClipRRect(
           borderRadius: radius,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (item.kind == MediaKind.image)
-                ColoredBox(
-                  color: AppColors.brandSoft,
-                  child: item.image(
-                    onError: (_) => Center(child: Icon3D(Icon3d.mediaImage, size: AppDimens.mediaPlay)),
-                  ),
-                )
-              else
-                ColoredBox(
-                  color: AppColors.dark,
-                  child: _VideoThumbnail(item: item),
+              Image(image: widget.item._picture, fit: BoxFit.cover),
+              // A white picture (Japan's flag) keeps its edge on the card.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  border: Border.all(color: AppColors.border),
                 ),
-              if (item.kind == MediaKind.video)
-                PositionedDirectional(
-                  top: AppDimens.space8,
-                  end: AppDimens.space8,
-                  child: Icon3D(Icon3d.mediaVideo, size: AppDimens.icon32),
-                ),
-              PositionedDirectional(
-                bottom: AppDimens.space8,
-                start: AppDimens.space8,
-                child: Icon3D(Icon3d.fullscreen, size: AppDimens.icon32),
               ),
+              const _FullscreenMark(),
             ],
           ),
         ),

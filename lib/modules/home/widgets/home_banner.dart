@@ -8,6 +8,7 @@ import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/theme/tokens/app_images.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 
 /// How much decor a [HomeBanner] shows.
 enum BannerDecor {
@@ -194,7 +195,7 @@ class ProfileChip extends StatelessWidget {
               SizedBox(width: AppDimens.space8),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: AppDimens.chipTextMaxWidth),
-                child: Text(label, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: NameText(label, style: style),
               ),
             ],
           ),
