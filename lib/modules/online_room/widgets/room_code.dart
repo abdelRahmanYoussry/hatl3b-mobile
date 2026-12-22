@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/localization/gen/loc.dart';
 import '../../../core/theme/extensions/app_text_styles.dart';
 import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/navigation/nav.dart';
+import '../../../core/utils/logger.dart';
 import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/feedback/app_snack_bar.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../models/room.dart';
@@ -18,11 +21,46 @@ Future<void> copyRoomCode(BuildContext context, Room room) async {
   if (context.mounted) context.showMessage(done, tone: ToastTone.success);
 }
 
-/// «ابعت الكود»: copies a message with the code, to paste to the friends.
-Future<void> copyRoomInvite(BuildContext context, Room room) async {
+/// «ابعت الكود»: the phone's share sheet (WhatsApp and the rest) with a
+/// message that has the code. Where there is none, the message is copied.
+Future<void> shareRoomInvite(BuildContext context, Room room) async {
+  // iPad opens the sheet from the button.
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
+  try {
+    await SharePlus.instance.share(
+      ShareParams(text: Loc.of(context).room_invite(room.displayCode), sharePositionOrigin: origin),
+    );
+    return;
+  } on Exception catch (e) {
+    logger('shareRoomInvite', e);
+  }
+  if (context.mounted) await _copyRoomInvite(context, room);
+}
+
+/// Copies a message with the code, to paste to the friends.
+Future<void> _copyRoomInvite(BuildContext context, Room room) async {
   final loc = Loc.of(context);
   await Clipboard.setData(ClipboardData(text: loc.room_invite(room.displayCode)));
   if (context.mounted) context.showMessage(loc.room_invite_copied, tone: ToastTone.success);
+}
+
+/// Sends the code to the friends, next to it.
+class ShareCodeButton extends StatelessWidget {
+  const ShareCodeButton({super.key, required this.room, this.small = true});
+
+  final Room room;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Builder(
+    builder: (button) => AppIconButton(
+      icon: Icon3d.phoneOrange,
+      tooltip: Loc.of(context).room_send_code,
+      small: small,
+      onPressed: () => shareRoomInvite(button, room),
+    ),
+  );
 }
 
 /// The code in the lobby's header (Figma `Room code`); a tap copies it.
@@ -110,23 +148,34 @@ class RoomReadyDialog extends StatelessWidget {
                 style: styles.body.copyWith(color: AppColors.textSecondary),
               ),
               SizedBox(height: AppDimens.space8),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: AppDimens.space8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.brandSoft,
-                  borderRadius: BorderRadius.circular(AppDimens.radius16),
-                  border: Border.all(color: AppColors.borderBrandSoft, width: AppDimens.cardBorder),
-                ),
-                child: Text(
-                  room.displayCode,
-                  textDirection: TextDirection.ltr,
-                  style: styles.h1.copyWith(
-                    color: AppColors.textBrand,
-                    fontSize: AppDimens.roomCodeSize,
-                    letterSpacing: AppDimens.roomCodeSpacing,
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: AppDimens.space8),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandSoft,
+                        borderRadius: BorderRadius.circular(AppDimens.radius16),
+                        border: Border.all(color: AppColors.borderBrandSoft, width: AppDimens.cardBorder),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          room.displayCode,
+                          textDirection: TextDirection.ltr,
+                          style: styles.h1.copyWith(
+                            color: AppColors.textBrand,
+                            fontSize: AppDimens.roomCodeSize,
+                            letterSpacing: AppDimens.roomCodeSpacing,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  SizedBox(width: AppDimens.space12),
+                  ShareCodeButton(room: room, small: false),
+                ],
               ),
               SizedBox(height: AppDimens.space8),
               Row(

@@ -10,7 +10,10 @@ import 'package:hatl3ab/modules/home/bloc/home_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/modules/game/models/online_game.dart';
+import 'package:hatl3ab/modules/online_room/models/room.dart';
 
+import '../online_room/room_cubit_test.dart' show FakeRoomRepo;
+import '../online_room/room_test_kit.dart' show makeRoom;
 import '../games_store/my_games_cubit_test.dart' as my show FakeOnlineGamesRepo, MemoryGamesRepo, online, summary;
 import 'home_test_kit.dart';
 
@@ -38,7 +41,11 @@ void main() {
     await offline.load();
     expect(offline.state.categories.failure, isA<NetworkFailure>());
 
-    final empty = HomeCubit(contentRepo: FakeContentRepo(), gamesRepo: FakeGamesRepo(), catalogRepo: FakeCatalogRepo(const Right([])));
+    final empty = HomeCubit(
+      contentRepo: FakeContentRepo(),
+      gamesRepo: FakeGamesRepo(),
+      catalogRepo: FakeCatalogRepo(const Right([])),
+    );
     await empty.load();
     expect(empty.state.categories.data.first.name.ar, 'محلي 0');
     expect(empty.state.hasNewCategories, isFalse);
@@ -95,6 +102,25 @@ void main() {
     await cubit.loadLastGame(signedIn: true);
     expect(server.fetched, ['g2']);
     expect(cubit.state.lastGame?.id, 'g2');
+    await cubit.close();
+  });
+
+  test('a running online room comes before the games on this phone; a lobby or signed out does not', () async {
+    final rooms = FakeRoomRepo()..myRooms = [makeRoom(), makeRoom(status: 'playing')];
+    final cubit = HomeCubit(contentRepo: FakeContentRepo(), gamesRepo: FakeGamesRepo(), roomRepo: rooms);
+    await cubit.loadLastGame(signedIn: true);
+    expect(cubit.state.room?.status, RoomStatus.playing);
+    expect(cubit.state.hasGame, isTrue);
+
+    // The game is over (or the player left it).
+    rooms.myRooms = [makeRoom()];
+    await cubit.loadLastGame(signedIn: true);
+    expect(cubit.state.room, isNull);
+    expect(cubit.state.hasGame, isFalse);
+
+    rooms.myRooms = [makeRoom(status: 'playing')];
+    await cubit.loadLastGame();
+    expect(cubit.state.room, isNull);
     await cubit.close();
   });
 

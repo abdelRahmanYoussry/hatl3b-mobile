@@ -9,6 +9,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/safe_utils.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../../game/widgets/helper_presentation.dart';
 import '../bloc/room_cubit.dart';
 import '../models/room.dart';
@@ -56,7 +57,7 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
                 icon: Icon3d.phoneOrange,
                 variant: AppButtonVariant.soft,
                 size: AppButtonSize.small,
-                onPressed: () => copyRoomInvite(context, room),
+                onPressed: () => shareRoomInvite(context, room),
               ),
               RoomCodePill(room: room),
               AppButton(
@@ -122,9 +123,7 @@ class _RoomSummaryViewState extends State<RoomSummaryView> with SeatMoves {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(teamLabel(room, side), maxLines: 1, overflow: TextOverflow.ellipsis, style: styles.h3),
-            ),
+            Expanded(child: NameText(teamLabel(room, side), style: styles.h3)),
             Container(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.space12, vertical: AppDimens.space4 / 2),
               decoration: BoxDecoration(

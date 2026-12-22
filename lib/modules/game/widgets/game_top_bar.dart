@@ -8,6 +8,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../bloc/game_cubit.dart';
 import 'helper_presentation.dart';
 import 'helper_reveal.dart';
@@ -237,14 +238,12 @@ class _TeamScore extends StatelessWidget {
                     // the name (an aligned Container would take the full width).
                     child: Align(
                       widthFactor: 1,
-                      child: Text(
+                      child: NameText(
                         team.name,
                         textHeightBehavior: const TextHeightBehavior(
                           applyHeightToFirstAscent: false,
                           applyHeightToLastDescent: false,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: styles.caption.copyWith(color: AppColors.onTeamA),
                       ),
                     ),
@@ -272,6 +271,7 @@ class _RoundButton extends StatelessWidget {
       message: tooltip,
       child: Semantics(
         button: true,
+        enabled: onTap != null,
         label: tooltip,
         excludeSemantics: true,
         child: GestureDetector(
@@ -286,7 +286,10 @@ class _RoundButton extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
             ),
-            child: Icon3D(icon, size: AppDimens.icon16),
+            child: Opacity(
+              opacity: onTap == null ? AppDimens.disabledOpacity : 1,
+              child: Icon3D(icon, size: AppDimens.icon16),
+            ),
           ),
         ),
       ),
@@ -310,7 +313,8 @@ class _HelperChip extends StatelessWidget {
     final round = state.round!;
     final used = round.team(side).usedHelpers.contains(helper);
     final armed = helper == HelperId.ambush && round.pendingAmbush == side;
-    final canArm = helper == HelperId.ambush && round.currentTurn == side && state.canUse(helper);
+    // In an online room only the owner's phone offers it.
+    final canArm = state.canAct && helper == HelperId.ambush && round.currentTurn == side && state.canUse(helper);
     final name = helper.localizedName(loc);
 
     return Semantics(

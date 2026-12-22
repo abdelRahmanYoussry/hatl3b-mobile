@@ -136,7 +136,7 @@ class _QuestionSide extends StatelessWidget {
                   if (i > 0) SizedBox(width: AppDimens.space12),
                   _HelperTile(
                     helper: helper,
-                    enabled: state.canUse(helper),
+                    enabled: state.canAct && state.canUse(helper),
                     // Online: «على جنب» needs two players or more in the other team.
                     benchBlocked:
                         helper == HelperId.benchPlayer &&
@@ -225,7 +225,7 @@ class _HelperTile extends StatelessWidget {
   void _tellBlocked(BuildContext context) {
     final cubit = context.read<GameCubit>();
     final other = cubit.state.round!.team(cubit.state.turn!.other).name;
-    context.showMessage(Loc.of(context).room_bench_one_player(other));
+    context.showMessage(Loc.of(context).room_bench_one_player(other), tone: ToastTone.warning);
   }
 
   Future<void> _use(BuildContext context) async {
@@ -272,7 +272,7 @@ class _HelperTile extends StatelessWidget {
             ? () => _use(context)
             : null,
         child: Opacity(
-          opacity: enabled && !benchBlocked ? 1 : 0.4,
+          opacity: enabled && !benchBlocked ? 1 : AppDimens.disabledOpacity,
           child: Container(
             width: AppDimens.questionHelperTile,
             padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
@@ -329,6 +329,7 @@ class _AwardSide extends StatelessWidget {
 
     Widget teamButton(TeamSide side) => AppButton(
       label: round.team(side).name,
+      isName: true,
       variant: side == TeamSide.a ? AppButtonVariant.secondary : AppButtonVariant.alert,
       size: AppButtonSize.medium,
       expand: true,

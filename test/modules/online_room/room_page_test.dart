@@ -5,6 +5,8 @@ import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
 import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
+import 'package:hatl3ab/core/widgets/feedback/app_snack_bar.dart';
+import 'package:hatl3ab/core/widgets/icons/icon_3d.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/player_seat.dart';
 import 'package:hatl3ab/modules/game/widgets/result_view.dart';
@@ -226,6 +228,77 @@ void main() {
       expect(find.byType(CallFriendCard), findsNothing);
     });
 
+    testWidgets('«كلّم صاحبك» stays open through «ابدأ» and counts down', (tester) async {
+      final screen = RoomScreen(
+        game: makeGame(seats: asPlayer, active: questionMap(callWaiting: true)),
+      );
+      await screen.pump(tester);
+      expect(find.byType(CallFriendCard), findsOneWidget);
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, active: questionMap(call: 60)),
+      );
+      expect(find.byType(CallFriendCard), findsOneWidget);
+      expect(find.textContaining('مستنيين «ابدأ»'), findsNothing);
+    });
+
+    testWidgets('the owner presses «ابدأ»: the card stays and the call goes on', (tester) async {
+      final screen = RoomScreen(game: makeGame(active: questionMap()));
+      await screen.pump(tester);
+      screen.serve(game: makeGame(active: questionMap(callWaiting: true)));
+      await tester.tap(find.text('كلّم صاحبك'));
+      await settleRoom(tester);
+      screen.serve(game: makeGame(active: questionMap(call: 60)));
+      await tester.tap(find.text('ابدأ'));
+      await settleRoom(tester);
+      expect(find.byType(CallFriendCard), findsOneWidget);
+      expect(screen.repo.calls, isNot(contains('endCallFriend')));
+    });
+
+    testWidgets('«يلا بينا!» left open closes with the first question', (tester) async {
+      final screen = RoomScreen(room: makeRoom(seats: asPlayer));
+      await screen.pump(tester);
+      await screen.change(tester, game: makeGame(seats: asPlayer));
+      expect(find.text('يلا بينا!'), findsOneWidget);
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, active: questionMap()),
+      );
+      expect(find.text('يلا بينا!'), findsNothing);
+      expect(find.text('عاصمة مصر إيه؟'), findsOneWidget);
+    });
+
+    testWidgets("nothing of the owner's looks tappable on a player's phone", (tester) async {
+      double opacityOf(Finder icon) => tester
+          .widgetList<Opacity>(find.ancestor(of: icon, matching: find.byType(Opacity)))
+          .fold(1.0, (all, o) => all * o.opacity);
+      Finder icon(Icon3d i) => find.byWidgetPredicate((w) => w is Icon3D && w.icon == i);
+
+      // On the board: − / + and «أنهي الجيم» faded, no ring on the ambush.
+      final screen = RoomScreen(
+        game: makeGame(seats: asPlayer, turn: 'team1'),
+      );
+      await screen.pump(tester);
+      for (final i in [Icon3d.plus, Icon3d.minus, Icon3d.plusOrange, Icon3d.minusOrange, Icon3d.close]) {
+        expect(opacityOf(icon(i)), lessThan(.5), reason: '$i');
+      }
+      expect(opacityOf(icon(Icon3d.exit)), 1, reason: 'leaving always works');
+
+      // On the question: the helpers too.
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, active: questionMap()),
+      );
+      for (final label in ['كلّم صاحبك', 'إجابتين']) {
+        expect(opacityOf(find.text(label)), lessThan(.5), reason: label);
+      }
+      final before = screen.repo.calls.length;
+      await tester.tap(find.text('كلّم صاحبك'), warnIfMissed: false);
+      await tester.tap(icon(Icon3d.plus), warnIfMissed: false);
+      await tester.pump();
+      expect(screen.repo.calls.length, before);
+    });
+
     testWidgets("the players see the owner's points buttons dimmed", (tester) async {
       final screen = RoomScreen(
         game: makeGame(seats: asPlayer, active: questionMap(revealed: true)),
@@ -246,6 +319,7 @@ void main() {
       await tester.tap(find.text('اقعد على جنب'));
       await tester.pump();
       expect(find.text('مينفعش: الأسود فيه لاعب واحد بس'), findsOneWidget);
+      expect(tester.widget<AppToast>(find.byType(AppToast)).tone, ToastTone.warning);
       expect(screen.repo.calls.where((c) => c.startsWith('useHelper')), isEmpty);
       await settleRoom(tester);
     });

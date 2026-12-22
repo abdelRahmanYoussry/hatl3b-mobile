@@ -49,7 +49,10 @@ class AppIconButton extends StatelessWidget {
     final body = SizedBox.square(
       dimension: side,
       child: Center(
-        child: Opacity(opacity: enabled ? 1 : .4, child: Icon3D(icon, size: AppDimens.icon24)),
+        child: Opacity(
+          opacity: enabled ? 1 : AppDimens.disabledOpacity,
+          child: Icon3D(icon, size: AppDimens.icon24),
+        ),
       ),
     );
 

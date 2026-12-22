@@ -6,6 +6,7 @@ import '../../../core/theme/tokens/app_colors.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/dashed_border.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../models/game_models.dart';
 
 /// A player of an online team (Figma `Seat`): the first letter in the team's
@@ -115,10 +116,8 @@ class PlayerSeat extends StatelessWidget {
             children: [
               avatar,
               SizedBox(height: AppDimens.space4),
-              Text(
+              NameText(
                 name ?? loc.room_seat_empty,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: styles.caption.copyWith(
                   color: name != null && connected ? AppColors.textPrimary : AppColors.textMuted,

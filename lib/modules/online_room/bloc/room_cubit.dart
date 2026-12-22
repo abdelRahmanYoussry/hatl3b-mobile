@@ -251,10 +251,12 @@ class RoomCubit extends Cubit<RoomState> {
   }
 
   void _applyGame(RoomGame game) {
-    emit(state.copyWith(room: state.room.asSuccess(game.room), game: state.game.asSuccess(game)));
+    // The game and its timers in one state: between the two, a friend call that
+    // just started would look finished, and its card would close.
+    final next = state.copyWith(room: state.room.asSuccess(game.room), game: state.game.asSuccess(game));
+    emit(_withTimers(next, _timersStopped(next) ? Duration.zero : _now().difference(game.receivedAt)));
     _watch(game.room.code);
     _followHeartbeat(game.room);
-    _showTimers(_timersStopped ? Duration.zero : _now().difference(game.receivedAt));
   }
 
   // ------------------------------------------------------------ live timers
@@ -296,19 +298,19 @@ class RoomCubit extends Cubit<RoomState> {
 
   /// The question timer stands still while the owner is away and after the
   /// reveal.
-  bool get _timersStopped =>
-      state.isPaused || state.connectionLost || !state.isPlaying || (state.active?.isRevealed ?? false);
+  static bool _timersStopped(RoomState s) =>
+      s.isPaused || s.connectionLost || !s.isPlaying || (s.active?.isRevealed ?? false);
 
   /// One second: counts the open question's timers on.
   void tick() {
     final game = state.game.data;
-    if (isClosed || game == null || _timersStopped) return;
-    _showTimers(_now().difference(game.receivedAt));
+    if (isClosed || game == null || _timersStopped(state)) return;
+    emit(_withTimers(state, _now().difference(game.receivedAt)));
   }
 
-  void _showTimers(Duration since) {
-    final timers = state.active?.timersAfter(since) ?? (elapsed: 0, callFriend: 0);
-    emit(state.copyWith(elapsedSeconds: timers.elapsed, callFriendSeconds: timers.callFriend));
+  static RoomState _withTimers(RoomState s, Duration since) {
+    final timers = s.active?.timersAfter(since) ?? (elapsed: 0, callFriend: 0);
+    return s.copyWith(elapsedSeconds: timers.elapsed, callFriendSeconds: timers.callFriend);
   }
 
   // ------------------------------------------------------- everyone's move

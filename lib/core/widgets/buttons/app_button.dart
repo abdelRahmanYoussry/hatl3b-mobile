@@ -5,6 +5,7 @@ import '../../theme/extensions/app_text_styles.dart';
 import '../../theme/tokens/app_colors.dart';
 import '../../theme/tokens/app_dimens.dart';
 import '../icons/icon_3d.dart';
+import '../name_text.dart';
 import '../loading/loading_widget.dart';
 import 'pressable_3d.dart';
 
@@ -51,6 +52,7 @@ class AppButton extends StatelessWidget {
     this.iconKey,
     this.iconShake,
     this.keepFaceWhenDisabled = false,
+    this.isName = false,
   });
 
   final String label;
@@ -74,6 +76,9 @@ class AppButton extends StatelessWidget {
   /// Disabled, it keeps the [variant]'s face and only the label and icon fade
   /// (instead of the grey disabled colors).
   final bool keepFaceWhenDisabled;
+
+  /// [label] is a player's or team's name ([NameText]).
+  final bool isName;
 
   @override
   Widget build(BuildContext context) {
@@ -99,13 +104,18 @@ class AppButton extends StatelessWidget {
                     opacity: enabled ? 1 : .4,
                     child: iconShake == null
                         ? Icon3D(icon!, size: AppDimens.icon24)
-                        : IconShake(token: iconShake!, child: Icon3D(icon!, size: AppDimens.icon24)),
+                        : IconShake(
+                            token: iconShake!,
+                            child: Icon3D(icon!, size: AppDimens.icon24),
+                          ),
                   ),
                 ),
                 SizedBox(width: AppDimens.space8),
               ],
               Flexible(
-                child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: isName
+                    ? NameText(label, style: textStyle)
+                    : Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           );

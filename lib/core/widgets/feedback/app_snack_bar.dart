@@ -8,7 +8,14 @@ import '../../theme/tokens/app_dimens.dart';
 import '../icons/icon_3d.dart';
 
 /// Toast tones (Figma `Toast`).
-enum ToastTone { info, success, error }
+enum ToastTone {
+  info,
+  success,
+  error,
+
+  /// Not allowed now, and why: like [info] with the warning sign.
+  warning,
+}
 
 /// Short auto-hiding message at the top center (Figma screens `P17`,
 /// `SYS · Home game saved`). A new message replaces the one on screen.
@@ -136,7 +143,8 @@ class _ToastLayerState extends State<_ToastLayer> with SingleTickerProviderState
   }
 }
 
-/// The toast pill: 48 high. Info is dark purple with a check in a white badge;
+/// The toast pill: 48 high. Info is dark purple with a check in a white badge
+/// (a warning: the warning sign);
 /// success and error are soft green / red with their 3D icon.
 class AppToast extends StatelessWidget {
   const AppToast({super.key, required this.message, this.tone = ToastTone.info, this.actionLabel, this.onAction});
@@ -148,7 +156,7 @@ class AppToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = tone == ToastTone.info;
+    final info = tone == ToastTone.info || tone == ToastTone.warning;
     final style = AppTextStyles.of(context).label.copyWith(color: info ? AppColors.textOnBrand : AppColors.textPrimary);
     final icon = switch (tone) {
       ToastTone.info => Container(
@@ -160,6 +168,7 @@ class AppToast extends StatelessWidget {
       ),
       ToastTone.success => Icon3D(Icon3d.correct, size: AppDimens.icon32),
       ToastTone.error => Icon3D(Icon3d.noInternet, size: AppDimens.icon32),
+      ToastTone.warning => Icon3D(Icon3d.error, size: AppDimens.icon32),
     };
 
     return Semantics(
@@ -169,7 +178,7 @@ class AppToast extends StatelessWidget {
         padding: EdgeInsetsDirectional.symmetric(horizontal: AppDimens.space16),
         decoration: BoxDecoration(
           color: switch (tone) {
-            ToastTone.info => AppColors.dark,
+            ToastTone.info || ToastTone.warning => AppColors.dark,
             ToastTone.success => AppColors.successSoft,
             ToastTone.error => AppColors.errorSoft,
           },

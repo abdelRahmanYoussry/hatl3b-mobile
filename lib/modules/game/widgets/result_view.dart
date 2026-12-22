@@ -10,6 +10,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/theme/tokens/app_images.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/name_text.dart';
 import '../bloc/game_cubit.dart';
 import 'celebration_loop.dart';
 
@@ -60,14 +61,7 @@ class ResultView extends StatelessWidget {
                 else
                   Icon3D(winner.side == TeamSide.a ? Icon3d.team1Avatar : Icon3d.team2Avatar, size: 40),
                 const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    draw ? loc.result_both : winner.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.h2,
-                  ),
-                ),
+                Flexible(child: NameText(draw ? loc.result_both : winner.name, style: styles.h2)),
               ],
             ),
             Text(
@@ -226,10 +220,8 @@ class ResultView extends StatelessWidget {
                                   draw ? loc.result_draw_label : loc.result_winner,
                                   style: styles.h3.copyWith(color: onDark),
                                 ),
-                                Text(
+                                NameText(
                                   draw ? loc.result_draw_title : winner.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: styles.display.copyWith(
                                     color: AppColors.accent,
                                     fontSize: 40,

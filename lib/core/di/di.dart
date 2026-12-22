@@ -125,6 +125,7 @@ Future<void> initDI() async {
       gamesRepo: di(),
       catalogRepo: di.isRegistered<CatalogRepo>() ? di<CatalogRepo>() : null,
       onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
+      roomRepo: di.isRegistered<RoomRepo>() ? di<RoomRepo>() : null,
       cacheHelper: di(),
     ),
   );

@@ -86,7 +86,7 @@ class _States extends StatelessWidget {
   Widget build(BuildContext context) {
     final categories = context.select((HomeCubit c) => c.state.categories);
     final failure = categories.failure;
-    final hasGame = context.select((HomeCubit c) => c.state.lastGame != null);
+    final hasGame = context.select((HomeCubit c) => c.state.hasGame);
     if (failure != null && !hasGame) return FailureView(failure: failure, onRetry: context.read<HomeCubit>().load);
     if (categories.loading && categories.data.isEmpty) {
       return Center(child: AppLoader(text: Loc.of(context).loading_categories));
@@ -160,7 +160,7 @@ class _Body extends StatelessWidget {
           SizedBox(
             width: AppDimens.homeActionsWidth,
             child: _Actions(
-              hasGame: state.lastGame != null,
+              hasGame: state.hasGame,
               onPlay: () => _play(context),
               onNewGame: () => _newGame(context),
               onMyGames: onMyGames ?? () => _myGames(context),
@@ -185,8 +185,14 @@ class _Body extends StatelessWidget {
     );
   }
 
-  /// «كمّل الجيم» opens the unfinished game, «يلا نلعب!» a new one.
+  /// «كمّل الجيم» opens the running online room first, else the unfinished
+  /// game; «يلا نلعب!» a new one.
   Future<void> _play(BuildContext context) async {
+    if (context.read<HomeCubit>().state.room case final room?) {
+      await RoomFlow.comeBack(context, room.id);
+      if (context.mounted) await context.read<HomeCubit>().loadLastGame(signedIn: AccountBuilder.current.signedIn);
+      return;
+    }
     final game = context.read<HomeCubit>().state.lastGame;
     if (game == null) return _newGame(context);
     final left = await Nav.board.push<bool>(context, args: BoardPageParams(gameId: game.id));

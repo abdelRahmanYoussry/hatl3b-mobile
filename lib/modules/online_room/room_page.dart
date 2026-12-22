@@ -97,6 +97,9 @@ class _RoomPageState extends State<RoomPage> {
   /// On the way out: nothing else may open.
   bool _leaving = false;
 
+  /// «يلا بينا!» is open.
+  bool _startNote = false;
+
   /// The live channel was lost after it worked.
   bool _dropped = false;
 
@@ -148,6 +151,11 @@ class _RoomPageState extends State<RoomPage> {
       _entered(now, from: was);
     }
     if (now != RoomView.game) return;
+    // The owner opened a question: nothing may stay over it.
+    if (_startNote && state.active != null) {
+      _startNote = false;
+      if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
+    }
     _showCall(before, state);
     _tellOwnerWhoLeft(before, state);
     if (before.online && !state.online) _dropped = true;
@@ -166,7 +174,8 @@ class _RoomPageState extends State<RoomPage> {
     final loc = Loc.of(context);
     final owner = _last.currentRoom?.owner?.firstName ?? '';
     switch (view) {
-      case RoomView.game when from == RoomView.lobby:
+      case RoomView.game when from == RoomView.lobby && _last.active == null:
+        _startNote = true;
         await Nav.alert(
           context,
           title: loc.room_start_title,
@@ -175,6 +184,7 @@ class _RoomPageState extends State<RoomPage> {
           confirmLabel: loc.room_start_action,
           cancelLabel: '',
         );
+        _startNote = false;
       case RoomView.paused:
         // The back button does not close it: only the owner coming back, or
         // leaving the game.
