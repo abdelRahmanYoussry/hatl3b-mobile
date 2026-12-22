@@ -50,6 +50,8 @@ class HomePage extends StatelessWidget {
             // Each account sees only its own unfinished game: signed in, the
             // one on the account too; signed out, the previous one hides.
             home.loadLastGame(signedIn: account.signedIn);
+            // Back online: the cards that did not load.
+            if (home.state.categories.failure != null) home.loadCategories();
           },
           builder: (context, account) => _States(
             child: HomeBanner(
@@ -73,7 +75,8 @@ class HomePage extends StatelessWidget {
 }
 
 /// Figma `SYS · Loading categories` until the first cards (saved or from
-/// the server) arrive, and `SYS · No internet` when the server can't be reached.
+/// the server) arrive, and `SYS · No internet` when the server can't be reached
+/// (unless a game is waiting on the device: it plays without internet).
 class _States extends StatelessWidget {
   const _States({required this.child});
 
@@ -83,7 +86,8 @@ class _States extends StatelessWidget {
   Widget build(BuildContext context) {
     final categories = context.select((HomeCubit c) => c.state.categories);
     final failure = categories.failure;
-    if (failure != null) return FailureView(failure: failure, onRetry: context.read<HomeCubit>().load);
+    final hasGame = context.select((HomeCubit c) => c.state.lastGame != null);
+    if (failure != null && !hasGame) return FailureView(failure: failure, onRetry: context.read<HomeCubit>().load);
     if (categories.loading && categories.data.isEmpty) {
       return Center(child: AppLoader(text: Loc.of(context).loading_categories));
     }

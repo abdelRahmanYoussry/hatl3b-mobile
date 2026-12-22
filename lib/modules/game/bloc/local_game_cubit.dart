@@ -7,6 +7,7 @@ import '../../../core/remote/failure.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../content/repo/content_repo.dart';
 import '../../games_store/game_saver.dart';
+import '../../games_store/repo/game_media_repo.dart';
 import '../../games_store/repo/games_repo.dart';
 import '../../games_store/repo/online_games_repo.dart';
 import '../engine/answer_resolution.dart';
@@ -14,6 +15,7 @@ import '../engine/game_engine.dart';
 import '../engine/game_engine_exception.dart';
 import '../engine/helpers/helper_strategy.dart';
 import '../engine/online_game_mapper.dart';
+import '../models/online_game.dart';
 import 'game_cubit.dart';
 
 export 'game_cubit.dart';
@@ -31,6 +33,7 @@ class LocalGameCubit extends GameCubit {
     required this.engine,
     required this.saver,
     this.onlineGamesRepo,
+    this.mediaRepo,
     this.tickEvery = const Duration(seconds: 1),
   });
 
@@ -42,19 +45,38 @@ class LocalGameCubit extends GameCubit {
   /// `null` when the app runs without Supabase.
   final OnlineGamesRepo? onlineGamesRepo;
 
+  /// Keeps an online game's questions and media on the device, so it opens
+  /// and plays without internet.
+  final GameMediaRepo? mediaRepo;
+
   final Duration tickEvery;
   Timer? _ticker;
   String? _gameId;
+
+  /// Media still missing on the device: tried again once the server answers.
+  bool _mediaMissing = false;
+
+  /// A file the server can't give is not asked for at every step.
+  static const int maxMediaTries = 3;
+  int _mediaTries = 0;
+
+  /// Downloaded media waiting for the open question to close.
+  GameContent? _nextContent;
 
   @override
   GameConfig get config => engine.config;
 
   // ------------------------------------------------------------------ loading
 
-  /// The game from the device (or the server) and the questions it needs.
+  /// The game from the device (or the server) and the questions it needs. A
+  /// game played here before opens from the device at once, also without
+  /// internet.
   @override
   Future<void> load(String gameId) async {
     _gameId = gameId;
+    _mediaMissing = false;
+    _mediaTries = 0;
+    _nextContent = null;
     emit(state.copyWith(game: state.game.asLoading()));
 
     final local = await gamesRepo.loadGame(gameId);
@@ -64,14 +86,22 @@ class LocalGameCubit extends GameCubit {
     GameContent? content;
     Failure? failure;
     final online = onlineGamesRepo;
+    OnlineGame? fresh;
     if ((game == null || game.isOnline) && online != null) {
+      final saved = game == null ? null : (await mediaRepo?.loadGame(gameId))?.getOrElse(() => null);
+      if (isClosed) return;
+      if (saved != null) content = GameContent.fromOnline(saved);
+    }
+    final fromDevice = content != null;
+    if (!fromDevice && (game == null || game.isOnline) && online != null) {
       final result = await online.getGame(gameId);
       if (isClosed) return;
       result.fold((f) => failure = f, (server) {
         game ??= OnlineGameMapper.toGame(server);
         content = GameContent.fromOnline(server);
+        fresh = server;
       });
-    } else if (game != null) {
+    } else if (!fromDevice && game != null) {
       final bundle = await contentRepo.loadContent();
       if (isClosed) return;
       bundle.fold((f) => failure = f, (b) => content = GameContent.fromBundle(b, game!));
@@ -88,6 +118,59 @@ class LocalGameCubit extends GameCubit {
       ),
     );
     _syncTicker();
+    if (fromDevice) {
+      unawaited(_refreshMedia());
+    } else if (fresh case final server?) {
+      unawaited(_keepOnDevice(server));
+    }
+  }
+
+  /// Fresh links for the media not on the device yet (they expire).
+  Future<void> _refreshMedia() async {
+    final id = _gameId;
+    final online = onlineGamesRepo;
+    if (id == null || online == null) return;
+    _mediaMissing = false;
+    final server = (await online.getGame(id)).fold((_) => null, (game) => game);
+    if (isClosed) return;
+    if (server == null) {
+      _mediaMissing = true;
+      return;
+    }
+    final local = await mediaRepo?.useDownloadedMedia(server);
+    if (isClosed || state.isFinished) return;
+    emit(state.copyWith(content: GameContent.fromOnline(local?.getOrElse(() => server) ?? server)));
+    await _keepOnDevice(server);
+  }
+
+  /// Saves the questions and downloads their media, in the background. The
+  /// open question keeps the media it is showing.
+  Future<void> _keepOnDevice(OnlineGame server) async {
+    final repo = mediaRepo;
+    if (repo == null || state.isFinished) return;
+    await repo.saveGame(server);
+    final game = (await repo.downloadGameMedia(server)).fold((_) => null, (game) => game);
+    if (state.isFinished) {
+      await repo.deleteGameMedia(server.id);
+      return;
+    }
+    if (isClosed) return;
+    if (game == null) {
+      _mediaMissing = true;
+      return;
+    }
+    _mediaMissing = game.cells.any((c) => _isRemote(c.question.media) || _isRemote(c.answer.media));
+    _nextContent = GameContent.fromOnline(game);
+    _showNextContent();
+  }
+
+  static bool _isRemote(String? media) => media != null && media.startsWith('http');
+
+  void _showNextContent() {
+    final next = _nextContent;
+    if (next == null || state.active != null) return;
+    _nextContent = null;
+    emit(state.copyWith(content: next));
   }
 
   /// Tries again after a failed [load].
@@ -222,6 +305,7 @@ class LocalGameCubit extends GameCubit {
   }
 
   void _syncTicker() {
+    _showNextContent();
     final running = state.active != null && !state.isFinished;
     if (running && _ticker == null) {
       _ticker = Timer.periodic(tickEvery, (_) => tick());
@@ -244,7 +328,9 @@ class LocalGameCubit extends GameCubit {
     } on GameEngineException {
       return false;
     }
+    final ended = !state.isFinished && next.status == GameStatus.finished;
     _set(next);
+    if (ended && next.isOnline) unawaited(mediaRepo?.deleteGameMedia(next.id));
     saver.save(next).then(_saved);
     return true;
   }
@@ -253,7 +339,13 @@ class LocalGameCubit extends GameCubit {
   void _saved(Either<Failure, bool> result) {
     if (isClosed) return;
     final offline = !result.getOrElse(() => true);
+    if (offline) _mediaTries = 0;
     if (offline != state.offline) emit(state.copyWith(offline: offline));
+    // Back online: the media that did not download.
+    if (!offline && _mediaMissing && !state.isFinished && _mediaTries < maxMediaTries) {
+      _mediaTries++;
+      unawaited(_refreshMedia());
+    }
   }
 
   void _set(Game game) => emit(state.copyWith(game: state.game.asSuccess(game)));

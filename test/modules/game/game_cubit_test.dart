@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/cache/cache_helper.dart';
@@ -8,6 +11,8 @@ import 'package:hatl3ab/modules/game/engine/answer_resolution.dart';
 import 'package:hatl3ab/modules/game/engine/game_engine.dart';
 import 'package:hatl3ab/modules/game/models/online_game.dart';
 import 'package:hatl3ab/modules/games_store/game_saver.dart';
+import 'package:hatl3ab/modules/games_store/repo/game_media_repo.dart';
+import 'package:hatl3ab/modules/games_store/repo/local_game_media_repo.dart';
 import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,12 +25,13 @@ void main() {
   late CacheHelper cache;
   late LocalGameCubit cubit;
 
-  LocalGameCubit build({FakeOnlineGamesRepo? online}) => LocalGameCubit(
+  LocalGameCubit build({FakeOnlineGamesRepo? online, GameMediaRepo? media}) => LocalGameCubit(
     gamesRepo: gamesRepo,
     contentRepo: FakeContentRepo(gameBundle()),
     engine: GameEngine(config: GameConfig()),
     saver: GameSaver(gamesRepo: gamesRepo, cacheHelper: cache, onlineGamesRepo: online),
     onlineGamesRepo: online,
+    mediaRepo: media,
     tickEvery: const Duration(days: 1),
   );
 
@@ -83,6 +89,115 @@ void main() {
     cubit.award(const NoWinner());
     await pumpEventQueue();
     expect(cubit.state.offline, isFalse);
+  });
+
+  group('without internet', () {
+    late Directory root;
+    late FakeOnlineGamesRepo online;
+    late GameMediaRepo media;
+    late Completer<void> network;
+    late int asked;
+    late int downloaded;
+
+    /// The server's game; every question has an image.
+    OnlineGame server() {
+      final payload = serverPayload();
+      final urls = <String, String>{};
+      for (final cell in (payload['cells'] as List).cast<Map<String, dynamic>>()) {
+        final path = 'sheet/${cell['slot']}.png';
+        cell['question_media_type'] = 'image';
+        cell['question_media_path'] = path;
+        urls[path] = 'https://cdn.test/$path';
+      }
+      return OnlineGame.fromJson(payload, mediaUrls: urls);
+    }
+
+    String imageOf(BoardCell cell) => cubit.state.content!.question(cell.questionId)!.question.image!;
+
+    /// Waits for real files, however slow the machine is.
+    Future<void> until(FutureOr<bool> Function() done) async {
+      for (var i = 0; i < 500 && !await done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(await done(), isTrue, reason: 'it never happened');
+    }
+
+    bool allOnDevice() => cubit.state.round!.cells.every((c) => imageOf(c).startsWith(root.path));
+
+    Future<void> reopen() async {
+      // The step is on the device: closing the app keeps the game.
+      await cubit.save();
+      await cubit.close();
+      cubit = build(online: online, media: media);
+      await cubit.load(server().id);
+    }
+
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('offline_play_test');
+      network = Completer<void>()..complete();
+      asked = downloaded = 0;
+      media = LocalGameMediaRepo(
+        mediaRoot: () async => root.path,
+        download: (url, path) async {
+          asked++;
+          await network.future;
+          await File(path).writeAsString(url);
+          downloaded++;
+        },
+      );
+      online = FakeOnlineGamesRepo()..startResult = Right(server());
+      await cubit.close();
+      cubit = build(online: online, media: media);
+    });
+
+    tearDown(() async {
+      await cubit.close();
+      if (root.existsSync()) await root.delete(recursive: true);
+    });
+
+    test('a game opened once opens again with its questions and images', () async {
+      await cubit.load(server().id);
+      await until(allOnDevice);
+      online.startResult = const Left(NetworkFailure());
+      await reopen();
+      expect(cubit.state.isLoaded, isTrue);
+      expect(cubit.state.game.failure, isNull);
+      for (final cell in cubit.state.round!.cells) {
+        expect(File(imageOf(cell)).existsSync(), isTrue);
+      }
+    });
+
+    test('the open question keeps its media while the rest downloads', () async {
+      network = Completer<void>();
+      await cubit.load(server().id);
+      final cell = cubit.state.round!.cells.firstWhere((c) => !c.isClosed);
+      cubit.selectCell(cell.id);
+      network.complete();
+      await until(() => downloaded == 36);
+      expect(imageOf(cell), startsWith('https://'));
+      cubit.backToBoard();
+      await until(allOnDevice);
+    });
+
+    test('media that did not download is tried again once a step reaches the server', () async {
+      network = Completer<void>()..completeError(const SocketException('down'));
+      network.future.ignore();
+      await cubit.load(server().id);
+      await until(() => asked == 36);
+      expect(allOnDevice(), isFalse);
+      network = Completer<void>()..complete();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      cubit.adjustScore(TeamSide.a, 1);
+      await until(allOnDevice);
+    });
+
+    test('the end of the game frees its space', () async {
+      await cubit.load(server().id);
+      await until(allOnDevice);
+      cubit.endGame();
+      // Its folder is gone, not only the questions in it.
+      await until(() => !Directory('${root.path}/${LocalGameMediaRepo.folderName}/${server().id}').existsSync());
+    });
   });
 
   test('a question counts up, shows the answer, awards the points and passes the turn', () async {

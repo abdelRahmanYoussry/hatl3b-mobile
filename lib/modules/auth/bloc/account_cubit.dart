@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/app/account_profile.dart';
 import '../../../core/app/sign_up_request.dart';
+import '../../../core/config/account_rules.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/repos/account_repo.dart';
 import '../../../core/utils/states/generic_state.dart';
@@ -16,19 +19,61 @@ export 'account_state.dart';
 /// Every action returns `true` on success; its failure is in
 /// [AccountState.actionOf] for the screen to show.
 class AccountCubit extends Cubit<AccountState> {
-  AccountCubit({required this.accountRepo}) : super(const AccountState());
+  AccountCubit({required this.accountRepo, this.retryEvery = AccountRules.restoreRetryEvery})
+    : super(const AccountState());
 
   final AccountRepo accountRepo;
 
-  /// Reads the saved session (app start, and after a password reset).
+  /// How often [restore] is tried again after a start without internet.
+  final Duration retryEvery;
+  Timer? _retry;
+
+  /// Numbers the restores: an answer that comes after a sign in or out is old.
+  int _restoreId = 0;
+
+  /// Reads the saved session (app start, and after a password reset). Without
+  /// internet the player stays signed in, with the name kept on the device,
+  /// and the server is asked again until it answers.
   Future<void> restore() async {
     emit(state.copyWith(profile: state.profile.asLoading()));
+    await _restore();
+  }
+
+  /// The app came back to the front: no waiting for the next try.
+  Future<void> retryRestore() async {
+    if (_retry != null) await _restore();
+  }
+
+  Future<void> _restore() async {
+    _stopRetry();
+    final id = _restoreId;
     final result = await accountRepo.getCurrentProfile();
-    if (isClosed) return;
-    result.fold(
-      (failure) => emit(state.copyWith(profile: state.profile.asFailed(failure), restored: true)),
-      (profile) => emit(state.copyWith(profile: GenericDataState<AccountProfile>(data: profile), restored: true)),
-    );
+    if (isClosed || id != _restoreId) return;
+    result.fold((failure) {
+      if (failure is UnauthorizedFailure) {
+        emit(state.copyWith(profile: GenericDataState<AccountProfile>(failure: failure), restored: true));
+        return;
+      }
+      emit(
+        state.copyWith(
+          profile: GenericDataState<AccountProfile>(data: state.me ?? accountRepo.savedProfile(), failure: failure),
+          restored: true,
+        ),
+      );
+      _retry = Timer(retryEvery, _restore);
+    }, (profile) => emit(state.copyWith(profile: GenericDataState<AccountProfile>(data: profile), restored: true)));
+  }
+
+  void _stopRetry() {
+    _restoreId++;
+    _retry?.cancel();
+    _retry = null;
+  }
+
+  @override
+  Future<void> close() {
+    _stopRetry();
+    return super.close();
   }
 
   /// Creates the account (the request is checked first) and signs in.
@@ -42,10 +87,10 @@ class AccountCubit extends Cubit<AccountState> {
 
   /// Only the names can change after sign-up.
   Future<bool> updateName({required String firstName, required String lastName}) => _run(
-        AccountAction.updateName,
-        () => accountRepo.updateName(firstName: firstName.trim(), lastName: lastName.trim()),
-        _signedIn,
-      );
+    AccountAction.updateName,
+    () => accountRepo.updateName(firstName: firstName.trim(), lastName: lastName.trim()),
+    _signedIn,
+  );
 
   /// Deletes the account for good and signs out.
   Future<bool> deleteAccount() => _run(AccountAction.deleteAccount, accountRepo.deleteAccount, (_) => _signedOut());
@@ -61,13 +106,17 @@ class AccountCubit extends Cubit<AccountState> {
     );
   }
 
-  void _signedIn(AccountProfile profile) =>
-      emit(state.copyWith(profile: GenericDataState<AccountProfile>(data: profile), restored: true));
+  void _signedIn(AccountProfile profile) {
+    _stopRetry();
+    emit(state.copyWith(profile: GenericDataState<AccountProfile>(data: profile), restored: true));
+  }
 
-  void _signedOut() => emit(state.copyWith(
-        profile: const GenericDataState<AccountProfile>(),
-        phoneAvailable: const GenericDataState<bool>(),
-      ));
+  void _signedOut() {
+    _stopRetry();
+    emit(
+      state.copyWith(profile: const GenericDataState<AccountProfile>(), phoneAvailable: const GenericDataState<bool>()),
+    );
+  }
 
   Future<bool> _run<T>(
     AccountAction kind,
@@ -79,7 +128,12 @@ class AccountCubit extends Cubit<AccountState> {
     if (isClosed) return false;
     return result.fold(
       (failure) {
-        emit(state.copyWith(action: GenericState(failure: failure), lastAction: kind));
+        emit(
+          state.copyWith(
+            action: GenericState(failure: failure),
+            lastAction: kind,
+          ),
+        );
         return false;
       },
       (value) {

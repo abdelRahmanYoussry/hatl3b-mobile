@@ -31,6 +31,14 @@ class AccountProfile extends Equatable {
     );
   }
 
+  /// What stays on the device to show the account without internet: the name
+  /// and the email only.
+  Map<String, dynamic> toSaved() => {'id': id, 'email': email, 'first_name': firstName, 'last_name': lastName};
+
+  /// A profile kept with [toSaved].
+  factory AccountProfile.fromSaved(Map<String, dynamic> json) =>
+      AccountProfile.fromJson(json, email: validateString(json['email']));
+
   final String id;
   final String email;
   final String firstName;

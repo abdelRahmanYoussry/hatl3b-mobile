@@ -9,6 +9,9 @@ import '../remote/backend_error.dart';
 abstract final class AccountRules {
   static const int minPasswordLength = 8;
   static const int maxNameLength = 50;
+
+  /// Started without internet: how often the account is asked for again.
+  static const Duration restoreRetryEvery = Duration(seconds: 15);
   static final DateTime minBirthDate = DateTime(1900);
 
   static final RegExp _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');

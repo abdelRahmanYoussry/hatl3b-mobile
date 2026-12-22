@@ -2,7 +2,9 @@ import 'package:dartz/dartz.dart';
 
 import '../app/account_profile.dart';
 import '../app/sign_up_request.dart';
+import '../cache/cache_helper.dart';
 import '../config/account_rules.dart';
+import '../constants/cache_keys.dart';
 import '../remote/backend_error.dart';
 import '../remote/failure.dart';
 import '../remote/supabase_call.dart';
@@ -13,18 +15,35 @@ import 'account_repo.dart';
 /// [AccountRepo] backed by Supabase Auth, `public.profiles`,
 /// `is_phone_available` and the `delete-account` edge function.
 class SupabaseAccountRepo implements AccountRepo {
-  SupabaseAccountRepo({required this.gateway});
+  SupabaseAccountRepo({required this.gateway, this.cacheHelper});
 
   final SupabaseGateway gateway;
+
+  /// Keeps the name on the device ([savedProfile]).
+  final CacheHelper? cacheHelper;
 
   static const String _profiles = 'profiles';
 
   @override
-  Future<Either<Failure, AccountProfile?>> getCurrentProfile() {
-    return supabaseCall(() async {
+  Future<Either<Failure, AccountProfile?>> getCurrentProfile() async {
+    final result = await supabaseCall<AccountProfile?>(() async {
       if (gateway.currentUserId == null) return null;
       return _loadProfile();
     });
+    // The server refused the session: the saved name goes with it.
+    if (result.fold((f) => f is UnauthorizedFailure, (_) => false)) {
+      await cacheHelper?.clear(CacheKeys.accountProfile);
+    }
+    return result;
+  }
+
+  @override
+  AccountProfile? savedProfile() {
+    final id = gateway.currentUserId;
+    final json = validateMap(cacheHelper?.get(CacheKeys.accountProfile));
+    if (id == null || json.isEmpty) return null;
+    final saved = AccountProfile.fromSaved(json);
+    return saved.id == id ? saved : null;
   }
 
   @override
@@ -62,7 +81,10 @@ class SupabaseAccountRepo implements AccountRepo {
   }
 
   @override
-  Future<Either<Failure, void>> signOut() => supabaseCall(gateway.signOut);
+  Future<Either<Failure, void>> signOut() => supabaseCall(() async {
+    await gateway.signOut();
+    await cacheHelper?.clear(CacheKeys.accountProfile);
+  });
 
   @override
   Future<Either<Failure, bool>> isPhoneAvailable({required String countryCode, required String phone}) {
@@ -120,21 +142,21 @@ class SupabaseAccountRepo implements AccountRepo {
       try {
         await gateway.signOut();
       } catch (_) {}
+      await cacheHelper?.clear(CacheKeys.accountProfile);
     });
   }
 
   Future<bool> _phoneAvailable(String countryCode, String phone) async {
-    final result = await gateway.rpc(
-      'is_phone_available',
-      params: {'p_country_code': countryCode, 'p_phone': phone},
-    );
+    final result = await gateway.rpc('is_phone_available', params: {'p_country_code': countryCode, 'p_phone': phone});
     return validateBool(result);
   }
 
   Future<AccountProfile> _loadProfile() async {
     final row = await gateway.selectOne(_profiles, columns: AccountProfile.columns, eq: {'id': _requireUserId()});
     if (row == null) throw const UnauthorizedFailure();
-    return AccountProfile.fromJson(row, email: gateway.currentUserEmail ?? '');
+    final profile = AccountProfile.fromJson(row, email: gateway.currentUserEmail ?? '');
+    await cacheHelper?.put(CacheKeys.accountProfile, profile.toSaved());
+    return profile;
   }
 
   String _requireUserId() {

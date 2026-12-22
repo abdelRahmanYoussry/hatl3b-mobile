@@ -98,7 +98,7 @@ Future<void> initDI() async {
   // ---------- Supabase (only when built with env/dev.json, see SupabaseConfig) ----------
   if (SupabaseConfig.isConfigured) {
     di.registerLazySingleton<SupabaseGateway>(() => SupabaseClientGateway(Supabase.instance.client));
-    di.registerLazySingleton<AccountRepo>(() => SupabaseAccountRepo(gateway: di()));
+    di.registerLazySingleton<AccountRepo>(() => SupabaseAccountRepo(gateway: di(), cacheHelper: di()));
     di.registerLazySingleton<CatalogRepo>(() => SupabaseCatalogRepo(gateway: di()));
     di.registerLazySingleton<OnlineGamesRepo>(() => SupabaseOnlineGamesRepo(gateway: di()));
     di.registerLazySingleton<RoomRepo>(() => SupabaseRoomRepo(gateway: di()));
@@ -139,6 +139,7 @@ Future<void> initDI() async {
       contentRepo: di(),
       engine: di(),
       saver: di(),
+      mediaRepo: di(),
       onlineGamesRepo: di.isRegistered<OnlineGamesRepo>() ? di<OnlineGamesRepo>() : null,
     ),
   );

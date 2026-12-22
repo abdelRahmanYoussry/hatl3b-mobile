@@ -17,6 +17,7 @@ import 'core/repos/lang_repo.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens/app_breakpoints.dart';
 import 'core/utils/events.dart';
+import 'modules/auth/bloc/account_cubit.dart';
 import 'modules/games_store/repo/game_media_repo.dart';
 
 Future<void> main() async {
@@ -56,7 +57,13 @@ class _Hatl3abAppState extends State<Hatl3abApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _hideSystemBars);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
+  }
+
+  void _onResume() {
+    unawaited(_hideSystemBars());
+    // Started without internet: ask for the account again.
+    if (di.isRegistered<AccountCubit>()) unawaited(di<AccountCubit>().retryRestore());
   }
 
   @override

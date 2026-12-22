@@ -24,20 +24,15 @@ class AccountBuilder extends StatefulWidget {
   static AccountInfo get current => online ? _fromAccount(di<AccountCubit>().state) : _fromMock(di<AppBloc>().state);
 
   static AccountInfo _fromAccount(AccountState s) => (
-        signedIn: s.isSignedIn,
-        online: true,
-        firstName: s.me?.firstName ?? '',
-        fullName: s.me?.fullName ?? '',
-        email: s.me?.email ?? '',
-      );
+    signedIn: s.isSignedIn,
+    online: true,
+    firstName: s.me?.firstName ?? '',
+    fullName: s.me?.fullName ?? '',
+    email: s.me?.email ?? '',
+  );
 
-  static AccountInfo _fromMock(AppState s) => (
-        signedIn: s.user != null,
-        online: false,
-        firstName: s.user?.name ?? '',
-        fullName: s.user?.name ?? '',
-        email: '',
-      );
+  static AccountInfo _fromMock(AppState s) =>
+      (signedIn: s.user != null, online: false, firstName: s.user?.name ?? '', fullName: s.user?.name ?? '', email: '');
 
   /// Signs out of whichever account the app uses.
   static Future<void> signOut() async {
@@ -64,7 +59,10 @@ class _AccountBuilderState extends State<AccountBuilder> {
     if (AccountBuilder.online) {
       return BlocConsumer<AccountCubit, AccountState>(
         bloc: di<AccountCubit>(),
-        listenWhen: (a, b) => a.isSignedIn != b.isSignedIn,
+        // Also once the server answers after a start without internet: the
+        // balance and the games are asked for again.
+        listenWhen: (a, b) =>
+            a.isSignedIn != b.isSignedIn || (b.isSignedIn && a.profile.failure != null && b.profile.failure == null),
         listener: (context, s) => widget.onChanged?.call(AccountBuilder._fromAccount(s)),
         builder: (context, s) => widget.builder(context, AccountBuilder._fromAccount(s)),
       );
