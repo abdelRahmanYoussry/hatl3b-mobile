@@ -56,6 +56,7 @@ class RoomGameCubit extends GameCubit {
       ),
       answerShown: active?.answerShown ?? false,
       callFriendRunning: s.callFriendSeconds > 0,
+      pending: s.pending,
       room: RoomSeat(
         isOwner: s.amOwner,
         ownerName: online.room.owner?.firstName ?? '',
@@ -146,7 +147,7 @@ class RoomGameCubit extends GameCubit {
       names.map(HelperId.values.safeByName).whereType<HelperId>().toList();
 
   /// The owner, with no other move on its way (a double tap sends one).
-  bool get _mayAct => state.canAct && !room.state.action.loading;
+  bool get _mayAct => state.canAct && room.state.pending == null;
 
   void _move(Future<bool> Function() call) {
     if (_mayAct) call();

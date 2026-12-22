@@ -111,6 +111,9 @@ enum Icon3d {
   searchOrange('search-orange'),
   settings('settings'),
   settingsOrange('settings-orange'),
+
+  /// Temporary, until the designer's own.
+  share('share'),
   shuffleTeams('shuffle-teams'),
   sound('sound'),
   soundOrange('sound-orange'),

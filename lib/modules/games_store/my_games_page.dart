@@ -135,10 +135,14 @@ class MyGameRow extends StatelessWidget {
         ],
         SizedBox(width: AppDimens.space16),
         if (game.room case final room?) ...[
-          AppButton(
-            label: loc.my_games_continue_online,
-            size: AppButtonSize.small,
-            onPressed: busy ? null : () => _continueOnline(context, room),
+          ValueListenableBuilder(
+            valueListenable: RoomFlow.opening,
+            builder: (context, roomId, _) => AppButton(
+              label: loc.my_games_continue_online,
+              size: AppButtonSize.small,
+              waiting: roomId == room.id,
+              onPressed: busy ? null : () => _continueOnline(context, room),
+            ),
           ),
           SizedBox(width: AppDimens.space8),
           AppButton(

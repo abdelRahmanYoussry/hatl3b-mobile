@@ -12,6 +12,7 @@ import 'package:hatl3ab/modules/game/widgets/player_seat.dart';
 import 'package:hatl3ab/modules/game/widgets/result_view.dart';
 import 'package:hatl3ab/modules/home/home_page.dart';
 import 'package:hatl3ab/modules/online_room/widgets/lobby_view.dart';
+import 'package:hatl3ab/modules/online_room/widgets/room_scaffold.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_summary_view.dart';
 
 import '../auth/account_test_kit.dart';
@@ -33,7 +34,7 @@ void main() {
       await screen.pump(tester);
       expect(tester.takeException(), isNull);
       expect(find.text('غرفة الانتظار'), findsOneWidget);
-      expect(find.text('482 917'), findsOneWidget);
+      expect(find.text('482\u00A0917'), findsOneWidget);
       expect(find.byType(PlayerSeat), findsNWidgets(12));
       expect(screen.repo.calls, contains('updateRoom:الفريق الأول'), reason: 'the server needs names to start');
       expect(button(tester, 'ابدأ اللعب').onPressed, isNotNull);
@@ -372,14 +373,40 @@ void main() {
       expect(find.text('جغرافيا'), findsOneWidget);
     });
 
-    testWidgets('the owner pressed leave: the players are told so', (tester) async {
+    // The players' side, with the owner's phone away.
+    const ownerAway = <Seat>[
+      ('u9', 'أحمد', 'team1', false),
+      ('u2', 'سارة', 'team1', true),
+      ('u1', 'يوسف', 'team2', true),
+    ];
+
+    testWidgets('the owner pressed leave: the players are told so, then that they are back', (tester) async {
       final screen = RoomScreen(game: makeGame(seats: asPlayer));
       await screen.pump(tester);
       await screen.change(
         tester,
-        game: makeGame(seats: asPlayer, paused: true, pausedReason: 'left'),
+        game: makeGame(seats: ownerAway, paused: true, pausedReason: 'left'),
       );
       expect(find.textContaining('خرج من الأوضة'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Back in the room, before «كمّل الجيم»; then out again.
+      await screen.change(
+        tester,
+        game: makeGame(seats: asPlayer, paused: true, pausedReason: 'left'),
+      );
+      expect(find.textContaining('أحمد رجع الأوضة'), findsOneWidget);
+      expect(find.textContaining('خرج من الأوضة'), findsNothing);
+      expect(find.text('الجيم واقف'), findsOneWidget);
+      await screen.change(
+        tester,
+        game: makeGame(seats: ownerAway, paused: true, pausedReason: 'left'),
+      );
+      expect(find.textContaining('خرج من الأوضة'), findsOneWidget);
+      expect(find.textContaining('رجع الأوضة'), findsNothing);
+
+      await screen.change(tester, game: makeGame(seats: asPlayer));
+      expect(find.text('الجيم واقف'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -408,6 +435,23 @@ void main() {
       expect(find.textContaining('محدش متصل في النسور'), findsOneWidget);
       expect(button(tester, 'كمّل الجيم').onPressed, isNull);
       expect(button(tester, 'كمّلها أوفلاين').onPressed, isNotNull);
+    });
+
+    testWidgets('«رجعت!»: someone here without a seat is named to the owner', (tester) async {
+      final screen = RoomScreen(game: makeGame(paused: true, seats: const [ownerSeat, ('u4', 'نور', null, true)]));
+      await screen.pump(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('لسه ما اختارش فريق'), findsOneWidget);
+      expect(find.widgetWithText(PlayerChip, 'نور'), findsOneWidget);
+      expect(find.textContaining('محدش متصل'), findsNothing);
+      expect(button(tester, 'كمّل الجيم').onPressed, isNull);
+    });
+
+    testWidgets('«رجعت!»: without a seat and gone: the empty team is what matters', (tester) async {
+      final screen = RoomScreen(game: makeGame(paused: true, seats: const [ownerSeat, ('u4', 'نور', null, false)]));
+      await screen.pump(tester);
+      expect(find.textContaining('محدش متصل في النسور'), findsOneWidget);
+      expect(find.byType(PlayerChip), findsNothing);
     });
 
     testWidgets('moved offline: the players are told and go home', (tester) async {
@@ -444,7 +488,10 @@ void main() {
     expect(find.text('عايز تخرج؟'), findsOneWidget);
     expect(find.text('كمّلها أوفلاين'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('إلغاء'));
     await tester.tap(find.text('إلغاء'));
+    await settleRoom(tester);
+    expect(find.text('عايز تخرج؟'), findsNothing);
     await settleRoom(tester);
     expect(screen.repo.calls, isNot(contains('leaveRoom')));
   });

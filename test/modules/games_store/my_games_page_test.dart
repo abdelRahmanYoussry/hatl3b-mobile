@@ -27,23 +27,22 @@ GameSummary row(
   int score1 = 0,
   int score2 = 0,
   int played = 0,
-}) =>
-    GameSummary(
-      id: id,
-      name: name,
-      team1Name: 'الأسود',
-      team2Name: 'النسور',
-      team1Score: score1,
-      team2Score: score2,
-      status: status,
-      isFree: false,
-      createdAt: DateTime(2026, 11, 20, 12),
-      // Older than the device copy of g1, so «كمّل» opens the device one.
-      updatedAt: DateTime(2020, 11, 30, 12),
-      categoryImages: const ['', '', '', '', '', ''],
-      playedCount: played,
-      cellCount: 36,
-    );
+}) => GameSummary(
+  id: id,
+  name: name,
+  team1Name: 'الأسود',
+  team2Name: 'النسور',
+  team1Score: score1,
+  team2Score: score2,
+  status: status,
+  isFree: false,
+  createdAt: DateTime(2026, 11, 20, 12),
+  // Older than the device copy of g1, so «كمّل» opens the device one.
+  updatedAt: DateTime(2020, 11, 30, 12),
+  categoryImages: const ['', '', '', '', '', ''],
+  playedCount: played,
+  cellCount: 36,
+);
 
 void main() {
   late FakeOnlineGamesRepo server;
@@ -89,7 +88,7 @@ void main() {
     await pumpPage(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('أونلاين · واقف'), findsOneWidget);
-    expect(find.textContaining('أوضة 482 917 · سؤال 7 من 36'), findsOneWidget);
+    expect(find.textContaining('أوضة 482\u00A0917 · سؤال 7 من 36'), findsOneWidget);
     expect(find.text('كمّل أونلاين'), findsOneWidget);
     expect(find.text('كمّل'), findsNothing);
 
@@ -144,7 +143,10 @@ void main() {
 
   testWidgets('Franco', (tester) async {
     server.list = Right([row('g1', 'Game el gom3a', played: 3)]);
-    await pumpPage(tester, locale: const Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'));
+    await pumpPage(
+      tester,
+      locale: const Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn'),
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('Al3aby'), findsOneWidget);
     expect(find.text('Kammel'), findsOneWidget);

@@ -19,6 +19,7 @@ import '../../../core/widgets/icons/icon_3d.dart';
 import '../../../core/widgets/name_text.dart';
 import '../../create_game/widgets/new_game/teams_step.dart';
 import '../../shop/bloc/shop_cubit.dart';
+import '../../game/models/pending_move.dart';
 import '../bloc/room_cubit.dart';
 import '../models/room.dart';
 import '../models/room_requests.dart';
@@ -172,6 +173,7 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
               icon: Icon3d.shuffleTeams,
               variant: AppButtonVariant.soft,
               size: AppButtonSize.small,
+              waiting: state.waitsFor(MoveKind.shuffle),
               onPressed: room.members.length > 1 ? context.read<RoomCubit>().shuffle : null,
             ),
           ],

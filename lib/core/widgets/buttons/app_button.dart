@@ -7,6 +7,7 @@ import '../../theme/tokens/app_dimens.dart';
 import '../icons/icon_3d.dart';
 import '../name_text.dart';
 import '../loading/loading_widget.dart';
+import '../loading/waiting.dart';
 import 'pressable_3d.dart';
 
 /// Button colors (Figma `Button` / style).
@@ -48,6 +49,7 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.large,
     this.icon,
     this.loading = false,
+    this.waiting = false,
     this.expand = false,
     this.iconKey,
     this.iconShake,
@@ -63,6 +65,10 @@ class AppButton extends StatelessWidget {
   /// Shown before the label (on the right in Arabic).
   final Icon3d? icon;
   final bool loading;
+
+  /// A tap waits for the server: more taps are ignored, and the spinner shows
+  /// only when it is slow ([Waiting]). The button keeps its size.
+  final bool waiting;
 
   /// Takes the full width of its parent.
   final bool expand;
@@ -122,9 +128,9 @@ class AppButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      enabled: enabled && !loading,
+      enabled: enabled && !loading && !waiting,
       child: Pressable3D(
-        onPressed: loading ? null : onPressed,
+        onPressed: loading || waiting ? null : onPressed,
         face: enabled || keepFaceWhenDisabled ? variant.face : AppColors.actionDisabled,
         edge: enabled || keepFaceWhenDisabled ? variant.edge : AppColors.actionDisabledEdge,
         border: enabled || keepFaceWhenDisabled ? variant.border : null,
@@ -137,7 +143,10 @@ class AppButton extends StatelessWidget {
             // A full-width button centers its content, so a small inset is
             // enough (and lets long labels fit in a row of buttons).
             padding: EdgeInsetsDirectional.symmetric(horizontal: expand ? AppDimens.space8 : padding),
-            child: Center(widthFactor: 1, child: content),
+            child: Center(
+              widthFactor: 1,
+              child: Waiting(active: waiting, color: foreground, child: content),
+            ),
           ),
         ),
       ),

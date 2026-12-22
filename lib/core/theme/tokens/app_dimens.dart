@@ -7,6 +7,9 @@ abstract final class AppDimens {
   /// What can't be tapped now is faded to this.
   static const double disabledOpacity = .4;
 
+  /// The page's cover while leaving waits for the server.
+  static const double busyScrimOpacity = .7;
+
   // Design scale (Figma `space/*`, 4px grid), scaled to the screen.
   static double get space4 => 4.s;
   static double get space8 => 8.s;

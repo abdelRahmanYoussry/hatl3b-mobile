@@ -134,8 +134,12 @@ class FakeRoomRepo implements RoomRepo {
 
   int count(String name) => calls.where((c) => c == name).length;
 
+  /// When set, every call but the fetches waits for it (a slow connection).
+  Completer<void>? hold;
+
   Future<Either<Failure, T>> _call<T>(String name, Either<Failure, T> result) async {
     calls.add(name);
+    if (hold case final wait? when name != 'getRoomGame') await wait.future;
     return result;
   }
 

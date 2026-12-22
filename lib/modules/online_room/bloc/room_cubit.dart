@@ -4,12 +4,14 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/game_config.dart';
+import '../../../core/config/wait_rules.dart';
 import '../../../core/remote/backend_error.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/utils/periodic_timer.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../content/models/catalog_section.dart';
 import '../../content/repo/catalog_repo.dart';
+import '../../game/models/pending_move.dart';
 import '../models/room.dart';
 import '../models/room_game.dart';
 import '../models/room_requests.dart';
@@ -80,7 +82,7 @@ class RoomCubit extends Cubit<RoomState> {
 
   /// Comes back to a room this player is in (from [RoomRepo.getMyRooms]). A
   /// game paused while the owner was away waits for [resume].
-  Future<bool> comeBack(String roomId) => _enterWith(roomRepo.heartbeat(roomId));
+  Future<bool> comeBack(String roomId) => _enterWith(_inTime(roomRepo.heartbeat(roomId)));
 
   Future<bool> _enterWith(Future<Either<Failure, Room>> call) async {
     emit(state.copyWith(action: state.action.asLoading()));
@@ -104,7 +106,8 @@ class RoomCubit extends Cubit<RoomState> {
     _startHeartbeat();
     _ticker = _periodic(tickEvery, (_) => tick());
     unawaited(_loadCategoryImages(room.categoryIds));
-    await refresh();
+    // Too slow: the page opens with its own loader and catches up.
+    await refresh().timeout(WaitRules.giveUpAfter, onTimeout: () {});
     return true;
   }
 
@@ -316,7 +319,8 @@ class RoomCubit extends Cubit<RoomState> {
   // ------------------------------------------------------- everyone's move
 
   /// Takes a free seat in [team].
-  Future<bool> pickTeam(TeamSide team) => _move((id) => roomRepo.pickTeam(id, team), _applyRoom);
+  Future<bool> pickTeam(TeamSide team) =>
+      _move((id) => roomRepo.pickTeam(id, team), _applyRoom, as: PendingMove(MoveKind.seat, team));
 
   // ---------------------------------------------------- the owner's moves
 
@@ -325,26 +329,26 @@ class RoomCubit extends Cubit<RoomState> {
 
   /// Moves a player to [team].
   Future<bool> moveMember(String userId, TeamSide team) =>
-      _move((id) => roomRepo.setMemberTeam(id, userId, team), _applyRoom);
+      _move((id) => roomRepo.setMemberTeam(id, userId, team), _applyRoom, as: PendingMove(MoveKind.member, userId));
 
   /// Swaps two players of different teams (also when both are full).
   Future<bool> swap(String userId1, String userId2) =>
-      _move((id) => roomRepo.swapMembers(id, userId1, userId2), _applyRoom);
+      _move((id) => roomRepo.swapMembers(id, userId1, userId2), _applyRoom, as: PendingMove(MoveKind.member, userId2));
 
   /// «قسّملي»: everyone at random into two teams.
-  Future<bool> shuffle() => _move(roomRepo.shuffleTeams, _applyRoom);
+  Future<bool> shuffle() => _move(roomRepo.shuffleTeams, _applyRoom, as: const PendingMove(MoveKind.shuffle));
 
   /// Starts the game (uses one game from the owner's balance).
   Future<bool> start() => _move(roomRepo.startRoom, (room) {
     _applyRoom(room);
     refresh();
-  });
+  }, as: const PendingMove(MoveKind.start));
 
   /// «كمّل الجيم»: takes the game off its pause.
   Future<bool> resume() => _move(roomRepo.resumeRoom, (room) {
     _applyRoom(room);
     refresh();
-  });
+  }, as: const PendingMove(MoveKind.resume));
 
   /// «كمّلها أوفلاين»: the room is over, and its game goes on on this phone.
   /// Returns the game's id, or `null` on failure.
@@ -354,42 +358,56 @@ class RoomCubit extends Cubit<RoomState> {
       gameId = id;
       _stop();
       emit(state.copyWith(left: true, online: false));
-    });
+    }, as: const PendingMove(MoveKind.offline));
     return gameId;
   }
 
   /// «العب تاني»: back to the lobby with the same players.
-  Future<bool> replay() => _move(roomRepo.replayRoom, _applyRoom);
+  Future<bool> replay() => _move(roomRepo.replayRoom, _applyRoom, as: const PendingMove(MoveKind.replay));
 
-  Future<bool> pickCell(int slot) => _move((id) => roomRepo.pickCell(id, slot), _applyGame);
+  Future<bool> pickCell(int slot) =>
+      _move((id) => roomRepo.pickCell(id, slot), _applyGame, as: PendingMove(MoveKind.cell, slot));
 
   /// «رجوع للوحة», before the reveal.
-  Future<bool> backToBoard() => _move(roomRepo.returnToBoard, _applyGame);
+  Future<bool> backToBoard() => _move(roomRepo.returnToBoard, _applyGame, as: const PendingMove(MoveKind.backToBoard));
 
   /// For the team whose turn it is ([targetUserId] for benchPlayer only).
-  Future<bool> useHelper(HelperId helper, {String? targetUserId}) =>
-      _move((id) => roomRepo.useHelper(id, helper, targetUserId: targetUserId), _applyGame);
+  Future<bool> useHelper(HelperId helper, {String? targetUserId}) => _move(
+    (id) => roomRepo.useHelper(id, helper, targetUserId: targetUserId),
+    _applyGame,
+    as: PendingMove(MoveKind.helper, helper),
+  );
 
   /// The «كلّم صاحبك» card is open ([open]) or closed, before «ابدأ».
-  Future<bool> openCallFriend({bool open = true}) => _move((id) => roomRepo.openCallFriend(id, open: open), _applyGame);
+  Future<bool> openCallFriend({bool open = true}) => _move(
+    (id) => roomRepo.openCallFriend(id, open: open),
+    _applyGame,
+    as: const PendingMove(MoveKind.callCard),
+    always: true,
+  );
 
-  Future<bool> endCallFriend() => _move(roomRepo.endCallFriend, _applyGame);
+  Future<bool> endCallFriend() => _move(roomRepo.endCallFriend, _applyGame, as: const PendingMove(MoveKind.endCall));
 
   /// «الإجابة», for everyone.
-  Future<bool> showAnswer() => _move(roomRepo.revealAnswer, _applyGame);
+  Future<bool> showAnswer() => _move(roomRepo.revealAnswer, _applyGame, as: const PendingMove(MoveKind.reveal));
 
   /// «ارجع للسؤال», for everyone, after the reveal.
-  Future<bool> backToQuestion() => _move((id) => roomRepo.revealAnswer(id, shown: false), _applyGame);
+  Future<bool> backToQuestion() => _move(
+    (id) => roomRepo.revealAnswer(id, shown: false),
+    _applyGame,
+    as: const PendingMove(MoveKind.backToQuestion),
+  );
 
   /// [winner] gets the points; `null` = nobody.
-  Future<bool> judge(TeamSide? winner) => _move((id) => roomRepo.judge(id, winner), _applyGame);
+  Future<bool> judge(TeamSide? winner) =>
+      _move((id) => roomRepo.judge(id, winner), _applyGame, as: PendingMove(MoveKind.judge, winner));
 
   /// Adds [steps] × the score step (negative to remove).
   Future<bool> adjustScore(TeamSide team, int steps) =>
       _move((id) => roomRepo.adjustScore(id, team, steps), _applyGame);
 
   /// Ends the game now.
-  Future<bool> finish() => _move(roomRepo.finishRoom, _applyGame);
+  Future<bool> finish() => _move(roomRepo.finishRoom, _applyGame, as: const PendingMove(MoveKind.finish));
 
   // ---------------------------------------------------------------- leaving
 
@@ -398,33 +416,52 @@ class RoomCubit extends Cubit<RoomState> {
   Future<bool> leave() async {
     if (state.currentRoom == null) return false;
     _heartbeat?.cancel();
-    final ok = await _move(roomRepo.leaveRoom, (_) {
-      _stop();
-      emit(state.copyWith(left: true, online: false));
-    });
+    final ok = await _move(
+      roomRepo.leaveRoom,
+      (_) {
+        _stop();
+        emit(state.copyWith(left: true, online: false));
+      },
+      as: const PendingMove(MoveKind.leave),
+      always: true,
+    );
     if (!ok && !_gone) _startHeartbeat();
     return ok;
   }
 
-  Future<bool> _move<T>(Future<Either<Failure, T>> Function(String roomId) call, void Function(T value) apply) async {
+  /// Sends a move. With [as], one at a time: taps on it or on another one are
+  /// ignored until the answer ([always] sends it anyway). Without it (names
+  /// while typing, − / +) moves do not wait for each other.
+  Future<bool> _move<T>(
+    Future<Either<Failure, T>> Function(String roomId) call,
+    void Function(T value) apply, {
+    PendingMove? as,
+    bool always = false,
+  }) async {
     final room = state.currentRoom;
     if (room == null) return false;
-    emit(state.copyWith(action: state.action.asLoading()));
-    final result = await call(room.id);
+    if (as != null && !always && state.pending != null) return false;
+    emit(state.copyWith(action: state.action.asLoading(), pending: as == null ? null : () => as));
+    final result = await _inTime(call(room.id));
     if (isClosed) return false;
+    final done = as != null && state.pending == as ? () => null : null;
     return result.fold(
       (failure) {
-        emit(state.copyWith(action: state.action.asFailed(failure)));
+        emit(state.copyWith(action: state.action.asFailed(failure), pending: done));
         if (failure is NetworkFailure) _lost();
         return false;
       },
       (value) {
-        emit(state.copyWith(action: state.action.asSuccess()));
+        emit(state.copyWith(action: state.action.asSuccess(), pending: done));
         apply(value);
         return true;
       },
     );
   }
+
+  /// A connection that hangs is no connection: the button must work again.
+  static Future<Either<Failure, T>> _inTime<T>(Future<Either<Failure, T>> call) =>
+      call.timeout(WaitRules.giveUpAfter, onTimeout: () => Left<Failure, T>(const NetworkFailure()));
 
   @override
   Future<void> close() {

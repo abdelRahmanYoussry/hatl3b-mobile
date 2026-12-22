@@ -13,7 +13,7 @@ import 'package:hatl3ab/modules/game/models/online_game.dart';
 import 'package:hatl3ab/modules/online_room/models/room.dart';
 
 import '../online_room/room_cubit_test.dart' show FakeRoomRepo;
-import '../online_room/room_test_kit.dart' show makeRoom;
+import '../online_room/room_test_kit.dart' show makeRoom, roomMap;
 import '../games_store/my_games_cubit_test.dart' as my show FakeOnlineGamesRepo, MemoryGamesRepo, online, summary;
 import 'home_test_kit.dart';
 
@@ -121,6 +121,16 @@ void main() {
     rooms.myRooms = [makeRoom(status: 'playing')];
     await cubit.loadLastGame();
     expect(cubit.state.room, isNull);
+    await cubit.close();
+  });
+
+  test('two running rooms: the game started last, whatever the server lists first', () async {
+    Room started(String id, String at) => Room.fromJson({...roomMap(status: 'playing'), 'id': id, 'started_at': at});
+    final rooms = FakeRoomRepo()
+      ..myRooms = [started('old', '2026-12-20T22:34:12Z'), started('new', '2026-12-22T17:24:34Z')];
+    final cubit = HomeCubit(contentRepo: FakeContentRepo(), gamesRepo: FakeGamesRepo(), roomRepo: rooms);
+    await cubit.loadLastGame(signedIn: true);
+    expect(cubit.state.room?.id, 'new');
     await cubit.close();
   });
 

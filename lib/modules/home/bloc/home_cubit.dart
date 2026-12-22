@@ -179,8 +179,11 @@ class HomeCubit extends Cubit<HomeState> {
     final repo = roomRepo;
     final rooms = !signedIn || repo == null ? const <Room>[] : (await repo.getMyRooms()).getOrElse(() => const []);
     if (isClosed) return;
-    final running = rooms.where((r) => r.status == RoomStatus.playing).firstOrNull;
-    emit(state.copyWith(room: () => running));
+    // The game started last. Not the server's order (last changed): opening an
+    // old room gives it a new code, which would put it first.
+    final running = rooms.where((r) => r.status == RoomStatus.playing).toList()
+      ..sort((a, b) => (b.startedAt ?? DateTime(2000)).compareTo(a.startedAt ?? DateTime(2000)));
+    emit(state.copyWith(room: () => running.firstOrNull));
   }
 
   /// Saves and shows the account's game when it is newer than [last]. `false`

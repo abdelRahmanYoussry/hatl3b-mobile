@@ -8,8 +8,10 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/dialogs/app_alert_dialog/popup_icon_motion.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
+import '../../../core/widgets/loading/waiting.dart';
 import '../../../core/widgets/name_text.dart';
 import '../bloc/game_cubit.dart';
+import '../models/pending_move.dart';
 import 'helper_presentation.dart';
 import 'helper_reveal.dart';
 
@@ -352,7 +354,12 @@ class _HelperChip extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon3D(helper.icon3d, size: AppDimens.icon16),
+            child: Waiting(
+              active: canArm && state.waitsFor(MoveKind.helper, helper),
+              size: AppDimens.icon16,
+              color: AppColors.textBrand,
+              child: Icon3D(helper.icon3d, size: AppDimens.icon16),
+            ),
           ),
         ),
       ),

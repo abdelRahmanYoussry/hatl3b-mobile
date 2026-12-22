@@ -1553,6 +1553,11 @@ class LocAr extends Loc {
   }
 
   @override
+  String room_paused_back_body(String name) {
+    return '$name رجع الأوضة. الجيم هيكمل أول ما يدوس «كمّل الجيم».';
+  }
+
+  @override
   String get room_connection_lost => 'النت فصل عندك… بنحاول نرجّعك';
 
   @override
@@ -3182,6 +3187,11 @@ class LocArLatn extends LocAr {
   @override
   String room_paused_left_body(String name) {
     return 'Sa7eb el oda ($name) 5arag men el oda. El game wa2ef le7ad ma yerga3, w haykammel men nafs el makan.';
+  }
+
+  @override
+  String room_paused_back_body(String name) {
+    return '$name rege3 el oda. El game haykammel awel ma ydos «Kammel el game».';
   }
 
   @override

@@ -4,6 +4,7 @@ import '../../../core/utils/states/generic_state.dart';
 import '../../content/models/category_mode.dart';
 import '../models/game_content.dart';
 import '../models/game_models.dart';
+import '../models/pending_move.dart';
 
 /// The game screens: the engine [Game] with its [content], and what only the
 /// screen needs (the answer shown, the call running, the actor ready).
@@ -16,6 +17,7 @@ class GameState extends Equatable {
     this.actorReady = false,
     this.offline = false,
     this.room,
+    this.pending,
   });
 
   final GenericDataState<Game> game;
@@ -36,6 +38,11 @@ class GameState extends Equatable {
 
   /// This phone in an online room; `null` for a game on one phone.
   final RoomSeat? room;
+
+  /// The owner's move waiting for the server. Never on one phone.
+  final PendingMove? pending;
+
+  bool waitsFor(MoveKind kind, [Object? on]) => pending == PendingMove(kind, on);
 
   /// The buttons work. In an online room only its owner's do: the others see
   /// the same screens.
@@ -82,10 +89,11 @@ class GameState extends Equatable {
     actorReady: actorReady ?? this.actorReady,
     offline: offline ?? this.offline,
     room: room ?? this.room,
+    pending: pending,
   );
 
   @override
-  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady, offline, room];
+  List<Object?> get props => [game, content, answerShown, callFriendRunning, actorReady, offline, room, pending];
 }
 
 /// What the game screens show differently in an online room.

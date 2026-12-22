@@ -17,13 +17,22 @@ import 'celebration_loop.dart';
 /// The end of the game (Figma S06 `Winner` / `Draw`): rays on the dark
 /// stage, the winner's card, and «الرئيسية» / «العب تاني».
 class ResultView extends StatelessWidget {
-  const ResultView({super.key, required this.round, required this.onHome, required this.onPlayAgain});
+  const ResultView({
+    super.key,
+    required this.round,
+    required this.onHome,
+    required this.onPlayAgain,
+    this.replaying = false,
+  });
 
   final Round round;
   final VoidCallback onHome;
 
   /// `null` hides «العب تاني».
   final VoidCallback? onPlayAgain;
+
+  /// «العب تاني» waits for the server (an online room).
+  final bool replaying;
 
   /// The Figma frame the scene is laid out on.
   static const frame = Size(844, 390);
@@ -257,6 +266,7 @@ class ResultView extends StatelessWidget {
                                           icon: Icon3d.playAgain,
                                           variant: AppButtonVariant.soft,
                                           size: AppButtonSize.medium,
+                                          waiting: replaying,
                                           onPressed: onPlayAgain,
                                         ),
                                       ],

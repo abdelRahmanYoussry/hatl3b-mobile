@@ -10,6 +10,7 @@ import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/icons/icon_3d.dart';
 import '../../core/widgets/loading/app_loader.dart';
 import 'bloc/game_cubit.dart';
+import 'models/pending_move.dart';
 import 'widgets/board_grid.dart';
 import 'widgets/game_sounds.dart';
 import 'widgets/game_top_bar.dart';
@@ -97,7 +98,8 @@ class BoardPage extends StatelessWidget {
           a.game.loading != b.game.loading ||
           a.game.failure != b.game.failure ||
           a.isFinished != b.isFinished ||
-          (a.active == null) != (b.active == null),
+          (a.active == null) != (b.active == null) ||
+          a.waitsFor(MoveKind.replay) != b.waitsFor(MoveKind.replay),
       builder: (context, state) {
         final finished = state.isLoaded && state.isFinished;
         return PopScope(
@@ -119,6 +121,7 @@ class BoardPage extends StatelessWidget {
               _ when finished => ResultConfetti(
                 child: ResultView(
                   round: state.round!,
+                  replaying: state.waitsFor(MoveKind.replay),
                   onHome: () => Nav.home.replaceAll<void>(context),
                   onPlayAgain: !showPlayAgain ? null : onPlayAgain ?? () => Nav.createGame.replace<void>(context),
                 ),

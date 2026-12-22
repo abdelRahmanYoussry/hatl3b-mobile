@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_code.dart';
@@ -27,11 +28,26 @@ void main() {
     });
   });
 
+  test('the code keeps its order inside an Arabic sentence', () {
+    final text = 'أوضة ${makeRoom().displayCode} · سؤال 1';
+    final painter = TextPainter(
+      text: TextSpan(text: text),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    double left(String half) {
+      final at = text.indexOf(half);
+      return painter.getBoxesForSelection(TextSelection(baseOffset: at, extentOffset: at + 3)).first.left;
+    }
+
+    expect(left('482'), lessThan(left('917')));
+    painter.dispose();
+  });
+
   testWidgets('from the lobby', (tester) async {
     await RoomScreen(room: makeRoom()).pump(tester);
     await tester.tap(find.byType(ShareCodeButton));
     await settleRoom(tester);
-    expect((shared.single.arguments as Map)['text'], contains('482 917'));
+    expect((shared.single.arguments as Map)['text'], contains('482917'));
     expect(find.text('اتنسخت رسالة بالكود، الزقها لصحابك'), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -1559,6 +1559,11 @@ class LocEn extends Loc {
   }
 
   @override
+  String room_paused_back_body(String name) {
+    return '$name رجع الأوضة. الجيم هيكمل أول ما يدوس «كمّل الجيم».';
+  }
+
+  @override
   String get room_connection_lost => 'النت فصل عندك… بنحاول نرجّعك';
 
   @override

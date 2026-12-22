@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../auth/account_flow.dart';
+import '../auth/bloc/account_cubit.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/di/di.dart';
 import '../../core/localization/gen/loc.dart';
@@ -15,6 +17,7 @@ import '../../core/widgets/feedback/app_snack_bar.dart';
 import '../../core/widgets/forms/app_segmented.dart';
 import '../../core/widgets/forms/app_toggle.dart';
 import '../../core/widgets/icons/icon_3d.dart';
+import '../../core/widgets/loading/waiting.dart';
 import '../../core/widgets/name_text.dart';
 import '../../core/widgets/layout/app_page.dart';
 import '../auth/widgets/account_builder.dart';
@@ -119,7 +122,7 @@ class _Preferences extends StatelessWidget {
                       label: loc.log_out,
                       danger: true,
                       onPressedFrom: (from) => _logOut(context, from: from),
-                      control: Transform.flip(flipX: true, child: Icon3D(Icon3d.arrow, size: AppDimens.icon24)),
+                      control: const _SignOutArrow(),
                     ),
                   ],
                 ],
@@ -145,6 +148,22 @@ class _Preferences extends StatelessWidget {
       flyFrom: from,
     );
     if (yes) await AccountBuilder.signOut();
+  }
+}
+
+/// The arrow of «تسجيل الخروج», or the spinner while the server is slow.
+class _SignOutArrow extends StatelessWidget {
+  const _SignOutArrow();
+
+  @override
+  Widget build(BuildContext context) {
+    final arrow = Transform.flip(flipX: true, child: Icon3D(Icon3d.arrow, size: AppDimens.icon24));
+    if (!AccountBuilder.online) return arrow;
+    return BlocBuilder<AccountCubit, AccountState>(
+      bloc: di<AccountCubit>(),
+      builder: (context, state) =>
+          Waiting(active: state.actionOf(AccountAction.signOut).loading, color: AppColors.textBrand, child: arrow),
+    );
   }
 }
 
