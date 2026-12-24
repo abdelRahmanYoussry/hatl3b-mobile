@@ -10,6 +10,10 @@ abstract final class AppDimens {
   /// The page's cover while leaving waits for the server.
   static const double busyScrimOpacity = .7;
 
+  /// The scoreboard's helpers: once used, and while it is the other team's turn.
+  static const double helperUsedOpacity = .35;
+  static const double helperWaitingOpacity = .6;
+
   // Design scale (Figma `space/*`, 4px grid), scaled to the screen.
   static double get space4 => 4.s;
   static double get space8 => 8.s;
@@ -146,10 +150,23 @@ abstract final class AppDimens {
   static double get splitAvatar => 48.s;
 
   // Gameplay (Figma S03–S06).
-  /// 8 + the team box (72: the 24 turn tag sits on its top border, then 8,
-  /// the 32 helpers, and the same below) + 8, and the 1 border each side.
-  static double get scoreboardHeight => 90.s;
-  static double get teamAvatar => 40.s;
+  /// The scoreboard (716 x 88): 8 around the two team boxes (272 x 72), with
+  /// 156 between them.
+  static double get scoreboardMinWidth => 716.s;
+  static double get scoreboardHeight => 88.s;
+  static double get teamBoxWidth => 272.s;
+
+  /// Kept free at the top of a team box, under its tag or its face.
+  static double get teamBoxTopInset => 16.s;
+
+  /// The team's face on the edge of its box, and in the turn tag.
+  static double get teamFace => 32.s;
+  static double get teamFaceIcon => 26.s;
+  static double get turnTagFace => 20.s;
+  static double get turnTagFaceIcon => 18.s;
+
+  /// A longer team name is cut in the turn tag.
+  static double get turnTagNameWidth => 160.s;
   static double get teamAvatarBorder => 3.s;
   static double get scoreBoxWidth => 64.s;
   static double get lifelineChip => 32.s;
@@ -194,6 +211,11 @@ abstract final class AppDimens {
   static double get roomCodeSize => 32.s;
   static double get roomCodeSpacing => 6.s;
   static double get roomCodePillSpacing => 2.s;
+
+  /// The code between the teams on the online board.
+  static double get roomCodeBoxWidth => 118.s;
+  static double get roomCodeBoxHeight => 62.s;
+  static double get roomCodeBoxSize => 26.s;
 
   // Shop (Figma P1–P9) and My games (S07).
   static double get packageCardWidth => 232.s;

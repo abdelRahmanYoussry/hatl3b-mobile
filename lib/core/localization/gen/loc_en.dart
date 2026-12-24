@@ -1352,6 +1352,9 @@ class LocEn extends Loc {
   String get room_code => 'الكود';
 
   @override
+  String get room_code_title => 'كود الأوضة';
+
+  @override
   String room_code_label(String code) {
     return 'كود الأوضة $code';
   }

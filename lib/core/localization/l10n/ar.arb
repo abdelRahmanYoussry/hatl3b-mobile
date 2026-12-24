@@ -655,6 +655,7 @@
   "room_copy_code": "انسخ الكود",
   "room_code_copied": "اتنسخ الكود",
   "room_code": "الكود",
+  "room_code_title": "كود الأوضة",
   "room_code_label": "كود الأوضة {code}",
   "@room_code_label": {
     "placeholders": {

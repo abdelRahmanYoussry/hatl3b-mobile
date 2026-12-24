@@ -1346,6 +1346,9 @@ class LocAr extends Loc {
   String get room_code => 'الكود';
 
   @override
+  String get room_code_title => 'كود الأوضة';
+
+  @override
   String room_code_label(String code) {
     return 'كود الأوضة $code';
   }
@@ -2979,6 +2982,9 @@ class LocArLatn extends LocAr {
 
   @override
   String get room_code => 'El code';
+
+  @override
+  String get room_code_title => 'Code el oda';
 
   @override
   String room_code_label(String code) {

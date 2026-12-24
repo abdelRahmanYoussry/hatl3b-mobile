@@ -26,6 +26,7 @@ import 'bloc/room_game_cubit.dart';
 import 'models/room.dart';
 import 'room_flow.dart';
 import 'widgets/lobby_view.dart';
+import 'widgets/room_code.dart';
 import 'widgets/room_exit_dialog.dart';
 import 'widgets/room_summary_view.dart';
 
@@ -349,7 +350,12 @@ class _RoomPageState extends State<RoomPage> {
 
   Widget _board(RoomState state) => BlocProvider<GameCubit>.value(
     value: _game,
-    child: BoardPage(onExit: _exitGame, showPlayAgain: state.amOwner, onPlayAgain: _cubit.replay),
+    child: BoardPage(
+      onExit: _exitGame,
+      showPlayAgain: state.amOwner,
+      onPlayAgain: _cubit.replay,
+      boardCenter: RoomCodeBox(room: state.currentRoom!),
+    ),
   );
 }
 

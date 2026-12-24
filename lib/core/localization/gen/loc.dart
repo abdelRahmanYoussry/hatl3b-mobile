@@ -2456,6 +2456,12 @@ abstract class Loc {
   /// **'الكود'**
   String get room_code;
 
+  /// No description provided for @room_code_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الأوضة'**
+  String get room_code_title;
+
   /// No description provided for @room_code_label.
   ///
   /// In ar, this message translates to:
