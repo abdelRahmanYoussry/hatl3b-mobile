@@ -29,7 +29,7 @@ class BoardPageParams {
 /// then the winner. Runs on the [GameCubit] that [Nav.board] provides; an
 /// online room puts its own cubit and its own way out around it.
 class BoardPage extends StatelessWidget {
-  const BoardPage({super.key, this.onExit, this.onPlayAgain, this.showPlayAgain = true});
+  const BoardPage({super.key, this.onExit, this.onPlayAgain, this.showPlayAgain = true, this.boardCenter});
 
   /// Replaces [exit] (the door, and the system back button).
   final void Function(BuildContext context, Rect? from)? onExit;
@@ -39,6 +39,10 @@ class BoardPage extends StatelessWidget {
 
   /// In an online room only its owner plays again.
   final bool showPlayAgain;
+
+  /// Between the teams on the scoreboard, on the board only: an open question
+  /// and its answer keep the star and «VS».
+  final Widget? boardCenter;
 
   void _exit(BuildContext context, [Rect? from]) => onExit == null ? exit(context, from: from) : onExit!(context, from);
 
@@ -139,6 +143,7 @@ class BoardPage extends StatelessWidget {
                       GameTopBar(
                         onExit: (from) => _exit(context, from),
                         onEnd: (from) => end(context, from: from),
+                        center: state.active == null ? boardCenter : null,
                       ),
                       SizedBox(height: AppDimens.space12),
                       Expanded(child: state.active == null ? const BoardGrid() : const QuestionView()),

@@ -295,6 +295,19 @@ void main() {
       expect(gateway.calls.where((c) => c.startsWith('sign:')), ['sign:question-media']);
     });
 
+    test('the links fail: the question comes without its picture, and says so', () async {
+      gateway.rpcResults['get_room_game'] = gameJson(active: activeJson());
+      gateway.storageObjects.add('question-media/sheet/q.png');
+      gateway.signError = Exception('SocketException');
+      final first = valueOf(await repo.getRoomGame('r1'));
+      expect(first.active?.question?.text, 'مين؟');
+      expect(first.mediaPending, isTrue);
+      gateway.signError = null;
+      final second = valueOf(await repo.getRoomGame('r1'));
+      expect(second.active?.question?.image, contains('q.png'));
+      expect(second.mediaPending, isFalse);
+    });
+
     test('a refused path is asked again on the next state', () async {
       gateway.rpcResults['get_room_game'] = gameJson(active: activeJson());
       final first = valueOf(await repo.getRoomGame('r1'));

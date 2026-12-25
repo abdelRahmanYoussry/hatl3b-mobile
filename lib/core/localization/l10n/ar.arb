@@ -655,6 +655,7 @@
   "room_copy_code": "انسخ الكود",
   "room_code_copied": "اتنسخ الكود",
   "room_code": "الكود",
+  "room_code_title": "كود الأوضة",
   "room_code_label": "كود الأوضة {code}",
   "@room_code_label": {
     "placeholders": {
@@ -818,6 +819,7 @@
     }
   },
   "room_connection_lost": "النت فصل عندك… بنحاول نرجّعك",
+  "room_connection_slow": "النت ضعيف عندك… بنجيب آخر تحديث",
   "room_bench_one_player": "مينفعش: {team} فيه لاعب واحد بس",
   "@room_bench_one_player": {
     "placeholders": {

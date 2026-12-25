@@ -25,7 +25,7 @@ import 'package:hatl3ab/modules/games_store/repo/local_games_repo.dart';
 
 import '../auth/account_pages_test.dart' show settle;
 import '../auth/account_test_kit.dart';
-import '../home/home_test_kit.dart' show pumpScreen;
+import '../home/home_test_kit.dart' show pumpScreen, smallPhone;
 import 'game_test_kit.dart';
 
 void main() {
@@ -114,6 +114,87 @@ void main() {
     expect(find.text('رجوع للوحة'), findsNothing);
   });
 
+  /// Something on the scoreboard.
+  Finder onBar(Finder what) => find.descendant(of: find.byType(GameTopBar), matching: what);
+  Finder face(TeamSide side) => onBar(
+    find.byWidgetPredicate(
+      (w) => w is Icon3D && w.icon == (side == TeamSide.a ? Icon3d.team1Avatar : Icon3d.team2Avatar),
+    ),
+  );
+
+  testWidgets('the scoreboard: both faces on top, the name only with the turn', (tester) async {
+    final cubit = await pumpBoard(tester);
+    void check({required TeamSide turn}) {
+      final names = {TeamSide.a: 'النسور', TeamSide.b: 'الصقور'};
+      expect(onBar(find.text(names[turn]!)), findsOneWidget);
+      expect(onBar(find.text(names[turn.other]!)), findsNothing, reason: 'its face only');
+      for (final side in TeamSide.values) {
+        expect(face(side), findsOneWidget);
+        final score = find.bySemanticsLabel(RegExp('${names[side]}.*${cubit.state.round!.team(side).score}')).first;
+        expect(tester.getRect(face(side)).bottom, lessThanOrEqualTo(tester.getRect(score).top + 1));
+      }
+      expect(tester.getSize(face(turn.other)).width, greaterThan(tester.getSize(face(turn)).width));
+    }
+
+    check(turn: TeamSide.a);
+    await openCell(tester, cubit, 'c0', 400);
+    check(turn: TeamSide.a);
+    await tester.tap(find.text('الإجابة'));
+    await settle(tester);
+    check(turn: TeamSide.a);
+    expect(find.text('VS'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'النسور'));
+    await settle(tester);
+    check(turn: TeamSide.b);
+    expect(find.text('كود الأوضة'), findsNothing, reason: 'no code offline');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("the scoreboard: the waiting team's helpers are faded, a used one more", (tester) async {
+    final cubit = await pumpBoard(tester);
+    // Each of these helpers is picked by one team only.
+    double fade(Icon3d helper) => tester
+        .widget<Opacity>(
+          onBar(
+            find.ancestor(
+              of: find.byWidgetPredicate((w) => w is Icon3D && w.icon == helper),
+              matching: find.byType(Opacity),
+            ),
+          ).first,
+        )
+        .opacity;
+
+    // The X that marks a used helper (not the «أنهي الجيم» button's).
+    final mark = onBar(
+      find.byWidgetPredicate((w) => w is Icon3D && w.icon == Icon3d.close && w.size == AppDimens.icon16),
+    );
+    expect(fade(Icon3d.ambush), 1);
+    expect(fade(Icon3d.twoAnswers), 1);
+    expect(fade(Icon3d.bounceBack), AppDimens.helperWaitingOpacity);
+    expect(mark, findsNothing);
+    await openCell(tester, cubit, 'c0', 400);
+    cubit.useHelper(HelperId.twoAnswers);
+    await tester.pump();
+    cubit.showAnswer();
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, 'النسور'));
+    await settle(tester);
+    expect(fade(Icon3d.ambush), AppDimens.helperWaitingOpacity);
+    expect(fade(Icon3d.twoAnswers), AppDimens.helperUsedOpacity);
+    expect(fade(Icon3d.bounceBack), 1);
+    expect(mark, findsOneWidget);
+  });
+
+  for (final locale in const [Locale('ar'), Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn')]) {
+    testWidgets('the scoreboard: + on the right and − on the left ($locale)', (tester) async {
+      await pumpBoard(tester, locale: locale);
+      double x(Icon3d icon) => tester.getCenter(onBar(find.byWidgetPredicate((w) => w is Icon3D && w.icon == icon))).dx;
+      expect(x(Icon3d.plus), greaterThan(x(Icon3d.minus)));
+      expect(x(Icon3d.plusOrange), greaterThan(x(Icon3d.minusOrange)));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('the turn tag hugs the team name, centred on the team box border', (tester) async {
     final cubit = await pumpBoard(tester);
     final name = cubit.state.round!.team(cubit.state.round!.currentTurn).name;
@@ -163,14 +244,15 @@ void main() {
     final board = tester.getRect(
       find.descendant(
         of: find.byType(GameTopBar),
-        matching: find.byWidgetPredicate(
-          (w) => w is Container && w.constraints?.maxHeight == AppDimens.scoreboardHeight,
-        ),
+        matching: find.byWidgetPredicate((w) => w is SizedBox && w.height == AppDimens.scoreboardHeight),
       ),
     );
     final helper = tester.getSize(find.bySemanticsLabel('فعّل الكمين'));
     expect(helper.width, closeTo(AppDimens.lifelineChip, 0.5), reason: 'the helpers do not shrink');
-    expect(board.height, closeTo(AppDimens.scoreboardHeight, 0.5));
+    // A phone too narrow for the design shrinks the whole scoreboard.
+    final scale = smallPhone ? board.width / AppDimens.scoreboardMinWidth : 1;
+    expect(scale, lessThanOrEqualTo(1));
+    expect(board.height, closeTo(AppDimens.scoreboardHeight * scale, 0.5));
   });
 
   testWidgets('call friend: «ابدأ» runs the countdown and «إنهاء» goes back', (tester) async {

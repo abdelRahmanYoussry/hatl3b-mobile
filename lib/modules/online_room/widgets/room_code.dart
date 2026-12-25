@@ -110,6 +110,64 @@ class RoomCodePill extends StatelessWidget {
   }
 }
 
+/// The code between the teams on the online board (Figma `Scoreboard Center`,
+/// `Room code`), on every phone: a tap anywhere on it copies it.
+class RoomCodeBox extends StatelessWidget {
+  const RoomCodeBox({super.key, required this.room});
+
+  final Room room;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = Loc.of(context);
+    final styles = AppTextStyles.of(context);
+    return Semantics(
+      button: true,
+      label: loc.room_code_label(room.displayCode),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => copyRoomCode(context, room),
+        child: Container(
+          width: AppDimens.roomCodeBoxWidth,
+          height: AppDimens.roomCodeBoxHeight,
+          padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.brandSoft,
+            borderRadius: BorderRadius.circular(AppDimens.radius16),
+            border: Border.all(color: AppColors.borderBrandSoft),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      loc.room_code_title,
+                      style: styles.caption.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(width: AppDimens.space4),
+                    Icon3D(Icon3d.copy, size: AppDimens.icon16),
+                  ],
+                ),
+                Text(
+                  room.displayCode,
+                  textDirection: TextDirection.ltr,
+                  style: styles.h2.copyWith(color: AppColors.textBrand, fontSize: AppDimens.roomCodeBoxSize),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// «الأوضة جاهزة!» (Figma `ON10`): the code to send to the friends, before
 /// the lobby.
 class RoomReadyDialog extends StatelessWidget {

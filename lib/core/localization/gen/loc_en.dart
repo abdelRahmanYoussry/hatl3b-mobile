@@ -1352,6 +1352,9 @@ class LocEn extends Loc {
   String get room_code => 'الكود';
 
   @override
+  String get room_code_title => 'كود الأوضة';
+
+  @override
   String room_code_label(String code) {
     return 'كود الأوضة $code';
   }
@@ -1565,6 +1568,9 @@ class LocEn extends Loc {
 
   @override
   String get room_connection_lost => 'النت فصل عندك… بنحاول نرجّعك';
+
+  @override
+  String get room_connection_slow => 'النت ضعيف عندك… بنجيب آخر تحديث';
 
   @override
   String room_bench_one_player(String team) {

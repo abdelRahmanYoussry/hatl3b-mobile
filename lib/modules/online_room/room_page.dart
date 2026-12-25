@@ -26,6 +26,7 @@ import 'bloc/room_game_cubit.dart';
 import 'models/room.dart';
 import 'room_flow.dart';
 import 'widgets/lobby_view.dart';
+import 'widgets/room_code.dart';
 import 'widgets/room_exit_dialog.dart';
 import 'widgets/room_summary_view.dart';
 
@@ -341,6 +342,7 @@ class _RoomPageState extends State<RoomPage> {
         };
         return _ConnectionLost(
           lost: state.connectionLost,
+          slow: state.slow,
           child: _Busy(pending: state.pending, child: page),
         );
       },
@@ -349,7 +351,12 @@ class _RoomPageState extends State<RoomPage> {
 
   Widget _board(RoomState state) => BlocProvider<GameCubit>.value(
     value: _game,
-    child: BoardPage(onExit: _exitGame, showPlayAgain: state.amOwner, onPlayAgain: _cubit.replay),
+    child: BoardPage(
+      onExit: _exitGame,
+      showPlayAgain: state.amOwner,
+      onPlayAgain: _cubit.replay,
+      boardCenter: RoomCodeBox(room: state.currentRoom!),
+    ),
   );
 }
 
@@ -386,12 +393,13 @@ class _Busy extends StatelessWidget {
   }
 }
 
-/// «النت فصل عندك»: over the page, as long as this phone cannot reach the
-/// server.
+/// «النت فصل عندك» over the page, as long as this phone cannot reach the
+/// server, and «النت ضعيف عندك» while it catches up slowly.
 class _ConnectionLost extends StatelessWidget {
-  const _ConnectionLost({required this.lost, required this.child});
+  const _ConnectionLost({required this.lost, required this.slow, required this.child});
 
   final bool lost;
+  final bool slow;
   final Widget child;
 
   @override
@@ -399,7 +407,7 @@ class _ConnectionLost extends StatelessWidget {
     return Stack(
       children: [
         child,
-        if (lost)
+        if (lost || slow)
           PositionedDirectional(
             top: AppDimens.space8,
             start: AppDimens.space16,
@@ -407,9 +415,9 @@ class _ConnectionLost extends StatelessWidget {
             child: SafeArea(
               child: Center(
                 child: AppBanner(
-                  text: Loc.of(context).room_connection_lost,
+                  text: lost ? Loc.of(context).room_connection_lost : Loc.of(context).room_connection_slow,
                   icon: Icon3d.noInternet,
-                  tone: BannerTone.alert,
+                  tone: lost ? BannerTone.alert : BannerTone.soft,
                 ),
               ),
             ),

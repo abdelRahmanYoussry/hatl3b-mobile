@@ -22,6 +22,7 @@ class RoomGame extends Equatable {
     required this.categories,
     required this.cells,
     required this.active,
+    this.mediaPending = false,
   });
 
   /// [mediaUrls] maps media paths to signed URLs; [receivedAt] is the
@@ -31,6 +32,7 @@ class RoomGame extends Equatable {
     String Function(String path)? categoryImageUrl,
     Map<String, String> mediaUrls = const {},
     DateTime? receivedAt,
+    bool mediaPending = false,
   }) {
     final active = json['active'];
     return RoomGame(
@@ -44,6 +46,7 @@ class RoomGame extends Equatable {
       ),
       cells: List.unmodifiable(validateJsonList(json['cells'], RoomCell.fromJson)),
       active: active is Map ? RoomQuestion.fromJson(validateMap(active), mediaUrls: mediaUrls) : null,
+      mediaPending: mediaPending,
     );
   }
 
@@ -61,8 +64,12 @@ class RoomGame extends Equatable {
   /// The open question, or `null` on the board.
   final RoomQuestion? active;
 
+  /// The links of the question's media did not arrive (a bad connection): it
+  /// shows without them, and another fetch brings them.
+  final bool mediaPending;
+
   @override
-  List<Object?> get props => [receivedAt, room, game, categories, cells, active];
+  List<Object?> get props => [receivedAt, room, game, categories, cells, active, mediaPending];
 }
 
 /// Who won a finished room game.

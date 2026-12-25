@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatl3ab/core/config/game_config.dart';
 import 'package:hatl3ab/core/remote/backend_error.dart';
@@ -12,6 +13,7 @@ import 'package:hatl3ab/modules/game/widgets/player_seat.dart';
 import 'package:hatl3ab/modules/game/widgets/result_view.dart';
 import 'package:hatl3ab/modules/home/home_page.dart';
 import 'package:hatl3ab/modules/online_room/widgets/lobby_view.dart';
+import 'package:hatl3ab/modules/online_room/widgets/room_code.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_scaffold.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_summary_view.dart';
 
@@ -176,6 +178,44 @@ void main() {
       expect(find.text('رجوع للوحة'), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    for (final (who, seats) in [('the owner', twoTeams), ('a player', asPlayer)]) {
+      testWidgets('the code between the teams on the board: $who copies it with a tap', (tester) async {
+        final copied = <Object?>[];
+        final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text']);
+          return null;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+
+        final screen = RoomScreen(game: makeGame(seats: seats));
+        await screen.pump(tester);
+        expect(find.text('كود الأوضة'), findsOneWidget);
+        expect(find.text('482\u00A0917'), findsOneWidget);
+        expect(find.text('VS'), findsNothing);
+        // The whole box, not only its text.
+        await tester.tapAt(tester.getRect(find.byType(RoomCodeBox)).centerLeft + const Offset(4, 0));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(copied, ['482917']);
+        expect(find.text('اتنسخ الكود'), findsOneWidget);
+        await settleRoom(tester);
+
+        // The question and its answer keep the star and «VS».
+        for (final revealed in [false, true]) {
+          await screen.change(
+            tester,
+            game: makeGame(
+              seats: seats,
+              active: questionMap(revealed: revealed),
+            ),
+          );
+          expect(find.byType(RoomCodeBox), findsNothing);
+          expect(find.text('VS'), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('the benched player does not see the question', (tester) async {
       final screen = RoomScreen(

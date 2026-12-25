@@ -1,11 +1,13 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../core/config/game_config.dart';
+import '../../../core/config/wait_rules.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/remote/realtime_signal.dart';
 import '../../../core/remote/supabase_call.dart';
 import '../../../core/remote/supabase_gateway.dart';
 import '../../../core/utils/data_utils.dart';
+import '../../../core/utils/logger.dart';
 import '../../content/models/preview_question.dart';
 import '../../content/repo/supabase_catalog_repo.dart';
 import '../../game/models/online_game.dart';
@@ -163,31 +165,46 @@ class SupabaseRoomRepo implements RoomRepo {
     return supabaseCall(() async {
       final json = validateMap(await gateway.rpc(function, params: params));
       final receivedAt = _clock();
+      final media = await _signMedia(json);
       return RoomGame.fromJson(
         json,
         categoryImageUrl: (path) => gateway.publicStorageUrl(SupabaseCatalogRepo.categoryImagesBucket, path),
-        mediaUrls: await _signMedia(json),
+        mediaUrls: media.urls,
+        mediaPending: media.pending,
         receivedAt: receivedAt,
       );
     });
   }
 
   /// Signs the media of the open question (and of the answer once revealed).
-  Future<Map<String, String>> _signMedia(Map<String, dynamic> json) async {
+  /// `pending` when the links did not come: the question itself must not wait
+  /// for its picture.
+  Future<({Map<String, String> urls, bool pending})> _signMedia(Map<String, dynamic> json) async {
     final active = validateMap(json['active']);
     final paths = {...mediaPathsOf(validateMap(active['question'])), ...mediaPathsOf(validateMap(active['reveal']))};
     final missing = [
       for (final p in paths)
         if (!_signed.containsKey(p)) p,
     ];
+    var pending = false;
     if (missing.isNotEmpty) {
-      _signed.addAll(
-        await gateway.signedStorageUrls(SupabaseCatalogRepo.questionMediaBucket, missing, expiresIn: mediaUrlLifetime),
-      );
+      try {
+        _signed.addAll(
+          await gateway
+              .signedStorageUrls(SupabaseCatalogRepo.questionMediaBucket, missing, expiresIn: mediaUrlLifetime)
+              .timeout(WaitRules.mediaLinkGiveUpAfter),
+        );
+      } catch (e) {
+        logger('signRoomMedia', e);
+        pending = true;
+      }
     }
-    return {
-      for (final p in paths)
-        if (_signed[p] case final url?) p: url,
-    };
+    return (
+      urls: {
+        for (final p in paths)
+          if (_signed[p] case final url?) p: url,
+      },
+      pending: pending,
+    );
   }
 }

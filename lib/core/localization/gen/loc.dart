@@ -2456,6 +2456,12 @@ abstract class Loc {
   /// **'الكود'**
   String get room_code;
 
+  /// No description provided for @room_code_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الأوضة'**
+  String get room_code_title;
+
   /// No description provided for @room_code_label.
   ///
   /// In ar, this message translates to:
@@ -2785,6 +2791,12 @@ abstract class Loc {
   /// In ar, this message translates to:
   /// **'النت فصل عندك… بنحاول نرجّعك'**
   String get room_connection_lost;
+
+  /// No description provided for @room_connection_slow.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت ضعيف عندك… بنجيب آخر تحديث'**
+  String get room_connection_slow;
 
   /// No description provided for @room_bench_one_player.
   ///

@@ -47,7 +47,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       h2: style(heading, FontWeight.w700, 24, 36),
       h3: style(heading, ar ? FontWeight.w700 : FontWeight.w600, 20, 32),
       question: style(heading, FontWeight.w600, 22, 36),
-      // The scoreboard's numbers (22: 28 crowded the − / +).
+      // The question timer; the scoreboard's numbers are bigger
+      // (AppDimens.scoreSize).
       score: style(heading, ar ? FontWeight.w800 : FontWeight.w700, 22, 30),
       buttonL: style(heading, ar ? FontWeight.w700 : FontWeight.w600, 18, 28),
       button: style(heading, ar ? FontWeight.w700 : FontWeight.w600, 16, 24),
