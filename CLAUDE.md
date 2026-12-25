@@ -46,6 +46,11 @@ Read `docs/ARCHITECTURE.md` before adding code. In short:
 ## Project status, CI and release
 - Where the whole project stands (design, mobile, backend, stores, client questions):
   `../hatl3ab-BackEnd/STATUS.md`, section "إحنا فين دلوقتي". Read it first; update it after each task.
+- **Everything done is written down (owner, 2026-12-22).** The owner may switch to another account on this laptop at any moment, and the new one must carry on from the exact point where the work stopped.
+  - Write in `../hatl3ab-BackEnd/STATUS.md`: what was done, what is half done, what comes next, decisions and answers, and what waits on whom.
+  - Write it as the work moves, not only at the end: the account can change mid-task.
+  - Never leave something important only in the chat, a temporary folder or one account's memory. Files needed later go in the project.
+  - A new session reads that file first, checks it against `git log` and `git status`, then continues without asking the owner to explain again.
 - CI (`.github/workflows/ci.yml`) on every PR and push to `main`: gen-l10n is up to date, every
   key has Franco, `flutter analyze` with zero issues (infos fail too), `flutter test --exclude-tags supabase`, then the
   screen tests again on a small phone (`--dart-define=SMALL_PHONE=true`: 640 x 360 with 24 + 24 of system bars,
