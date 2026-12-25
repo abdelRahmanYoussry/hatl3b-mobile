@@ -149,6 +149,8 @@ class _TeamScore extends StatelessWidget {
         final cubit = context.read<GameCubit>();
 
         final stepper = Row(
+          // «+» on the right and «−» on the left, also in Franco (Figma).
+          textDirection: TextDirection.rtl,
           mainAxisSize: MainAxisSize.min,
           children: [
             _RoundButton(
@@ -176,7 +178,7 @@ class _TeamScore extends StatelessWidget {
                         applyHeightToLastDescent: false,
                         leadingDistribution: TextLeadingDistribution.even,
                       ),
-                      style: styles.score.copyWith(color: AppColors.textPrimary),
+                      style: styles.score.copyWith(color: AppColors.textPrimary, fontSize: AppDimens.scoreSize),
                     ),
                   ),
                 ),
@@ -373,8 +375,8 @@ class _RoundButton extends StatelessWidget {
 }
 
 /// A team's helper on the scoreboard: faded while it is not the team's
-/// [turn], more once used, yellow while the ambush is armed. On the board, the team whose turn it is arms «الكمين»
-/// from here.
+/// [turn], more and with an X once used, yellow while the ambush is armed. On
+/// the board, the team whose turn it is arms «الكمين» from here.
 class _HelperChip extends StatelessWidget {
   const _HelperChip({required this.side, required this.helper, required this.state, required this.turn});
 
@@ -389,6 +391,7 @@ class _HelperChip extends StatelessWidget {
     final round = state.round!;
     final used = round.team(side).usedHelpers.contains(helper);
     final armed = helper == HelperId.ambush && round.pendingAmbush == side;
+    final crossed = used && !armed;
     // In an online room only the owner's phone offers it.
     final canArm = state.canAct && helper == HelperId.ambush && round.currentTurn == side && state.canUse(helper);
     final name = helper.localizedName(loc);
@@ -406,38 +409,49 @@ class _HelperChip extends StatelessWidget {
               }
             : null,
         child: Opacity(
-          opacity: used && !armed
+          opacity: crossed
               ? AppDimens.helperUsedOpacity
               : turn
               ? 1
               : AppDimens.helperWaitingOpacity,
-          child: Container(
-            width: AppDimens.lifelineChip,
-            height: AppDimens.lifelineChip,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: armed ? AppColors.accent : AppColors.surface,
-              shape: BoxShape.circle,
-              // The ambush the team can arm now wears the team's colour.
-              border: canArm
-                  ? Border.all(
-                      color: side == TeamSide.a ? AppColors.teamA : AppColors.teamB,
-                      width: AppDimens.cardBorder,
-                    )
-                  : null,
-              boxShadow: [
-                BoxShadow(
-                  color: armed ? AppColors.actionPrimaryEdge : AppColors.cardEdge,
-                  offset: Offset(0, AppDimens.edge3d),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: AppDimens.lifelineChip,
+                height: AppDimens.lifelineChip,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: armed ? AppColors.accent : AppColors.surface,
+                  shape: BoxShape.circle,
+                  // The ambush the team can arm now wears the team's colour.
+                  border: canArm
+                      ? Border.all(
+                          color: side == TeamSide.a ? AppColors.teamA : AppColors.teamB,
+                          width: AppDimens.cardBorder,
+                        )
+                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: armed ? AppColors.actionPrimaryEdge : AppColors.cardEdge,
+                      offset: Offset(0, AppDimens.edge3d),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Waiting(
-              active: canArm && state.waitsFor(MoveKind.helper, helper),
-              size: AppDimens.icon16,
-              color: AppColors.textBrand,
-              child: Icon3D(helper.icon3dFor(side), size: AppDimens.icon16),
-            ),
+                child: Waiting(
+                  active: canArm && state.waitsFor(MoveKind.helper, helper),
+                  size: AppDimens.icon16,
+                  color: AppColors.textBrand,
+                  child: Icon3D(helper.icon3dFor(side), size: AppDimens.icon16),
+                ),
+              ),
+              if (crossed)
+                PositionedDirectional(
+                  start: -AppDimens.helperUsedMarkOverhang,
+                  bottom: 0,
+                  child: Icon3D(Icon3d.close, size: AppDimens.icon16),
+                ),
+            ],
           ),
         ),
       ),

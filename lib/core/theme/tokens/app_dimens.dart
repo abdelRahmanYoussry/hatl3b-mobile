@@ -169,6 +169,10 @@ abstract final class AppDimens {
   static double get turnTagNameWidth => 160.s;
   static double get teamAvatarBorder => 3.s;
   static double get scoreBoxWidth => 64.s;
+  static double get scoreSize => 28.s;
+
+  /// How far the X of a used helper hangs out of its circle.
+  static double get helperUsedMarkOverhang => 4.s;
   static double get lifelineChip => 32.s;
   static double get turnTagHeight => 24.s;
   static double get boardCell => 40.s;

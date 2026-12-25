@@ -164,9 +164,14 @@ void main() {
         )
         .opacity;
 
+    // The X that marks a used helper (not the «أنهي الجيم» button's).
+    final mark = onBar(
+      find.byWidgetPredicate((w) => w is Icon3D && w.icon == Icon3d.close && w.size == AppDimens.icon16),
+    );
     expect(fade(Icon3d.ambush), 1);
     expect(fade(Icon3d.twoAnswers), 1);
     expect(fade(Icon3d.bounceBack), AppDimens.helperWaitingOpacity);
+    expect(mark, findsNothing);
     await openCell(tester, cubit, 'c0', 400);
     cubit.useHelper(HelperId.twoAnswers);
     await tester.pump();
@@ -177,7 +182,18 @@ void main() {
     expect(fade(Icon3d.ambush), AppDimens.helperWaitingOpacity);
     expect(fade(Icon3d.twoAnswers), AppDimens.helperUsedOpacity);
     expect(fade(Icon3d.bounceBack), 1);
+    expect(mark, findsOneWidget);
   });
+
+  for (final locale in const [Locale('ar'), Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Latn')]) {
+    testWidgets('the scoreboard: + on the right and − on the left ($locale)', (tester) async {
+      await pumpBoard(tester, locale: locale);
+      double x(Icon3d icon) => tester.getCenter(onBar(find.byWidgetPredicate((w) => w is Icon3D && w.icon == icon))).dx;
+      expect(x(Icon3d.plus), greaterThan(x(Icon3d.minus)));
+      expect(x(Icon3d.plusOrange), greaterThan(x(Icon3d.minusOrange)));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the turn tag hugs the team name, centred on the team box border', (tester) async {
     final cubit = await pumpBoard(tester);
