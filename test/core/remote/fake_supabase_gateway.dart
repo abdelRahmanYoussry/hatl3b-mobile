@@ -19,6 +19,9 @@ class FakeSupabaseGateway implements SupabaseGateway {
   final List<String> calls = [];
   Object? nextError;
   Object? signUpError;
+
+  /// Thrown by every [signedStorageUrls] while it is set.
+  Object? signError;
   Map<String, dynamic>? lastSignUpData;
   Map<String, dynamic>? lastRpcParams;
 
@@ -133,6 +136,7 @@ class FakeSupabaseGateway implements SupabaseGateway {
     required Duration expiresIn,
   }) async {
     _call('sign:$bucket');
+    if (signError case final error?) throw error;
     return {
       for (final path in paths)
         if (storageObjects.contains('$bucket/$path'))

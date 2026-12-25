@@ -2792,6 +2792,12 @@ abstract class Loc {
   /// **'النت فصل عندك… بنحاول نرجّعك'**
   String get room_connection_lost;
 
+  /// No description provided for @room_connection_slow.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت ضعيف عندك… بنجيب آخر تحديث'**
+  String get room_connection_slow;
+
   /// No description provided for @room_bench_one_player.
   ///
   /// In ar, this message translates to:

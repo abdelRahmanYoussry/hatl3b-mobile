@@ -32,7 +32,8 @@ export 'room_state.dart';
 ///   the room says (`Room.heartbeatSeconds`): the game pauses when the
 ///   owner's stops, until they come back and [resume] it;
 /// - notices when this phone cannot reach the server
-///   ([RoomState.connectionLost]) and catches up once it can;
+///   ([RoomState.connectionLost]) or reaches it slowly ([RoomState.slow]), and
+///   keeps trying until it caught up: no request may hang forever;
 /// - counts the question timer and the friend call on from the server's
 ///   numbers every [tickEvery].
 ///
@@ -72,13 +73,27 @@ class RoomCubit extends Cubit<RoomState> {
   bool _refreshing = false;
   bool _refreshAgain = false;
 
+  /// The next [refresh] after one that failed.
+  Timer? _retry;
+
+  /// The last [refresh] failed: what the screens show may be old.
+  bool _behind = false;
+
+  /// The live channel dropped and is not back yet.
+  bool _channelDown = false;
+  int _beats = 0;
+
+  /// A player's phone refetches the game every that many heartbeats, whatever
+  /// the live channel says: it may be dead for a while before it notices.
+  static const int _syncEveryBeats = 2;
+
   // ---------------------------------------------------------------- entering
 
   /// Creates a room and enters it as its owner.
-  Future<bool> create(CreateRoomRequest request) => _enterWith(roomRepo.createRoom(request));
+  Future<bool> create(CreateRoomRequest request) => _enterWith(_inTime(roomRepo.createRoom(request)));
 
   /// Joins a room by its code and enters it.
-  Future<bool> join(String code) => _enterWith(roomRepo.joinRoom(code));
+  Future<bool> join(String code) => _enterWith(_inTime(roomRepo.joinRoom(code)));
 
   /// Comes back to a room this player is in (from [RoomRepo.getMyRooms]). A
   /// game paused while the owner was away waits for [resume].
@@ -149,21 +164,28 @@ class RoomCubit extends Cubit<RoomState> {
     _signals?.cancel();
     _heartbeat?.cancel();
     _ticker?.cancel();
+    _retry?.cancel();
     _signals = null;
     _watchedCode = null;
     _heartbeat = null;
     _heartbeatRunsEvery = null;
     _ticker = null;
+    _retry = null;
+    _behind = false;
+    _channelDown = false;
+    _beats = 0;
   }
 
   void _onSignal(RoomSignal signal) {
     if (isClosed) return;
     switch (signal) {
       case RoomOffline():
+        _channelDown = true;
         emit(state.copyWith(online: false));
         // Only the channel, or the internet? A heartbeat tells.
         sendHeartbeat();
       case RoomOnline():
+        _channelDown = false;
         emit(state.copyWith(online: true));
         refresh();
       case RoomChanged():
@@ -174,64 +196,94 @@ class RoomCubit extends Cubit<RoomState> {
   // ------------------------------------------------------------- refreshing
 
   /// Fetches the room (lobby) or its game (playing, finished). Calls that
-  /// arrive while a fetch runs are folded into one more fetch.
+  /// arrive while a fetch runs are folded into one more fetch. One that fails
+  /// or hangs is tried again until it works: a player has no button for it.
   Future<void> refresh() async {
     if (_refreshing) {
       _refreshAgain = true;
       return;
     }
     _refreshing = true;
+    _retry?.cancel();
+    final slow = Timer(WaitRules.showSlowAfter, () {
+      if (!_gone) emit(state.copyWith(slow: true));
+    });
+    var done = false;
     try {
       do {
         _refreshAgain = false;
-        await _fetch();
+        done = await _fetch();
       } while (_refreshAgain && !isClosed);
     } finally {
       _refreshing = false;
+      slow.cancel();
     }
+    if (isClosed) return;
+    _behind = !done;
+    emit(state.copyWith(slow: false, connectionLost: done ? false : null));
+    if (!done) _retrySoon();
+  }
+
+  void _retrySoon() {
+    if (_gone) return;
+    _retry?.cancel();
+    _retry = Timer(WaitRules.retryAfter, refresh);
   }
 
   /// Nothing to fetch for anymore.
   bool get _gone => isClosed || state.left || state.removed;
 
-  Future<void> _fetch() async {
+  /// `false` when it should be tried again.
+  Future<bool> _fetch() async {
     final room = state.currentRoom;
-    if (room == null || _gone) return;
+    if (room == null || _gone) return true;
 
     // A running game comes with its room. No game there anymore: the room is
     // back in the lobby, or this player is out; the room tells which.
-    if (room.status == RoomStatus.playing && !await _fetchGame(room.id)) return;
+    if (room.status == RoomStatus.playing) {
+      final game = await _fetchGame(room.id);
+      if (game != _Fetched.missing) return game == _Fetched.done;
+    }
 
-    final result = await roomRepo.getRoom(room.id);
-    if (_gone) return;
-    final fresh = result.fold((failure) {
+    final result = await _inTime(roomRepo.getRoom(room.id), WaitRules.fetchGiveUpAfter);
+    if (_gone) return true;
+    final failure = result.fold<Failure?>((f) => f, (_) => null);
+    if (failure != null) {
       if (_isNotFound(failure)) {
         _onRemoved();
-      } else {
-        emit(state.copyWith(room: state.room.asFailed(failure)));
+        return true;
       }
-      return null;
-    }, (r) => r);
-    if (fresh == null) return;
+      emit(state.copyWith(room: state.room.asFailed(failure)));
+      return _failed(failure) == _Fetched.done;
+    }
+    final fresh = result.getOrElse(() => room);
     _applyRoom(fresh);
-    if (fresh.status != RoomStatus.waiting && fresh.gameId != null) await _fetchGame(room.id);
+    if (fresh.status == RoomStatus.waiting || fresh.gameId == null) return true;
+    return await _fetchGame(room.id) != _Fetched.failed;
   }
 
-  /// `true` when the server has no game for this player in the room.
-  Future<bool> _fetchGame(String roomId) async {
-    final result = await roomRepo.getRoomGame(roomId);
-    if (_gone) return false;
+  /// [_Fetched.missing] when the server has no game for this player in the
+  /// room.
+  Future<_Fetched> _fetchGame(String roomId) async {
+    final result = await _inTime(roomRepo.getRoomGame(roomId), WaitRules.fetchGiveUpAfter);
+    if (_gone) return _Fetched.done;
     return result.fold(
       (failure) {
-        if (_isNotFound(failure)) return true;
+        if (_isNotFound(failure)) return _Fetched.missing;
         emit(state.copyWith(game: state.game.asFailed(failure)));
-        return false;
+        return _failed(failure);
       },
       (game) {
         _applyGame(game);
-        return false;
+        return _Fetched.done;
       },
     );
+  }
+
+  /// Signed out: trying again changes nothing, and the app says so itself.
+  _Fetched _failed(Failure failure) {
+    if (failure is NetworkFailure) _lost();
+    return failure is UnauthorizedFailure ? _Fetched.done : _Fetched.failed;
   }
 
   static bool _isNotFound(Failure failure) => failure is BackendFailure && failure.error == BackendError.roomNotFound;
@@ -260,6 +312,7 @@ class RoomCubit extends Cubit<RoomState> {
     emit(_withTimers(next, _timersStopped(next) ? Duration.zero : _now().difference(game.receivedAt)));
     _watch(game.room.code);
     _followHeartbeat(game.room);
+    if (game.mediaPending) _retrySoon();
   }
 
   // ------------------------------------------------------------ live timers
@@ -269,7 +322,7 @@ class RoomCubit extends Cubit<RoomState> {
   Future<void> sendHeartbeat() async {
     final room = state.currentRoom;
     if (room == null || _gone) return;
-    final result = await roomRepo.heartbeat(room.id);
+    final result = await _inTime(roomRepo.heartbeat(room.id), WaitRules.fetchGiveUpAfter);
     if (_gone) return;
     result.fold(
       (failure) {
@@ -279,13 +332,18 @@ class RoomCubit extends Cubit<RoomState> {
       (fresh) {
         final known = state.currentRoom;
         final wasLost = state.connectionLost;
+        final sync = ++_beats % _syncEveryBeats == 0 && state.isPlaying && !state.amOwner;
         final changed =
             wasLost ||
+            _behind ||
+            _channelDown ||
+            sync ||
             fresh.status != known?.status ||
             fresh.paused != known?.paused ||
             fresh.gameId != known?.gameId ||
             (fresh.gameId != null && state.game.data == null);
-        if (wasLost) emit(state.copyWith(connectionLost: false));
+        // Still behind: the screen is old until a fetch works.
+        if (wasLost && !_behind) emit(state.copyWith(connectionLost: false));
         _applyRoom(fresh);
         // Back: whatever the owner did meanwhile.
         if (changed && fresh.gameId != null) refresh();
@@ -297,6 +355,7 @@ class RoomCubit extends Cubit<RoomState> {
   void _lost() {
     if (state.connectionLost || _gone) return;
     emit(state.copyWith(connectionLost: true));
+    _retrySoon();
   }
 
   /// The question timer stands still while the owner is away and after the
@@ -416,6 +475,7 @@ class RoomCubit extends Cubit<RoomState> {
   Future<bool> leave() async {
     if (state.currentRoom == null) return false;
     _heartbeat?.cancel();
+    _retry?.cancel();
     final ok = await _move(
       roomRepo.leaveRoom,
       (_) {
@@ -424,6 +484,7 @@ class RoomCubit extends Cubit<RoomState> {
       },
       as: const PendingMove(MoveKind.leave),
       always: true,
+      within: WaitRules.leaveGiveUpAfter,
     );
     if (!ok && !_gone) _startHeartbeat();
     return ok;
@@ -437,12 +498,13 @@ class RoomCubit extends Cubit<RoomState> {
     void Function(T value) apply, {
     PendingMove? as,
     bool always = false,
+    Duration within = WaitRules.giveUpAfter,
   }) async {
     final room = state.currentRoom;
     if (room == null) return false;
     if (as != null && !always && state.pending != null) return false;
     emit(state.copyWith(action: state.action.asLoading(), pending: as == null ? null : () => as));
-    final result = await _inTime(call(room.id));
+    final result = await _inTime(call(room.id), within);
     if (isClosed) return false;
     final done = as != null && state.pending == as ? () => null : null;
     return result.fold(
@@ -460,8 +522,10 @@ class RoomCubit extends Cubit<RoomState> {
   }
 
   /// A connection that hangs is no connection: the button must work again.
-  static Future<Either<Failure, T>> _inTime<T>(Future<Either<Failure, T>> call) =>
-      call.timeout(WaitRules.giveUpAfter, onTimeout: () => Left<Failure, T>(const NetworkFailure()));
+  static Future<Either<Failure, T>> _inTime<T>(
+    Future<Either<Failure, T>> call, [
+    Duration within = WaitRules.giveUpAfter,
+  ]) => call.timeout(within, onTimeout: () => Left<Failure, T>(const NetworkFailure()));
 
   @override
   Future<void> close() {
@@ -469,3 +533,6 @@ class RoomCubit extends Cubit<RoomState> {
     return super.close();
   }
 }
+
+/// How a fetch of the room's game ended.
+enum _Fetched { done, missing, failed }

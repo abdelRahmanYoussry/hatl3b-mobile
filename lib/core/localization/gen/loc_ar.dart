@@ -1564,6 +1564,9 @@ class LocAr extends Loc {
   String get room_connection_lost => 'النت فصل عندك… بنحاول نرجّعك';
 
   @override
+  String get room_connection_slow => 'النت ضعيف عندك… بنجيب آخر تحديث';
+
+  @override
   String room_bench_one_player(String team) {
     return 'مينفعش: $team فيه لاعب واحد بس';
   }
@@ -3202,6 +3205,10 @@ class LocArLatn extends LocAr {
 
   @override
   String get room_connection_lost => 'El net fasal 3andak… ben7awel nerga3ak';
+
+  @override
+  String get room_connection_slow =>
+      'El net da3eef 3andak… bengeeb a5er ta7dees';
 
   @override
   String room_bench_one_player(String team) {

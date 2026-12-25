@@ -342,6 +342,7 @@ class _RoomPageState extends State<RoomPage> {
         };
         return _ConnectionLost(
           lost: state.connectionLost,
+          slow: state.slow,
           child: _Busy(pending: state.pending, child: page),
         );
       },
@@ -392,12 +393,13 @@ class _Busy extends StatelessWidget {
   }
 }
 
-/// «النت فصل عندك»: over the page, as long as this phone cannot reach the
-/// server.
+/// «النت فصل عندك» over the page, as long as this phone cannot reach the
+/// server, and «النت ضعيف عندك» while it catches up slowly.
 class _ConnectionLost extends StatelessWidget {
-  const _ConnectionLost({required this.lost, required this.child});
+  const _ConnectionLost({required this.lost, required this.slow, required this.child});
 
   final bool lost;
+  final bool slow;
   final Widget child;
 
   @override
@@ -405,7 +407,7 @@ class _ConnectionLost extends StatelessWidget {
     return Stack(
       children: [
         child,
-        if (lost)
+        if (lost || slow)
           PositionedDirectional(
             top: AppDimens.space8,
             start: AppDimens.space16,
@@ -413,9 +415,9 @@ class _ConnectionLost extends StatelessWidget {
             child: SafeArea(
               child: Center(
                 child: AppBanner(
-                  text: Loc.of(context).room_connection_lost,
+                  text: lost ? Loc.of(context).room_connection_lost : Loc.of(context).room_connection_slow,
                   icon: Icon3d.noInternet,
-                  tone: BannerTone.alert,
+                  tone: lost ? BannerTone.alert : BannerTone.soft,
                 ),
               ),
             ),

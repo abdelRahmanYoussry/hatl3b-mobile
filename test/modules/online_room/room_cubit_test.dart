@@ -134,6 +134,9 @@ class FakeRoomRepo implements RoomRepo {
 
   int count(String name) => calls.where((c) => c == name).length;
 
+  /// When set, getRoomGame waits for it (a request that hangs).
+  Completer<void>? gameGate;
+
   /// When set, every call but the fetches waits for it (a slow connection).
   Completer<void>? hold;
 
@@ -196,7 +199,10 @@ class FakeRoomRepo implements RoomRepo {
   Future<Either<Failure, Room>> replayRoom(String roomId) => _call('replayRoom', Right(room(code: '111111')));
 
   @override
-  Future<Either<Failure, RoomGame>> getRoomGame(String roomId) => _call('getRoomGame', gameResult);
+  Future<Either<Failure, RoomGame>> getRoomGame(String roomId) async {
+    if (gameGate case final wait?) await wait.future;
+    return _call('getRoomGame', gameResult);
+  }
 
   @override
   Future<Either<Failure, RoomGame>> pickCell(String roomId, int slot) => _call('pickCell:$slot', moveResult);
@@ -660,7 +666,7 @@ void main() {
       h.repo.heartbeatResult = Right(room(status: 'playing', owner: false, code: '900000'));
       h.heartbeat.fire();
       await h.settle();
-      expect(h.repo.calls.last, 'watch:900000');
+      expect(h.repo.calls, contains('watch:900000'));
     });
   });
 

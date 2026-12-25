@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -5,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/config/wait_rules.dart';
 import '../../../core/localization/gen/loc.dart';
 import '../../../core/navigation/nav.dart';
 import '../../../core/theme/extensions/app_text_styles.dart';
@@ -115,7 +117,8 @@ class _FullscreenMark extends StatelessWidget {
 
 /// The whole image in a frame of its own shape, as large as the box allows:
 /// no coloured bars beside a flag. The soft box shows only while it loads, or
-/// when it cannot be read.
+/// when it cannot be read. One from the web that fails is tried again by
+/// itself.
 class _Picture extends StatefulWidget {
   const _Picture({required this.item});
 
@@ -128,6 +131,7 @@ class _Picture extends StatefulWidget {
 class _PictureState extends State<_Picture> {
   late final ImageStreamListener _listener = ImageStreamListener(_loaded, onError: (_, _) => _fail());
   ImageStream? _stream;
+  Timer? _retry;
   double? _ratio;
   bool _failed = false;
 
@@ -141,6 +145,7 @@ class _PictureState extends State<_Picture> {
   void didUpdateWidget(_Picture oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.item.url == widget.item.url) return;
+    _retry?.cancel();
     _ratio = null;
     _failed = false;
     _resolve();
@@ -156,15 +161,28 @@ class _PictureState extends State<_Picture> {
   void _loaded(ImageInfo info, bool sync) {
     final ratio = info.image.width / info.image.height;
     info.dispose();
-    if (ratio != _ratio) setState(() => _ratio = ratio);
+    if (ratio == _ratio && !_failed) return;
+    setState(() {
+      _ratio = ratio;
+      _failed = false;
+    });
   }
 
   void _fail() {
-    if (mounted) setState(() => _failed = true);
+    if (!mounted) return;
+    setState(() => _failed = true);
+    if (widget.item.isLocal) return;
+    _retry?.cancel();
+    _retry = Timer(WaitRules.retryAfter, () {
+      _stream?.removeListener(_listener);
+      _stream = null;
+      _resolve();
+    });
   }
 
   @override
   void dispose() {
+    _retry?.cancel();
     _stream?.removeListener(_listener);
     super.dispose();
   }

@@ -16,6 +16,7 @@ class RoomState extends Equatable {
     this.pending,
     this.online = false,
     this.connectionLost = false,
+    this.slow = false,
     this.left = false,
     this.removed = false,
     this.elapsedSeconds = 0,
@@ -45,6 +46,10 @@ class RoomState extends Equatable {
   /// This phone cannot reach the server (a heartbeat or a move failed for the
   /// network): the screens say so, the timers and the owner's moves wait.
   final bool connectionLost;
+
+  /// Catching up with the room is taking long: the screens say so, as what
+  /// they show may be old.
+  final bool slow;
 
   /// This player left the room.
   final bool left;
@@ -120,6 +125,7 @@ class RoomState extends Equatable {
     PendingMove? Function()? pending,
     bool? online,
     bool? connectionLost,
+    bool? slow,
     bool? left,
     bool? removed,
     int? elapsedSeconds,
@@ -134,6 +140,7 @@ class RoomState extends Equatable {
       pending: pending == null ? this.pending : pending(),
       online: online ?? this.online,
       connectionLost: connectionLost ?? this.connectionLost,
+      slow: slow ?? this.slow,
       left: left ?? this.left,
       removed: removed ?? this.removed,
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
@@ -151,6 +158,7 @@ class RoomState extends Equatable {
     pending,
     online,
     connectionLost,
+    slow,
     left,
     removed,
     elapsedSeconds,

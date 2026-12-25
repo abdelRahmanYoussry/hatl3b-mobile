@@ -819,6 +819,7 @@
     }
   },
   "room_connection_lost": "النت فصل عندك… بنحاول نرجّعك",
+  "room_connection_slow": "النت ضعيف عندك… بنجيب آخر تحديث",
   "room_bench_one_player": "مينفعش: {team} فيه لاعب واحد بس",
   "@room_bench_one_player": {
     "placeholders": {
