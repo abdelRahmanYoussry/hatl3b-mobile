@@ -176,7 +176,13 @@ class _HelperRevealCardState extends State<HelperRevealCard> {
     _closed = true;
     // A used helper has its own sound (GameSounds); closing it unused does not.
     if (!used) SoundPlayer.playEffect(SoundEffect.helperExit);
-    Navigator.of(context).maybePop(used);
+    // Only this card: something may have opened over it since (a friend call).
+    final route = ModalRoute.of(context);
+    if (route == null || route.isCurrent) {
+      Navigator.of(context).maybePop(used);
+    } else {
+      Navigator.of(context).removeRoute(route);
+    }
   }
 
   @override

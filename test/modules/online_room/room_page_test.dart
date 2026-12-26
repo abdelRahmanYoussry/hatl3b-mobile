@@ -8,10 +8,12 @@ import 'package:hatl3ab/core/remote/failure.dart';
 import 'package:hatl3ab/core/widgets/buttons/app_button.dart';
 import 'package:hatl3ab/core/widgets/feedback/app_snack_bar.dart';
 import 'package:hatl3ab/core/widgets/icons/icon_3d.dart';
+import 'package:hatl3ab/modules/create_game/widgets/new_game/teams_step.dart';
 import 'package:hatl3ab/modules/game/widgets/helper_reveal.dart';
 import 'package:hatl3ab/modules/game/widgets/player_seat.dart';
 import 'package:hatl3ab/modules/game/widgets/result_view.dart';
 import 'package:hatl3ab/modules/home/home_page.dart';
+import 'package:hatl3ab/modules/online_room/models/room_game.dart';
 import 'package:hatl3ab/modules/online_room/widgets/lobby_view.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_code.dart';
 import 'package:hatl3ab/modules/online_room/widgets/room_scaffold.dart';
@@ -79,6 +81,41 @@ void main() {
       await tester.tap(find.text('قسّملي'));
       await settleRoom(tester);
       expect(screen.repo.calls, contains('shuffleTeams'));
+    });
+
+    group('«اقعد على جنب» against a team of one', () {
+      // الأسود has one player; النسور took the helper (the kit's setup).
+      const oneInTeam1 = <Seat>[ownerSeat, ('u3', 'يوسف', 'team2', true), ('u4', 'نور', 'team2', true)];
+      Finder bench(TeamSide team) =>
+          find.byWidgetPredicate((w) => w is HelperPickTile && w.helper == HelperId.benchPlayer && w.team == team);
+      HelperPickTile tile(WidgetTester tester, TeamSide team) => tester.widget<HelperPickTile>(bench(team));
+
+      testWidgets('already picked: it stays, faded, and the start waits', (tester) async {
+        final screen = RoomScreen(room: makeRoom(seats: oneInTeam1));
+        await screen.pump(tester);
+        expect(tile(tester, TeamSide.b).selected, isTrue);
+        expect(tile(tester, TeamSide.b).faded, isTrue);
+        expect(tile(tester, TeamSide.a).faded, isFalse, reason: 'the other team has two');
+        expect(button(tester, 'ابدأ اللعب').onPressed, isNull);
+        expect(find.textContaining('محتاجة لاعبين اتنين في الأسود'), findsOneWidget);
+        // Another player: all by itself.
+        await screen.change(tester, room: makeRoom(seats: const [...oneInTeam1, ('u2', 'سارة', 'team1', true)]));
+        expect(tile(tester, TeamSide.b).faded, isFalse);
+        expect(button(tester, 'ابدأ اللعب').onPressed, isNotNull);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('taken off, it cannot be picked again and says why', (tester) async {
+        final screen = RoomScreen(room: makeRoom(seats: oneInTeam1));
+        await screen.pump(tester);
+        await tester.tap(bench(TeamSide.b));
+        await settleRoom(tester);
+        expect(tile(tester, TeamSide.b).selected, isFalse);
+        await tester.tap(bench(TeamSide.b));
+        await settleRoom(tester);
+        expect(tile(tester, TeamSide.b).selected, isFalse);
+        expect(find.textContaining('الأسود فيه لاعب واحد بس'), findsOneWidget);
+      });
     });
 
     testWidgets('no games left: the owner is told, nobody starts', (tester) async {
@@ -294,6 +331,138 @@ void main() {
       await settleRoom(tester);
       expect(find.byType(CallFriendCard), findsOneWidget);
       expect(screen.repo.calls, isNot(contains('endCallFriend')));
+    });
+
+    group('a helper the owner used', () {
+      final cases = <String, RoomGame Function({required List<Seat> seats})>{
+        'إجابتين': ({required seats}) => makeGame(
+          seats: seats,
+          used1: ['ambush', 'twoAnswers'],
+          active: questionMap(twoAnswers: 'team1'),
+        ),
+        'اقعد على جنب': ({required seats}) => makeGame(
+          seats: seats,
+          used2: ['benchPlayer'],
+          active: questionMap(benchedId: 'u2'),
+        ),
+        'ردّها عليهم': ({required seats}) =>
+            makeGame(seats: seats, used2: ['bounceBack'], active: questionMap(bounced: true)),
+      };
+      cases.forEach((name, after) {
+        testWidgets('«$name» drops its card on a player, once', (tester) async {
+          final screen = RoomScreen(
+            game: makeGame(seats: asPlayer, active: questionMap()),
+          );
+          await screen.pump(tester);
+          expect(find.byType(HelperRevealCard), findsNothing);
+          await screen.change(tester, game: after(seats: asPlayer));
+          expect(find.byType(HelperRevealCard), findsOneWidget);
+          expect(find.descendant(of: find.byType(HelperRevealCard), matching: find.text(name)), findsOneWidget);
+          expect(find.text('استخدمها'), findsNothing, reason: 'nothing for a player to press');
+          await tester.pump(HelperRevealCard.stay);
+          await settleRoom(tester);
+          expect(find.byType(HelperRevealCard), findsNothing, reason: 'goes away by itself');
+          await screen.change(tester, game: after(seats: asPlayer));
+          expect(find.byType(HelperRevealCard), findsNothing, reason: 'the same state again');
+          expect(tester.takeException(), isNull);
+        });
+      });
+
+      testWidgets('the ambush, on the board', (tester) async {
+        final screen = RoomScreen(
+          game: makeGame(seats: asPlayer, used1: const []),
+        );
+        await screen.pump(tester);
+        await screen.change(
+          tester,
+          game: makeGame(seats: asPlayer, pendingAmbush: 'team1'),
+        );
+        expect(find.byType(HelperRevealCard), findsOneWidget);
+        expect(find.descendant(of: find.byType(HelperRevealCard), matching: find.text('الأسود')), findsOneWidget);
+      });
+
+      testWidgets('the owner does not get a second card', (tester) async {
+        final screen = RoomScreen(game: makeGame(active: questionMap()));
+        await screen.pump(tester);
+        await screen.change(tester, game: cases['إجابتين']!(seats: twoTeams));
+        expect(find.byType(HelperRevealCard), findsNothing);
+      });
+
+      testWidgets('who comes in after it does not see it', (tester) async {
+        final screen = RoomScreen(game: cases['إجابتين']!(seats: asPlayer));
+        await screen.pump(tester, joined: true);
+        expect(find.byType(HelperRevealCard), findsNothing);
+      });
+
+      testWidgets('used and over while this phone was away: no card', (tester) async {
+        final screen = RoomScreen(
+          game: makeGame(seats: asPlayer, active: questionMap()),
+        );
+        await screen.pump(tester);
+        await screen.change(
+          tester,
+          game: makeGame(seats: asPlayer, used1: ['ambush', 'twoAnswers'], active: questionMap(slot: 7)),
+        );
+        expect(find.byType(HelperRevealCard), findsNothing);
+      });
+
+      testWidgets('a second one takes the place of the first', (tester) async {
+        final screen = RoomScreen(
+          game: makeGame(seats: asPlayer, active: questionMap()),
+        );
+        await screen.pump(tester);
+        await screen.change(tester, game: cases['إجابتين']!(seats: asPlayer));
+        await screen.change(
+          tester,
+          game: makeGame(
+            seats: asPlayer,
+            used1: ['ambush', 'twoAnswers'],
+            used2: ['bounceBack'],
+            active: questionMap(twoAnswers: 'team1', bounced: true),
+          ),
+        );
+        expect(find.byType(HelperRevealCard), findsOneWidget);
+        expect(find.descendant(of: find.byType(HelperRevealCard), matching: find.text('ردّها عليهم')), findsOneWidget);
+      });
+
+      testWidgets('the answer closes it', (tester) async {
+        final screen = RoomScreen(
+          game: makeGame(seats: asPlayer, active: questionMap()),
+        );
+        await screen.pump(tester);
+        await screen.change(tester, game: cases['إجابتين']!(seats: asPlayer));
+        await screen.change(
+          tester,
+          game: makeGame(
+            seats: asPlayer,
+            used1: ['ambush', 'twoAnswers'],
+            active: questionMap(twoAnswers: 'team1', revealed: true),
+          ),
+        );
+        expect(find.byType(HelperRevealCard), findsNothing);
+        expect(find.text('القاهرة'), findsOneWidget);
+      });
+
+      testWidgets('its end leaves the friend call over it open', (tester) async {
+        final screen = RoomScreen(
+          game: makeGame(seats: asPlayer, active: questionMap()),
+        );
+        await screen.pump(tester);
+        await screen.change(tester, game: cases['إجابتين']!(seats: asPlayer));
+        await screen.change(
+          tester,
+          game: makeGame(
+            seats: asPlayer,
+            used1: ['ambush', 'twoAnswers'],
+            active: questionMap(twoAnswers: 'team1', callWaiting: true),
+          ),
+        );
+        expect(find.byType(CallFriendCard), findsOneWidget);
+        await tester.pump(HelperRevealCard.stay);
+        await settleRoom(tester);
+        expect(find.byType(HelperRevealCard, skipOffstage: false), findsNothing);
+        expect(find.byType(CallFriendCard), findsOneWidget);
+      });
     });
 
     testWidgets('«يلا بينا!» left open closes with the first question', (tester) async {

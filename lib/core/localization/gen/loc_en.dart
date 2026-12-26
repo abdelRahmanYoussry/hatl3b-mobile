@@ -1578,6 +1578,11 @@ class LocEn extends Loc {
   }
 
   @override
+  String room_bench_needs_two(String team) {
+    return '«اقعد على جنب» محتاجة لاعبين اتنين في $team. غيّرها أو استنى لاعب كمان';
+  }
+
+  @override
   String get room_paused_leave => 'اخرج من الجيم';
 
   @override

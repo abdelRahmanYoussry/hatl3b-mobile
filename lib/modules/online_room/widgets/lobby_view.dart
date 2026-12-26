@@ -14,6 +14,7 @@ import '../../../core/remote/backend_error.dart';
 import '../../../core/remote/failure.dart';
 import '../../../core/utils/safe_utils.dart';
 import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/feedback/app_snack_bar.dart';
 import '../../../core/widgets/forms/app_text_field.dart';
 import '../../../core/widgets/icons/icon_3d.dart';
 import '../../../core/widgets/name_text.dart';
@@ -83,6 +84,11 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
 
   bool get _helpersPicked => _helpers.values.every((h) => h.length == _config.helpersPerTeam);
 
+  /// The team that took «اقعد على جنب» while the other one has one player:
+  /// the game cannot start with it. The pick stays, as players come one by one.
+  TeamSide? _benchStuck(Room room) =>
+      TeamSide.values.where((s) => room.isBenchBlocked(s) && _helpers[s]!.contains(HelperId.benchPlayer)).firstOrNull;
+
   /// An empty name goes back to the team's usual one.
   String _name(TeamSide side) {
     final loc = Loc.of(context);
@@ -115,6 +121,9 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
     if (!picked.remove(helper) && picked.length < _config.helpersPerTeam) picked.add(helper);
     _changed();
   }
+
+  void _tellBenchBlocked(TeamSide side) =>
+      context.showMessage(Loc.of(context).room_bench_one_player(_name(side.other)), tone: ToastTone.warning);
 
   Future<void> _start() async {
     final cubit = context.read<RoomCubit>();
@@ -151,7 +160,7 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
             icon: Icon3d.newGame,
             size: AppButtonSize.small,
             loading: _starting,
-            onPressed: teamsReady && _helpersPicked ? _start : null,
+            onPressed: teamsReady && _helpersPicked && _benchStuck(room) == null ? _start : null,
           )
         else
           AppButton(
@@ -187,6 +196,9 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
   Widget _ownerBar(Loc loc, Room room, bool teamsReady) {
     final waiting = swapping(room);
     if (waiting != null) return RoomHintBar(text: loc.room_swap_with(waiting.firstName));
+    if (_benchStuck(room) case final side? when teamsReady) {
+      return RoomHintBar(text: loc.room_bench_needs_two(_name(side.other)));
+    }
     if (room.unseated.isNotEmpty) {
       return RoomHintBar(
         text: loc.room_no_team_yet,
@@ -217,6 +229,7 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
         ? _helpers[side]!
         : room.helpersOf(side).map(HelperId.values.safeByName).whereType<HelperId>().toList();
     final full = picked.length >= _config.helpersPerTeam;
+    final benchBlocked = room.isBenchBlocked(side);
     return RoomTeamCard(
       first: side == TeamSide.a,
       children: [
@@ -249,7 +262,12 @@ class _LobbyViewState extends State<LobbyView> with SeatMoves {
                     helper: helper,
                     team: side,
                     selected: picked.contains(helper),
-                    onTap: full && !picked.contains(helper) ? null : () => _toggleHelper(side, helper),
+                    faded: benchBlocked && helper == HelperId.benchPlayer,
+                    onTap: benchBlocked && helper == HelperId.benchPlayer && !picked.contains(helper)
+                        ? () => _tellBenchBlocked(side)
+                        : full && !picked.contains(helper)
+                        ? null
+                        : () => _toggleHelper(side, helper),
                   ),
                 ),
               ],

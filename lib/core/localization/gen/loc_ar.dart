@@ -1572,6 +1572,11 @@ class LocAr extends Loc {
   }
 
   @override
+  String room_bench_needs_two(String team) {
+    return '«اقعد على جنب» محتاجة لاعبين اتنين في $team. غيّرها أو استنى لاعب كمان';
+  }
+
+  @override
   String get room_paused_leave => 'اخرج من الجيم';
 
   @override
@@ -3213,6 +3218,11 @@ class LocArLatn extends LocAr {
   @override
   String room_bench_one_player(String team) {
     return 'Mayenfa3sh: $team feeh la3eb wa7ed bas';
+  }
+
+  @override
+  String room_bench_needs_two(String team) {
+    return '«O23od 3ala ganb» me7taga la3eebeen etneen f $team. Ghayyarha aw estanna la3eb kaman';
   }
 
   @override
