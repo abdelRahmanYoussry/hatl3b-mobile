@@ -148,6 +148,10 @@ class Room extends Equatable {
       if (m.team == null) m,
   ];
 
+  /// The other team has one player only: nobody of it can sit out, so [team]
+  /// cannot take «اقعد على جنب». An empty team may still fill up.
+  bool isBenchBlocked(TeamSide team) => membersOf(team.other).length == 1;
+
   bool isFull(TeamSide team) => membersOf(team).length >= teamSeats;
 
   String teamName(TeamSide team) => team == TeamSide.a ? team1Name : team2Name;

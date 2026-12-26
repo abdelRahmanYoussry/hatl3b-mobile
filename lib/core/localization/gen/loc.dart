@@ -2804,6 +2804,12 @@ abstract class Loc {
   /// **'مينفعش: {team} فيه لاعب واحد بس'**
   String room_bench_one_player(String team);
 
+  /// No description provided for @room_bench_needs_two.
+  ///
+  /// In ar, this message translates to:
+  /// **'«اقعد على جنب» محتاجة لاعبين اتنين في {team}. غيّرها أو استنى لاعب كمان'**
+  String room_bench_needs_two(String team);
+
   /// No description provided for @room_paused_leave.
   ///
   /// In ar, this message translates to:

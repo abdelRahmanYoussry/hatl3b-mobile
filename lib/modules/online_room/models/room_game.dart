@@ -137,6 +137,8 @@ class RoomGameInfo extends Equatable {
   final List<String> team1UsedHelpers;
   final List<String> team2UsedHelpers;
 
+  List<String> usedHelpersOf(TeamSide team) => team == TeamSide.a ? team1UsedHelpers : team2UsedHelpers;
+
   /// Team that armed an ambush for its next question, or `null`.
   final TeamSide? pendingAmbush;
 
@@ -148,7 +150,7 @@ class RoomGameInfo extends Equatable {
   /// Helpers [team] picked and has not used yet.
   List<String> helpersLeft(TeamSide team) {
     final picked = team == TeamSide.a ? team1Helpers : team2Helpers;
-    final used = team == TeamSide.a ? team1UsedHelpers : team2UsedHelpers;
+    final used = usedHelpersOf(team);
     return [
       for (final h in picked)
         if (!used.contains(h)) h,

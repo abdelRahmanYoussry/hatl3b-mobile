@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/config/game_config.dart';
+import '../../../core/utils/safe_utils.dart';
 import '../../../core/utils/states/generic_state.dart';
 import '../../game/models/pending_move.dart';
 import '../models/room.dart';
@@ -112,6 +113,37 @@ class RoomState extends Equatable {
     final info = game.data!.game;
     if (!info.helpersLeft(info.turn).contains(helper.name)) return false;
     return helper.isUsedOnBoard ? active == null && info.pendingAmbush == null : canReveal;
+  }
+
+  /// The helper used since [before] in the same game that still counts now,
+  /// and its team; `null` when there is none. One used and over while this
+  /// phone was away is not news.
+  ({TeamSide team, HelperId helper})? helperUsedSince(RoomState before) {
+    final was = before.game.data?.game;
+    final now = game.data?.game;
+    if (was == null || now == null || was.id != now.id) return null;
+    for (final team in TeamSide.values) {
+      for (final name in now.usedHelpersOf(team)) {
+        if (was.usedHelpersOf(team).contains(name)) continue;
+        final helper = HelperId.values.safeByName(name);
+        if (helper != null && _counts(helper, team)) return (team: team, helper: helper);
+      }
+    }
+    return null;
+  }
+
+  /// [team]'s [helper] is at work: on the open question, or armed for the next.
+  bool _counts(HelperId helper, TeamSide team) {
+    final q = active;
+    if (helper == HelperId.ambush && game.data!.game.pendingAmbush == team) return true;
+    if (q == null || q.isRevealed) return false;
+    return switch (helper) {
+      HelperId.callFriend => q.callFriendSeconds > 0,
+      HelperId.ambush => q.ambushBy == team,
+      HelperId.twoAnswers => q.twoAnswersTeam == team,
+      HelperId.benchPlayer => q.benchedUserId != null,
+      HelperId.bounceBack => q.bouncedBack,
+    };
   }
 
   /// «العب تاني».

@@ -222,11 +222,21 @@ class _TeamPanel extends StatelessWidget {
 /// colour and its name. Picked = a ring and a check in the team's colour;
 /// disabled (the team already has 3) = faded.
 class HelperPickTile extends StatelessWidget {
-  const HelperPickTile({super.key, required this.helper, required this.team, required this.selected, this.onTap});
+  const HelperPickTile({
+    super.key,
+    required this.helper,
+    required this.team,
+    required this.selected,
+    this.faded = false,
+    this.onTap,
+  });
 
   final HelperId helper;
   final TeamSide team;
   final bool selected;
+
+  /// Not available now, though a tap still does something (says why).
+  final bool faded;
   final VoidCallback? onTap;
 
   @override
@@ -247,7 +257,7 @@ class HelperPickTile extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Opacity(
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled || faded ? 0.45 : 1,
           child: Stack(
             // All as wide as their place, whatever the name.
             fit: StackFit.passthrough,

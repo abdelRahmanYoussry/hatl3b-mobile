@@ -21,6 +21,7 @@ import '../../core/widgets/loading/waiting.dart';
 import '../game/bloc/game_cubit.dart';
 import '../game/board_page.dart';
 import '../game/models/pending_move.dart';
+import '../game/widgets/helper_reveal.dart';
 import 'bloc/room_cubit.dart';
 import 'bloc/room_game_cubit.dart';
 import 'models/room.dart';
@@ -162,6 +163,7 @@ class _RoomPageState extends State<RoomPage> {
       _startNote = false;
       if (_route case final route?) Navigator.of(context).popUntil((r) => r == route);
     }
+    _showHelper(before, state);
     _showCall(before, state);
     _tellOwnerWhoLeft(before, state);
     if (before.online && !state.online) _dropped = true;
@@ -237,6 +239,36 @@ class _RoomPageState extends State<RoomPage> {
       barrierDismissible: false,
     );
     if (mounted) unawaited(Nav.home.replaceAll<void>(context));
+  }
+
+  /// The card of a helper the owner used drops on the players' phones too,
+  /// once; the owner saw it when using it, and «كلّم صاحبك» has its own card.
+  void _showHelper(RoomState before, RoomState state) {
+    if (state.amOwner) return;
+    final question = state.active;
+    final used = state.helperUsedSince(before);
+    // The question ended, or its answer is out: the card has nothing to say.
+    final over = before.active != null && (question?.slot != before.active!.slot || question!.isRevealed);
+    if (used != null || over) _closeHelperCards();
+    if (used == null || used.helper == HelperId.callFriend) return;
+    final info = state.game.data!.game;
+    unawaited(
+      Nav.helperReveal.dialog<void>(
+        context,
+        args: HelperRevealParams(
+          side: used.team,
+          teamName: used.team == TeamSide.a ? info.team1Name : info.team2Name,
+          helper: used.helper,
+        ),
+        ownMotion: true,
+      ),
+    );
+  }
+
+  void _closeHelperCards() {
+    for (final route in [...di<NavObs>().routeStack]) {
+      if (route.settings.name == Nav.helperReveal.name) route.navigator?.removeRoute(route);
+    }
   }
 
   /// «كلّم صاحبك» shows on every phone from the moment the owner opens it;

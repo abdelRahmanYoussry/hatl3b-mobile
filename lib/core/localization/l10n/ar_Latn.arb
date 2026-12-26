@@ -451,6 +451,7 @@
   "room_connection_lost": "El net fasal 3andak… ben7awel nerga3ak",
   "room_connection_slow": "El net da3eef 3andak… bengeeb a5er ta7dees",
   "room_bench_one_player": "Mayenfa3sh: {team} feeh la3eb wa7ed bas",
+  "room_bench_needs_two": "«O23od 3ala ganb» me7taga la3eebeen etneen f {team}. Ghayyarha aw estanna la3eb kaman",
   "room_paused_leave": "O5rog men el game",
   "room_back_title": "Rege3t!",
   "room_back_summary": "El game wa2ef 3and so2al {number} men {total} · El dor 3ala {team}",
