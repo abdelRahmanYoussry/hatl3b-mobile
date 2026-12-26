@@ -75,6 +75,7 @@ void main() {
             isTimerPaused: true,
             activeHelpers: const [HelperId.bounceBack, HelperId.benchPlayer],
             callFriendRemainingSeconds: 30,
+            benchedTeam: TeamSide.b,
             benchedPlayerName: 'أحمد',
             isBouncedBack: true,
             ambushBy: TeamSide.b,
@@ -92,6 +93,7 @@ void main() {
       expect(decoded.currentRound.teamA.hasHelperAvailable(HelperId.twoAnswers), isTrue);
       expect(decoded.currentRound.activeQuestion?.isBouncedBack, isTrue);
       expect(decoded.currentRound.activeQuestion?.benchedPlayerName, 'أحمد');
+      expect(decoded.currentRound.activeQuestion?.benchedTeam, TeamSide.b);
       expect(decoded.currentRound.activeQuestion?.elapsedSeconds, 42);
       expect(decoded.currentRound.activeQuestion?.ambushBy, TeamSide.b);
       expect(decoded.currentRound.pendingAmbush, TeamSide.a);

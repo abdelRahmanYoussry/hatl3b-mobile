@@ -36,10 +36,11 @@ abstract class GameCubit extends Cubit<GameState> {
 
   // ----------------------------------------------------------------- question
 
-  /// Who can sit out with «على جنب»; empty when the names are not known.
+  /// Who can sit out with «على جنب»: the players of the team whose question it
+  /// is; empty when the names are not known.
   List<BenchOption> get benchOptions;
 
-  /// Uses [helper] for the team whose turn it is; [benched] is the
+  /// Uses [helper] for its team ([HelperId.userOn]); [benched] is the
   /// [BenchOption.id] for «على جنب». `false` when it cannot be used now.
   bool useHelper(HelperId helper, {String? benched});
 

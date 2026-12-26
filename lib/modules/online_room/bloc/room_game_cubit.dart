@@ -132,6 +132,11 @@ class RoomGameCubit extends GameCubit {
                     : active.callFriendWaiting
                     ? callFriendTotal
                     : null,
+                // Told by the player's team: an owner on an older version
+                // still benches on the team's own question.
+                benchedTeam: active.benchedUserId == null
+                    ? null
+                    : online.room.member(active.benchedUserId!)?.team ?? active.askingTeam,
                 benchedPlayerName: active.benchedUserId == null
                     ? null
                     : online.room.member(active.benchedUserId!)?.firstName,
@@ -176,7 +181,7 @@ class RoomGameCubit extends GameCubit {
     final turn = state.turn;
     if (turn == null) return const [];
     return [
-      for (final m in room.state.currentRoom?.membersOf(turn.other) ?? const [])
+      for (final m in room.state.currentRoom?.membersOf(turn) ?? const [])
         BenchOption(id: m.userId, name: m.firstName, connected: m.connected),
     ];
   }

@@ -59,17 +59,18 @@ class GameState extends Equatable {
   /// The open question is in an acting category.
   bool get isActing => active != null && content?.category(active!.categoryId)?.mode == CategoryMode.acting;
 
-  /// The team the helpers on the side belong to (the one whose turn it is).
+  /// The team whose turn it is.
   TeamSide? get turn => round?.currentTurn;
 
-  /// [helper] can be used by the team whose turn it is right now.
+  /// [helper] can be used right now, by [HelperId.userOn] this turn.
   bool canUse(HelperId helper) {
     final r = round;
     if (r == null || isFinished) return false;
     // The server takes no helper after the reveal.
     if (room != null && (r.activeQuestion?.answerRevealed ?? false)) return false;
-    final team = r.team(r.currentTurn);
+    final team = r.team(helper.userOn(r.currentTurn));
     if (!team.selectedHelpers.contains(helper) || team.usedHelpers.contains(helper)) return false;
+    if (helper == HelperId.benchPlayer && (r.activeQuestion?.isBouncedBack ?? false)) return false;
     return helper.isUsedOnBoard ? r.activeQuestion == null && r.pendingAmbush == null : r.activeQuestion != null;
   }
 

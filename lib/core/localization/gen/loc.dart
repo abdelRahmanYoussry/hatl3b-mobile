@@ -320,6 +320,12 @@ abstract class Loc {
   /// **'بعد ما تشوف السؤال'**
   String get htp_after_question;
 
+  /// No description provided for @htp_on_other_question.
+  ///
+  /// In ar, this message translates to:
+  /// **'في سؤال الفريق التاني'**
+  String get htp_on_other_question;
+
   /// No description provided for @htp_before_pick.
   ///
   /// In ar, this message translates to:
@@ -1031,7 +1037,7 @@ abstract class Loc {
   /// No description provided for @helper_bench_player_desc.
   ///
   /// In ar, this message translates to:
-  /// **'استبعاد لاعب من الفريق التاني في السؤال ده'**
+  /// **'لاعب من الفريق التاني يقعد برّه وهم بيجاوبوا سؤالهم'**
   String get helper_bench_player_desc;
 
   /// No description provided for @helper_bounce_back_name.

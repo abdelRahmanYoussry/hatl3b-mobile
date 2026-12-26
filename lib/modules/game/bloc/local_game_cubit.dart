@@ -197,13 +197,13 @@ class LocalGameCubit extends GameCubit {
 
   // ----------------------------------------------------------------- question
 
-  /// The other team's players, when the teams were split with names.
+  /// The players of the team whose turn it is, when the teams were split with names.
   @override
   List<BenchOption> get benchOptions {
     final round = state.round;
     if (round == null) return const [];
     return [
-      for (final p in round.team(round.currentTurn.other).players)
+      for (final p in round.team(round.currentTurn).players)
         if (p.name.trim().isNotEmpty) BenchOption(id: p.name, name: p.name),
     ];
   }
@@ -215,7 +215,7 @@ class LocalGameCubit extends GameCubit {
     return _apply(
       (g) => engine.activateHelper(
         g,
-        actingTeam: turn,
+        actingTeam: helper.userOn(turn),
         helperId: helper,
         input: HelperActivationInput(targetPlayerName: benched),
       ),

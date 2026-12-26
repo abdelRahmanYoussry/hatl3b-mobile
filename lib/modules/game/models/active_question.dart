@@ -17,6 +17,7 @@ class ActiveQuestion extends Equatable {
     this.isTimerPaused = false,
     List<HelperId> activeHelpers = const [],
     this.callFriendRemainingSeconds,
+    this.benchedTeam,
     this.benchedPlayerName,
     this.isBouncedBack = false,
     this.ambushBy,
@@ -44,6 +45,7 @@ class ActiveQuestion extends Equatable {
       callFriendRemainingSeconds: json['callFriendRemainingSeconds'] == null
           ? null
           : validateInt(json['callFriendRemainingSeconds']),
+      benchedTeam: TeamSide.values.safeByName(validString(json['benchedTeam']) ? json['benchedTeam'].toString() : null),
       benchedPlayerName: validString(json['benchedPlayerName'])
           ? json['benchedPlayerName'].toString()
           : null,
@@ -77,6 +79,13 @@ class ActiveQuestion extends Equatable {
   /// Remaining seconds on the `callFriend` timer (`null` when panel is not open).
   final int? callFriendRemainingSeconds;
 
+  /// The team `benchPlayer` took a player from. `null` in a game saved before
+  /// 2026-12-26, when it was the team not asking.
+  final TeamSide? benchedTeam;
+
+  /// The team that used `benchPlayer` on this question.
+  TeamSide get benchedBy => benchedTeam?.other ?? askingTeam;
+
   /// Selected opposing player name for `benchPlayer` (`null` if none / generic banner).
   final String? benchedPlayerName;
 
@@ -100,6 +109,7 @@ class ActiveQuestion extends Equatable {
     List<HelperId>? activeHelpers,
     int? callFriendRemainingSeconds,
     bool clearCallFriend = false,
+    TeamSide? benchedTeam,
     String? benchedPlayerName,
     bool clearBenchedPlayerName = false,
     bool? isBouncedBack,
@@ -117,6 +127,7 @@ class ActiveQuestion extends Equatable {
       activeHelpers: activeHelpers ?? this.activeHelpers,
       callFriendRemainingSeconds:
           clearCallFriend ? null : (callFriendRemainingSeconds ?? this.callFriendRemainingSeconds),
+      benchedTeam: benchedTeam ?? this.benchedTeam,
       benchedPlayerName:
           clearBenchedPlayerName ? null : (benchedPlayerName ?? this.benchedPlayerName),
       isBouncedBack: isBouncedBack ?? this.isBouncedBack,
@@ -136,6 +147,7 @@ class ActiveQuestion extends Equatable {
         'isTimerPaused': isTimerPaused,
         'activeHelpers': activeHelpers.map((h) => h.name).toList(),
         'callFriendRemainingSeconds': callFriendRemainingSeconds,
+        'benchedTeam': benchedTeam?.name,
         'benchedPlayerName': benchedPlayerName,
         'isBouncedBack': isBouncedBack,
         'ambushBy': ambushBy?.name,

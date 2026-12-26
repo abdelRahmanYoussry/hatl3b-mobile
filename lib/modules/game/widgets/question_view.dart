@@ -109,6 +109,10 @@ class _QuestionSide extends StatelessWidget {
     final side = state.turn!;
     final team = state.round!.team(side);
     final waitingActor = state.isActing && !state.actorReady;
+    final other = state.round!.team(side.other);
+    // The other team may sit one of this team's players out.
+    final otherBench =
+        other.selectedHelpers.contains(HelperId.benchPlayer) && !other.usedHelpers.contains(HelperId.benchPlayer);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,17 +142,25 @@ class _QuestionSide extends StatelessWidget {
                   if (i > 0) SizedBox(width: AppDimens.space12),
                   _HelperTile(
                     helper: helper,
-                    enabled: state.canAct && state.canUse(helper),
-                    waiting: state.waitsFor(MoveKind.helper, helper),
-                    // Online: «على جنب» needs two players or more in the other team.
-                    benchBlocked:
-                        helper == HelperId.benchPlayer &&
-                        state.room != null &&
-                        context.read<GameCubit>().benchOptions.length == 1,
+                    side: side,
+                    // «على جنب» waits for the other team's question.
+                    enabled: state.canAct && helper.userOn(side) == side && state.canUse(helper),
+                    waiting: helper.userOn(side) == side && state.waitsFor(MoveKind.helper, helper),
                   ),
                 ],
               ],
             ),
+            if (otherBench) ...[
+              SizedBox(height: AppDimens.space4),
+              _HelperTile(
+                helper: HelperId.benchPlayer,
+                side: side.other,
+                enabled: state.canAct && state.canUse(HelperId.benchPlayer),
+                waiting: state.waitsFor(MoveKind.helper, HelperId.benchPlayer),
+                // Online: it needs two players or more in the asking team.
+                benchBlocked: state.room != null && context.read<GameCubit>().benchOptions.length == 1,
+              ),
+            ],
           ],
         ),
         Column(
@@ -217,12 +229,23 @@ class _OwnerReveals extends StatelessWidget {
   }
 }
 
-/// A helper of the team whose turn it is (Figma `Lifeline · …`). Used ones
-/// and «الكمين» (armed on the board) are faded.
+/// A helper of the team whose turn it is (Figma `Lifeline · …`). Used ones,
+/// «الكمين» (armed on the board) and «على جنب» (for the other team's question)
+/// are faded. The other team's «على جنب» is a pill in its colour, with its
+/// name.
 class _HelperTile extends StatelessWidget {
-  const _HelperTile({required this.helper, required this.enabled, this.waiting = false, this.benchBlocked = false});
+  const _HelperTile({
+    required this.helper,
+    required this.side,
+    required this.enabled,
+    this.waiting = false,
+    this.benchBlocked = false,
+  });
 
   final HelperId helper;
+
+  /// The team that uses it.
+  final TeamSide side;
   final bool enabled;
 
   /// Used, and waiting for the server.
@@ -233,13 +256,12 @@ class _HelperTile extends StatelessWidget {
 
   void _tellBlocked(BuildContext context) {
     final cubit = context.read<GameCubit>();
-    final other = cubit.state.round!.team(cubit.state.turn!.other).name;
+    final other = cubit.state.round!.team(side.other).name;
     context.showMessage(Loc.of(context).room_bench_one_player(other), tone: ToastTone.warning);
   }
 
   Future<void> _use(BuildContext context) async {
     final cubit = context.read<GameCubit>();
-    final side = cubit.state.turn!;
     if (helper == HelperId.callFriend) {
       if (cubit.state.canUse(helper)) await showCallFriend(context);
       return;
@@ -268,10 +290,13 @@ class _HelperTile extends StatelessWidget {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
     final name = helper.localizedName(loc);
+    final state = context.read<GameCubit>().state;
+    final pill = side != state.turn;
+    final team = state.round!.team(side).name;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: name,
+      label: pill ? '$name، $team' : name,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -282,39 +307,82 @@ class _HelperTile extends StatelessWidget {
             : null,
         child: Opacity(
           opacity: enabled && !benchBlocked ? 1 : AppDimens.disabledOpacity,
-          child: Container(
-            width: AppDimens.questionHelperTile,
-            padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppDimens.radius12),
-              border: Border.all(color: AppColors.borderBrandSoft),
-              boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
-            ),
-            child: Waiting(
-              active: waiting,
-              color: AppColors.textBrand,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon3D(helper.icon3d, size: AppDimens.icon32),
-                  // Shrinks to fit instead of cutting the name («اقعد على جنب»).
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: styles.caption.copyWith(
-                        color: AppColors.textPrimary,
-                        fontSize: styles.caption.fontSize! * 0.84,
-                      ),
+          child: pill
+              ? _pill(styles, name, team)
+              : Container(
+                  width: AppDimens.questionHelperTile,
+                  padding: EdgeInsets.symmetric(vertical: AppDimens.space4, horizontal: AppDimens.space4 / 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppDimens.radius12),
+                    border: Border.all(color: AppColors.borderBrandSoft),
+                    boxShadow: [BoxShadow(color: AppColors.cardEdge, offset: Offset(0, AppDimens.edge3d))],
+                  ),
+                  child: Waiting(
+                    active: waiting,
+                    color: AppColors.textBrand,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon3D(helper.icon3d, size: AppDimens.icon32),
+                        // Shrinks to fit instead of cutting the name («اقعد على جنب»).
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            style: styles.caption.copyWith(
+                              color: AppColors.textPrimary,
+                              fontSize: styles.caption.fontSize! * 0.84,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pill(AppTextStyles styles, String name, String team) {
+    final color = side == TeamSide.a ? AppColors.teamA : AppColors.teamB;
+    return Container(
+      height: AppDimens.questionBenchPill,
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(horizontal: AppDimens.space8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+        border: Border.all(color: color, width: AppDimens.cardBorder),
+      ),
+      child: Waiting(
+        active: waiting,
+        size: AppDimens.icon16,
+        color: color,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon3D(helper.icon3dFor(side), size: AppDimens.icon16),
+            SizedBox(width: AppDimens.space4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(name, maxLines: 1, style: styles.caption.copyWith(color: AppColors.textPrimary)),
               ),
             ),
-          ),
+            SizedBox(width: AppDimens.space4),
+            Flexible(
+              child: Text(
+                team,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: styles.caption.copyWith(color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -521,8 +589,8 @@ class _QuestionCard extends StatelessWidget {
         _Banner(
           icon: Icon3d.bench,
           text: (active.benchedPlayerName ?? '').isNotEmpty
-              ? loc.game_bench_named(active.benchedPlayerName!, name(asking.other))
-              : loc.game_bench_any(name(asking.other)),
+              ? loc.game_bench_named(active.benchedPlayerName!, name(active.benchedBy.other))
+              : loc.game_bench_any(name(active.benchedBy.other)),
         ),
       if (active.activeHelpers.contains(HelperId.twoAnswers))
         _Banner(icon: Icon3d.twoAnswers, text: loc.game_two_answers_banner(name(asking))),
@@ -549,7 +617,7 @@ class _BenchedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = Loc.of(context);
     final styles = AppTextStyles.of(context);
-    final team = state.round!.team(state.active!.askingTeam).name;
+    final team = state.round!.team(state.active!.benchedBy).name;
     return Container(
       padding: EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(

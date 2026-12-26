@@ -108,7 +108,8 @@ void main() {
     await pumpScreen(tester, const HowToPlayPage());
     expect(find.text('الكمين'), findsOneWidget);
     expect(find.text('قبل ما تختار السؤال'), findsOneWidget);
-    expect(find.text('بعد ما تشوف السؤال'), findsNWidgets(4));
+    expect(find.text('بعد ما تشوف السؤال'), findsNWidgets(3));
+    expect(find.text('في سؤال الفريق التاني'), findsOneWidget, reason: '«اقعد على جنب»');
     expect(find.text('5'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

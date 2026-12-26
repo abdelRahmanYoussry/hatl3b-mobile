@@ -217,7 +217,8 @@ class GameEngine {
   /// Uses a helper for [actingTeam] (spec v0.3, section 5).
   ///
   /// Rules enforced:
-  /// - Only while the game is in progress, and only by the team whose turn it is.
+  /// - Only while the game is in progress, and only by the team whose turn it is;
+  ///   `benchPlayer` only by the other team, on the open question.
   /// - Each helper once per game, and only one the team picked.
   /// - `ambush` is armed on the board, before a cell is chosen; every other
   ///   helper is used on an open question.
@@ -230,8 +231,8 @@ class GameEngine {
     _ensureInProgress(game);
     final round = game.currentRound;
     final active = round.activeQuestion;
-    if (actingTeam != round.currentTurn) {
-      throw const GameEngineException('Only the team whose turn it is can use a helper.');
+    if (actingTeam != helperId.userOn(round.currentTurn)) {
+      throw GameEngineException('Helper "$helperId" is not for team ${actingTeam.name} on this turn.');
     }
     if (!config.availableHelpers.contains(helperId)) {
       throw GameEngineException('Helper "$helperId" is not enabled in GameConfig.');
