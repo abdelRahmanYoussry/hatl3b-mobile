@@ -509,9 +509,16 @@ void main() {
       expect(h.state.canPickCell, isTrue);
       expect(h.state.canUse(HelperId.ambush), isTrue);
       expect(h.state.canUse(HelperId.twoAnswers), isFalse, reason: 'no open question');
-      expect(h.state.canUse(HelperId.benchPlayer), isFalse, reason: 'the other team picked it');
+      expect(h.state.canUse(HelperId.benchPlayer), isFalse, reason: 'no open question');
       expect(h.state.canReveal, isFalse);
       expect(h.state.canJudge, isFalse);
+    });
+
+    test('«على جنب» is for the other team, until the question bounces', () async {
+      await h.joinPlaying(game(active: activeJson()));
+      expect(h.state.canUse(HelperId.benchPlayer), isTrue, reason: 'team 2 took it, on the question of team 1');
+      await h.joinPlaying(game(active: {...activeJson(), 'bounced_back': true}));
+      expect(h.state.canUse(HelperId.benchPlayer), isFalse);
     });
 
     test('an armed or used ambush is not offered again', () async {

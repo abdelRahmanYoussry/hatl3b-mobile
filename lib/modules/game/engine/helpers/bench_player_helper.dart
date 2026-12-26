@@ -3,7 +3,8 @@ import '../../models/game_models.dart';
 import '../game_engine_exception.dart';
 import 'helper_strategy.dart';
 
-/// Sits out one player from the opposing team for the current question.
+/// Sits out one player of the team whose question is open; the other team uses
+/// it (since 2026-12-26). Not after `bounceBack`: the question is theirs then.
 ///
 /// If the opposing team has named players, a valid player name must be selected.
 /// Otherwise a generic banner is shown (`benchedPlayerName == null`).
@@ -20,7 +21,10 @@ class BenchPlayerHelper implements HelperStrategy {
     required GameConfig config,
     HelperActivationInput input = const HelperActivationInput(),
   }) {
-    final opponent = round.team(activeQuestion.askingTeam.other);
+    if (activeQuestion.isBouncedBack) {
+      throw const GameEngineException('benchPlayer cannot be used once the question bounced back.');
+    }
+    final opponent = round.team(activeQuestion.askingTeam);
     String? chosenName;
 
     if (opponent.players.isNotEmpty) {
@@ -35,6 +39,7 @@ class BenchPlayerHelper implements HelperStrategy {
     }
 
     return activeQuestion.copyWith(
+      benchedTeam: activeQuestion.askingTeam,
       benchedPlayerName: chosenName,
       clearBenchedPlayerName: chosenName == null,
       activeHelpers: [...activeQuestion.activeHelpers, id],

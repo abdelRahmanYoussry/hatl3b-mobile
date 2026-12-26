@@ -430,7 +430,7 @@ class RoomCubit extends Cubit<RoomState> {
   /// «رجوع للوحة», before the reveal.
   Future<bool> backToBoard() => _move(roomRepo.returnToBoard, _applyGame, as: const PendingMove(MoveKind.backToBoard));
 
-  /// For the team whose turn it is ([targetUserId] for benchPlayer only).
+  /// For [HelperId.userOn] this turn ([targetUserId] for benchPlayer only).
   Future<bool> useHelper(HelperId helper, {String? targetUserId}) => _move(
     (id) => roomRepo.useHelper(id, helper, targetUserId: targetUserId),
     _applyGame,

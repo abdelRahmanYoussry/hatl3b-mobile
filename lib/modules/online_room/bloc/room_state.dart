@@ -107,11 +107,12 @@ class RoomState extends Equatable {
   /// «مين ياخد النقط؟», after the reveal.
   bool get canJudge => _canPlay && (active?.isRevealed ?? false);
 
-  /// [helper] can be used now for the team whose turn it is.
+  /// [helper] can be used now, by [HelperId.userOn] this turn.
   bool canUse(HelperId helper) {
     if (!_canPlay) return false;
     final info = game.data!.game;
-    if (!info.helpersLeft(info.turn).contains(helper.name)) return false;
+    if (!info.helpersLeft(helper.userOn(info.turn)).contains(helper.name)) return false;
+    if (helper == HelperId.benchPlayer && (active?.bouncedBack ?? false)) return false;
     return helper.isUsedOnBoard ? active == null && info.pendingAmbush == null : canReveal;
   }
 

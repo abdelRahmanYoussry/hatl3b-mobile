@@ -523,7 +523,7 @@ void main() {
     testWidgets('the owner cannot bench the only player of a team', (tester) async {
       const seats = <Seat>[ownerSeat, ('u3', 'يوسف', 'team2', true), ('u4', 'نور', 'team2', true)];
       final screen = RoomScreen(
-        game: makeGame(seats: seats, turn: 'team2', active: questionMap()),
+        game: makeGame(seats: seats, active: questionMap()),
       );
       await screen.pump(tester);
       await tester.tap(find.text('اقعد على جنب'));
@@ -531,6 +531,21 @@ void main() {
       expect(find.text('مينفعش: الأسود فيه لاعب واحد بس'), findsOneWidget);
       expect(tester.widget<AppToast>(find.byType(AppToast)).tone, ToastTone.warning);
       expect(screen.repo.calls.where((c) => c.startsWith('useHelper')), isEmpty);
+      await settleRoom(tester);
+    });
+
+    testWidgets('the owner sits out a player of the asking team, for the other one', (tester) async {
+      final screen = RoomScreen(game: makeGame(active: questionMap()));
+      await screen.pump(tester);
+      await tester.tap(find.text('اقعد على جنب'));
+      await settleRoom(tester);
+      expect(seat('سارة'), findsOneWidget, reason: 'الأسود, whose question it is');
+      expect(seat('يوسف'), findsNothing);
+      await tester.tap(seat('سارة'));
+      await settleRoom(tester);
+      expect(screen.repo.calls, contains('useHelper:benchPlayer:u2'));
+      expect(tester.takeException(), isNull);
+      await tester.pump(HelperRevealCard.stay);
       await settleRoom(tester);
     });
 

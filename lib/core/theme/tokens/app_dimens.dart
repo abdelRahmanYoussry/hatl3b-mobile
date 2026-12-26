@@ -180,6 +180,9 @@ abstract final class AppDimens {
   static double get questionSideWidth => 216.s;
   static double get questionTimerWidth => 124.s;
   static double get questionHelperTile => 60.s;
+
+  /// «اقعد على جنب» of the other team, under the tiles.
+  static double get questionBenchPill => 28.s;
   static double get questionMediaWidth => 280.s;
   static double get actingQr => 136.s;
   static double get actingMasks => 112.s;

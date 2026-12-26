@@ -136,6 +136,9 @@ class LocEn extends Loc {
   String get htp_after_question => 'بعد ما تشوف السؤال';
 
   @override
+  String get htp_on_other_question => 'في سؤال الفريق التاني';
+
+  @override
   String get htp_before_pick => 'قبل ما تختار السؤال';
 
   @override

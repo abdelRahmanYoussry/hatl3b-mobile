@@ -120,7 +120,7 @@ class _Helpers extends StatelessWidget {
         what: loc.htp_two_answers,
         when: loc.htp_after_question,
       ),
-      (icon: Icon3d.bench, name: loc.helper_bench_player_name, what: loc.htp_bench, when: loc.htp_after_question),
+      (icon: Icon3d.bench, name: loc.helper_bench_player_name, what: loc.htp_bench, when: loc.htp_on_other_question),
       (
         icon: Icon3d.bounceBack,
         name: loc.helper_bounce_back_name,

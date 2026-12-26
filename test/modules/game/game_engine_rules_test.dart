@@ -79,7 +79,7 @@ void main() {
           throwsA(isA<GameEngineException>()), reason: 'question helper on the board');
 
       game = engine.selectCell(game, game.currentRound.cells[0].id);
-      expect(() => engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer),
+      expect(() => engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.twoAnswers),
           throwsA(isA<GameEngineException>()), reason: 'not your turn');
       expect(() => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.twoAnswers),
           throwsA(isA<GameEngineException>()), reason: 'not picked');
@@ -101,26 +101,42 @@ void main() {
       expect(active.activeHelpers, [HelperId.callFriend]);
     });
 
-    test('benchPlayer picks an opposing player when names exist, or shows a generic banner', () {
+    test('benchPlayer: the other team sits out a player of the asking team, by name when known', () {
       final engine = GameEngine(config: GameConfig(), random: Random(1));
       var game = createGame(
         engine,
-        helpersA: const [HelperId.benchPlayer, HelperId.ambush, HelperId.twoAnswers],
-        playersB: const [Player(name: 'كريم'), Player(name: 'منى')],
+        helpersA: const [HelperId.benchPlayer, HelperId.ambush, HelperId.bounceBack],
+        playersA: const [Player(name: 'كريم'), Player(name: 'منى')],
       );
       game = engine.selectCell(game, game.currentRound.cells[0].id);
       expect(
-        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer,
+        () => engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer),
+        throwsA(isA<GameEngineException>()),
+        reason: 'not on the own question',
+      );
+      expect(
+        () => engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer,
             input: const HelperActivationInput(targetPlayerName: 'مش موجود')),
         throwsA(isA<GameEngineException>()),
       );
-      final named = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer,
+      final bounced = engine.activateHelper(game, actingTeam: TeamSide.a, helperId: HelperId.bounceBack);
+      expect(
+        () => engine.activateHelper(bounced, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer,
+            input: const HelperActivationInput(targetPlayerName: 'منى')),
+        throwsA(isA<GameEngineException>()),
+        reason: 'team B answers it now',
+      );
+      final named = engine.activateHelper(game, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer,
           input: const HelperActivationInput(targetPlayerName: 'منى'));
       expect(named.currentRound.activeQuestion?.benchedPlayerName, 'منى');
+      expect(named.currentRound.activeQuestion?.benchedTeam, TeamSide.a);
+      expect(named.currentRound.activeQuestion?.benchedBy, TeamSide.b);
+      expect(named.currentRound.teamB.usedHelpers, {HelperId.benchPlayer});
+      expect(named.currentRound.teamA.usedHelpers, isEmpty);
 
-      var generic = createGame(engine, helpersA: const [HelperId.benchPlayer, HelperId.ambush, HelperId.twoAnswers]);
+      var generic = createGame(engine);
       generic = engine.selectCell(generic, generic.currentRound.cells[0].id);
-      generic = engine.activateHelper(generic, actingTeam: TeamSide.a, helperId: HelperId.benchPlayer);
+      generic = engine.activateHelper(generic, actingTeam: TeamSide.b, helperId: HelperId.benchPlayer);
       expect(generic.currentRound.activeQuestion?.benchedPlayerName, isNull);
     });
   });

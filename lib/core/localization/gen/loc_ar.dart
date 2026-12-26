@@ -136,6 +136,9 @@ class LocAr extends Loc {
   String get htp_after_question => 'بعد ما تشوف السؤال';
 
   @override
+  String get htp_on_other_question => 'في سؤال الفريق التاني';
+
+  @override
   String get htp_before_pick => 'قبل ما تختار السؤال';
 
   @override
@@ -534,7 +537,7 @@ class LocAr extends Loc {
 
   @override
   String get helper_bench_player_desc =>
-      'استبعاد لاعب من الفريق التاني في السؤال ده';
+      'لاعب من الفريق التاني يقعد برّه وهم بيجاوبوا سؤالهم';
 
   @override
   String get helper_bounce_back_name => 'ردّها عليهم';
@@ -1762,6 +1765,9 @@ class LocArLatn extends LocAr {
   String get htp_after_question => 'Ba3d ma teshoof el so2al';
 
   @override
+  String get htp_on_other_question => 'F so2al el fare2 el tany';
+
+  @override
   String get htp_before_pick => '2abl ma tekhtar el so2al';
 
   @override
@@ -2172,7 +2178,7 @@ class LocArLatn extends LocAr {
 
   @override
   String get helper_bench_player_desc =>
-      'Ebe3ed la3eb men el fare2 el tany 3an el so2al da';
+      'La3eb men el fare2 el tany yo23od barra w homma beygawbo so2alhom';
 
   @override
   String get helper_bounce_back_name => 'Roddaha 3aleihom';

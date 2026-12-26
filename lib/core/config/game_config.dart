@@ -14,6 +14,10 @@ enum HelperId {
   /// `ambush` is armed on the board before a cell is chosen; the others are
   /// used on the question screen.
   bool get isUsedOnBoard => this == HelperId.ambush;
+
+  /// The team that may use it while it is [turn]'s turn: `benchPlayer` goes on
+  /// the other team's question, every other helper on the team's own.
+  TeamSide userOn(TeamSide turn) => this == HelperId.benchPlayer ? turn.other : turn;
 }
 
 /// Identifies one of the two competing teams.

@@ -296,7 +296,7 @@ void main() {
     expect(cubit.state.canUse(HelperId.callFriend), isTrue);
   });
 
-  testWidgets('bench player: the other team picks who sits out', (tester) async {
+  testWidgets('bench player: the other team sits one of the asking team out', (tester) async {
     final cubit = await pumpBoard(
       tester,
       playersA: const [
@@ -304,11 +304,11 @@ void main() {
         Player(name: 'سلمى'),
       ],
     );
-    await openCell(tester, cubit, 'c0', 200);
-    cubit.award(const NoWinner());
     await openCell(tester, cubit, 'c1', 200);
-    expect(cubit.state.turn, TeamSide.b, reason: 'team B has «على جنب»');
-    await tester.tap(onSide(benchName));
+    expect(cubit.state.turn, TeamSide.a, reason: 'team B has «على جنب»');
+    // With the name of the team that uses it.
+    final pill = find.bySemanticsLabel('$benchName، الصقور');
+    await tester.tap(pill);
     await settle(tester);
     expect(find.text('مين من النسور يقعد على جنب؟'), findsOneWidget);
     await tester.tap(find.text('سلمى'));
@@ -319,6 +319,21 @@ void main() {
     await settle(tester);
     expect(cubit.state.active!.benchedPlayerName, 'سلمى');
     expect(find.text('سلمى من النسور برّه السؤال ده'), findsOneWidget);
+    expect(cubit.state.round!.teamB.usedHelpers, contains(HelperId.benchPlayer));
+    expect(pill, findsNothing, reason: 'used: its pill is gone');
+  });
+
+  testWidgets('bench player: not on the own question', (tester) async {
+    final cubit = await pumpBoard(tester);
+    await openCell(tester, cubit, 'c0', 200);
+    cubit.award(const NoWinner());
+    await openCell(tester, cubit, 'c1', 200);
+    expect(cubit.state.turn, TeamSide.b);
+    expect(cubit.state.canUse(HelperId.benchPlayer), isFalse, reason: 'team A did not pick it');
+    await tester.tap(onSide(benchName), warnIfMissed: false);
+    await settle(tester);
+    expect(find.byType(HelperRevealCard), findsNothing);
+    expect(cubit.state.round!.teamB.usedHelpers, isEmpty);
   });
 
   testWidgets('the acting question shows the QR, then the go once the actor saw it', (tester) async {
